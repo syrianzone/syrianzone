@@ -124,9 +124,14 @@ export function sharesOverTime(hours: Hours): (t: number) => Shares {
     };
 }
 
-/** How many of the places had left the regime since the battle began. */
+/** How many of the places had left the regime since the battle began; the SDF's own before it are not among them. */
 export function freedOverTime(hours: Hours, places: readonly { x: number; y: number }[]): (t: number) => number {
-    const times = places.map(({ x, y }) => hours.fallen[nearCell(hours, x, y)]).filter((t) => t > 0).sort((a, b) => a - b);
+    const left = ({ x, y }: { x: number; y: number }) => {
+        const i = nearCell(hours, x, y);
+        const [fallen, taken] = [hours.fallen[i], hours.taken[i]];
+        return taken < hours.joined[i] ? Math.min(fallen, taken) : fallen;
+    };
+    const times = places.map(left).filter((t) => t > 0).sort((a, b) => a - b);
     return (t) => {
         let [low, high] = [0, times.length];
         while (low < high) {

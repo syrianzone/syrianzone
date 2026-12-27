@@ -61,11 +61,10 @@ void main() {
   gl_Position = vec4(v_uv * 2.0 - 1.0, 0.0, 1.0);
 }`, `#version 300 es
 precision highp float;
-uniform sampler2D u_sheet;
+uniform sampler2D u_parts[4];
 in vec2 v_uv;
 out vec4 color;
-float part(float n) { return texture(u_sheet, vec2(v_uv.x, (clamp(v_uv.y, 0.001, 0.999) + n) / 4.0)).r; }
-void main() { color = vec4(part(0.0), part(1.0), part(2.0), part(3.0)); }`] as const;
+void main() { color = vec4(texture(u_parts[0], v_uv).r, texture(u_parts[1], v_uv).r, texture(u_parts[2], v_uv).r, texture(u_parts[3], v_uv).r); }`] as const;
 
 export const LAND = [`${HEAD}
 in vec2 a_uv;
@@ -356,17 +355,18 @@ uniform vec4 u_stand;
 uniform float u_turn;
 in vec3 a_at;
 in vec3 a_normal;
-in float a_spin;
+in vec2 a_hub;
 out vec3 v_normal;
 out float v_up;
 void main() {
   vec3 p = a_at;
   vec3 n = a_normal;
-  if (a_spin > 0.0) {
+  if (a_hub.y > 0.0) {
     float c = cos(u_turn);
     float s = sin(u_turn);
-    p.xy = mat2(c, s, -s, c) * (p.xy - vec2(0.0, a_spin)) + vec2(0.0, a_spin);
-    n.xy = mat2(c, s, -s, c) * n.xy;
+    mat2 turned = mat2(c, s, -s, c);
+    p.xy = turned * (p.xy - a_hub) + a_hub;
+    n.xy = turned * n.xy;
   }
   vec2 uv = (u_stand.xy - u_box.xy) / u_box.zw;
   float up = heightAt(uv, 3.0) + risen(hoursAt(bent(uv))) * u_lift;

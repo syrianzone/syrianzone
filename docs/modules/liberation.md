@@ -78,6 +78,7 @@ WebGL2 without a library, in a chunk of its own (`Pages/Liberation/_lib/player.t
   swipes on a phone still scroll the page.
 - **Colours come from CSS** (`--land-*` in `liberation.css`), so the land follows the theme.
 - **It adapts.** Weak devices draw fewer pixels (`lighten`), nothing is drawn off screen,
+  no picture is wider or taller than 2,048 pixels, the least every WebGL2 device holds,
   and without WebGL2 the page offers the written story.
 - **With reduced motion** the camera cuts from view to view and nothing sways.
 

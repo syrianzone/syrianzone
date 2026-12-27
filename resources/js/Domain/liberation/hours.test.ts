@@ -57,4 +57,9 @@ describe('the hours of the land', () => {
         expect(freed(100)).toBeGreaterThan(freed(24));
         expect(freed(STORY_END)).toBeGreaterThan(100);
     });
+
+    it('does not count what the SDF held before the battle as freed from the regime', () => {
+        for (const name of ['الرقة', 'القامشلي', 'إدلب']) expect(freedOverTime(hours, [place(name)])(STORY_END), name).toBe(0);
+        for (const name of ['حلب', 'دمشق', 'درعا']) expect(freedOverTime(hours, [place(name)])(STORY_END), name).toBe(1);
+    });
 });

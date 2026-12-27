@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Loader2, MapPin, Play, X } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { BEATS, CHAPTERS, fateAr, type BeatKind } from '@/Domain/liberation/story';
@@ -49,10 +49,6 @@ function useHand(player: ReturnType<typeof usePlayer>['player']) {
             if (town) player.open(town);
         },
         onPointerCancel: release,
-        // A pinch on a trackpad arrives as a wheel with Ctrl; a plain wheel scrolls the page.
-        onWheel(event: WheelEvent) {
-            if (event.ctrlKey) player?.zoom(Math.exp(event.deltaY * 0.01));
-        },
     };
 }
 

@@ -120,7 +120,7 @@ export class Scene {
         private readonly canvas: HTMLCanvasElement,
         private palette: Palette,
         private readonly hours: Hours,
-        parts: { sheet: ImageBitmap; outline: string; towns: readonly Town[]; ways: readonly Way[]; stands: readonly Stand[]; fine: boolean },
+        parts: { relief: readonly ImageBitmap[]; outline: string; towns: readonly Town[]; ways: readonly Way[]; stands: readonly Stand[]; fine: boolean },
     ) {
         const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
         if (!gl) throw new Error('WebGL2 is not available.');
@@ -130,7 +130,7 @@ export class Scene {
             ways: this.compile(WAYS), models: this.compile(MODELS), clouds: this.compile(CLOUDS),
         };
         const rings = ringsOf(parts.outline);
-        this.textures = { land: this.landTexture(parts.sheet), hours: this.hoursTexture(), zones: this.zonesTexture(), shape: this.shapeTexture(parts.outline), noise: this.noiseTexture() };
+        this.textures = { land: this.landTexture(parts.relief), hours: this.hoursTexture(), zones: this.zonesTexture(), shape: this.shapeTexture(parts.outline), noise: this.noiseTexture() };
         this.grid = this.gridOf(parts.fine ? 460 : 260);
         this.quad = this.vao([{ data: new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), sizes: [2], names: ['a_uv'] }], [this.programs.shadow, this.programs.clouds]);
         this.wall = this.wallOf(rings);
@@ -138,7 +138,7 @@ export class Scene {
         this.ways = this.waysOf(parts.ways);
         this.models = parts.stands.map((stand) => {
             const data = buildLandmark(stand.id);
-            return { stand, count: data.length / MODEL_STRIDE, vao: this.vao([{ data, sizes: [3, 3, 1], names: ['a_at', 'a_normal', 'a_spin'] }], [this.programs.models]) };
+            return { stand, count: data.length / MODEL_STRIDE, vao: this.vao([{ data, sizes: [3, 3, 2], names: ['a_at', 'a_normal', 'a_hub'] }], [this.programs.models]) };
         });
     }
 
@@ -329,10 +329,11 @@ export class Scene {
         return texture;
     }
 
-    private landTexture(sheet: ImageBitmap): WebGLTexture {
+    /** The four pictures of the relief as the channels of one. */
+    private landTexture(relief: readonly ImageBitmap[]): WebGLTexture {
         const { gl } = this;
-        const source = this.texture(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet));
-        const [w, h] = [sheet.width, Math.floor(sheet.height / 4)];
+        const sources = relief.map((part) => this.texture(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, part)));
+        const { width: w, height: h } = relief[0];
         const target = this.texture(() => gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, gl.RGBA8, w, h));
         const frame = gl.createFramebuffer();
         gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
@@ -341,12 +342,19 @@ export class Scene {
         gl.useProgram(compose.id);
         gl.viewport(0, 0, w, h);
         gl.disable(gl.BLEND);
-        gl.bindTexture(gl.TEXTURE_2D, source);
+        sources.forEach((source, i) => {
+            gl.activeTexture(gl.TEXTURE0 + i);
+            gl.bindTexture(gl.TEXTURE_2D, source);
+        });
+        gl.uniform1iv(compose.at('u_parts'), [0, 1, 2, 3]);
         gl.bindVertexArray(gl.createVertexArray());
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.deleteFramebuffer(frame);
-        gl.deleteTexture(source);
+        for (const source of sources) gl.deleteTexture(source);
+        // Without its relief the map says nothing; the page then offers the written story.
+        if (gl.getError() !== gl.NO_ERROR) throw new Error('The relief could not be loaded.');
+        gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, target);
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);

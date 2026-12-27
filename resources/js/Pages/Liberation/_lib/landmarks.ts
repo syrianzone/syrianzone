@@ -4,31 +4,33 @@
  */
 type Vec = readonly [number, number, number];
 
-/** at (3), normal (3), spin (1): a wheel's hub height, or 0 for what stands still. */
-export const MODEL_STRIDE = 7;
+/** at (3), normal (3), hub (2): what a wheel turns around, or zeros for what stands still. */
+export const MODEL_STRIDE = 8;
+type Hub = readonly [number, number];
+const STILL: Hub = [0, 0];
 
 class Solid {
     readonly data: number[] = [];
 
-    private face(points: readonly Vec[], spin = 0): this {
+    private face(points: readonly Vec[], hub = STILL): this {
         const [a, b, c] = points;
         const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
         const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
         const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
         const l = Math.hypot(...n) || 1;
         for (let i = 1; i < points.length - 1; i++) {
-            for (const p of [a, points[i], points[i + 1]]) this.data.push(...p, n[0] / l, n[1] / l, n[2] / l, spin);
+            for (const p of [a, points[i], points[i + 1]]) this.data.push(...p, n[0] / l, n[1] / l, n[2] / l, ...hub);
         }
         return this;
     }
 
     /** A block: its middle on the ground, its size, and how much its top draws in. */
-    box([x, y, z]: Vec, [w, h, d]: Vec, taper = 1, spin = 0): this {
+    box([x, y, z]: Vec, [w, h, d]: Vec, taper = 1): this {
         const [a, b] = [w / 2, d / 2];
         const low: Vec[] = [[x - a, y, z + b], [x + a, y, z + b], [x + a, y, z - b], [x - a, y, z - b]];
         const top: Vec[] = low.map(([px, , pz]) => [x + (px - x) * taper, y + h, z + (pz - z) * taper]);
-        for (let i = 0; i < 4; i++) this.face([low[i], low[(i + 1) % 4], top[(i + 1) % 4], top[i]], spin);
-        return this.face(top, spin);
+        for (let i = 0; i < 4; i++) this.face([low[i], low[(i + 1) % 4], top[(i + 1) % 4], top[i]]);
+        return this.face(top);
     }
 
     /** A turned solid from [radius, height] rings, the lowest first. */
@@ -56,18 +58,19 @@ class Solid {
     /** A water wheel in the x–y plane, standing in its stone frame. */
     wheel(x: number, z: number, r: number): this {
         const rim = 20;
+        const hub: Hub = [x, r];
         for (let i = 0; i < rim; i++) {
             const [a, b] = [i, i + 1].map((k) => (k / rim) * Math.PI * 2);
             for (const [r0, r1] of [[r * 0.88, r], [r * 0.6, r * 0.66]]) {
                 const p = (angle: number, radius: number, dz: number): Vec => [x + Math.cos(angle) * radius, r + Math.sin(angle) * radius, z + dz];
-                this.face([p(a, r0, 0.03), p(b, r0, 0.03), p(b, r1, 0.03), p(a, r1, 0.03)], r);
-                this.face([p(b, r0, -0.03), p(a, r0, -0.03), p(a, r1, -0.03), p(b, r1, -0.03)], r);
-                this.face([p(a, r1, 0.03), p(b, r1, 0.03), p(b, r1, -0.03), p(a, r1, -0.03)], r);
+                this.face([p(a, r1, 0.03), p(b, r1, 0.03), p(b, r0, 0.03), p(a, r0, 0.03)], hub);
+                this.face([p(b, r1, -0.03), p(a, r1, -0.03), p(a, r0, -0.03), p(b, r0, -0.03)], hub);
+                this.face([p(a, r1, -0.03), p(b, r1, -0.03), p(b, r1, 0.03), p(a, r1, 0.03)], hub);
             }
             if (i % 2) continue;
             const side = [Math.cos(a + Math.PI / 2) * 0.012, Math.sin(a + Math.PI / 2) * 0.012];
             const tip = [x + Math.cos(a) * r, r + Math.sin(a) * r];
-            this.face([[tip[0] - side[0], tip[1] - side[1], z + 0.02], [tip[0] + side[0], tip[1] + side[1], z + 0.02], [x + side[0], r + side[1], z + 0.02], [x - side[0], r - side[1], z + 0.02]], r);
+            this.face([[tip[0] - side[0], tip[1] - side[1], z + 0.02], [tip[0] + side[0], tip[1] + side[1], z + 0.02], [x + side[0], r + side[1], z + 0.02], [x - side[0], r - side[1], z + 0.02]], hub);
         }
         return this;
     }

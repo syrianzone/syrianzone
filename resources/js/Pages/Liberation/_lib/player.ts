@@ -24,9 +24,15 @@ async function gunzip(response: Response): Promise<Uint8Array> {
     return new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 
-async function picture(response: Response): Promise<ImageBitmap> {
+/** The relief is four pictures in one file. They are taken apart here, so none is larger than any device can hold. */
+async function pictures(response: Response): Promise<ImageBitmap[]> {
     if (!response.ok) throw new Error(`The land could not be read (${response.status}).`);
-    return createImageBitmap(await response.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const as = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' } as const;
+    const sheet = await createImageBitmap(await response.blob(), as);
+    const tall = Math.floor(sheet.height / 4);
+    const parts = await Promise.all([0, 1, 2, 3].map((i) => createImageBitmap(sheet, 0, i * tall, sheet.width, tall, as)));
+    sheet.close();
+    return parts;
 }
 
 /** Tells the story on the stage: one clock moves the land, the camera, the names and the captions. */
@@ -79,20 +85,20 @@ export class Player {
 
     async load(): Promise<void> {
         try {
-            const [sheet, bytes, towns] = await Promise.all([fetch(LAND_URL).then(picture), fetch(HOURS_URL).then(gunzip), loadTowns()]);
+            const [relief, bytes, towns] = await Promise.all([fetch(LAND_URL).then(pictures), fetch(HOURS_URL).then(gunzip), loadTowns()]);
             if (this.closed) return;
             const hours = unpackHours(bytes);
             this.hours = hours;
             this.towns = towns;
             this.scene = new Scene(this.canvas, readPalette(this.stage), hours, {
-                sheet,
+                relief,
                 outline: LAND_OUTLINE,
                 towns: towns.map(({ x, y, population }) => ({ x, y, size: clamp((Math.log10(Math.max(population, 40)) - 1.6) / 4) })),
                 ways: WAYS,
                 stands: LANDMARKS.map(({ id, x, y, size }) => ({ id: id as LandmarkId, x, y, size })),
                 fine: window.matchMedia('(min-width: 768px)').matches,
             });
-            sheet.close();
+            for (const part of relief) part.close();
             this.names = new Names(this.layer);
             this.sharesAt = sharesOverTime(hours);
             this.freedAt = freedOverTime(hours, towns);
@@ -119,7 +125,19 @@ export class Player {
             if (!this.closed) this.tell({ phase: 'failed', playing: false });
         };
         this.canvas.addEventListener('webglcontextlost', lost);
-        this.watchers.push(seen, size, theme, { disconnect: () => this.canvas.removeEventListener('webglcontextlost', lost) });
+        // A pinch on a trackpad arrives as a wheel with Ctrl: it zooms the land, not the page. A plain wheel scrolls.
+        const pinch = (event: WheelEvent) => {
+            if (!event.ctrlKey) return;
+            event.preventDefault();
+            this.zoom(Math.exp(event.deltaY * 0.01));
+        };
+        this.canvas.addEventListener('wheel', pinch, { passive: false });
+        this.watchers.push(seen, size, theme, {
+            disconnect: () => {
+                this.canvas.removeEventListener('webglcontextlost', lost);
+                this.canvas.removeEventListener('wheel', pinch);
+            },
+        });
     }
 
     dispose(): void {
@@ -304,7 +322,7 @@ export class Player {
             second: Math.floor(this.second),
             shares: same ? this.status.shares : shares,
             freed: Math.floor(this.freedAt(t) / 10) * 10,
-            ...(playing && this.second >= FILM_SECONDS ? { phase: 'end' as const, playing: false } : {}),
+            ...(phase === 'film' && this.second >= FILM_SECONDS ? { phase: 'end' as const, playing: false } : {}),
         });
         if (this.status.phase !== 'end') this.ended = this.wind;
         else if (phase !== 'end') this.dirty = true;

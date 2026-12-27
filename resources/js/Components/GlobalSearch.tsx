@@ -74,7 +74,7 @@ function matchesSearch(query: string, ...targets: Array<string | undefined | nul
     return tokens.every((tok) => haystack.includes(tok));
 }
 
-/** Whether a site tool answers the query: its Arabic copy, English keywords or path. */
+/** Whether a site tool answers the query: its Arabic copy, search keywords or path. */
 export function siteModuleMatches(
     query: string,
     item: Pick<SiteLink, 'id' | 'text' | 'subtitle' | 'href' | 'subCategories'>,

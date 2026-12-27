@@ -19,6 +19,16 @@ describe('command palette: site tools', () => {
         expect(found('passport')).toContain('abroad');
     });
 
+    it('finds tools by everyday Arabic words that are not in their titles', () => {
+        expect(found('دولار')).toContain('currency');
+        expect(found('وظائف')).toContain('jobs');
+        expect(found('جواز')).toContain('abroad');
+        expect(found('برلمان')).toContain('house');
+        expect(found('إسعاف')).toContain('phonebook');
+        expect(found('اذان')).toContain('muslim');
+        expect(found('سرفيس')).toContain('transit');
+    });
+
     it('finds a tool by Arabic-Indic digits in its text', () => {
         expect(found('٢٠٢٦')).toContain('house');
     });

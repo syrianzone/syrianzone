@@ -135,7 +135,7 @@ export function useDirectory<T>(config: DirectoryConfig<T>): Directory<T> {
         if (!facet) return counts;
         for (const item of items) {
             if (!matches(item, facetKey)) continue;
-            for (const value of facetValues(facet, item)) counts.set(value, (counts.get(value) ?? 0) + 1);
+            for (const value of new Set(facetValues(facet, item))) counts.set(value, (counts.get(value) ?? 0) + 1);
         }
         return counts;
     }, [items, facets, matches]);

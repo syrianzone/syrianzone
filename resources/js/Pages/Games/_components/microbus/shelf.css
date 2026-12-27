@@ -2,6 +2,7 @@
    (`Shelf.tsx`, `Way.tsx`). The bus around it is in `microbus.css`. */
 
 .sz-bus__lap {
+    --lane: 1.9rem;
     position: relative;
     z-index: 3;
     display: grid;
@@ -9,51 +10,61 @@
     gap: 0.55rem;
     justify-items: center;
     width: 100%;
-    padding: 0.95rem 0.6rem calc(0.65rem + env(safe-area-inset-bottom));
+    padding: calc(var(--lane) + 0.75rem) 0.6rem calc(0.65rem + env(safe-area-inset-bottom));
     border-top: 4px solid var(--bus-ink);
     background: repeating-conic-gradient(from 45deg at 50% 50%, #0000 0 25%, #00000022 0 50%) 0 0 / 22px 22px, #8d2436;
-    box-shadow: inset 0 0.65rem #1c5a6b, 0 30px 0 #8d2436;
+    box-shadow: inset 0 calc(var(--lane) + 0.25rem) #1c5a6b, 0 30px 0 #8d2436;
 }
 
-/* The little bus goes along the edge of the shelf to the stop at its end, and the road
-   behind it lights up: `--way` is from 0 to 1. */
+/* The road of the line, with a dash for each passenger. The little bus drives along it to
+   the stop, and it lights up behind the bus: `--way` is from 0 to 1. */
 .sz-bus__way {
     --road: 100cqw;
-    --gone: calc(var(--way) * (var(--road) - 4.9rem));
+    --bus: calc(var(--lane) * 1.45);
+    /* The middle of the bus: from the edge of the shelf at first, and at the stop. */
+    --from: calc(0.4rem + var(--bus) / 2);
+    --far: calc(var(--road) - var(--bus) - var(--lane) * 0.62 - 1.2rem);
+    --gone: calc(var(--way) * var(--far));
     position: absolute;
-    inset: 0 0.6rem auto;
+    inset: 0 0 auto;
+    height: var(--lane);
+    background: #35264f;
 }
 
 .sz-bus__way::before,
 .sz-bus__way::after {
     content: '';
     position: absolute;
-    inset: 0 -0.6rem auto;
-    height: 0.4rem;
-    background: #43315f;
+    inset: 0;
+}
+
+.sz-bus__way::before {
+    inset-inline: var(--from) auto;
+    width: var(--far);
+    background: linear-gradient(90deg, #0000 27%, #ffffffb3 0 73%, #0000 0) 0 50% / calc(100% / var(--customers)) 0.2rem repeat-x;
 }
 
 /* As far as the middle of the bus. */
 .sz-bus__way::after {
-    background: var(--bus-sun);
-    clip-path: inset(0 0 0 calc(100% - 1.8rem - var(--gone)));
+    background: linear-gradient(#ffd968 34%, var(--bus-sun) 0);
+    clip-path: inset(0 0 0 calc(100% - var(--from) - var(--gone)));
     transition: clip-path 0.5s ease-out;
 }
 
 .sz-bus__way svg {
     position: absolute;
     z-index: 1;
-    right: 0;
-    bottom: -0.5rem;
-    width: 2.4rem;
+    right: 0.4rem;
+    bottom: 7%;
+    width: var(--bus);
     transform: translateX(calc(-1 * var(--gone)));
     transition: transform 0.5s ease-out;
 }
 
 .sz-bus__way .sz-bus__stop {
     right: auto;
-    left: 0;
-    width: 1rem;
+    left: 0.4rem;
+    width: calc(var(--lane) * 0.62);
     transform: none;
 }
 
@@ -308,6 +319,7 @@
 
 @container bus (min-width: 48rem) and (min-height: 34rem) {
     .sz-bus__lap {
+        --lane: 2.3rem;
         padding-bottom: 1.2rem;
     }
 
@@ -343,8 +355,8 @@
 /* Most phones, once the browser has taken its bars. */
 @container bus (max-width: 23rem) or (max-height: 34rem) {
     .sz-bus__lap {
+        --lane: 1.55rem;
         gap: 0.45rem;
-        padding-top: 0.85rem;
     }
 
     .sz-bus__hold {
@@ -375,7 +387,7 @@
         align-content: center;
         height: calc(100% + 2rem);
         margin-top: -2rem;
-        padding-top: 2.6rem;
+        padding-top: calc(var(--lane) + 2rem);
         border-top: 0;
         border-inline-end: 4px solid var(--bus-ink);
         box-shadow: none;
@@ -383,7 +395,7 @@
 
     .sz-bus__way {
         --road: 17rem;
-        top: 2.8rem;
+        top: 1.65rem;
     }
 
     .sz-bus__sum {

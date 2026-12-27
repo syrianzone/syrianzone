@@ -36,11 +36,11 @@ function Pile({ note, count, asked }: { note: (typeof NOTES)[number]; count: num
 
 /** The driver's shelf: how far the line is, the fare, the open hand, the horn and the money. */
 export function Shelf({ view }: { view: View }): React.ReactElement {
-  const { city, way, palm, held, hint, tray, wanted, toot } = view;
+  const { city, way, customers, palm, held, hint, tray, wanted, toot } = view;
   const { fare } = CITIES[city];
   return (
     <section className="sz-bus__lap" aria-label="الدرج">
-      <div className="sz-bus__way" style={{ '--way': way } as React.CSSProperties} aria-hidden="true">
+      <div className="sz-bus__way" style={{ '--way': way, '--customers': customers } as React.CSSProperties} aria-hidden="true">
         <BusStop />
         <SmallBus />
       </div>

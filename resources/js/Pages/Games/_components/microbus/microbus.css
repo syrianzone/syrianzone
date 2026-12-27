@@ -218,8 +218,7 @@
     grid-area: 2 / 1;
     grid-template-rows: repeat(3, minmax(0, 1fr));
     width: min(100%, 46rem);
-    /* The road of the little bus (`.sz-bus__way`). */
-    padding-bottom: 0.85rem;
+    padding-bottom: 0.35rem;
 }
 
 .sz-bus__row {

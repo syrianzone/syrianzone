@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     Settings, Globe, Plus, Edit, X, History, Search,
 } from 'lucide-react';
@@ -41,6 +41,8 @@ import { useAppShell, usePageDialog } from '@/Lib/appShell';
 import { useIsMac } from '@/Lib/platform';
 import { formatHijriDate } from '@/Domain/prayer/hijri';
 import { confirmDialog } from '@/Lib/confirm';
+import { notify } from '@/Lib/notify';
+import { consumeQueryParams, signInErrorMessage } from '@/Lib/authRedirect';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import { groupSiteLinks, useSiteNavigation, type SiteLink } from '@/Lib/siteLinks';
 
@@ -103,6 +105,14 @@ export default function Home() {
     });
 
     useEffect(() => { setLastPage(getLastPage()); }, []);
+
+    // A refused Google sign-in comes back here with its reason in `?error=`.
+    useEffect(() => {
+        // Through the router: Inertia writes its own copy of the address after the page mounts.
+        const { error } = consumeQueryParams(['error'], (url) => router.replace({ url, preserveState: true, preserveScroll: true }));
+        const message = signInErrorMessage(error);
+        if (message) notify.error(message);
+    }, []);
 
     useEffect(() => {
         const accSettings = user?.settings || {};

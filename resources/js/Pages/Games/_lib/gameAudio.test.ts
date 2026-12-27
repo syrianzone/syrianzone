@@ -144,6 +144,21 @@ describe('a sound asked for before the phone is awake', () => {
     vi.useRealTimers();
   });
 
+  it('is forgotten when the player has left the page that asked for it', async () => {
+    slow = true;
+    const { wakeOnGesture, whenAwake } = await open();
+    const leave = wakeOnGesture();
+    press('touchend', true);
+    const [horn, next] = [vi.fn(), vi.fn()];
+    whenAwake(horn);
+    leave();
+    whenAwake(next);
+    made[0].wake();
+    await Promise.resolve();
+    expect(horn).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledOnce();
+  });
+
   it('is not heard if the player has muted the game', async () => {
     const { setMute, whenAwake } = await waking();
     const sound = vi.fn();

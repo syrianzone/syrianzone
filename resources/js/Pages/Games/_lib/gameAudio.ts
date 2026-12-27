@@ -46,11 +46,13 @@ function unlockAudio(): void {
  * What it lifts from may have left the page meanwhile, and its touchend with it: then there is only the pointerup. */
 const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
 
-/** Wake the sound with the next gesture, and with any after the phone has put it to sleep. Returns what ends it. */
+/** Wake the sound with the next gesture, and with any after the phone has put it to sleep. Returns what ends it,
+ * once the player leaves the page: nothing that page still asked for is heard on the next one. */
 export function wakeOnGesture(): () => void {
   for (const type of GESTURES) document.addEventListener(type, unlockAudio, { capture: true });
   return () => {
     for (const type of GESTURES) document.removeEventListener(type, unlockAudio, { capture: true });
+    waiting = [];
   };
 }
 

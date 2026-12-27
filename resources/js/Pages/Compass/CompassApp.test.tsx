@@ -35,5 +35,7 @@ describe('sharing a result with the public statistics', () => {
 
     expect(calls).toEqual(['handleStatsToggle(!statsShared)']);
     expect(source).toContain('onClick={() => handleStatsToggle(!statsShared)}');
+    // The button is also the only way to the request itself.
+    expect([...source.matchAll(/submitStats\(/g)]).toHaveLength(1);
   });
 });

@@ -316,7 +316,7 @@ button.sz-kah__door .sz-kah__leaf {
     position: absolute;
     z-index: 3;
     bottom: 0.3rem;
-    inset-inline-start: 25%;
+    inset-inline-start: 19%;
     width: clamp(0.9rem, 8.5%, 1.7rem);
     transition: opacity 0.2s;
 }

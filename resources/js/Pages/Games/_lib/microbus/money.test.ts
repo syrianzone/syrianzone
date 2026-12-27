@@ -24,6 +24,10 @@ describe('change', () => {
       }
     }
   });
+
+  it('of 100 takes four notes at most for one passenger, who is the first to pay', () => {
+    for (const { id, fare } of CITIES) expect(makeable(100 - fare, FULL_TRAY)?.length, id).toBeLessThanOrEqual(4);
+  });
 });
 
 describe('asking the bus for change', () => {

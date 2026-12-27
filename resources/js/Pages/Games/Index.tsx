@@ -17,6 +17,7 @@ import './_components/chess/chess.css';
 import './_components/match/match.css';
 import './_components/race/barsis.css';
 import './_components/race/ludo.css';
+import './_components/tawla/cafe.css';
 import './_components/hub/hub.css';
 
 /** In the order they are laid out: `hub.css` fits tall and short ones together. */
@@ -28,8 +29,10 @@ const WORLDS: readonly { slug: WorldSlug; tall: boolean }[] = [
   { slug: 'ludo', tall: false },
   { slug: 'chess', tall: true },
   { slug: 'arbaa', tall: false },
+  { slug: 'tawla', tall: false },
   { slug: 'solitare', tall: true },
   { slug: '2048', tall: true },
+  { slug: 'kahraba', tall: false },
 ];
 
 const OTHERS = GAMES.filter(({ slug }) => !(slug in SCENES));

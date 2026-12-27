@@ -10,9 +10,9 @@ export interface HubFact {
 }
 
 /** A saved run in which something has been done. */
-const isGoing = (slug: '2048' | 'solitare'): boolean => {
-  const { score, steps } = (readSave(slug) ?? {}) as { score?: unknown; steps?: unknown };
-  return (typeof score === 'number' && score > 0) || (Array.isArray(steps) && steps.length > 0);
+const isGoing = (slug: '2048' | 'solitare' | 'tawla'): boolean => {
+  const { score, steps, waiting } = (readSave(slug) ?? {}) as { score?: unknown; steps?: unknown; waiting?: unknown };
+  return (typeof score === 'number' && score > 0) || (Array.isArray(steps) && steps.length > 0) || Boolean(waiting);
 };
 
 const GOING: HubFact = { kind: 'going', name: 'تكملة' };
@@ -28,9 +28,12 @@ export function readHubFacts(): Partial<Record<string, HubFact>> {
   const time = readRecord('solitare');
   const riders = Math.max(readRecord('microbus-0'), readRecord('microbus-1'), readRecord('microbus-2'));
   if (riders > 0) facts.microbus = { kind: 'best', name: 'أكتر ركّاب: ', value: String(riders) };
+  const jobs = Math.max(readRecord('kahraba-0'), readRecord('kahraba-1'), readRecord('kahraba-2'));
+  if (jobs > 0) facts.kahraba = { kind: 'best', name: 'أكتر شغلات: ', value: String(jobs) };
   if (best > 0) facts[2048] = { kind: 'best', name: 'أعلى نقاط: ', value: String(best) };
   if (time > 0) facts.solitare = { kind: 'time', name: 'أفضل وقت: ', value: clock(time) };
   if (isGoing('2048')) facts[2048] = GOING;
   if (isGoing('solitare')) facts.solitare = GOING;
+  if (isGoing('tawla')) facts.tawla = GOING;
   return facts;
 }

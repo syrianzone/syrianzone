@@ -373,6 +373,113 @@
     }
 }
 
+/* The café of the tawla: the two who always sit there, and the box between them. */
+.sz-hub__tile--tawla {
+    grid-column: 1 / -1;
+    grid-row: span 3;
+}
+
+.sz-hub__scene > .sz-cafe * {
+    animation: none;
+}
+
+.sz-hub__elders > span {
+    position: absolute;
+    bottom: -4cqh;
+    left: 3cqw;
+    width: min(31cqw, 66cqh);
+    transition: translate 420ms var(--world-spring);
+}
+
+.sz-hub__elders > span:last-child {
+    right: 3cqw;
+    left: auto;
+}
+
+.sz-hub__box {
+    inset: auto auto 5cqh 50%;
+    width: min(46cqw, 104cqh);
+    aspect-ratio: 640 / 400;
+    translate: -50% 0;
+    filter: drop-shadow(0 0.5rem 0.4rem rgb(30 6 4 / 0.5));
+    transition: scale 420ms var(--world-spring);
+}
+
+.sz-hub__bones > span {
+    position: absolute;
+    bottom: 3cqh;
+    left: calc(50cqw - min(23cqw, 52cqh) - 6cqh);
+    width: 17cqh;
+    aspect-ratio: 1;
+    rotate: -14deg;
+    filter: drop-shadow(0 0.25rem 0.25rem rgb(30 6 4 / 0.6));
+    transition: rotate 480ms var(--world-spring), translate 480ms var(--world-spring);
+}
+
+.sz-hub__bones > span:last-child {
+    right: calc(50cqw - min(23cqw, 52cqh) - 5cqh);
+    bottom: 7cqh;
+    left: auto;
+    rotate: 18deg;
+}
+
+/* A street at night, as wide as the page: the light comes on in all of it. */
+.sz-hub__tile--kahraba {
+    grid-column: 1 / -1;
+    grid-row: span 3;
+}
+
+.sz-hub__power {
+    animation: sz-hub-power 1300ms linear 500ms backwards;
+}
+
+.sz-hub__roofs,
+.sz-hub__home {
+    position: absolute;
+    left: 50%;
+    max-width: none;
+    translate: -50% 0;
+}
+
+.sz-hub__roofs {
+    bottom: 0;
+    width: max(100%, 230cqh);
+}
+
+/* Its door is behind the sill. */
+.sz-hub__home {
+    top: 5cqh;
+    width: min(74cqw, 130cqh);
+}
+
+@keyframes sz-hub-power {
+    0%,
+    14% {
+        filter: brightness(0.3) saturate(0.7);
+    }
+    18% {
+        filter: none;
+    }
+    26%,
+    46% {
+        filter: brightness(0.35) saturate(0.7);
+    }
+    52% {
+        filter: none;
+    }
+}
+
+/* The same, for who comes back to it. */
+@keyframes sz-hub-power-again {
+    0%,
+    30% {
+        filter: brightness(0.3) saturate(0.7);
+    }
+    38% {
+        filter: none;
+    }
+}
+
 /* ---- «دست اليوم» ------------------------------------------------------------ */
 .sz-hub__daily {
     grid-column: 1 / -1;
@@ -484,6 +591,12 @@
         grid-row: span 4;
     }
 
+    .sz-hub__tile--tawla,
+    .sz-hub__tile--kahraba {
+        grid-column: span 2;
+        grid-row: span 4;
+    }
+
     /* Under ludo, beside the chess tile that comes before it. */
     .sz-hub__tile--arbaa {
         grid-area: 10 / 1 / span 2;
@@ -534,12 +647,25 @@
         rotate: calc(var(--i) * 47deg + 30deg);
     }
 
+    .sz-hub__tile:hover .sz-hub__elders > span {
+        translate: 0 -4cqh;
+    }
+
+    .sz-hub__tile:hover .sz-hub__bones > span {
+        translate: 0 -9cqh;
+        rotate: 340deg;
+    }
+
     .sz-hub__tile:hover .sz-hub__cars > img:nth-child(odd) {
         translate: 0 -6cqh;
     }
 
     .sz-hub__tile:hover .sz-hub__tray {
         rotate: -4deg;
+    }
+
+    .sz-hub__tile:hover .sz-hub__power {
+        animation: sz-hub-power-again 900ms linear;
     }
 }
 

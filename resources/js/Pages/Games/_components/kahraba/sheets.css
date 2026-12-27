@@ -1,0 +1,713 @@
+/* The screens around a game, and the card between two nights. */
+.sz-kah__out {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, #4a5272 var(--ground), #0000 var(--ground));
+}
+
+.sz-kah__out,
+.sz-kah__sheet {
+    --below: calc(max(2.4cqh, 0.8rem) + env(safe-area-inset-bottom));
+}
+
+.sz-kah__out {
+    --ground: calc(8.5rem + var(--below));
+}
+
+.sz-kah__out .sz-kah__street {
+    bottom: var(--ground);
+    height: min(26cqh, 15rem);
+}
+
+.sz-kah__sheet {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    justify-items: center;
+    padding: 2.4rem 1rem var(--below);
+    overflow: hidden auto;
+    font-weight: 700;
+}
+
+.sz-kah__sheet :focus-visible,
+.sz-kah__card :focus-visible {
+    outline-offset: 4px;
+}
+
+:is(.sz-kah__paper, .sz-kah__card, .sz-kah__levels) :focus-visible {
+    outline-color: var(--kah-ink);
+}
+
+/* ---- The house from the street ------------------------------------------------- */
+.sz-kah__sheet--start {
+    --gap: 1rem;
+    isolation: isolate;
+    grid-template-rows: minmax(8rem, 1fr) auto auto;
+    gap: var(--gap);
+}
+
+/* The ground begins where the house stands, however tall the buttons are. */
+.sz-kah__sheet--start::before {
+    content: '';
+    grid-area: 2 / 1 / -1 / -1;
+    justify-self: stretch;
+    z-index: -1;
+    margin: calc(-1 * var(--gap)) -1rem calc(-1 * var(--below));
+    background: #4a5272;
+}
+
+.sz-kah__sheet--start > .sz-kah__levels {
+    grid-area: 2 / 1;
+}
+
+.sz-kah__sheet--start > .sz-kah__foot {
+    grid-area: 3 / 1;
+}
+
+.sz-kah__ours {
+    position: relative;
+    grid-area: 1 / 1;
+    align-self: end;
+    height: 100%;
+    max-height: 34rem;
+    min-height: 0;
+    max-width: 92cqw;
+    aspect-ratio: 300 / 312;
+}
+
+.sz-kah__cry {
+    position: absolute;
+    inset-inline: 0;
+    top: 26%;
+    color: #aab8ee;
+    font-size: clamp(2.6rem, 12cqw, 4.4rem);
+    line-height: 1.3;
+    text-shadow: var(--kah-word);
+    animation: sz-kah-cry 1.5s both;
+}
+
+.sz-kah__cry--came {
+    color: var(--kah-amber);
+    font-size: clamp(3.8rem, 19cqw, 7rem);
+}
+
+@keyframes sz-kah-cry {
+    0% {
+        opacity: 0;
+        transform: scale(0.3) rotate(-10deg);
+    }
+    18% {
+        opacity: 1;
+        transform: scale(1.1) rotate(-4deg);
+    }
+    75% {
+        opacity: 1;
+        transform: rotate(-3deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-1rem);
+    }
+}
+
+.sz-kah__levels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(100%, 23rem);
+    overflow: hidden;
+    border: 4px solid var(--kah-ink);
+    border-radius: 1.1rem;
+    background: var(--kah-paper);
+    box-shadow: 0 5px 0 var(--kah-ink);
+}
+
+.sz-kah__levels button {
+    min-height: 2.9rem;
+    padding: 0 0.2rem 0.25rem;
+    font-size: clamp(0.9375rem, 4.4cqw, 1.125rem);
+    white-space: nowrap;
+}
+
+.sz-kah__levels button + button {
+    border-inline-start: 3px solid var(--kah-ink);
+}
+
+.sz-kah__levels [aria-pressed='true'] {
+    background: #2b4bb3;
+    color: #fff;
+}
+
+.sz-kah__levels :focus-visible {
+    outline-color: var(--kah-amber);
+    outline-offset: -5px;
+}
+
+.sz-kah__foot {
+    display: flex;
+    gap: 0.8rem;
+    align-items: stretch;
+    justify-content: center;
+    width: 100%;
+}
+
+.sz-kah__go,
+.sz-kah .sz-end__share {
+    border: 4px solid var(--kah-ink);
+    border-radius: 1.1rem;
+    box-shadow: 0 6px 0 var(--kah-ink);
+}
+
+.sz-kah__go {
+    min-width: 10.5rem;
+    padding: 0.45rem 1.6rem 0.7rem;
+    background: var(--kah-amber);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.sz-kah .sz-end__share {
+    display: grid;
+    gap: 0;
+    align-content: center;
+    justify-items: center;
+    min-width: 5.6rem;
+    padding: 0.2rem 0.6rem 0.35rem;
+    background: var(--kah-paper);
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25;
+}
+
+:is(.sz-kah__go, .sz-kah .sz-end__share):active {
+    box-shadow: 0 1px 0 var(--kah-ink);
+    transform: translateY(5px);
+}
+
+/* ---- Paper --------------------------------------------------------------------- */
+.sz-kah__paper {
+    display: grid;
+    gap: 0.55rem;
+    align-self: center;
+    justify-items: center;
+    width: min(100%, 25rem);
+    padding: 0.7rem 0.9rem 1.2rem;
+    border: 4px solid var(--kah-ink);
+    border-radius: 1.3rem;
+    background: var(--kah-paper);
+    box-shadow: 0 6px 0 var(--kah-ink);
+}
+
+.sz-kah__paper h2 {
+    font-size: 1.5rem;
+    line-height: 1.45;
+    text-align: center;
+}
+
+/* The pictures scroll on a low screen; the way on stays in sight. */
+.sz-kah__sheet--how {
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.sz-kah__sheet--how > .sz-kah__paper {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: min(100%, 28rem);
+    max-height: 100%;
+    animation: sz-kah-drop 0.35s var(--world-spring);
+}
+
+.sz-kah__sheet--how .sz-kah-how {
+    width: 100%;
+    max-height: 100%;
+    overflow: hidden auto;
+}
+
+@keyframes sz-kah-drop {
+    from {
+        opacity: 0;
+        transform: translateY(-30%) scale(0.85);
+    }
+}
+
+/* ---- The end ----------------------------------------------------------------------- */
+.sz-kah__sheet--end {
+    grid-template-rows: minmax(3rem, 1fr) auto auto;
+}
+
+/* The house behind the paper, with everybody asleep. */
+.sz-kah__away {
+    align-self: end;
+    width: min(100%, 26rem);
+    height: min(100%, 27rem);
+}
+
+.sz-kah__away > svg {
+    height: auto;
+}
+
+.sz-kah__sheet--end > .sz-kah__paper {
+    position: relative;
+    margin-bottom: 0.4rem;
+    animation: sz-kah-up 0.5s 0.25s var(--world-spring) backwards;
+}
+
+@keyframes sz-kah-up {
+    from {
+        transform: translateY(120%);
+    }
+}
+
+.sz-kah__huge {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.sz-kah__huge b {
+    font-size: 4.2rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+}
+
+.sz-kah__record {
+    padding: 0.1rem 1rem 0.25rem;
+    border-radius: 0.7rem;
+    background: var(--kah-red);
+    color: #fff;
+    font-size: 1.2rem;
+    text-align: center;
+    transform: rotate(-3deg);
+}
+
+.sz-kah__facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    padding-block: 0.3rem 0.4rem;
+    border-block: 2.5px dashed #1b103540;
+    text-align: center;
+}
+
+.sz-kah__facts > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+}
+
+.sz-kah__facts dt {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.sz-kah__facts dd {
+    font-size: 1.5rem;
+    line-height: 1.3;
+}
+
+/* The table that the neighbours fill, a plate for each of them. */
+.sz-kah__cloth {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 1px;
+    width: 100%;
+    padding: 0.35rem 0.4rem;
+    border: 3px solid var(--kah-ink);
+    border-radius: 0.6rem;
+    background: repeating-conic-gradient(#e8483a26 0 25%, #fff 0 50%) 0 0 / 1.1rem 1.1rem;
+}
+
+.sz-kah__dish {
+    display: block;
+    width: 100%;
+}
+
+.sz-kah__dish--empty {
+    opacity: 0.38;
+}
+
+.sz-kah__sheet--end .sz-kah__levels {
+    box-shadow: none;
+}
+
+.sz-kah__sheet--end .sz-kah__foot {
+    gap: 0.5rem;
+}
+
+.sz-kah__sheet--end .sz-kah__go {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0.5rem;
+    font-size: 1.5rem;
+}
+
+.sz-kah__sheet--end > .sz-app--end {
+    grid-row: 3;
+}
+
+/* ---- Between two nights --------------------------------------------------------------- */
+.sz-kah__veil {
+    position: absolute;
+    z-index: 7;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 2.2rem 1rem 1rem;
+    background: #0a1030c4;
+    animation: sz-kah-veil 0.25s;
+}
+
+@keyframes sz-kah-veil {
+    from {
+        opacity: 0;
+    }
+}
+
+.sz-kah__card {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: center;
+    width: min(100%, 23rem);
+    max-height: 100%;
+    padding: 0.8rem 0.9rem 1.2rem;
+    overflow: hidden auto;
+    border: 4px solid var(--kah-ink);
+    border-radius: 1.4rem;
+    background: var(--kah-paper);
+    box-shadow: 0 7px 0 var(--kah-ink);
+    font-weight: 700;
+    text-align: center;
+    animation: sz-kah-drop 0.4s var(--world-spring);
+}
+
+.sz-kah__number {
+    padding: 0.05rem 1rem 0.25rem;
+    border-radius: 0.8rem;
+    background: #2b4bb3;
+    color: #fff;
+    font-size: 1.125rem;
+}
+
+.sz-kah__card h2 {
+    font-size: 1.9rem;
+    line-height: 1.35;
+}
+
+.sz-kah__wanted {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: center;
+    width: 100%;
+}
+
+.sz-kah__wanted li {
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    /* Five in a row on a phone. */
+    width: clamp(3.3rem, (100% - 1.6rem) / 5, 3.9rem);
+    padding: 0.25rem 0.2rem 0.1rem;
+    border: 3px solid var(--kah-ink);
+    border-radius: 0.8rem;
+    background: #ffe3a3;
+}
+
+.sz-kah__wanted .sz-kah__art {
+    height: 3rem;
+    max-width: 100%;
+}
+
+.sz-kah__wanted b {
+    display: flex;
+    gap: 0.1rem;
+    align-items: center;
+    line-height: 1.3;
+}
+
+.sz-kah__wanted .sz-kah__bolt {
+    color: var(--kah-ink);
+}
+
+.sz-kah__lesson {
+    display: grid;
+    grid-template-columns: 5.6rem minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: center;
+    width: 100%;
+    padding: 0.4rem 0.7rem 0.4rem 0.4rem;
+    border: 3px solid var(--kah-ink);
+    border-radius: 1rem;
+    background: #cfe0ff;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    text-align: start;
+}
+
+.sz-kah__picture {
+    display: grid;
+    place-items: center;
+    height: 5rem;
+    --work: 0.6;
+}
+
+.sz-kah__picture svg {
+    height: 5rem;
+    max-width: 100%;
+}
+
+/* Somebody stands on the edge of the card, and is not cut above it. */
+.sz-kah__picture > svg:not(.sz-kah__art) {
+    align-self: end;
+    margin-bottom: -0.4rem;
+    overflow: hidden;
+}
+
+/* ---- Sizes ------------------------------------------------------------------------------- */
+@container kah (max-width: 23rem) or (max-height: 34rem) {
+    .sz-kah__sheet--start {
+        --gap: 0.8rem;
+    }
+
+    .sz-kah__go {
+        min-width: 8.5rem;
+        padding-block: 0.35rem 0.55rem;
+        font-size: 1.5rem;
+    }
+
+    .sz-kah__huge b {
+        font-size: 3rem;
+    }
+
+    .sz-kah__paper {
+        gap: 0.35rem;
+        padding: 0.3rem 0.7rem 0.8rem;
+    }
+
+    .sz-kah__paper h2 {
+        font-size: 1.25rem;
+    }
+
+    .sz-kah__sheet--end {
+        grid-template-rows: minmax(0.8rem, 1fr) auto auto;
+        padding-top: 1.7rem;
+    }
+
+    .sz-kah__veil {
+        padding: 1.9rem 0.6rem 0.6rem;
+    }
+
+    .sz-kah__card {
+        gap: 0.4rem;
+        padding: 0.45rem 0.7rem 0.8rem;
+    }
+
+    .sz-kah__card h2 {
+        font-size: 1.5rem;
+    }
+
+    .sz-kah__wanted li {
+        width: 3.3rem;
+    }
+
+    .sz-kah__wanted .sz-kah__art {
+        height: 2.3rem;
+    }
+
+    .sz-kah__lesson {
+        grid-template-columns: 4.4rem minmax(0, 1fr);
+        font-size: 1rem;
+        line-height: 1.3;
+    }
+
+    .sz-kah__picture,
+    .sz-kah__picture svg {
+        height: 3.9rem;
+    }
+}
+
+/* A wide screen: the house stands beside the paper, on the same ground as at the start. */
+@container kah (min-width: 52rem) and (min-height: 28rem) {
+    .sz-kah__sheet--end {
+        grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 3rem;
+    }
+
+    .sz-kah__sheet--end > .sz-kah__paper {
+        align-self: center;
+        justify-self: end;
+    }
+
+    .sz-kah__away {
+        grid-area: 1 / 2 / -1 / 3;
+        justify-self: start;
+        width: auto;
+        height: calc(100% - 8.5rem);
+        max-height: 34rem;
+        margin-bottom: 8.5rem;
+        aspect-ratio: 300 / 312;
+    }
+
+    .sz-kah__away > svg {
+        height: 100%;
+    }
+
+    .sz-kah__sheet--end > .sz-app--end {
+        grid-area: 2 / 1 / 3 / -1;
+    }
+}
+
+/* A phone on its side: two halves. */
+@container kah (max-height: 28rem) and (min-width: 35rem) {
+    .sz-kah__sheet--start {
+        grid-template: 1fr auto auto 1fr / 1fr 1fr;
+        gap: 0.9rem 1.4rem;
+    }
+
+    .sz-kah__sheet--start::before {
+        content: none;
+    }
+
+    .sz-kah__ours {
+        grid-area: 1 / 1 / -1 / 2;
+        justify-self: end;
+        max-height: 100%;
+    }
+
+    .sz-kah__sheet--start > .sz-kah__levels {
+        grid-area: 2 / 2;
+        justify-self: start;
+    }
+
+    .sz-kah__sheet--start > .sz-kah__foot {
+        grid-area: 3 / 2;
+        justify-content: start;
+    }
+
+    .sz-kah__sheet--how > .sz-kah__paper {
+        position: relative;
+        width: min(100%, 46rem);
+    }
+
+    .sz-kah__sheet--how .sz-kah-how {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 1.2rem;
+    }
+
+    .sz-kah__sheet--how .sz-kah-how li:nth-child(2) {
+        border-top: 0;
+    }
+
+    /* Five pictures leave the sixth place free. */
+    .sz-kah__sheet--how .sz-kah__foot {
+        position: absolute;
+        bottom: 1.1rem;
+        inset-inline-end: 0.9rem;
+        width: calc(50% - 1.5rem);
+    }
+
+    .sz-kah__sheet--end {
+        grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+        align-items: center;
+    }
+
+    .sz-kah__away {
+        display: none;
+    }
+
+    .sz-kah__sheet--end > .sz-kah__paper {
+        grid-template: repeat(5, auto) / 1fr 1.5fr;
+        column-gap: 1.2rem;
+        align-items: center;
+        width: min(100%, 38rem);
+    }
+
+    .sz-kah__sheet--end > .sz-kah__paper > h2 {
+        grid-area: 1 / 1;
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__huge {
+        grid-area: 2 / 1 / 4 / 2;
+    }
+
+    .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__huge + p {
+        grid-area: 4 / 1;
+        font-size: 1rem;
+    }
+
+    .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__facts {
+        grid-area: 1 / 2 / 3 / 3;
+        border-top: 0;
+    }
+
+    .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__levels {
+        grid-area: 3 / 2;
+        grid-template-columns: repeat(3, auto);
+    }
+
+    .sz-kah__sheet--end .sz-kah__levels button {
+        font-size: clamp(0.9375rem, 2.2cqw, 1.125rem);
+    }
+
+    .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__foot {
+        grid-area: 4 / 2;
+    }
+
+    .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__cloth {
+        grid-area: 5 / 1 / 6 / -1;
+        margin-top: 0.35rem;
+    }
+
+    .sz-kah__sheet--end > .sz-app--end {
+        grid-row: 2;
+    }
+
+    .sz-kah__out {
+        --ground: var(--below);
+    }
+
+    .sz-kah__card {
+        grid-template-columns: auto 1fr;
+        gap: 0.4rem 1rem;
+        width: min(100%, 40rem);
+    }
+
+    .sz-kah__card > h2 {
+        justify-self: start;
+    }
+
+    .sz-kah__card > :is(.sz-kah__wanted, .sz-kah__lesson, .sz-kah__go) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* The lowest phones, upright or on their side: the last paper fits without scrolling. */
+@container kah (max-height: 28rem) {
+    .sz-kah__sheet--end > .sz-kah__paper {
+        row-gap: 0.2rem;
+        padding-block: 0.15rem 0.7rem;
+    }
+
+    .sz-kah__sheet--end h2 {
+        line-height: 1.2;
+    }
+
+    .sz-kah__sheet--end .sz-kah__huge b {
+        font-size: 2.6rem;
+    }
+
+    .sz-kah__facts {
+        padding-block: 0.1rem 0.2rem;
+    }
+
+    .sz-kah__facts dd {
+        line-height: 1.1;
+    }
+
+    .sz-kah__sheet--end .sz-kah__levels button {
+        min-height: 2.75rem;
+    }
+}

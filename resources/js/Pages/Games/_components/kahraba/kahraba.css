@@ -1,0 +1,691 @@
+/* «إجت الكهربا»: the flat cut open, the street over it and the panel under it.
+
+   `.sz-kah` is a size container, so the whole house fits the page without
+   scrolling. The state of the light is a class of `.sz-kah__night`; what
+   changes on every frame comes in custom properties (`--moon`, `--heat`,
+   `--work`, `--left`), each on the part that shows it. Rooms are in
+   `rooms.css`, drawings in `art.css`. */
+.sz-world--kahraba {
+    --kah-ink: #1b1035;
+    --kah-paper: #fff8e8;
+    --kah-amber: #ffb52e;
+    --kah-red: #d3322a;
+    --kah-green: #6cd68c;
+    --kah-stone: #ecd7ab;
+    --kah-steel: #2c3558;
+    --kah-word: 3px 0 0 var(--kah-ink), -3px 0 0 var(--kah-ink), 0 3px 0 var(--kah-ink), 0 -3px 0 var(--kah-ink), 2px 2px 0 var(--kah-ink), -2px 2px 0 var(--kah-ink), 2px -2px 0 var(--kah-ink), -2px -2px 0 var(--kah-ink), 0 8px 0 var(--kah-ink);
+}
+
+/* The sky goes on under the round corners of the band. */
+.sz-kah {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin-top: -1.5rem;
+    /* The panel stays under the game's header. */
+    isolation: isolate;
+    container: kah / size;
+    overflow: hidden;
+    overflow: clip;
+    background: linear-gradient(hsl(var(--world-deep)), #173769 55%, #2f5f9f);
+    color: var(--kah-ink);
+    user-select: none;
+}
+
+.sz-kah button {
+    touch-action: manipulation;
+}
+
+.sz-kah i {
+    font-style: normal;
+}
+
+.sz-kah :focus-visible {
+    outline: 3px solid var(--kah-amber);
+    outline-offset: 2px;
+}
+
+.sz-kah__night {
+    --sky: clamp(4.4rem, 13.5cqh, 7rem);
+    --needs: clamp(2.6rem, 8.2cqh, 3.7rem);
+    --panel: clamp(4rem, 12cqh, 5.4rem);
+    display: grid;
+    grid-template: var(--sky) auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 0.4rem;
+    height: 100%;
+    padding: 0 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+}
+
+/* ---- The candles, in the middle of the band -------------------------------- */
+.sz-kah__candles {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    align-self: center;
+}
+
+.sz-kah__candles svg {
+    height: 2.7rem;
+}
+
+.sz-kah-candle {
+    display: block;
+    overflow: visible;
+}
+
+.sz-kah-candle__smoke {
+    stroke: #aeb7d6;
+    opacity: 0;
+}
+
+.sz-kah-candle__flame {
+    transform-origin: 15px 19px;
+    animation: sz-kah-flame 1.1s ease-in-out infinite alternate;
+    transition: opacity 0.25s;
+}
+
+.sz-kah-candle--out .sz-kah-candle__flame {
+    opacity: 0;
+}
+
+.sz-kah-candle--out .sz-kah-candle__smoke {
+    opacity: 0.8;
+    transition: opacity 0.5s 0.2s;
+}
+
+.sz-kah-candle--out :not(.sz-kah-candle__smoke, .sz-kah-candle__flame) {
+    filter: saturate(0.25) brightness(0.72);
+}
+
+@keyframes sz-kah-flame {
+    from {
+        transform: scale(0.92, 0.94) rotate(-3deg);
+    }
+    40% {
+        transform: scale(1.03, 1.07) rotate(2deg);
+    }
+    to {
+        transform: scale(0.97, 1) rotate(3deg);
+    }
+}
+
+/* ---- The street and the moon ------------------------------------------------ */
+.sz-kah__sky {
+    position: relative;
+    margin-inline: -0.5rem;
+}
+
+.sz-kah__street {
+    position: absolute;
+    bottom: -0.45rem;
+    left: 0;
+    width: 100%;
+    height: 72%;
+}
+
+/* A window for each family: they light up one after the other. */
+.sz-kah__pane,
+.sz-kah__far path {
+    fill: #070d28;
+    transition: fill 0.25s;
+}
+
+.sz-kah__night--street :is(.sz-kah__pane, .sz-kah__far path) {
+    fill: #ffd36b;
+    transition: fill 0.15s var(--d, 0.2s);
+}
+
+.sz-kah__path {
+    position: absolute;
+    inset: 1.75rem 0.8rem auto;
+    height: 2.2rem;
+}
+
+.sz-kah__moon {
+    --away: calc(1 - 2 * var(--moon, 0));
+    position: absolute;
+    inset-inline-start: calc(var(--moon, 0) * (100% - 4.2rem));
+    top: calc(var(--away) * var(--away) * 0.7rem - 0.15rem);
+    width: 1.9rem;
+}
+
+.sz-kah__moon svg {
+    display: block;
+    border-radius: 50%;
+    box-shadow: 0 0 1.4rem 0.2rem #fff3c466;
+}
+
+.sz-kah__cock {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: -0.1rem;
+    width: 2.1rem;
+}
+
+/* ---- What the family needs --------------------------------------------------- */
+.sz-kah__needs {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    height: var(--needs);
+    overflow: hidden;
+    border: 4px solid var(--kah-ink);
+    border-radius: 1rem;
+    background: var(--kah-paper);
+    box-shadow: 0 4px 0 var(--kah-ink);
+}
+
+.sz-kah__need {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    min-width: 0;
+    padding: 0.1rem 0.15rem;
+}
+
+.sz-kah__need + .sz-kah__need {
+    border-inline-start: 3px solid var(--kah-ink);
+}
+
+.sz-kah__need::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--work, 0) * 100%);
+    background: var(--kah-amber);
+}
+
+.sz-kah__need--done::before {
+    width: 100%;
+    background: var(--kah-green);
+}
+
+.sz-kah__need--gone::before {
+    width: 100%;
+    background: #b7b0c4;
+}
+
+.sz-kah__need > .sz-kah__art {
+    position: relative;
+    height: 100%;
+    max-height: calc(var(--needs) - 0.7rem);
+    max-width: 100%;
+}
+
+.sz-kah__mark {
+    position: absolute;
+    inset-inline-end: 0.15rem;
+    bottom: 0.1rem;
+    width: 1.35rem;
+}
+
+/* ---- The house ----------------------------------------------------------------- */
+.sz-kah__house {
+    display: grid;
+    grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    min-height: 0;
+    padding: 0.35rem;
+    border: 4px solid var(--kah-ink);
+    border-radius: 1rem;
+    background: var(--kah-stone);
+}
+
+/* ---- The panel ------------------------------------------------------------------ */
+.sz-kah__panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    gap: 0.6rem;
+    align-items: center;
+    height: var(--panel);
+    padding-inline: 0.35rem 0.6rem;
+    border: 4px solid var(--kah-ink);
+    border-radius: 1rem;
+    background: color-mix(in srgb, #b3261e calc(var(--heat, 0) * 100%), var(--kah-steel));
+}
+
+.sz-kah__switch {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: 0.8rem;
+}
+
+.sz-kah__breaker {
+    height: calc(var(--panel) - 0.9rem);
+    overflow: visible;
+}
+
+.sz-kah__lever {
+    transition: transform 0.12s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.sz-kah__led {
+    fill: #46e07f;
+}
+
+.sz-kah__sizzle {
+    opacity: 0;
+}
+
+.sz-kah__panel:is(.sz-kah__panel--hot, .sz-kah__panel--down) .sz-kah__lever {
+    transform: translateY(26px);
+}
+
+.sz-kah__panel--hot .sz-kah__led {
+    fill: #ff5a3c;
+}
+
+.sz-kah__panel--hot .sz-kah__sizzle {
+    opacity: 1;
+    animation: sz-kah-sizzle 0.8s linear infinite;
+}
+
+.sz-kah__panel--down .sz-kah__led {
+    fill: var(--kah-amber);
+}
+
+/* It asks to be lifted. */
+.sz-kah__panel--down .sz-kah__switch {
+    animation: sz-kah-ask 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes sz-kah-ask {
+    to {
+        background: #ffb52e;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes sz-kah-sizzle {
+    from {
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+}
+
+.sz-kah__meter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.6rem;
+    gap: 0.5rem;
+    align-items: center;
+    height: 100%;
+}
+
+.sz-kah__cells {
+    display: flex;
+    gap: 0.2rem;
+    height: 62%;
+    max-height: 2.9rem;
+}
+
+.sz-kah__cell {
+    flex: 1;
+    border: 2.5px solid var(--kah-ink);
+    border-radius: 0.4rem;
+    background: #171d38;
+    transition: background 0.12s calc(var(--i) * 0.018s);
+}
+
+.sz-kah__cell--on {
+    background: #5fdc88;
+}
+
+.sz-kah__cell--on:nth-child(n + 7) {
+    background: #ffc62e;
+}
+
+.sz-kah__cell--on:nth-child(n + 10) {
+    background: #ff8a3c;
+}
+
+.sz-kah__meter--over .sz-kah__cell--on {
+    background: #ff4b38;
+}
+
+.sz-kah__meter--idle .sz-kah__cell--on {
+    background: repeating-linear-gradient(-45deg, #8f97b8 0 4px, #5a648a 4px 8px);
+}
+
+.sz-kah__amps {
+    display: flex;
+    gap: 0.15rem;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.9rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.sz-kah__meter--over .sz-kah__amps {
+    animation: sz-kah-over 0.3s ease-in-out infinite alternate;
+}
+
+.sz-kah__bolt {
+    width: auto;
+    height: 0.72em;
+    color: var(--kah-amber);
+}
+
+@keyframes sz-kah-over {
+    to {
+        transform: scale(1.18);
+    }
+}
+
+/* ---- The word of the street -------------------------------------------------------- */
+.sz-kah__shout {
+    position: absolute;
+    z-index: 8;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-bottom: 12cqh;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+.sz-kah__shout > * {
+    grid-area: 1 / 1;
+}
+
+.sz-kah__shout--on {
+    opacity: 1;
+}
+
+.sz-kah__shout:not(.sz-kah__shout--on) {
+    transform: scale(1.12);
+}
+
+.sz-kah__shout > svg {
+    width: min(92cqw, 78cqh, 34rem);
+    fill: #fff3b0;
+    animation: sz-kah-rays 1.6s linear;
+}
+
+.sz-kah__shout b {
+    /* Over the rays, also when it has landed. */
+    position: relative;
+    padding: 0.2rem 1.2rem 0.6rem;
+    font-size: clamp(2rem, 9cqw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    animation: sz-kah-pop 0.45s var(--world-spring);
+}
+
+.sz-kah__shout--came b {
+    color: var(--kah-amber);
+    font-size: clamp(4.4rem, 25cqw, 9.5rem);
+    text-shadow: var(--kah-word);
+}
+
+.sz-kah__shout--went b {
+    color: #aab8ee;
+    font-size: clamp(3.2rem, 17cqw, 6.5rem);
+    text-shadow: var(--kah-word);
+    animation: sz-kah-falls 0.7s ease-in;
+}
+
+/* What else there is to know hangs in the sky, over nobody's room. */
+.sz-kah__shout:is(.sz-kah__shout--gold, .sz-kah__shout--red) {
+    /* Under the round corners of the band. */
+    inset-block: 1.5rem auto;
+    height: calc(var(--sky) - 1.3rem);
+    padding: 0;
+}
+
+.sz-kah__shout:is(.sz-kah__shout--gold, .sz-kah__shout--red) b {
+    padding: 0 1.1rem 0.25rem;
+    border: 4px solid var(--kah-ink);
+    border-radius: 1.1rem;
+    background: var(--kah-amber);
+    box-shadow: 0 5px 0 var(--kah-ink);
+    font-size: clamp(1.4rem, min(8.4cqw, 4.8cqh), 2.7rem);
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+/* The plate stands on the edge of its card. */
+.sz-kah__shout .sz-kah__dish {
+    display: inline-block;
+    width: 1.9em;
+    margin-block: -0.35em -0.2em;
+    margin-inline-end: 0.25em;
+    vertical-align: middle;
+}
+
+.sz-kah__shout.sz-kah__shout--red b {
+    background: var(--kah-red);
+    color: #fff;
+}
+
+@keyframes sz-kah-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.2) rotate(-12deg);
+    }
+}
+
+@keyframes sz-kah-falls {
+    from {
+        transform: translateY(-18cqh) rotate(0);
+    }
+    60% {
+        transform: translateY(0) rotate(-7deg);
+    }
+    80% {
+        transform: translateY(-1.4cqh) rotate(-2deg);
+    }
+    to {
+        transform: rotate(-3deg);
+    }
+}
+
+@keyframes sz-kah-rays {
+    from {
+        transform: scale(0.1) rotate(-40deg);
+    }
+    25% {
+        transform: scale(1.05) rotate(0);
+    }
+    to {
+        transform: scale(1) rotate(16deg);
+    }
+}
+
+/* What flies, and who shows the way. */
+.sz-kah__air {
+    position: absolute;
+    z-index: 9;
+    inset: 0;
+    pointer-events: none;
+}
+
+.sz-kah__air i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--kah-amber);
+    clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+}
+
+.sz-kah__finger {
+    position: absolute;
+    z-index: 6;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+/* Its tip is on the point it is moved to. */
+.sz-kah__finger svg {
+    display: block;
+    width: 2.7rem;
+    margin: -0.2rem 0 0 -1.25rem;
+    filter: drop-shadow(0 3px 0 #1b103566);
+    animation: sz-kah-tap 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes sz-kah-tap {
+    from {
+        transform: translate(5px, 9px);
+    }
+}
+
+/* ---- The house stands beside its panel: a computer, or a phone on its side --------- */
+@container kah (min-width: 52rem) and (min-height: 28rem) {
+    .sz-kah__night {
+        --sky: clamp(4.4rem, 15cqh, 7.5rem);
+        --needs: clamp(3.4rem, 9.5cqh, 4.6rem);
+        grid-template: var(--sky) auto minmax(0, 1fr) / minmax(0, 1fr) 9.5rem;
+        gap: 0.6rem;
+        max-width: clamp(74rem, 165cqh, 96rem);
+        margin-inline: auto;
+        padding: 0 0.8rem 0.8rem;
+    }
+
+    .sz-kah__sky {
+        grid-column: 1 / -1;
+        /* The street is as long as the page. */
+        margin-inline: calc(50% - 50cqw);
+    }
+
+    .sz-kah__street {
+        height: 92%;
+    }
+
+    .sz-kah__needs {
+        grid-column: 1 / -1;
+    }
+
+    .sz-kah__moon {
+        width: 2.4rem;
+    }
+
+    .sz-kah__path {
+        inset-inline: max(1.6rem, 50cqw - 36rem);
+        height: 2.8rem;
+    }
+
+    .sz-kah__cock {
+        width: 2.8rem;
+    }
+}
+
+@container kah (max-height: 28rem) and (min-width: 35rem) {
+    .sz-kah__night {
+        --sky: 4.4rem;
+        --needs: 2.5rem;
+        grid-template: var(--sky) minmax(0, 1fr) / 13rem minmax(0, 1fr) 6.2rem;
+        gap: 0.35rem 0.5rem;
+        padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+    }
+
+    .sz-kah__sky {
+        margin-inline: 0;
+    }
+
+    .sz-kah__shout:is(.sz-kah__shout--gold, .sz-kah__shout--red) {
+        inset-inline: max(0.5rem, env(safe-area-inset-left)) auto;
+        width: 13rem;
+    }
+
+    .sz-kah__shout:is(.sz-kah__shout--gold, .sz-kah__shout--red) b {
+        padding-inline: 0.6rem;
+        font-size: 1.25rem;
+    }
+
+    .sz-kah__needs {
+        grid-column: 2 / -1;
+        align-self: end;
+        border-width: 3px;
+    }
+
+    .sz-kah__house {
+        grid-column: 1 / 3;
+        padding: 0.25rem;
+        gap: 0.25rem;
+        border-width: 3px;
+    }
+}
+
+@container kah ((min-width: 52rem) and (min-height: 28rem)) or ((max-height: 28rem) and (min-width: 35rem)) {
+    .sz-kah__house {
+        grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+    }
+
+    .sz-kah__panel {
+        grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+        gap: 0.5rem;
+        height: auto;
+        padding: 0.5rem;
+    }
+
+    .sz-kah__switch {
+        order: 2;
+        height: auto;
+        padding-block: 0.2rem;
+    }
+
+    .sz-kah__breaker {
+        width: min(100%, 6rem);
+        height: auto;
+        max-height: 24cqh;
+    }
+
+    /* It fills from the floor up. */
+    .sz-kah__meter {
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+        gap: 0.35rem;
+        min-height: 0;
+    }
+
+    .sz-kah__cells {
+        flex-direction: column-reverse;
+        order: 2;
+        width: 76%;
+        height: 100%;
+        max-height: none;
+        margin-inline: auto;
+        gap: clamp(0.08rem, 0.7cqh, 0.35rem);
+    }
+
+    .sz-kah__cell {
+        border-width: 2px;
+        min-height: 0;
+    }
+}
+
+/* The lowest phones: every line of the screen gives a little to the rooms. */
+@container kah (max-height: 34rem) and (max-width: 34.9rem) {
+    .sz-kah__night {
+        --panel: 3.6rem;
+        gap: 0.3rem;
+    }
+
+    .sz-kah__house {
+        gap: 0.25rem;
+        padding: 0.25rem;
+        border-width: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-kah *,
+    .sz-kah__candles * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

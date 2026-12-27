@@ -111,8 +111,12 @@ export function use2048(): SoapTable {
     setBestAtStart(readRecord('2048'));
     setMatch((count) => count + 1);
     lay({ tiles: newBoard(nextId), score: 0, past: false });
-    playSound('open');
   }, [lay]);
+
+  // Not with the tray: only now are the sounds those of 2048, and the page before it is done with its own.
+  useEffect(() => {
+    if (match > 0) playSound('open');
+  }, [match]);
 
   // Before the first paint, so a saved tray does not flash in after an empty one.
   useIsoLayoutEffect(() => {

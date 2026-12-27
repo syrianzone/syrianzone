@@ -688,22 +688,6 @@
    "groupOrder": 4
   },
   {
-   "id": "martyrs",
-   "title": "شهداء الثورة",
-   "subtitle": "وجوه وأسماء من قضوا في الثورة السورية ومعركة ردع العدوان",
-   "href": "/martyrs",
-   "type": "web",
-   "target": "/martyrs",
-   "iconKey": "martyrs",
-   "iconUrl": null,
-   "isInternal": true,
-   "subCategories": [],
-   "description": "وجوه وأسماء من قضوا في الثورة السورية ومعركة ردع العدوان",
-   "keywords": ["martyrs","memorial","revolution","victims","missing","deterrence of aggression"],
-   "group": "state",
-   "groupOrder": 5
-  },
-  {
    "id": "syid",
    "title": "الهوية البصرية",
    "subtitle": "دليل الهوية البصرية السورية الرسمية: الألوان والخطوط والشعارات",

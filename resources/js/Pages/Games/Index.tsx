@@ -8,6 +8,7 @@ import HubTile from './_components/hub/HubTile';
 import { SCENES, type WorldSlug } from './_components/hub/scenes';
 import PlaceRow from './_components/match/PlaceRow';
 import { damascusDay, readDaily, type Daily } from './_lib/daily';
+import { loadMute, wakeOnGesture } from './_lib/gameAudio';
 import { readHubFacts } from './_lib/hubFacts';
 import { placeOf } from './_lib/place';
 import { totalWins } from './_lib/scores';
@@ -52,6 +53,11 @@ function useMine(): Mine | null {
 
 export default function Index(): React.ReactElement {
   const mine = useMine();
+  // The tap that opens a game wakes its sound, so its first cards are heard.
+  useEffect(() => {
+    loadMute();
+    return wakeOnGesture();
+  }, []);
   return (
     <MainLayout>
       <div className="min-h-[calc(100svh-var(--sz-navbar-h))] bg-background text-foreground" dir="rtl">

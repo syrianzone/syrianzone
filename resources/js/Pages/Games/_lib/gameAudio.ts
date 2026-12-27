@@ -32,14 +32,25 @@ export function setMute(value: boolean): void {
 
 /** Browsers require a gesture. Reuse this context across Inertia navigation so
  * a game found asynchronously can still chime after the player taps Play. */
-export function unlockAudio(): void {
-  if (muted || typeof window === 'undefined' || !window.AudioContext) return;
+function unlockAudio(): void {
+  if (muted || typeof window === 'undefined' || !window.AudioContext || navigator.userActivation?.isActive === false) return;
   try {
     context ??= new AudioContext();
     if (context.state !== 'running') void context.resume().catch(() => undefined);
   } catch {
     // Audio support is optional. Visual and screen reader feedback stay on.
   }
+}
+
+/** A finger counts as a gesture when it lifts, not when it lands, and a screen reader may only click. */
+const GESTURES = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
+
+/** Wake the sound with the next gesture, and with any after the phone has put it to sleep. Returns what ends it. */
+export function wakeOnGesture(): () => void {
+  for (const type of GESTURES) document.addEventListener(type, unlockAudio, { capture: true });
+  return () => {
+    for (const type of GESTURES) document.removeEventListener(type, unlockAudio, { capture: true });
+  };
 }
 
 /** Where a sound goes now, or null while muted or before the first gesture. */

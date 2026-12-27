@@ -1,10 +1,10 @@
 import React from 'react';
 import { SUIT_NAME_AR, type Suit } from '@/Domain/games/cards';
-import { points } from '../../_lib/points';
 import { TARNEEB_HAND } from '../../_lib/tarneeb';
 import { ScorePortal } from '../HeaderPortal';
 import BarScore from './BarScore';
 import { TrumpDisc } from './FlipCard';
+import To41 from './To41';
 import TrickTrack from './TrickTrack';
 
 interface BidBarProps {
@@ -31,7 +31,7 @@ export default function BidBar({ score, bid, taken, gone, said, trump }: BidBarP
       <p className="sr-only">{bid === null ? '' : `طلبك ${bid}، وأكلاتك ${taken}. مجموع الطلبات ${said}`}</p>
       <ScorePortal>
         <div className="sz-bar sz-bar--bids">
-          <BarScore label="أنت" value={points(score)} lamp />
+          <BarScore key={score} label="أنت" value={<To41 score={score} />} lamp />
           <BarScore
             key={trump}
             label="الطرنيب"

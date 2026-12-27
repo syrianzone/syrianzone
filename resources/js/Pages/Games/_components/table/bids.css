@@ -259,6 +259,58 @@
     grid-template-columns: auto auto minmax(0, 1fr) auto;
 }
 
+/* The road to 41 under a score. Partners share a colour: they win together. */
+.sz-to41 {
+    display: block;
+    width: 2rem;
+    height: 0.2rem;
+    margin: 0.1rem 0 0 auto;
+    overflow: hidden;
+    border-radius: 999px;
+    background: hsl(var(--world-ink) / 0.25);
+}
+
+.sz-to41 > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: hsl(var(--world-ink));
+    transform-origin: right;
+    transition: transform 0.7s ease-out;
+}
+
+.sz-bar .sz-to41 > span,
+.sz-tbl__avatar--ours ~ .sz-tbl__plate-name .sz-to41 > span {
+    background: hsl(var(--world-lamp));
+}
+
+/* In the band it hangs under the number, which stays level with the others. */
+.sz-bar__value:has(> .sz-to41) {
+    position: relative;
+}
+
+.sz-bar .sz-to41 {
+    position: absolute;
+    top: calc(100% - 0.1rem);
+    left: calc(50% - 1.375rem);
+    width: 2.75rem;
+    height: 0.25rem;
+}
+
+.sz-tbl__plate-name:has(.sz-to41) {
+    line-height: 1.15;
+    text-align: right;
+}
+
+/* On a lit plate. */
+.sz-tbl__seat--turn .sz-to41 {
+    background: hsl(var(--world-lamp-ink) / 0.25);
+}
+
+.sz-tbl__seat--turn .sz-tbl__plate .sz-to41 > span {
+    background: hsl(var(--world-lamp-ink));
+}
+
 .sz-bar__trump {
     display: block;
     width: 1.875rem;

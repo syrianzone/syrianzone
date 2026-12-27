@@ -9,7 +9,7 @@ import { FocusModeProvider } from '@/Contexts/FocusModeContext'
 import { gameAppAt } from '@/Lib/gameApps'
 import { setPageGame } from '@/Lib/installApp'
 import { recordVisit } from '@/Lib/visit'
-import { isFullBleed, isNavbarSticky, isUnderPath, pathnameOf, routeFamily } from '@/Lib/routes'
+import { isFullBleed, isInGame, isNavbarSticky, pathnameOf, routeFamily } from '@/Lib/routes'
 
 const DevRoleSwitcher = import.meta.env.DEV
   ? React.lazy(() => import('./DevRoleSwitcher').then((m) => ({ default: m.DevRoleSwitcher })))
@@ -34,8 +34,7 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
   // the navbar in the flow; the shell only knows its own homepage rule.
   const isHome = path === '/'
   const fullBleed = isFullBleed(path)
-  // A game is played on the whole screen, down to the corners where the popup and the cards open.
-  const playing = path !== '/games' && isUnderPath(path, '/games')
+  const playing = isInGame(path)
   const sticky = !isHome && !fullBleed && isNavbarSticky(path)
 
   return (

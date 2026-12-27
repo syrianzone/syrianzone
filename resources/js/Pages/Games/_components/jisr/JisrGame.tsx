@@ -1262,7 +1262,8 @@ export default function JisrGame() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={summaryOpen} onOpenChange={setSummaryOpen}>
+      {/* The result opens by itself after a win, so it waits while the level choice is open. */}
+      <Dialog open={summaryOpen && !newRoundOpen} onOpenChange={setSummaryOpen}>
         <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
           <DialogHeader className="text-start sm:text-start">
             <DialogTitle className="flex items-center gap-2 text-xl">

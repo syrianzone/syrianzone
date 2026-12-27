@@ -691,8 +691,8 @@ its place and nothing moves when the game loads. The game itself runs edge to
 edge. On a phone set to enlarge pages (a window under 17rem) the table keeps a
 height it can be played at, and the page scrolls. On a phone held on its side the site
 header goes too, and the title carries the way back to `/games`. No page under
-`/games/` shows the site's popup (`ConditionalLayout`): it would open over the
-hand.
+`/games/` shows the site's popup, the install card or the statistics question
+(`isInGame` in `Lib/routes.ts`): they would open over the hand.
 
 ## The table (tarneeb and trix)
 

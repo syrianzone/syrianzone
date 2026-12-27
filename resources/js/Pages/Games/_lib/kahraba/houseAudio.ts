@@ -1,4 +1,4 @@
-import { liveAudio } from '../gameAudio';
+import { liveAudio, whenAwake } from '../gameAudio';
 import { Desk } from '../microbus/desk';
 import type { House } from './house';
 import { playIn, type HouseMoment, type HouseSoundName } from './houseSounds';
@@ -38,6 +38,7 @@ export class HouseAudio {
   play(name: HouseSoundName, moment?: HouseMoment): void {
     const live = this.live();
     if (live) playIn(live.desk, name, moment);
+    else whenAwake(() => this.play(name, moment));
   }
 
   /** What hums and what sings, on every frame of a night. */

@@ -287,6 +287,12 @@
 /* In the band it hangs under the number, which stays level with the others. */
 .sz-bar__value:has(> .sz-to41) {
     position: relative;
+    animation: none;
+}
+
+.sz-bar .sz-to41-score {
+    display: inline-block;
+    animation: sz-tbl-pop 420ms var(--world-spring) both;
 }
 
 .sz-bar .sz-to41 {

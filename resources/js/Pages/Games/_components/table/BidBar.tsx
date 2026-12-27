@@ -31,7 +31,7 @@ export default function BidBar({ score, bid, taken, gone, said, trump }: BidBarP
       <p className="sr-only">{bid === null ? '' : `طلبك ${bid}، وأكلاتك ${taken}. مجموع الطلبات ${said}`}</p>
       <ScorePortal>
         <div className="sz-bar sz-bar--bids">
-          <BarScore key={score} label="أنت" value={<To41 score={score} />} lamp />
+          <BarScore label="أنت" value={<To41 score={score} />} lamp />
           <BarScore
             key={trump}
             label="الطرنيب"

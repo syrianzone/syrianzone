@@ -59,6 +59,8 @@ export interface View {
   hint: Payment | null;
   /** How much of the line is behind us, up to 1. */
   way: number;
+  /** Passengers who pay before the last stop. */
+  customers: number;
   party: boolean;
   /** The horn is needed now. */
   toot: boolean;
@@ -483,6 +485,7 @@ export class Scene {
       wanted: ride.swap?.want ?? null,
       hint: hinted?.payment ?? null,
       way: Math.min(ride.served / ride.pace.customers, 1),
+      customers: ride.pace.customers,
       party: ride.party && !ride.over,
       toot: ride.passer?.answered === false || ride.seats.some(({ state }) => state === 'sleep'),
       shout: this.shout,

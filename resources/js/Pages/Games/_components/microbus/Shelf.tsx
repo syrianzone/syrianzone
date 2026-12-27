@@ -4,7 +4,7 @@ import { NOTES } from '../../_lib/microbus/money';
 import type { View } from '../../_lib/microbus/scene';
 import { cn } from '@/Lib/utils';
 import { Animal, Note } from './Note';
-import { Horn, SmallBus } from './Things';
+import { BusStop, Horn, SmallBus } from './Things';
 
 function Sum({ hint, fare }: { hint: NonNullable<View['hint']>; fare: number }): React.ReactElement {
   const { people, paid, change } = hint;
@@ -41,6 +41,7 @@ export function Shelf({ view }: { view: View }): React.ReactElement {
   return (
     <section className="sz-bus__lap" aria-label="الدرج">
       <div className="sz-bus__way" style={{ '--way': way } as React.CSSProperties} aria-hidden="true">
+        <BusStop />
         <SmallBus />
       </div>
       <div className="sz-bus__hold">

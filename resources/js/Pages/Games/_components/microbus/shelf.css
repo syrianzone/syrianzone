@@ -12,24 +12,49 @@
     padding: 0.95rem 0.6rem calc(0.65rem + env(safe-area-inset-bottom));
     border-top: 4px solid var(--bus-ink);
     background: repeating-conic-gradient(from 45deg at 50% 50%, #0000 0 25%, #00000022 0 50%) 0 0 / 22px 22px, #8d2436;
-    box-shadow: inset 0 5px var(--bus-sun), inset 0 9px #1c5a6b, 0 30px 0 #8d2436;
+    box-shadow: inset 0 0.65rem #1c5a6b, 0 30px 0 #8d2436;
 }
 
-/* The little bus goes from one end of the shelf to the other: `--way` is from 0 to 1. */
+/* The little bus goes along the edge of the shelf to the stop at its end, and the road
+   behind it lights up: `--way` is from 0 to 1. */
 .sz-bus__way {
     --road: 100cqw;
+    --gone: calc(var(--way) * (var(--road) - 4.9rem));
     position: absolute;
-    inset: -0.55rem 0.6rem auto;
-    height: 0;
+    inset: 0 0.6rem auto;
+}
+
+.sz-bus__way::before,
+.sz-bus__way::after {
+    content: '';
+    position: absolute;
+    inset: 0 -0.6rem auto;
+    height: 0.4rem;
+    background: #43315f;
+}
+
+/* As far as the middle of the bus. */
+.sz-bus__way::after {
+    background: var(--bus-sun);
+    clip-path: inset(0 0 0 calc(100% - 1.8rem - var(--gone)));
+    transition: clip-path 0.5s ease-out;
 }
 
 .sz-bus__way svg {
     position: absolute;
+    z-index: 1;
     right: 0;
-    bottom: -1.05rem;
+    bottom: -0.5rem;
     width: 2.4rem;
-    transform: translateX(calc(var(--way) * (3.6rem - var(--road))));
+    transform: translateX(calc(-1 * var(--gone)));
     transition: transform 0.5s ease-out;
+}
+
+.sz-bus__way .sz-bus__stop {
+    right: auto;
+    left: 0;
+    width: 1rem;
+    transform: none;
 }
 
 .sz-bus__hold {
@@ -358,11 +383,11 @@
 
     .sz-bus__way {
         --road: 17rem;
-        inset: 1.9rem 0.6rem auto;
+        top: 2.8rem;
     }
 
-    .sz-bus__way svg {
-        bottom: auto;
+    .sz-bus__sum {
+        font-size: 0.9375rem;
     }
 
     .sz-bus__tray {

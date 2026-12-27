@@ -93,6 +93,18 @@ export function SteeringWheel(): React.ReactElement {
   );
 }
 
+/** Where the line ends. */
+export function BusStop(): React.ReactElement {
+  return (
+    <svg className="sz-bus__stop" viewBox="0 0 22 32" aria-hidden="true">
+      <path stroke={NAVY} strokeWidth="3.4" strokeLinecap="round" d="M11 18v12" />
+      <rect x="1.4" y="1.4" width="19.2" height="18" rx="4" fill="#2f7de1" stroke={NAVY} strokeWidth="2.4" />
+      <path fill="#fff" d="M5 14.4V8c0-1.7 1-2.6 2.6-2.6h6.8C16 5.4 17 6.3 17 8v6.4z" />
+      <path fill="#2f7de1" d="M6.8 7.6h8.4v3H6.8z" />
+    </svg>
+  );
+}
+
 /** How far along the line we are. */
 export function SmallBus(): React.ReactElement {
   return (
@@ -112,10 +124,10 @@ const BROWS: Record<View['driver'], string> = {
 };
 const TREES = ['#2fa866', '#ffc62e', '#ef5a4c'];
 
-/** The driver's eyes in his mirror, and a tree hanging from it for each mistake he will still take. */
+/** The driver's eyes in his mirror, and three trees hanging from it: one dries up with each mistake. */
 export function Mirror({ lives, mood }: { lives: number; mood: View['driver'] }): React.ReactElement {
   return (
-    <svg viewBox="0 0 160 80" aria-hidden="true">
+    <svg viewBox="0 0 160 84" aria-hidden="true">
       <path stroke={NAVY} strokeWidth="7" d="M80 0v8" />
       <rect x="6" y="4" width="148" height="42" rx="19" fill={NAVY} />
       <rect x="11" y="8" width="138" height="34" rx="15" fill="#e9b88f" />
@@ -134,9 +146,11 @@ export function Mirror({ lives, mood }: { lives: number; mood: View['driver'] })
       )}
       <path fill="#fff" opacity=".3" d="M120 8h12L112 42h-12z" />
       {TREES.map((colour, i) => (
-        <g key={colour} className={i < lives ? 'sz-bus__tree' : 'sz-bus__tree sz-bus__tree--gone'} style={{ '--i': i } as React.CSSProperties}>
-          <path stroke={NAVY} strokeWidth="1.6" d={`M${62 + i * 18} 46v8`} />
-          <path fill={colour} stroke={NAVY} strokeWidth="1.8" strokeLinejoin="round" d={`M${62 + i * 18} 53l6 8h-3l5 7h-3l4 7h-18l4-7h-3l5-7h-3z`} />
+        <g key={colour} transform={`translate(${50 + i * 30} 46)`}>
+          <g className={i < lives ? 'sz-bus__tree' : 'sz-bus__tree sz-bus__tree--gone'} style={{ '--i': i } as React.CSSProperties}>
+            <path stroke={NAVY} strokeWidth="2" d="M0 0v6" />
+            <path fill={colour} stroke={NAVY} strokeWidth="2.2" strokeLinejoin="round" d="M0 5l8 11h-4l7 9h-4l6 10h-26l6-10h-4l7-9h-4z" />
+          </g>
         </g>
       ))}
     </svg>

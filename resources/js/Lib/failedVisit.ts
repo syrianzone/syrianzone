@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { notify } from '@/Lib/notify';
 
-/** The visit that failed, as Inertia's `before` event describes it. */
+/** A visit, as Inertia's events describe it. */
 export interface StartedVisit {
     url: URL;
     method: string;
@@ -28,19 +28,30 @@ export function afterFailedVisit(visit: StartedVisit | null, status: number): Fa
 
 /** Replaces Inertia's own window for failures, where links cannot leave the frame. */
 export function watchFailedVisits(): void {
-    let last: StartedVisit | null = null;
-    // `before` and not `start`: a page that was loaded ahead starts no new request
-    // when it is pressed, and loading a link ahead is not a visit.
+    let pressed: StartedVisit | null = null;
+    let failedStatus: number | null = null;
+    const answer = (visit: StartedVisit | null) => {
+        if (failedStatus === null) return;
+        const next = afterFailedVisit(visit, failedStatus);
+        failedStatus = null;
+        if ('open' in next) window.location.assign(next.open);
+        else notify.error(next.say);
+    };
+
     router.on('before', (event) => {
-        if (!event.detail.visit.prefetch) last = event.detail.visit;
+        if (!event.detail.visit.prefetch) pressed = event.detail.visit;
     });
     router.on('httpException', (event) => {
         const { status, headers } = event.detail.response;
         // The not-found page is a normal Inertia page: let it open.
         if (headers['x-inertia']) return;
         event.preventDefault();
-        const next = afterFailedVisit(last, status);
-        if ('open' in next) window.location.assign(next.open);
-        else notify.error(next.say);
+        failedStatus = status;
+        // A page that was loaded ahead has no request of its own left to finish:
+        // then the failure belongs to the link that was just pressed.
+        setTimeout(() => answer(pressed));
     });
+    // The failure itself does not say which visit it was, but that visit
+    // finishes right after it, before anything else can run.
+    router.on('finish', (event) => answer(event.detail.visit));
 }

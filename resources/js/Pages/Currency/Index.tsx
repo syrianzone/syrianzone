@@ -51,7 +51,7 @@ export default function CurrencyIndex({ currency }: CurrencyPageProps) {
                     footer={
                         <p className="text-xs text-muted-foreground">
                             آخر تحديث للبيانات:{' '}
-                            <time dateTime={CURRENCY_FACTS.meta.as_of}>{formatGregorianSyrianShort(CURRENCY_FACTS.meta.as_of)}</time>
+                            <time dateTime={facts.meta.as_of}>{formatGregorianSyrianShort(facts.meta.as_of)}</time>
                         </p>
                     }
                     divider

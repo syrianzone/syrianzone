@@ -159,7 +159,13 @@ export default function RaceTable({ game, motion, seats, mySeat, turn, canRoll, 
           )}
           {game === 'barsis' && !children && (
             <div className="sz-race__keys" data-focus-group="keys" dir="rtl">
-              {pool.length > 0 && acting === mySeat ? (
+              {/* First, for a table saved under older rules can hold values that no longer move. */}
+              {mayRoll ? (
+                <button type="button" className="sz-tbl__go sz-race__shells" onClick={onRoll}>
+                  <RaceMark game={game} />
+                  رمية
+                </button>
+              ) : pool.length > 0 && acting === mySeat ? (
                 poolGroups(pool).map(({ value, index: i, count: left }) => (
                   <button
                     key={value}
@@ -172,11 +178,6 @@ export default function RaceTable({ game, motion, seats, mySeat, turn, canRoll, 
                     <PoolValue value={value} count={left} />
                   </button>
                 ))
-              ) : mayRoll ? (
-                <button type="button" className="sz-tbl__go sz-race__shells" onClick={onRoll}>
-                  <RaceMark game={game} />
-                  رمية
-                </button>
               ) : (
                 acting !== null && acting !== mySeat && <p>دور {seats[acting].name}</p>
               )}

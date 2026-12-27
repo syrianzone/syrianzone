@@ -26,7 +26,7 @@
 .sz-bus__way svg {
     position: absolute;
     right: 0;
-    bottom: -0.75rem;
+    bottom: -1.05rem;
     width: 2.4rem;
     transform: translateX(calc(var(--way) * (3.6rem - var(--road))));
     transition: transform 0.5s ease-out;

@@ -197,25 +197,29 @@ export function availableMoves(deal: Deal): Move[] {
 
 const indexOf = (suit: Suit): number => SUITS.indexOf(suit);
 
+const isSamePlace = (a: Destination, b: Destination): boolean =>
+  a.kind === 'foundation' ? b.kind === 'foundation' && a.index === b.index : b.kind === 'tableau' && a.column === b.column;
+
 const covers = (deal: Deal, { column, cardIndex }: { column: number; cardIndex: number }): Card | undefined => deal.tableau[column][cardIndex - 1];
 
 /**
  * Where a tapped card goes: home first, then onto another card, and an empty
- * column last. `not` is the column it has just come from, taken only when there
- * is nowhere else, so tapping a card again tries its next place.
+ * column last. `tried` is where it has been, the latest last: tapped again, a
+ * card goes on to the next place, so every one can be reached without dragging.
  */
-export function bestPlace(deal: Deal, from: Source, not?: number): Destination | null {
+export function bestPlace(deal: Deal, from: Source, tried: readonly Destination[] = []): Destination | null {
   const run = liftable(deal, from);
   if (!run) return null;
   const home: Destination = { kind: 'foundation', index: indexOf(run[0].suit) };
-  if (from.kind !== 'foundation' && canMove(deal, from, home)) return home;
   const columns = deal.tableau
     .map((cards, column) => ({ cards, column }))
     // A king that already stands on the cloth gains nothing by changing columns.
     .filter(({ cards, column }) => !(from.kind === 'tableau' && (from.column === column || (from.cardIndex === 0 && cards.length === 0))))
-    .filter(({ column }) => canMove(deal, from, { kind: 'tableau', column }))
-    .sort((a, b) => Number(a.column === not) - Number(b.column === not) || Number(a.cards.length === 0) - Number(b.cards.length === 0));
-  return columns.length > 0 ? { kind: 'tableau', column: columns[0].column } : null;
+    .sort((a, b) => Number(a.cards.length === 0) - Number(b.cards.length === 0))
+    .map(({ column }): Destination => ({ kind: 'tableau', column }));
+  const lastTried = (to: Destination): number => tried.findLastIndex((past) => isSamePlace(past, to));
+  const places = [...(from.kind === 'foundation' ? [] : [home]), ...columns].filter((to) => canMove(deal, from, to));
+  return places.toSorted((a, b) => lastTried(a) - lastTried(b))[0] ?? null;
 }
 
 /** Whether a card of the stock or the waste, not only the one on top, has somewhere to go. */

@@ -309,9 +309,7 @@
     min-width: 0;
 }
 
-/* The clock is written left to right, so its end is the side of the name. */
 .sz-place__name > .sz-tbl__clock {
-    margin-inline-end: 0.4rem;
     padding: 0 0.45rem;
     background: hsl(var(--world-lamp-ink));
     color: hsl(var(--world-lamp));
@@ -321,6 +319,16 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* The reader's name and their clock. Where only one fits, it is the clock: the
+   name wraps onto a line below, which is not shown. */
+.sz-place__name:has(> .sz-tbl__clock) {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-content: flex-end;
+    column-gap: 0.4rem;
+    height: 1.2em;
 }
 
 /* Two against two: our side's names in the lamp's colour, as at the card tables. */

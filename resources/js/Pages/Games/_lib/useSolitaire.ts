@@ -114,8 +114,8 @@ export function useSolitaire(): SolitaireTable {
   const [announcement, setAnnouncement] = useState('');
   /** The board as the handlers see it, so two taps in one frame cannot both use the old one. */
   const current = useRef<Run | null>(null);
-  /** The card tapped last, and the column it left: tapped again, it tries another place. */
-  const tapped = useRef<{ id: string; left: number } | null>(null);
+  /** The card tapped last, and where it has been: tapped again, it tries another place. */
+  const tapped = useRef<{ id: string; tried: Destination[] } | null>(null);
 
   const put = useCallback((next: Run) => {
     current.current = next;
@@ -213,10 +213,10 @@ export function useSolitaire(): SolitaireTable {
       const now = current.current;
       const card: Card | undefined = now ? liftable(boardOf(now), from)?.[0] : undefined;
       if (!now || !card) return;
-      const again = tapped.current?.id === card.id ? tapped.current.left : undefined;
-      const to = bestPlace(boardOf(now), from, again);
+      const tried: Destination[] = tapped.current?.id === card.id ? tapped.current.tried : from.kind === 'waste' ? [] : [from];
+      const to = bestPlace(boardOf(now), from, tried);
       if (to && take({ from, to })) {
-        tapped.current = { id: card.id, left: from.kind === 'tableau' ? from.column : -1 };
+        tapped.current = { id: card.id, tried: [...tried, to] };
         return;
       }
       setStuck((last) => ({ id: card.id, key: (last?.key ?? 0) + 1 }));

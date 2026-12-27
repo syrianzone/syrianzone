@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card, Suit } from '@/Domain/games/cards';
-import { applyMove, bestPlace, canMove, createDeal, drawStock, hintFor, isSettled, isWon, liftable, seeded, sendNext, type Deal } from './solitaire';
+import { applyMove, bestPlace, canMove, createDeal, drawStock, hintFor, isSettled, isWon, liftable, seeded, sendNext, type Deal, type Destination, type Source } from './solitaire';
 
 const card = (rank: number, suit: Suit, faceUp = true): Card => ({
   id: `${suit}${rank}`,
@@ -99,7 +99,29 @@ describe('bestPlace', () => {
     const first = bestPlace(deal, { kind: 'tableau', column: 0, cardIndex: 0 });
     expect(first).toEqual({ kind: 'tableau', column: 1 });
     const moved = applyMove(deal, { kind: 'tableau', column: 0, cardIndex: 0 }, { kind: 'tableau', column: 1 });
-    expect(bestPlace(moved, { kind: 'tableau', column: 1, cardIndex: 1 }, 0)).toEqual({ kind: 'tableau', column: 2 });
+    expect(bestPlace(moved, { kind: 'tableau', column: 1, cardIndex: 1 }, [{ kind: 'tableau', column: 0 }])).toEqual({ kind: 'tableau', column: 2 });
+  });
+
+  it('reaches every place of a card that can also go home, for whoever cannot drag', () => {
+    let deal = board([[card(6, 'S'), card(5, 'H')], [card(6, 'C')]]);
+    const hearts = 1;
+    deal.foundations[hearts] = home('H', 4);
+    let from: Source = { kind: 'tableau', column: 0, cardIndex: 1 };
+    const tried: Destination[] = [{ kind: 'tableau', column: 0 }];
+    const tap = (): Destination | null => {
+      const to = bestPlace(deal, from, tried);
+      if (!to) return null;
+      deal = applyMove(deal, from, to);
+      tried.push(to);
+      from = to.kind === 'foundation' ? to : { ...to, cardIndex: deal.tableau[to.column].length - 1 };
+      return to;
+    };
+    expect([tap(), tap(), tap(), tap()]).toEqual([
+      { kind: 'foundation', index: hearts },
+      { kind: 'tableau', column: 1 },
+      { kind: 'tableau', column: 0 },
+      { kind: 'foundation', index: hearts },
+    ]);
   });
 
   it('leaves a king that already stands on the cloth where it is', () => {

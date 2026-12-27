@@ -14,6 +14,7 @@ import HeaderPortal from '../_components/HeaderPortal';
 import ChessPiece from '../_components/chess/ChessPiece';
 import ChessRules from '../_components/chess/ChessRules';
 import ChessStage from '../_components/chess/ChessStage';
+import LookMenu from '../_components/chess/LookMenu';
 import MatchReactions from '../_components/chess/MatchReactions';
 import Matchmaking from '../_components/chess/Matchmaking';
 import MiniBoard from '../_components/chess/MiniBoard';
@@ -184,7 +185,7 @@ function Result({ online, orientation, hidden, onReview }: { online: ChessOnline
 
 /** What the reader can do beside the moves: answer a draw, give up, react, or turn the board as a spectator. */
 function Keys({ online, orientation, onFlip, onResult }: { online: ChessOnline; orientation: ChessSide; onFlip: () => void; onResult?: () => void }): React.ReactElement {
-  const { game, me, busy } = online;
+  const { game, me, meLoaded, busy } = online;
   if (onResult)
     return (
       <button type="button" onClick={onResult} className="sz-duel__key">
@@ -194,9 +195,17 @@ function Keys({ online, orientation, onFlip, onResult }: { online: ChessOnline; 
     );
   if (me === null)
     return (
-      <button type="button" onClick={onFlip} className="sz-duel__key" aria-label="اقلب الرقعة">
-        <FlipVertical2 className="size-5" aria-hidden />
-      </button>
+      <>
+        {meLoaded && game.status === 'active' && (
+          <span className="flex items-center gap-1.5 text-sm font-bold">
+            <Eye className="size-4" aria-hidden />
+            مشاهدة
+          </span>
+        )}
+        <button type="button" onClick={onFlip} className="sz-duel__key" aria-label="اقلب الرقعة">
+          <FlipVertical2 className="size-5" aria-hidden />
+        </button>
+      </>
     );
   if (game.status !== 'active') return <MatchReactions game={game} me={me} orientation={orientation} />;
   if (game.draw_offer === other(me))
@@ -271,7 +280,6 @@ function OnlineGame({ game: initial }: { game: ChessGame }): React.ReactElement 
   const [flipped, setFlipped] = useState(false);
   const orientation: ChessSide = me ?? (flipped ? 'b' : 'w');
   const review = useReview(shown.history.length);
-  const active = game.status === 'active';
 
   /** The result covers the board at once when the page opens on a finished game. */
   const [ended, setEnded] = useState(!isLive(initial));
@@ -292,12 +300,7 @@ function OnlineGame({ game: initial }: { game: ChessGame }): React.ReactElement 
           <HeaderButton icon={Share2} onClick={() => void share(game)} title={game.status === 'waiting' ? 'نسخ رابط الدعوة أو مشاركته' : 'مشاركة رابط المباراة'}>
             {game.status === 'waiting' ? 'رابط الدعوة' : 'مشاركة'}
           </HeaderButton>
-          {meLoaded && me === null && active && (
-            <span className="flex items-center gap-1.5 text-sm font-bold">
-              <Eye className="size-4" aria-hidden />
-              مشاهدة
-            </span>
-          )}
+          <LookMenu />
         </HeaderPortal>
         <p className="sr-only" aria-live="polite">
           {announcement}

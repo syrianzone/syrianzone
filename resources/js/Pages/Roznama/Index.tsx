@@ -78,7 +78,8 @@ interface F3aliaEvent {
     province: string;
     provinceName: string;
     isFree: boolean;
-    ticketPrice: number;
+    /** Null when the organiser did not publish the price. */
+    ticketPrice: number | null;
     eventDate: string;
     eventTime: string | null;
     category: EventCategory | null;
@@ -244,7 +245,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                     province: e.province,
                     provinceName: e.provinceName,
                     isFree: e.is_free,
-                    ticketPrice: e.ticket_price ?? 0,
+                    ticketPrice: e.ticket_price,
                     eventDate: e.event_date,
                     // Upstream sends "HH:MM:SS"; the seconds are always noise here.
                     eventTime: e.event_time?.slice(0, 5) ?? '',
@@ -663,15 +664,17 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                                 </div>
 
                                                 <div className="flex shrink-0 items-center gap-2.5">
-                                                    <Badge
-                                                        className={`${
-                                                            event.isFree
-                                                                ? 'border-success/30 bg-success/10 text-success hover:bg-success/15'
-                                                                : 'border-primary/20 bg-primary/10 text-primary hover:bg-primary/15'
-                                                        } h-5 border px-1.5 text-[10px] font-bold`}
-                                                    >
-                                                        {event.isFree ? 'مجاني' : `${event.ticketPrice.toLocaleString('en-US')} ل.س`}
-                                                    </Badge>
+                                                    {(event.isFree || event.ticketPrice !== null) && (
+                                                        <Badge
+                                                            className={`${
+                                                                event.isFree
+                                                                    ? 'border-success/30 bg-success/10 text-success hover:bg-success/15'
+                                                                    : 'border-primary/20 bg-primary/10 text-primary hover:bg-primary/15'
+                                                            } h-5 border px-1.5 text-[10px] font-bold`}
+                                                        >
+                                                            {event.isFree ? 'مجاني' : `${event.ticketPrice!.toLocaleString('en-US')} ل.س`}
+                                                        </Badge>
+                                                    )}
 
                                                     <a
                                                         href={event.eventLink}

@@ -44,6 +44,11 @@ export function Flat({ kept, keep, audio, best, onJobs, onEnd }: FlatProps): Rea
   const { view, press, measured } = useHouse({ stage, kept, keep, audio, onEnd });
   const { jobs, lamp, street, strip, water, stage: part } = view;
   useEffect(() => onJobs(jobs), [onJobs, jobs]);
+  // The night waits for the card, and so does the keyboard. A menu that is open keeps it.
+  useEffect(() => {
+    const { activeElement } = document;
+    if (part === 'card' && (activeElement === document.body || stage.current?.contains(activeElement))) stage.current?.querySelector<HTMLElement>('[data-place="card"]')?.focus({ preventScroll: true });
+  }, [stage, part]);
   const onPointerDown = (event: React.PointerEvent): void => {
     const place = pressed(event);
     // The card goes away under the finger: it waits for the whole click, or what is behind it would be clicked.

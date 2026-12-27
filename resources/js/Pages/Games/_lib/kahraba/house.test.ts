@@ -211,6 +211,19 @@ describe('people', () => {
     expect(house.things.lift.gone).toBe(true);
   });
 
+  it.each([
+    [0, false],
+    [1, true],
+    [2, true],
+  ])('can be lost in the lift on level %i: %s', (level, lost) => {
+    const house = lit({ level });
+    const [, longest] = house.pace.away;
+    house.pace = { ...house.pace, away: [longest, longest] };
+    house.tap('lift');
+    goesOut(house);
+    expect(run(house, longest + 1).some(({ type }) => type === 'gaveUp')).toBe(lost);
+  });
+
   it('goes on by itself when the power is back', () => {
     const house = upstairs();
     house.next = 0.01;
@@ -240,6 +253,30 @@ describe('people', () => {
     expect(house.lives).toBe(LIVES);
     expect(house.amps).toBe(0);
   });
+
+  it('thanks for the cable when the night ends before it is out', () => {
+    const house = lit({ needs: ['phones'] });
+    house.lives = 1;
+    Object.assign(house, { knockIn: 0.1 });
+    run(house, 0.3);
+    house.things.phones.done = true;
+    house.things.phones.gone = false;
+    house.greet();
+    expect(run(house, 0.2)).toContainEqual({ type: 'gift', candle: true });
+    expect(house.lives).toBe(2);
+  });
+
+  it('takes the cable home when the night is lost', () => {
+    const house = lit();
+    house.lives = 2;
+    Object.assign(house, { knockIn: 0.1 });
+    run(house, 0.3);
+    house.greet();
+    house.moon = 1;
+    const heard = run(house, 0.2).map(({ type }) => type);
+    expect(heard).toContain('lost');
+    expect(heard).not.toContain('gift');
+  });
 });
 
 describe('a night', () => {
@@ -252,6 +289,19 @@ describe('a night', () => {
     expect(house.stage).toBe('card');
     expect(house.number).toBe(10);
     expect(house.power).toBe(false);
+  });
+
+  it('ends without a cheer when something burnt', () => {
+    const spoilt = lit({ needs: ['tv', 'phones'] });
+    spoilt.things.tv.gone = true;
+    spoilt.things.phones.done = true;
+    const shirt = lit({ needs: ['iron'] });
+    Object.assign(shirt.things.iron, { on: true, done: true, left: 0.01 });
+    for (const house of [spoilt, shirt]) {
+      const heard = run(house, 1).map(({ type }) => type);
+      expect(heard).toContain('ended');
+      expect(heard).not.toContain('won');
+    }
   });
 
   it('puts one candle out when something is left', () => {

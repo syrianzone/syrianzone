@@ -42,14 +42,23 @@ export default function Kahraba(): React.ReactElement {
     writeKept(next);
     setKept(next);
   }, []);
+  const { level } = kept;
+  /** Kept as it grows: a game that is left in the middle was played too. */
+  const onJobs = useCallback(
+    (done: number): void => {
+      setJobs(done);
+      if (done > 0) recordHouse(level, done);
+    },
+    [level],
+  );
   const onEnd = useCallback(
     (result: Result): void => {
-      const record = recordHouse(result.level, result.jobs);
+      const record = result.jobs > (best[result.level] ?? 0);
       if (record) audio.play('record');
       setBest(readBest());
       setScreen({ name: 'end', result, record });
     },
-    [audio],
+    [audio, best],
   );
 
   const play = (): void => {
@@ -66,7 +75,9 @@ export default function Kahraba(): React.ReactElement {
       screen.name !== 'night' ||
       jobs === 0 ||
       (await confirmDialog({ title: 'بدء لعبة جديدة؟', description: 'ستضيع الليالي الحالية.', confirmText: 'لعبة جديدة', cancelText: 'متابعة اللعب', destructive: true }));
-    if (sure) setScreen({ name: 'street' });
+    if (!sure) return;
+    setBest(readBest());
+    setScreen({ name: 'street' });
   };
 
   const playing = screen.name === 'night';
@@ -91,7 +102,7 @@ export default function Kahraba(): React.ReactElement {
         )}
         {screen.name === 'street' && <Opening kept={kept} keep={keep} audio={audio} onLit={setLit} onGo={go} />}
         {screen.name === 'how' && <FirstNight onGo={learned} />}
-        {screen.name === 'night' && <Flat key={screen.number} kept={kept} keep={keep} audio={audio} best={most} onJobs={setJobs} onEnd={onEnd} />}
+        {screen.name === 'night' && <Flat key={screen.number} kept={kept} keep={keep} audio={audio} best={most} onJobs={onJobs} onEnd={onEnd} />}
         {screen.name === 'end' && <Ending {...screen} best={most} kept={kept} keep={keep} audio={audio} onAgain={play} />}
       </div>
     </>

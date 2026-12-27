@@ -6,7 +6,7 @@ import type { HouseMoment, HouseSoundName } from './houseSounds';
 import type { Kept, Lesson } from './kept';
 import type { News } from './levels';
 import { DONE_TALK, PEOPLE, TALK, type Line, type Occasion, type PersonId } from './talk';
-import { LIMIT, THINGS, THING_IDS, type ThingId } from './things';
+import { LIMIT, THINGS, THING_IDS, wordFor, type ThingId } from './things';
 
 /** Something on the screen that can be touched or pointed at. */
 export type Place = ThingId | 'lever' | 'cable' | 'card';
@@ -61,7 +61,7 @@ export interface View {
   cable: 'asks' | 'on' | null;
   people: Readonly<Record<PersonId, PersonView>>;
   shout: { id: number; text: string; kind: ShoutKind; on: boolean };
-  /** The last thing somebody has to know, for who does not see it. */
+  /** What happened in the last moment that somebody has to know, for who does not see it. */
   said: string;
   finger: Place | null;
 }
@@ -110,6 +110,7 @@ export class Scene {
   private shout: View['shout'] = { id: 0, text: '', kind: 'gold', on: false };
   private quiet = 0;
   private said = '';
+  private notes: string[] = [];
   private sayings: Record<PersonId, Saying | null> = everybody(null);
   private feelings: Record<PersonId, Feeling | null> = everybody(null);
   /** Seconds since the light last changed, and until somebody chats. */
@@ -201,8 +202,12 @@ export class Scene {
 
   private tell(text: string, kind: ShoutKind, seconds = 1.4): void {
     this.shout = { id: ++this.count, text, kind, on: true };
-    this.said = text;
+    this.note(text);
     this.quiet = seconds;
+  }
+
+  private note(text: string): void {
+    this.notes = [...this.notes, text];
   }
 
   private feel(mood: FamilyMood, seconds: number, people: readonly PersonId[] = PEOPLE): void {
@@ -220,12 +225,15 @@ export class Scene {
 
   private hear(): void {
     for (const event of this.house.take()) this.on(event);
+    if (this.notes.length === 0) return;
+    this.said = this.notes.join('، ');
+    this.notes = [];
   }
 
   private on(event: HouseEvent): void {
     switch (event.type) {
       case 'night':
-        this.said = `الليلة ${this.house.number + 1}: ${this.house.night.title}`;
+        this.note(`الليلة ${this.house.number + 1}: ${this.house.night.title}`);
         this.since = 0;
         this.chat = 1.2;
         this.play('night');
@@ -241,9 +249,10 @@ export class Scene {
       case 'trembles':
         this.play('trembles');
         this.talk('trembles');
-        this.said = 'اللمبة عم ترجف، رح تقطع!';
+        this.note('اللمبة عم ترجف، رح تقطع!');
         break;
       case 'teased':
+        this.note('ما قطعت');
         this.talk('teased');
         this.feel('happy', 1.6);
         break;
@@ -258,6 +267,7 @@ export class Scene {
         this.finish(event.id);
         break;
       case 'flat':
+        this.note('فضيت البطارية');
         this.play('flat');
         break;
       case 'won':
@@ -266,6 +276,10 @@ export class Scene {
         this.feel('happy', 4);
         this.talk('won');
         this.later(1.2, () => this.talk('won'));
+        break;
+      case 'ended':
+        this.tell('خلصت الليلة', 'gold', 2.4);
+        this.talk('ended');
         break;
       case 'lost':
         this.tell('راح الليل!', 'red', 2.4);
@@ -303,10 +317,11 @@ export class Scene {
     this.play('done', { streak: this.house.night.needs.filter((one) => this.house.things[one].done).length });
     if (id === 'kettle') this.play('whistle');
     if (this.house.things[id].needed) this.effects.push({ type: 'spark', from: id });
-    const line = this.done[id]();
+    // Without power it did not go up by itself: somebody pulled.
+    const line = id === 'lift' && !this.house.power ? this.lines.freed() : this.done[id]();
     this.says(line);
     this.feel('happy', 2, [line[0]]);
-    this.said = `${THINGS[id].name}: خلص`;
+    this.note(`${THINGS[id].name}: ${wordFor(id, 'done')}`);
   }
 
   /** The panel, the strong current and the water. */
@@ -320,11 +335,12 @@ export class Scene {
         this.later(0.5, () => this.talk('trip'));
         break;
       case 'stillHot':
+        this.note('القاطع لسّا حامي');
         this.play('stillHot');
         this.talk('stillHot');
         break;
       case 'cooled':
-        this.said = 'صار فينا نرفع القاطع';
+        this.note('صار فينا نرفع القاطع');
         break;
       case 'lifted':
         this.play('lifted');
@@ -344,23 +360,26 @@ export class Scene {
         this.talk('surge');
         break;
       case 'passed':
+        this.note('رجعت الكهربا طبيعية');
         this.talk('passed');
         this.feel('happy', 1.6);
         break;
       case 'burnt':
         this.play('burnt');
-        this.said = `${THINGS[event.id].name}: احترق`;
+        this.note(event.id === 'iron' ? wordFor('iron', 'burnt') : `${THINGS[event.id].name}: ${wordFor(event.id, 'burnt')}`);
         this.later(0.6, () => this.talk(event.id === 'iron' ? 'shirt' : 'burnt'));
         break;
       case 'smokes':
+        this.note('شيلوها قبل ما يحترق القميص');
         this.later(1.2, () => this.house.things.iron.on && this.talk('smokes'));
         break;
       case 'water':
         this.play(event.on ? 'water' : 'waterGone');
         this.talk(event.on ? 'water' : 'waterGone');
-        this.said = event.on ? 'إجت المي' : 'راحت المي';
+        this.note(event.on ? 'إجت المي' : 'راحت المي');
         break;
       case 'dry':
+        this.note('ما في مي للدينمو');
         this.play('dry');
         this.talk('dry');
         break;
@@ -394,9 +413,11 @@ export class Scene {
         this.play('freed');
         break;
       case 'gaveUp':
+        this.note('ضلّت علقانة بالأسانسير');
         this.talk('gaveUp');
         break;
       case 'knock':
+        this.note('الجار بدّو وصلة كهربا');
         this.play('knock');
         this.talk('knock');
         break;
@@ -412,13 +433,17 @@ export class Scene {
         this.talk(event.type);
         break;
       case 'gift':
-        this.tell(event.candle ? 'رجعت شمعة!' : 'هديّة!', 'gold');
-        this.play('gift');
-        this.talk('gift');
-        this.feel('happy', 2.4, ['neighbour']);
+        // The end of the night is told first.
+        this.later(this.house.stage === 'night' ? 0 : 1.4, () => {
+          this.tell(event.candle ? 'رجعت شمعة!' : 'هديّة!', 'gold');
+          this.play('gift');
+          this.talk('gift');
+          this.feel('happy', 2.4, ['neighbour']);
+        });
         break;
       case 'strike':
         this.why = event.why;
+        if (this.house.lives > 0) this.note(`راحت شمعة، باقي ${this.house.lives === 1 ? 'وحدة' : 'تنتين'}`);
         this.play('strike');
         this.effects.push({ type: 'buzz', pattern: [40, 40, 40] });
         if (this.house.lives > 0) this.later(2, () => this.talk('strike'));

@@ -31,9 +31,11 @@ export function NightCard({ night, title, news, needs }: Pick<View, 'night' | 't
   const lesson = news && LESSONS[news];
   return (
     <div className="sz-kah__veil">
-      <div className="sz-kah__card">
-        <p className="sz-kah__number">الليلة {night + 1}</p>
-        <h2>{title}</h2>
+      <div className="sz-kah__card" role="group" aria-labelledby="sz-kah-night sz-kah-title">
+        <p id="sz-kah-night" className="sz-kah__number">
+          الليلة {night + 1}
+        </p>
+        <h2 id="sz-kah-title">{title}</h2>
         <ul className="sz-kah__wanted">
           {needs.map((id) => (
             <li key={id}>

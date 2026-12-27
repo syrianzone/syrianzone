@@ -1,7 +1,7 @@
 import React from 'react';
 import type { View } from '../../_lib/kahraba/scene';
 import type { PersonId } from '../../_lib/kahraba/talk';
-import { THINGS, type RoomId, type ThingId } from '../../_lib/kahraba/things';
+import { CABLE, THINGS, wordFor, type RoomId, type ThingId } from '../../_lib/kahraba/things';
 import { cn } from '@/Lib/utils';
 import { Amps, Bolt } from './Amps';
 import { Art } from './Art';
@@ -18,7 +18,13 @@ const ROOMS: readonly { room: RoomId; who: PersonId; things: readonly ThingId[] 
   { room: 'balcony', who: 'brother', things: ['pump'] },
 ];
 
-const stateOf = ({ on, done, gone, runs }: View['things'][ThingId]): string => (gone ? 'احترق' : done && !on ? 'خلص' : on ? (runs ? 'شغّال' : 'موصول') : 'مطفي');
+/** The name of a thing, what it draws and how it is. */
+function labelOf(id: ThingId, { on, done, gone, runs }: View['things'][ThingId], stuck: boolean): string {
+  const { name, amps } = THINGS[id];
+  const how = gone ? 'burnt' : done ? (on ? 'forgotten' : 'done') : on ? (runs ? 'runs' : 'waits') : 'off';
+  const words = stuck ? 'علقان، شدّوا الحبل' : id === 'lift' && gone ? 'بقي علقان' : wordFor(id, how);
+  return [name, ...(amps > 0 ? [`${amps} أمبير`] : []), words].join('، ');
+}
 
 interface PlugProps {
   id: ThingId;
@@ -29,7 +35,6 @@ interface PlugProps {
 function Plug({ id, view }: PlugProps): React.ReactElement {
   const thing = view.things[id];
   const { needed, on, runs, done, gone } = thing;
-  const { name } = THINGS[id];
   const useful = id === 'battery' ? view.battery : needed;
   const stuck = id === 'lift' && view.stuck !== null;
   const names = cn('sz-kah__thing', `sz-kah__thing--${id}`, on && 'sz-kah__thing--on', runs && 'sz-kah__thing--runs', done && 'sz-kah__thing--done', gone && 'sz-kah__thing--gone', stuck && 'sz-kah__thing--stuck', done && on && 'sz-kah__thing--over');
@@ -42,7 +47,7 @@ function Plug({ id, view }: PlugProps): React.ReactElement {
     );
   }
   return (
-    <button type="button" data-place={id} disabled={(done && !on && id !== 'battery') || gone} aria-pressed={on} aria-label={`${name}، ${stuck ? 'علقان، شدّوا الحبل' : stateOf(thing)}`} className={names}>
+    <button type="button" data-place={id} disabled={(done && !on && id !== 'battery') || gone} aria-pressed={on} aria-label={labelOf(id, thing, stuck)} className={names}>
       {art}
       <span className="sz-kah__tag">
         <i />
@@ -65,12 +70,13 @@ function Door({ view }: { view: View }): React.ReactElement {
   const names = cn('sz-kah__door', here && 'sz-kah__door--open', cable === 'on' && 'sz-kah__door--on');
   if (!cable) return <span className={names}>{inside}</span>;
   return (
-    <button type="button" data-place="cable" aria-pressed={cable === 'on'} aria-label={cable === 'on' ? 'الجار، وصلتو شغّالة' : 'الجار بدّو وصلة كهربا'} className={names}>
+    <button type="button" data-place="cable" aria-pressed={cable === 'on'} aria-label={cable === 'on' ? 'الجار، وصلتو شغّالة' : `الجار بدّو وصلة كهربا، ${CABLE.amps} أمبير`} className={names}>
       {inside}
       <span className="sz-kah__tag">
         <i />
         <b>
-          <Bolt />2
+          <Bolt />
+          {CABLE.amps}
         </b>
       </span>
     </button>
@@ -121,7 +127,7 @@ function Room({ room, who, things, view }: RoomProps): React.ReactElement {
 
 /** The flat, cut open. */
 export const Rooms = ({ view }: { view: View }): React.ReactElement => (
-  <div className="sz-kah__house" data-focus-group="rooms">
+  <div className="sz-kah__house" data-focus-group="rooms" inert={view.stage === 'card'}>
     {ROOMS.map((room) => (
       <Room key={room.room} {...room} view={view} />
     ))}

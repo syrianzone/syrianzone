@@ -32,7 +32,7 @@ export const Breaker = (): React.ReactElement => (
 export function Meter({ amps, live }: { amps: number; live: boolean }): React.ReactElement {
   const over = amps > LIMIT;
   return (
-    <div className={cn('sz-kah__meter', over && 'sz-kah__meter--over', !live && 'sz-kah__meter--idle')} role="meter" aria-label="أمبير" aria-valuemin={0} aria-valuemax={LIMIT} aria-valuenow={Math.min(amps, LIMIT)}>
+    <div className={cn('sz-kah__meter', over && 'sz-kah__meter--over', !live && 'sz-kah__meter--idle')} role="meter" aria-label="أمبير" aria-valuemin={0} aria-valuemax={LIMIT} aria-valuenow={Math.min(amps, LIMIT)} aria-valuetext={`${amps} من ${LIMIT}`}>
       <span className="sz-kah__cells">
         {CELLS.map((i) => (
           <i key={i} className={i < amps ? 'sz-kah__cell sz-kah__cell--on' : 'sz-kah__cell'} style={{ '--i': i } as React.CSSProperties} />
@@ -47,9 +47,9 @@ export function Meter({ amps, live }: { amps: number; live: boolean }): React.Re
 }
 
 export function Panel({ view }: { view: View }): React.ReactElement {
-  const { breaker, amps, lamp } = view;
+  const { breaker, amps, lamp, stage } = view;
   return (
-    <div className={`sz-kah__panel sz-kah__panel--${breaker}`}>
+    <div className={`sz-kah__panel sz-kah__panel--${breaker}`} inert={stage === 'card'}>
       <button type="button" data-place="lever" aria-label={NAMES[breaker]} className="sz-kah__switch">
         <Breaker />
       </button>

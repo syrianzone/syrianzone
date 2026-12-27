@@ -70,6 +70,43 @@ describe('what is seen and heard', () => {
     expect(sounds(scene.take())).toContain('went');
   });
 
+  it('tells everything that happens in one moment, and not only the last', () => {
+    const { scene, house } = lit();
+    house.things.iron.needed = true;
+    Object.assign(house.things.iron, { on: true, work: 0.999 });
+    Object.assign(house.things.washer, { needed: true, on: true, work: 0.999 });
+    scene.tick(0.05);
+    expect(scene.view().said).toBe('الغسالة: خلصت، المكوى: خلصت، شيلوها قبل ما يحترق القميص');
+  });
+
+  it('tells how many candles are left', () => {
+    const { scene, house } = lit();
+    Object.assign(house.pace, { still: false });
+    Object.assign(house.things.iron, { needed: true, on: true, done: true, left: 0.01 });
+    scene.tick(0.05);
+    expect(scene.view().said).toContain('راحت شمعة، باقي تنتين');
+  });
+
+  it('thanks who pulled the lift, and does not say it went up by itself', () => {
+    const { scene, house } = lit();
+    house.stuck = { left: 9, full: 9, pulls: 1 };
+    house.things.lift.needed = true;
+    house.power = false;
+    scene.press('lift');
+    expect(TALK.freed.map(([, text]) => text)).toContain(scene.view().people.aunt.says);
+  });
+
+  it('shows the gift after the night when both come at once', () => {
+    const { scene, house } = lit();
+    house.lives = 1;
+    house.cable = { on: true, left: 5, full: 7 };
+    for (const id of house.night.needs) house.things[id].done = true;
+    scene.tick(0.05);
+    expect(scene.view().shout.text).toBe('خلّصنا الليلة!');
+    pass(scene, 1.6);
+    expect(scene.view().shout.text).toBe('رجعت شمعة!');
+  });
+
   it('sends a spark to the bar for each thing that is done', () => {
     const { scene, house } = lit();
     const [first] = house.night.needs;

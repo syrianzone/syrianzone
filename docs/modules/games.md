@@ -1141,17 +1141,21 @@ before it goes again.
   keeps what it has done; only the kettle cools.
 - **The breaker holds ten amps.** More than that for a moment and it falls, pulls
   the last plug out and is too hot to lift for a while.
-- **A night is a list** (`nights.ts`) that can be done in the light it has:
-  `leastTime` works out the shortest time it takes, and the tests hold every night
-  of every level to it. The moon crosses the sky towards the cock on the roof, and
-  is the clock.
+- **A night is a list** (`nights.ts`). `leastTime` works out the shortest time it
+  takes, and the tests hold every night to be longer than that. The game has no
+  last night: it gets shorter until the candles are gone, so on the two harder
+  levels a late night can ask for more than the light it gets. The moon crosses the
+  sky towards the cock on the roof, and is the clock.
 - **One more thing a night.** `NEWS` in `levels.ts` is the order: the breaker, the
   iron that burns, the lift, the water pump that needs the town's water, the
   battery, the strong current, the neighbour's cable, the dryer. The first night
   of «تلاتة بتلاتة» is practice; the other two levels start further on.
 - **Three candles.** One goes out for a night that ends too early, for something
-  that burnt, and for whoever was left in the lift. The neighbour can bring one
-  back.
+  that burnt, and for whoever was left in the lift, which happens only on the two
+  harder levels. The neighbour can bring one back. A night with something burnt
+  still ends when the rest is done, without the cheer.
+- **The record is kept as it grows**, so a house that is left in the middle does not
+  lose it.
 - **`player.testing.ts` plays it**: a usual person with slow hands, through many
   seeded games. The tests ask that the first level lasts long and that the last is
   hard and still possible, so change a number and run them.

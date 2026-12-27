@@ -15,7 +15,7 @@ const Mark = ({ kind }: { kind: keyof typeof MARKS }): React.ReactElement => (
 
 /** What the family still needs tonight: one part of the bar for each thing. */
 export function Needs({ needs, things }: Pick<View, 'needs' | 'things'>): React.ReactElement {
-  const ready = needs.filter((id) => things[id].done).length;
+  const ready = needs.filter((id) => things[id].done && !things[id].gone).length;
   return (
     <div className="sz-kah__needs" role="img" aria-label={`خلص ${ready} من ${needs.length}: ${needs.map((id) => THINGS[id].name).join('، ')}`}>
       {needs.map((id) => {

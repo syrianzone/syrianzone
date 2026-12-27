@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { NEW_HERE } from '../../_lib/kahraba/kept';
 import { Scene, type View } from '../../_lib/kahraba/scene';
-import { THINGS, THING_IDS } from '../../_lib/kahraba/things';
+import { THING_IDS, type ThingId } from '../../_lib/kahraba/things';
 import { Needs } from './Needs';
 import { Meter, Panel } from './Panel';
 import { Rooms } from './Room';
@@ -22,15 +22,33 @@ describe('the rooms', () => {
     for (const id of THING_IDS) expect(html).toContain(`sz-kah__thing--${id}`);
   });
 
-  it('say the name of a thing and what it does', () => {
-    const { needs, things } = view();
-    const [first] = needs;
-    const on = view({ things: { ...things, [first]: { ...things[first], on: true, runs: true } } });
-    expect(renderToStaticMarkup(<Rooms view={on} />)).toContain(`aria-label="${THINGS[first].name}، شغّال"`);
+  const saidOf = (id: ThingId, change: Partial<View['things'][ThingId]>): string => {
+    const { things } = view();
+    const html = renderToStaticMarkup(<Rooms view={view({ things: { ...things, [id]: { ...things[id], needed: true, ...change } } })} />);
+    return new RegExp(`data-place="${id}"[^>]*aria-label="([^"]+)"`).exec(html)![1];
+  };
+
+  it('say the name of a thing, what it draws and what it does', () => {
+    expect(saidOf('washer', { on: true, runs: true })).toBe('الغسالة، 4 أمبير، شغّالة');
+    expect(saidOf('heater', { on: true, runs: true })).toBe('القاظان، 5 أمبير، شغّال');
+    expect(saidOf('lift', {})).toBe('الأسانسير، مطفي');
+  });
+
+  it('say when the iron is done and still in', () => {
+    expect(saidOf('iron', { on: true, done: true })).toBe('المكوى، 4 أمبير، خلصت ولسّا موصولة');
+    expect(saidOf('iron', { done: true, gone: true })).toBe('المكوى، 4 أمبير، احترق القميص');
   });
 
   it('open the door to the neighbour when he asks', () => {
     expect(placesOf(renderToStaticMarkup(<Rooms view={view({ cable: 'asks' })} />))).toContain('cable');
+  });
+
+  it('cannot be reached behind the card of the night', () => {
+    const inert = (html: string): boolean => /^<div[^>]* inert=""/.test(html);
+    expect(inert(renderToStaticMarkup(<Rooms view={view({ stage: 'card' })} />))).toBe(true);
+    expect(inert(renderToStaticMarkup(<Panel view={view({ stage: 'card' })} />))).toBe(true);
+    expect(inert(renderToStaticMarkup(<Rooms view={view({ stage: 'night' })} />))).toBe(false);
+    expect(inert(renderToStaticMarkup(<Panel view={view({ stage: 'night' })} />))).toBe(false);
   });
 });
 
@@ -50,6 +68,7 @@ describe('the bars', () => {
     expect(cells(7)).not.toContain('sz-kah__meter--over');
     expect(cells(13)).toContain('sz-kah__meter--over');
     expect(cells(13)).toContain('aria-valuenow="10"');
+    expect(cells(13)).toContain('aria-valuetext="13 من 10"');
   });
 
   it('name the switch by where it is', () => {

@@ -21,7 +21,7 @@ export type HouseEvent =
   | { type: 'knock' | 'cable' | 'offended' | 'leaves' }
   | { type: 'gift'; candle: boolean }
   | { type: 'strike'; why: Loss }
-  | { type: 'won' | 'lost' | 'over' };
+  | { type: 'won' | 'ended' | 'lost' | 'over' };
 
 /** One thing in the house tonight. */
 export interface Plugged {
@@ -31,7 +31,7 @@ export interface Plugged {
   /** How much of it is done, up to 1. */
   work: number;
   done: boolean;
-  /** Burnt, or given up: nobody waits for it any more. */
+  /** Burnt, or given up: nobody waits for it any more. With the iron it is the shirt. */
   gone: boolean;
   /** Seconds left before the shirt burns, once the iron is done. */
   left: number;
@@ -276,7 +276,8 @@ export class House {
     this.next = this.between(this.pace.away);
     this.say({ type: 'went' });
     if (this.things.lift.on) {
-      const full = 15 * this.pace.ease;
+      // Longer than the power is ever away on the first level, and not on the other two.
+      const full = 5.5 * this.pace.ease;
       this.stuck = { left: full, full, pulls: this.pace.pulls };
       this.say({ type: 'stuck' });
     }
@@ -363,7 +364,7 @@ export class House {
     if (!minded || !thing.done || !thing.on || !this.live) return;
     thing.left -= dt;
     if (thing.left <= 0) {
-      thing.on = false;
+      Object.assign(thing, { on: false, gone: true });
       this.say({ type: 'burnt', id });
       if (!this.pace.still) this.strike('shirt');
     }
@@ -430,10 +431,11 @@ export class House {
     cable.left -= dt;
     if (cable.left > 0) return;
     this.cable = null;
-    if (!cable.on) {
-      this.say({ type: 'leaves' });
-      return;
-    }
+    if (cable.on) this.thanks();
+    else this.say({ type: 'leaves' });
+  }
+
+  private thanks(): void {
     const candle = this.lives < LIVES;
     if (candle) this.lives++;
     this.jobs++;
@@ -444,12 +446,17 @@ export class House {
     if (this.stage !== 'night') return;
     this.moon = Math.min(this.moon + dt / this.night.seconds, this.pace.still ? 0.7 : 1);
     // The iron has to be out before anybody goes to sleep.
-    if (this.open.length === 0 && !this.things.iron.on) this.sleep('won');
+    if (this.open.length === 0 && !this.things.iron.on) this.sleep(this.ending);
     else if (this.moon >= 1) {
       const late = this.open.length > 0;
-      this.sleep(late ? 'lost' : 'won');
+      this.sleep(late ? 'lost' : this.ending);
       if (late) this.strike('night');
     }
+  }
+
+  /** Nobody cheers when something burnt. */
+  private get ending(): 'won' | 'ended' {
+    return this.night.needs.some((id) => this.things[id].gone) ? 'ended' : 'won';
   }
 
   // ---- Nights ----------------------------------------------------------------------------------
@@ -471,7 +478,8 @@ export class House {
     return Object.fromEntries(THING_IDS.map((id) => [id, unplugged(this.night.needs.includes(id))])) as House['things'];
   }
 
-  private sleep(how: 'won' | 'lost'): void {
+  private sleep(how: 'won' | 'ended' | 'lost'): void {
+    const lent = this.cable?.on && how !== 'lost';
     this.stage = 'dawn';
     this.dawn = DAWN;
     this.stuck = null;
@@ -479,6 +487,7 @@ export class House {
     this.surge = null;
     for (const id of THING_IDS) this.things[id].on = false;
     this.say({ type: how });
+    if (lent) this.thanks();
   }
 
   private nextNight(): void {

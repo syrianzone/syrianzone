@@ -12,7 +12,7 @@ import { Facade } from './Facade';
 import { Levels } from './Levels';
 
 const JOBS = { one: 'شغلة', two: 'شغلتين', few: 'شغلات', many: 'شغلة' };
-const WHY: Record<Loss, string> = { night: 'راح الليل قبل ما نخلّص!', surge: 'احترقوا من الكهربا العالية!', shirt: 'احترق القميص!', lift: 'ضلّت علقانة بالأسانسير!' };
+const WHY: Record<Loss, string> = { night: 'راح الليل قبل ما نخلّص!', surge: 'احترقت الأجهزة من الكهربا العالية!', shirt: 'احترق القميص!', lift: 'ضلّت علقانة بالأسانسير!' };
 
 interface EndingProps {
   result: Result;
@@ -29,6 +29,8 @@ interface EndingProps {
 /** The last candle is out. */
 export function Ending({ result, record, best, kept, keep, audio, onAgain }: EndingProps): React.ReactElement {
   const { jobs, nights, visits, trips, why } = result;
+  // One and two are words of their own, without a number.
+  const [count, ...word] = formatArabicCount(jobs, JOBS).split(' ');
   const level = `«${LEVELS[result.level].name}»`;
   const facts = [
     { label: 'ليالي', value: nights },
@@ -43,7 +45,7 @@ export function Ending({ result, record, best, kept, keep, audio, onAgain }: End
       <div className="sz-kah__paper">
         <h2>{WHY[why]}</h2>
         <p className="sz-kah__huge">
-          <b>{jobs}</b> {jobs >= 3 && jobs <= 10 ? 'شغلات' : 'شغلة'}
+          <b>{count}</b> {word}
         </p>
         <p className={record ? 'sz-kah__record' : undefined}>{record ? `رقم جديد ${level}!` : `أحسن رقم ${level}: ${best}`}</p>
         <dl className="sz-kah__facts">

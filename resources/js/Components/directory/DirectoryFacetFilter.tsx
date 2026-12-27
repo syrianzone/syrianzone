@@ -20,6 +20,8 @@ interface DirectoryFacetFilterProps {
     value: readonly string[];
     onChange: (next: string[]) => void;
     multiple?: boolean;
+    /** Items behind each option, shown beside it; an option without any reads 0. */
+    counts?: ReadonlyMap<string, number>;
     className?: string;
 }
 
@@ -33,6 +35,7 @@ export function DirectoryFacetFilter({
     value,
     onChange,
     multiple = false,
+    counts,
     className,
 }: DirectoryFacetFilterProps) {
     const [open, setOpen] = useState(false);
@@ -102,7 +105,12 @@ export function DirectoryFacetFilter({
                                             >
                                                 {active && <Check className="h-3 w-3" />}
                                             </span>
-                                            <span className="truncate text-sm">{option.label}</span>
+                                            <span className="min-w-0 flex-1 truncate text-sm">{option.label}</span>
+                                            {counts && (
+                                                <span className="text-xs tabular-nums text-muted-foreground">
+                                                    {counts.get(option.value) ?? 0}
+                                                </span>
+                                            )}
                                         </CommandItem>
                                     );
                                 })}

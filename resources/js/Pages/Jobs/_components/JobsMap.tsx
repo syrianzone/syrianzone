@@ -9,8 +9,11 @@ const VIEW_BOX = '140 122 712 592';
 
 /** Radius in map units: the area grows with the count, within readable bounds. */
 function markerRadius(count: number, most: number): number {
-    return 17 + 14 * Math.sqrt(count / most);
+    return count === 0 ? 7 : 17 + 14 * Math.sqrt(count / most);
 }
+
+/** The drawn radius; a marker's own size is a scale of it, which can glide. */
+const MARKER_RADIUS = 30;
 
 /**
  * Names that go beside the marker, where the governorates of the south and the
@@ -27,33 +30,40 @@ const LABEL_BESIDE: Partial<Record<string, { dx: -1 | 1; dy: number }>> = {
 /**
  * Where the jobs are: the atlas drawing with one saffron marker per
  * governorate that has openings; the marker, its name and the governorate
- * under it all select. The drawing is a pointer shortcut and hidden
- * from assistive technology; the chips under it are the keyboard route, and
- * the only one for jobs that are remote, abroad or without a stated place.
+ * under it all select, and several can be selected. The markers follow the
+ * page's other filters: they grow and shrink to the jobs that are left. The
+ * drawing is a pointer shortcut and hidden from assistive technology; the chips
+ * under it are the keyboard route, and the only one for jobs that are remote,
+ * abroad or without a stated place.
  */
 export function JobsMap({
     regions,
+    counts,
     selected,
     onSelect,
 }: {
+    /** Every place with an open job, most jobs first. */
     regions: readonly Tally[];
-    selected: string | null;
-    onSelect: (region: string | null) => void;
+    /** The jobs in each place under the other filters. */
+    counts: ReadonlyMap<string, number>;
+    selected: readonly string[];
+    onSelect: (regions: string[]) => void;
 }) {
-    const counts = new Map(regions.map((region) => [region.key, region.count]));
+    const places = new Set(regions.map((region) => region.key));
     const [hovered, setHovered] = useState<string | null>(null);
     // Damascus is a dot inside its countryside: drawn last, its marker is on top.
     const marked = map.governorates
-        .filter((governorate) => counts.has(governorate.id))
+        .filter((governorate) => places.has(governorate.id))
         .sort((a, b) => Number(a.id === 'damascus') - Number(b.id === 'damascus'));
     const most = Math.max(1, ...marked.map((governorate) => counts.get(governorate.id) ?? 0));
-    const toggle = (region: string) => onSelect(selected === region ? null : region);
+    const toggle = (region: string) =>
+        onSelect(selected.includes(region) ? selected.filter((key) => key !== region) : [...selected, region]);
 
     return (
         <div className="grid gap-3">
             <svg viewBox={VIEW_BOX} aria-hidden="true" className="mx-auto block w-full max-w-sm lg:max-w-none">
                 {map.governorates.map((governorate) => {
-                    const open = counts.has(governorate.id);
+                    const open = places.has(governorate.id);
                     return (
                         <path
                             key={governorate.id}
@@ -61,7 +71,7 @@ export function JobsMap({
                             onClick={open ? () => toggle(governorate.id) : undefined}
                             className={cn(
                                 'transition-colors',
-                                selected === governorate.id
+                                selected.includes(governorate.id)
                                     ? 'fill-sz-maps/45'
                                     : open
                                       ? cn(hovered === governorate.id ? 'fill-sz-maps/35' : 'fill-sz-maps/20', 'hover:fill-sz-maps/35')
@@ -104,11 +114,14 @@ export function JobsMap({
                             <circle
                                 cx={x}
                                 cy={y}
-                                r={radius}
-                                strokeWidth={selected === governorate.id ? 5 : 3}
+                                r={MARKER_RADIUS}
+                                strokeWidth={selected.includes(governorate.id) ? 5 : 3}
+                                vectorEffect="non-scaling-stroke"
+                                style={{ transform: `scale(${radius / MARKER_RADIUS})`, transformOrigin: `${x}px ${y}px` }}
                                 className={cn(
-                                    'fill-sz-node',
-                                    selected === governorate.id ? 'stroke-foreground' : 'stroke-background',
+                                    'transition-transform duration-500 ease-out motion-reduce:transition-none',
+                                    count === 0 ? 'fill-muted-foreground' : 'fill-sz-node',
+                                    selected.includes(governorate.id) ? 'stroke-foreground' : 'stroke-background',
                                 )}
                             />
                             <text
@@ -119,7 +132,7 @@ export function JobsMap({
                                 fontSize={22}
                                 className="fill-sz-node-foreground font-bold tabular-nums"
                             >
-                                {count}
+                                {count > 0 && count}
                             </text>
                             <text
                                 x={beside ? x + beside.dx * (radius + 8) : x}
@@ -138,10 +151,10 @@ export function JobsMap({
                 })}
             </svg>
             <div role="group" aria-label="تصفية الوظائف حسب المكان" className="flex flex-wrap gap-1.5">
-                {regions.map(({ key, count }) => (
-                    <FilterChip key={key} active={selected === key} onClick={() => toggle(key)} className="min-h-8 gap-1.5">
+                {regions.filter(({ key }) => counts.has(key) || selected.includes(key)).map(({ key }) => (
+                    <FilterChip key={key} active={selected.includes(key)} onClick={() => toggle(key)} className="min-h-8 gap-1.5">
                         <span>{regionLabel(key)}</span>
-                        <span className="tabular-nums">{count}</span>
+                        <span className="tabular-nums">{counts.get(key) ?? 0}</span>
                     </FilterChip>
                 ))}
             </div>

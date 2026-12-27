@@ -49,6 +49,12 @@ export interface Directory<T> {
     searchFacets: SmartFilterFacet[];
     clear: () => void;
     isFiltered: boolean;
+    /**
+     * How many items each value of a facet would show, given the query and the
+     * other facets. The facet's own choice is left out, so its counts stay
+     * useful while several of its values are being picked.
+     */
+    countsFor: (facetKey: string) => Map<string, number>;
     /** Everything that matches, in the configured order. */
     results: T[];
     /** The part of `results` the page renders today. */
@@ -97,29 +103,42 @@ export function useDirectory<T>(config: DirectoryConfig<T>): Directory<T> {
         options: facet.options,
     })), [facets]);
 
-    const results = useMemo(() => {
+    const matches = useCallback((item: T, exceptFacet?: string) => {
         const term = query.trim();
-        const matched = items.filter((item) => {
-            if (term) {
-                if (search) {
-                    if (!search(item, term)) return false;
-                } else if (searchText) {
-                    if (!matchesFilterText(searchText(item), term)) return false;
-                }
+        if (term) {
+            if (search) {
+                if (!search(item, term)) return false;
+            } else if (searchText) {
+                if (!matchesFilterText(searchText(item), term)) return false;
             }
+        }
 
-            for (const facet of facets) {
-                const chosen = filters[facet.key];
-                if (!chosen || chosen.length === 0) continue;
-                const values = facetValues(facet, item);
-                if (!values.some((value) => chosen.includes(value))) return false;
-            }
+        for (const facet of facets) {
+            const chosen = filters[facet.key];
+            if (facet.key === exceptFacet || !chosen || chosen.length === 0) continue;
+            const values = facetValues(facet, item);
+            if (!values.some((value) => chosen.includes(value))) return false;
+        }
 
-            return true;
-        });
+        return true;
+    }, [query, search, searchText, facets, filters]);
+
+    const results = useMemo(() => {
+        const matched = items.filter((item) => matches(item));
 
         return sort ? matched.sort(sort) : matched;
-    }, [items, query, search, searchText, facets, filters, sort]);
+    }, [items, matches, sort]);
+
+    const countsFor = useCallback((facetKey: string) => {
+        const counts = new Map<string, number>();
+        const facet = facets.find(({ key }) => key === facetKey);
+        if (!facet) return counts;
+        for (const item of items) {
+            if (!matches(item, facetKey)) continue;
+            for (const value of facetValues(facet, item)) counts.set(value, (counts.get(value) ?? 0) + 1);
+        }
+        return counts;
+    }, [items, facets, matches]);
 
     const visible = pageSize > 0 ? results.slice(0, limit) : results;
 
@@ -146,7 +165,7 @@ export function useDirectory<T>(config: DirectoryConfig<T>): Directory<T> {
 
     return {
         query, setQuery,
-        filters, setFilters: emitFilters, value, setValue, searchFacets, clear,
+        filters, setFilters: emitFilters, value, setValue, searchFacets, clear, countsFor,
         isFiltered: query.trim() !== '' || Object.keys(filters).length > 0,
         results,
         visible,

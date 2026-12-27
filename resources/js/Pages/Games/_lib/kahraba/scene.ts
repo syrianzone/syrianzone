@@ -64,6 +64,8 @@ export interface View {
   guest: NeighbourId;
   people: Readonly<Record<PersonId, PersonView>>;
   shout: { id: number; text: string; kind: ShoutKind; on: boolean; dish?: NeighbourId };
+  /** Whether the word of the street lies over the rooms. */
+  covered: boolean;
   /** What happened in the last moment that somebody has to know, for who does not see it. */
   said: string;
   finger: Place | null;
@@ -141,7 +143,7 @@ export class Scene {
     this.house.tick(dt);
     this.hear();
     this.since += dt;
-    this.sayings = this.fade(this.sayings, dt);
+    if (!this.covered) this.sayings = this.fade(this.sayings, dt);
     this.feelings = this.fade(this.feelings, dt);
     if (this.quiet > 0) {
       this.quiet -= dt;
@@ -152,6 +154,11 @@ export class Scene {
 
   private fade<T extends { left: number }>(all: Record<PersonId, T | null>, dt: number): Record<PersonId, T | null> {
     return Object.fromEntries(PEOPLE.map((who) => [who, all[who] && all[who].left > dt ? { ...all[who], left: all[who].left - dt } : null])) as Record<PersonId, T | null>;
+  }
+
+  /** The word of the street lies over the rooms: what is said under it is read after it. */
+  private get covered(): boolean {
+    return this.shout.on && (this.shout.kind === 'came' || this.shout.kind === 'went');
   }
 
   /** A house is never silent for long. */
@@ -193,9 +200,14 @@ export class Scene {
     this.effects.push({ type: 'sound', name, moment });
   }
 
+  /** Whoever has a line in the air. */
+  private get speaking(): PersonId[] {
+    return PEOPLE.filter((who) => this.sayings[who]);
+  }
+
   private says([who, text]: Line, seconds = 2.6): void {
     this.sayings[who] = { text, left: seconds * Math.max(this.house.pace.ease, 1.2) };
-    const others = PEOPLE.filter((one) => one !== who && this.sayings[one]);
+    const others = this.speaking.filter((one) => one !== who);
     // The one who began first lets the others speak.
     others.sort((a, b) => this.sayings[a]!.left - this.sayings[b]!.left).slice(0, Math.max(others.length - TALKING + 1, 0)).forEach((one) => (this.sayings[one] = null));
     this.play('voice', { who });
@@ -317,8 +329,8 @@ export class Scene {
     this.effects.push({ type: 'buzz', pattern: what === 'came' ? [30, 40, 60] : 90 });
     this.sayings = everybody(null);
     this.feel(mood, what === 'came' ? 2.4 : 1.6);
-    this.later(0.7, () => this.talk(what));
-    this.later(1.7, () => this.house.power === (what === 'came') && this.house.stage === 'night' && this.talk(what));
+    this.later(1.5, () => this.talk(what));
+    this.later(2.7, () => this.house.power === (what === 'came') && this.house.stage === 'night' && this.speaking.length < TALKING && this.talk(what));
   }
 
   private unplug(id: ThingId): void {
@@ -516,6 +528,7 @@ export class Scene {
       guest: this.guest,
       people: Object.fromEntries(PEOPLE.map((who) => [who, { mood: this.moodOf(who), says: this.sayings[who]?.text ?? null }])) as View['people'],
       shout: this.shout,
+      covered: this.covered,
       said: this.said,
       finger: this.lesson(),
     };

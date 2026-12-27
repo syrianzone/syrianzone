@@ -46,7 +46,7 @@ interface FlatProps {
 export function Flat({ kept, keep, audio, best, onJobs, onEnd }: FlatProps): React.ReactElement {
   const stage = useFocusRescue<HTMLDivElement>(['.sz-kah__card', '.sz-kah__panel']);
   const { view, press, measured } = useHouse({ stage, kept, keep, audio, onEnd });
-  const { jobs, lamp, street, strip, water, stage: part } = view;
+  const { jobs, lamp, street, strip, water, covered, stage: part } = view;
   useEffect(() => onJobs(jobs), [onJobs, jobs]);
   // The night waits for the card, and so does the keyboard. A menu that is open keeps it.
   useEffect(() => {
@@ -70,7 +70,7 @@ export function Flat({ kept, keep, audio, best, onJobs, onEnd }: FlatProps): Rea
   return (
     <div
       ref={stage}
-      className={cn('sz-kah__night sz-kah__sounds', `sz-kah__night--${lamp}`, street && 'sz-kah__night--street', strip && 'sz-kah__night--strip', water && 'sz-kah__night--water')}
+      className={cn('sz-kah__night sz-kah__sounds', `sz-kah__night--${lamp}`, street && 'sz-kah__night--street', strip && 'sz-kah__night--strip', water && 'sz-kah__night--water', covered && 'sz-kah__night--covered')}
       onPointerDown={onPointerDown}
       onMouseDown={onMouseDown}
       onClick={onClick}

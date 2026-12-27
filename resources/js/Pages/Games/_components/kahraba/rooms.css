@@ -89,7 +89,15 @@
     translate: -50% 0;
     transform-origin: 80% 100%;
     pointer-events: none;
+    /* Back when the word of the street has faded. */
+    transition: visibility 0s 0.25s;
     animation: sz-kah-say 0.28s var(--world-spring);
+}
+
+/* What is said under the word of the street is read after it. */
+.sz-kah__night--covered .sz-kah__said {
+    visibility: hidden;
+    transition: none;
 }
 
 @keyframes sz-kah-say {

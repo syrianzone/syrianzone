@@ -71,6 +71,37 @@ describe('what is seen and heard', () => {
     expect(sounds(scene.take())).toContain('went');
   });
 
+  it('lets the family answer the word of the street once it has gone, and not under it', () => {
+    const { scene, house } = lit();
+    for (const what of ['came', 'went']) {
+      if (what === 'went') house.next = 0.01;
+      scene.tick(0.05);
+      expect(scene.view().shout).toMatchObject({ kind: what, on: true });
+      for (; scene.view().shout.on; scene.tick(0.05)) expect(talking(scene)).toBe(0);
+      pass(scene, 0.6);
+      expect(talking(scene)).toBeGreaterThan(0);
+    }
+  });
+
+  it('leaves a line that was said under the word of the street its whole time', () => {
+    const freed = TALK.freed.map(([, text]) => text);
+    // The aunt may be the one who answers the street, and then says something else: not in every house.
+    const kept = Array.from({ length: 12 }, () => {
+      const { scene, house } = lit();
+      house.pace = { ...house.pace, ease: 1 };
+      house.stuck = { left: 9, full: 9, pulls: 1 };
+      house.things.lift.needed = true;
+      // Or the lift goes up, and she is home with something else to say.
+      house.power = false;
+      scene.press('lift');
+      expect(scene.view().covered).toBe(true);
+      while (scene.view().covered) scene.tick(0.05);
+      pass(scene, 2.4);
+      return freed.includes(scene.view().people.aunt.says ?? '');
+    });
+    expect(kept).toContain(true);
+  });
+
   it('tells everything that happens in one moment, and not only the last', () => {
     const { scene, house } = lit();
     house.things.iron.needed = true;

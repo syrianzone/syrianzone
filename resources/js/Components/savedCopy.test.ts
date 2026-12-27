@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { savedOnAnotherDay } from '@/Lib/savedCopy';
 import { savedCopyText } from './SavedCopyNotice';
 
 const SOURCE = readFileSync(new URL('../../../public/sw.js', import.meta.url), 'utf8');
@@ -34,7 +35,11 @@ function worker(network: () => Promise<Response>) {
         addEventListener: (type: string, handler: (event: unknown) => void) => (handlers[type] = handler),
     };
     const fetchMock = vi.fn(network);
-    new Function('self', 'caches', 'fetch', SOURCE)(self, { open, match, keys: async () => [...stores.keys()] }, fetchMock);
+    // The worker names pages by path; Node's Request wants the whole address.
+    class SiteRequest extends Request {
+        constructor(path: string, init?: RequestInit) { super(new URL(path, ORIGIN), init); }
+    }
+    new Function('self', 'caches', 'fetch', 'Request', SOURCE)(self, { open, match, keys: async () => [...stores.keys()] }, fetchMock, SiteRequest);
     const cacheName = (kind: 'CACHE_NAME' | 'RUNTIME_CACHE') => new RegExp(`const ${kind} = '([^']+)'`).exec(SOURCE)![1];
 
     return {
@@ -43,10 +48,10 @@ function worker(network: () => Promise<Response>) {
             (await open(cacheName(kind))).put(path, response),
         saved: async (kind: 'CACHE_NAME' | 'RUNTIME_CACHE', path: string) => (await open(cacheName(kind))).match(path),
         settled: () => Promise.all(background),
-        get: (path: string, mode = 'cors'): Promise<Response> => {
+        get: (path: string, mode = 'cors', headers: Record<string, string> = {}): Promise<Response> => {
             let answer: Promise<Response> | undefined;
             handlers.fetch({
-                request: { url: ORIGIN + path, method: 'GET', mode, headers: new Headers() },
+                request: { url: ORIGIN + path, method: 'GET', mode, headers: new Headers(headers) },
                 respondWith: (response: Promise<Response>) => (answer = response),
                 waitUntil: (work: Promise<unknown>) => void background.push(work),
             });
@@ -112,7 +117,9 @@ describe('answers that belong to one day', () => {
 });
 
 describe('a page on a connection that hangs', () => {
-    const page = (iso: string, headers: Record<string, string> = GUEST_PAGE) => at(iso, '<!DOCTYPE html>\n<html lang="ar" dir="rtl"><body>saved</body></html>', headers);
+    const page = (iso: string, headers: Record<string, string> = GUEST_PAGE) => at(iso, `<!DOCTYPE html><html lang="ar"><body><script>{"props":{}}</script>${PAGE_DATA}saved</body></html>`, headers);
+    const PAGE_DATA = '<script data-page="app" type="application/json">{"component":"Phonebook/Index","props":{"errors":{}}}</script>';
+    const savedDate = (html: string) => JSON.parse(/<script data-page[^>]*>(.*?)<\/script>/.exec(html)![1]).props.savedCopyAt;
 
     it('opens the saved copy after four seconds and marks when it was saved', async () => {
         const sw = worker(never);
@@ -126,7 +133,9 @@ describe('a page on a connection that hangs', () => {
         expect(settled).toBe(false);
 
         await vi.advanceTimersByTimeAsync(200);
-        expect(await (await answer).text()).toContain('<html data-saved-at="Thu, 24 Dec 2026 18:12:00 GMT" lang="ar"');
+        const html = await (await answer).text();
+        expect(savedDate(html)).toBe('Thu, 24 Dec 2026 18:12:00 GMT');
+        expect(html).toContain('<script>{"props":{}}</script>');
     });
 
     it('prefers the network when it answers in time', async () => {
@@ -176,7 +185,32 @@ describe('a page on a connection that hangs', () => {
         const sw = worker(async () => { throw new TypeError('offline'); });
         await sw.save('CACHE_NAME', '/phonebook', page('2026-12-24T18:12:00Z'));
 
-        expect(await (await sw.get('/phonebook', 'navigate')).text()).toContain('data-saved-at="Thu, 24 Dec 2026');
+        expect(savedDate(await (await sw.get('/phonebook', 'navigate')).text())).toBe('Thu, 24 Dec 2026 18:12:00 GMT');
+    });
+
+    it('marks a saved page that a link opens without internet', async () => {
+        const inertia = { 'X-Inertia': 'true', 'Content-Type': 'application/json' };
+        let online = true;
+        const sw = worker(async () => {
+            if (!online) throw new TypeError('offline');
+            return at('2026-12-24T18:12:00Z', '{"component":"Jobs/Index","props":{}}', inertia);
+        });
+        const visit = async () => (await (await sw.get('/jobs', 'cors', { 'X-Inertia': 'true' })).json()).props;
+
+        expect(await visit()).toEqual({});
+        await sw.settled();
+        online = false;
+        expect(await visit()).toEqual({ savedCopyAt: 'Thu, 24 Dec 2026 18:12:00 GMT' });
+    });
+});
+
+describe('a page about one day', () => {
+    it('knows a copy of an earlier day in Syria', () => {
+        const now = new Date('2026-12-27T21:30:00Z'); // 00:30 on the 28th in Damascus
+        expect(savedOnAnotherDay('Sun, 27 Dec 2026 20:00:00 GMT', now)).toBe(true);
+        expect(savedOnAnotherDay('Sun, 27 Dec 2026 21:10:00 GMT', now)).toBe(false);
+        expect(savedOnAnotherDay('', now)).toBe(true);
+        expect(savedOnAnotherDay(undefined, now)).toBe(false);
     });
 });
 

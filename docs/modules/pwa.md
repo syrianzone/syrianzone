@@ -165,8 +165,11 @@ look like an official app.
   guest opens this way (`X-Guest-Page`, set by `PublicHtmlEdgeCache`), so nobody
   sees the page of an account that has signed out. Without internet, any saved
   page opens. A page that answers 404 or 410 loses its saved copy.
-- **A saved page says so.** The worker marks `<html data-saved-at>`, and
-  `Components/SavedCopyNotice.tsx` prints the date with a button to reload.
+- **A saved page says so**, also when a link inside the site opens it. The worker
+  puts the date into the page's data (`props.savedCopyAt`), and
+  `Components/SavedCopyNotice.tsx` prints it with a button to reload.
+- **A saved page about one day checks the day** (`savedOnAnotherDay` in
+  `Lib/savedCopy.ts`): `/muslim/prayer` drops the times it was saved with.
 - **Answers for one day** (`TODAY_API_PATHS`: prayer times, today's events, the
   recipe of the day) are used only on the day they were saved, in Syria. After
   that the page shows its own failure message instead of an earlier day.

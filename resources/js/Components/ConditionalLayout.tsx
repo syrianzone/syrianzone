@@ -51,7 +51,7 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
           </a>
         )}
         {!focus && !isHome && <Navbar sticky={sticky} />}
-        <SavedCopyNotice path={path} />
+        <SavedCopyNotice />
         <main
           id="main-content"
           tabIndex={-1}

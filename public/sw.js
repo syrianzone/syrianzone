@@ -176,20 +176,26 @@ function runtimeNetworkFirst(request, cacheName = RUNTIME_CACHE) {
                 }
                 return response;
             })
-            .catch(() => cache.match(request)),
+            .catch(() => cache.match(request).then(markSaved)),
     );
 }
 
-// The page reads this mark and says when the copy was saved (SavedCopyNotice.tsx).
+// A saved page says when it was saved in its own data (`props.savedCopyAt`): the
+// strip above it prints that, and a page about one day can tell that it is old.
 async function markSaved(response) {
-    // A picture or a file opened in a tab goes back byte for byte.
-    if (!response?.headers.get('Content-Type')?.includes('text/html')) return response;
-    const html = await response.text();
+    const isHtml = Boolean(response?.headers.get('Content-Type')?.includes('text/html'));
+    // Anything else, such as a picture opened in a tab, goes back byte for byte.
+    if (!isHtml && !response?.headers.has('X-Inertia')) return response;
+    const body = await response.text();
     const headers = new Headers(response.headers);
     headers.delete('Content-Encoding');
     headers.delete('Content-Length');
-    const savedAt = headers.get('Date') || '';
-    return new Response(html.replace('<html', `<html data-saved-at="${savedAt}"`), { headers });
+    const data = isHtml ? body.indexOf('<script data-page=') : 0;
+    const props = data < 0 ? -1 : body.indexOf('"props":{', data);
+    if (props < 0) return new Response(body, { headers });
+    const at = props + '"props":{'.length;
+    const mark = `"savedCopyAt":${JSON.stringify(headers.get('Date') || '')}${body[at] === '}' ? '' : ','}`;
+    return new Response(body.slice(0, at) + mark + body.slice(at), { headers });
 }
 
 // The saved copy to open while the network still hangs. Only a page drawn for a

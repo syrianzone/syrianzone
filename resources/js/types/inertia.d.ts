@@ -25,5 +25,7 @@ declare module '@inertiajs/core' {
         dev?: DevProps;
         /** App\\Support\\ClientHints; read through Lib/clientHints.tsx. */
         client?: ClientHints;
+        /** When this copy of the page was saved; only `public/sw.js` sets it. */
+        savedCopyAt?: string;
     }
 }

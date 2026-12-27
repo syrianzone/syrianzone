@@ -575,6 +575,12 @@ final class Facts
         return self::json('currency');
     }
 
+    /** The day (YYYY-MM-DD) every phonebook number was last checked against its source. */
+    public static function phonebookVerifiedAt(): string
+    {
+        return (string) self::json('phonebook_verified')['meta']['verified_at'];
+    }
+
     /**
      * Sourced governor and deputy entries for the 14 Syrian governorates
      * (supplementing `govt_officials` with the public timeline at jard.chat/government).

@@ -2,6 +2,7 @@
 
 use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
+use App\Support\Facts;
 use Database\Seeders\PhonebookSeeder;
 use Illuminate\Support\Facades\Http;
 
@@ -23,7 +24,8 @@ beforeEach(function () {
 });
 
 it('serves an empty directory from the page, the API and the MCP-shared cache without writing', function () {
-    $this->get('/phonebook')->assertOk();
+    $this->get('/phonebook')->assertOk()
+        ->assertInertia(fn ($page) => $page->where('verifiedAt', Facts::phonebookVerifiedAt()));
     $this->getJson('/api/v1/phonebook')
         ->assertOk()
         ->assertJsonPath('data.categories', [])

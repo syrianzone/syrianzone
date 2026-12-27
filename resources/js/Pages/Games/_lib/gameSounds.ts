@@ -62,6 +62,7 @@ const SHOWER: Record<SoundWorldName, () => Note[]> = {
   solitare: () => times(14, (i) => hit('sweet', 0.12, 0.8 + 0.9 * (i / 14) ** 0.8, vary(520, 0.2), Math.random() * 1.4 - 0.7)),
   2048: () => times(9, (i) => hit('sweet', 0.16, 0.8 + 0.95 * (i / 9) ** 0.8, vary(430, 0.25), Math.random() * 1.2 - 0.6)),
   microbus: () => times(12, (i) => hit('jingle', 0.09, 0.8 + i * 0.05, vary(2_400, 0.2), Math.random() * 1.2 - 0.6)),
+  kahraba: () => times(10, (i) => hit('glass', 0.05, 0.8 + i * 0.07, vary(1_900, 0.25), Math.random() * 1.2 - 0.6)),
   chess: () => [...placed(1, 0.86), ...placed(0.2, 1.05)],
   // Three glasses, and the spoons in them.
   tawla: () => times(9, (i) => hit('teaGlass', 0.07 * 0.9 ** i, 0.8 + i * 0.09, vary(2_500 + (i % 3) * 320, 0.04), ((i % 3) - 1) * 0.5)),
@@ -99,6 +100,8 @@ const OPENING: Record<SoundWorldName, Draw> = {
   // The tray set down, and the first two bars poured into it.
   2048: () => [hit('board', 0.26, 0.05, 120), hit('wood', 0.12, 0.06, 300), hit('sweet', 0.2, 0.32, 470), hit('sweet', 0.2, 0.43, 400)],
   microbus: () => [hit('tin', 0.2, 0.05, 240), hit('dum', 0.3, 0.06)],
+  // The breaker of the house, lifted.
+  kahraba: () => [hit('tak', 0.3, 0.05, 420), hit('board', 0.3, 0.055, 150), hit('glass', 0.05, 0.2, 2_600)],
   chess: () => [hit('board', 0.2, 0, 130), hit('felt', 0.12, 0.05), ...times(8, (i) => hit('chessman', 0.08, 0.24 + i * 0.05, vary(1_000, 0.1), i % 2 ? 0.35 : -0.35))],
   // The box is opened on the table and the pieces are pushed out of it.
   tawla: () => [hit('board', 0.3, 0, 128), hit('copper', 0.05, 0.02, 900), hit('board', 0.24, 0.26, 160), ...times(12, (i) => hit('checker', vary(0.1, 0.3), 0.36 + i * 0.045, vary(760, 0.12), Math.random() - 0.5))],

@@ -58,6 +58,15 @@
   "icon": "microbus"
  },
  {
+  "slug": "kahraba",
+  "title": "إجت الكهربا",
+  "app": {
+   "icon": "kahraba-v1",
+   "color": "#07152c"
+  },
+  "icon": "kahraba"
+ },
+ {
   "slug": "officials",
   "title": "وجوه الدولة",
   "icon": "officials"

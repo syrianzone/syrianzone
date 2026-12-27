@@ -270,6 +270,10 @@ Route::get('/games/ludo', function () {
 Route::get('/games/microbus', function () {
     return Inertia::render('Games/Microbus/Index');
 });
+
+Route::get('/games/kahraba', function () {
+    return Inertia::render('Games/Kahraba/Index');
+});
 Route::get('/games/barsis', function () {
     return Inertia::render('Games/Barsis/Index');
 });

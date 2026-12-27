@@ -215,6 +215,16 @@
      "iconUrl": null
     },
     {
+     "id": "game_kahraba",
+     "title": "إجت الكهربا",
+     "subtitle": "غسالة وقاظان ودينمو قبل ما تنقطع",
+     "href": "/games/kahraba",
+     "type": "web",
+     "target": "/games/kahraba",
+     "iconKey": "kahraba",
+     "iconUrl": null
+    },
+    {
      "id": "game_guesswho",
      "title": "من هو؟",
      "subtitle": "لعبة التخمين الجماعية المباشرة",

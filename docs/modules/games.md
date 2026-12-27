@@ -32,6 +32,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/barsis` | `Games/Barsis/Index` | Playable (برسيس: the cowrie-shell cross game, one against one or two teams of two, against the computer; `?mode=online` opens the online lobby) |
 | GET | `/games/microbus` | `Games/Microbus/Index` | Playable (ورا الشوفير: hands out the change on a Syrian microbus; one player, no online mode) |
 | GET | `/games/tawla` | `Games/Tawla/Index` | Playable (طاولة الزهر: محبوسة and فرنجية in a café, against the computer or a friend beside you; no online mode) |
+| GET | `/games/kahraba` | `Games/Kahraba/Index` | Playable (إجت الكهربا: runs what a Syrian house needs before the power goes again; one player, no online mode) |
 | GET | `/games/{tarneeb,trix}/play/{code}` | `Games/Cards/Online` | One online table, props `{table}` with the viewer's own hand only (`CardPageController@play`; 404 for an unknown code; noindex) |
 | GET | `/games/{ludo,barsis}/play/{code}` | `Games/Race/Online` | One online race table, props `{table}` (`CardPageController@play`; noindex) |
 | GET | `/games/{tarneeb,trix,ludo,barsis}/leaderboard` | `Games/Cards/Leaderboard` | The top 100 rated players of that game, props `{game, players}` (indexed) |
@@ -40,7 +41,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/jisr` | `Games/Jisr/Index` | Playable (Jisr geographic bridge game from Syria to the world; MapLibre 2D/3D + precomputed graph) |
 | GET | `/aman/fakenews` | `FakeNewsTest/Index` | Moved under [Aman](aman.md) (`/games/fakenews` 301-redirects here); media-literacy & fake-news verification quiz (`FakeNewsTestController`, backed by `resources/data/fake-news-claims.json` and `/api/v1/fakenews/{stats,answer,result}`) |
 
-The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`, `ludo`, `barsis`, `microbus`, `tawla`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
+The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`, `ludo`, `barsis`, `microbus`, `tawla`, `kahraba`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
 
 The registry also carries `president`, which is `external` (hosted on another
 domain), so the hub opens it in a new tab and this app has no route for it.
@@ -436,6 +437,7 @@ resources/js/Pages/Games/
 ├── Tarneeb/Index.tsx            # page shell
 ├── Trix/Index.tsx               # page shell
 ├── Microbus/Index.tsx           # page shell
+├── Kahraba/Index.tsx            # page shell
 ├── _components/
 │   ├── GameShell.tsx            # shared sub-page chrome: back link + title
 │   ├── hub/                     # the windows of the games page, and «دست اليوم» (hub.css)
@@ -466,6 +468,8 @@ resources/js/Pages/Games/
 │   ├── microbus/                # its seats, shelf, cars, album and ending (§5a)
 │   ├── Tawla.tsx                # the café: which of its screens is open
 │   ├── tawla/                   # the box, the dice, the café, whoever sits in it, the bill (§5b)
+│   ├── Kahraba.tsx              # the house: which of its screens is open
+│   ├── kahraba/                 # its rooms, sky, panel, front and ending (§5c)
 │   └── table.css                # the shared .sz-tbl stage
 └── _lib/
     ├── cardDisplay.ts           # the large-card display preference
@@ -515,6 +519,7 @@ resources/js/Pages/Games/
     ├── trixAi.ts                # trix contract choice and play (no React)
     ├── microbus/                # the bus: rules, words, street, horns and engine (§5a)
     ├── tawla/                   # the two games of the box: rules, players, watchers, words (§5b)
+    ├── kahraba/                 # the house: rules, nights, words, sounds and radio (§5c)
     └── scores.ts                # localStorage records
 ```
 
@@ -851,6 +856,7 @@ license. Four files, from the ground up:
   | 2048 | rast | a music box | a stone khan |
   | The microbus | bayati | a bell | a small room |
   | Tawla | rast | oud | a café |
+  | The power is back | hijaz | a music box | a flat |
 
   A game that is not in the list is heard at the card table. A loss is always
   told in saba, the scale of sad songs.
@@ -872,7 +878,9 @@ the bubble, in that player's own voice, rising for a question. No words are
 spoken.
 
 The microbus has more to say than a table: its horns, engine, cassette and hen are
-made in `_lib/microbus/`, and leave through the same desk and the same mute.
+made in `_lib/microbus/`, and leave through the same desk and the same mute. So do
+the relays, motors, crickets, radio and shouting street of the house, in
+`_lib/kahraba/`.
 
 Nothing sounds before the player's first tap or key, as browsers require
 (`wakeOnGesture`; a finger counts when it lifts, not when it lands). A sound asked for
@@ -1120,6 +1128,47 @@ the bill at its end.
   width of a checker, which follows the room there is: the café stands over the
   board on a phone and beside it on a wide screen (`tawla.css`).
 
+## 5c. The power is back (إجت الكهربا)
+
+A Syrian flat at night, cut open. The power comes for a time nobody knows, and
+the family needs the washing machine, the water heater, the iron and the rest
+before it goes again.
+
+- **The rules** (`_lib/kahraba/house.ts`) know nothing of a screen, as the
+  microbus's do not: `House` is ticked with seconds, told what the player touched,
+  and `take()` empties its events. `things.ts` says what each thing draws and how
+  long it needs. What is plugged in stays plugged in when the power goes, and
+  keeps what it has done; only the kettle cools.
+- **The breaker holds ten amps.** More than that for a moment and it falls, pulls
+  the last plug out and is too hot to lift for a while.
+- **A night is a list** (`nights.ts`) that can be done in the light it has:
+  `leastTime` works out the shortest time it takes, and the tests hold every night
+  of every level to it. The moon crosses the sky towards the cock on the roof, and
+  is the clock.
+- **One more thing a night.** `NEWS` in `levels.ts` is the order: the breaker, the
+  iron that burns, the lift, the water pump that needs the town's water, the
+  battery, the strong current, the neighbour's cable, the dryer. The first night
+  of «تلاتة بتلاتة» is practice; the other two levels start further on.
+- **Three candles.** One goes out for a night that ends too early, for something
+  that burnt, and for whoever was left in the lift. The neighbour can bring one
+  back.
+- **`player.testing.ts` plays it**: a usual person with slow hands, through many
+  seeded games. The tests ask that the first level lasts long and that the last is
+  hard and still possible, so change a number and run them.
+- **`scene.ts` stands between the house and the page**, and `talk.ts` holds what
+  the family says, by occasion. Each occasion goes through all its lines before
+  one is said again. They leave out politics, insults and names of makers, and
+  speak to the player in the plural.
+- **Everything is elements and SVG**, with no canvas: a thing is a button only
+  while the family needs it. `useHouse` writes the few numbers that change on each
+  frame as custom properties, and React draws again only when the view changes.
+- **Keys**: 1 to 9 for the needs in the order of the bar, B for the battery, C for
+  the neighbour, space for the switch.
+- **Sheets of style**: `kahraba.css` (the stage), `rooms.css`, `art.css` (what
+  moves in the drawings), `sheets.css` (the start, the card, the end), `how-to.css`
+  and `facade.css` (the front of the house). The page is a size container named
+  `kah`.
+
 ## 6. Storage
 
 Device-local only, under the `sz-games-record-<slug>` localStorage keys
@@ -1132,8 +1181,9 @@ whether the run set a record, so the UI can say so. The microbus has a record fo
 each of its levels, and keeps the city, the level, the album and what the player
 has learned under `sz-games-save-microbus`; `readKept` takes a value it does not
 know for a new one. Tawla keeps its two games, the rival, the level and a match
-that was left under `sz-games-save-tawla`. A match is kept between two throws, so
-a turn left in the middle is thrown again.
+that was left under `sz-games-save-tawla`. A match is kept between two throws and
+at the end of a game, so a turn left in the middle is thrown again. The house does the
+same with `kahraba-0` to `kahraba-2` and `sz-games-save-kahraba`.
 
 ## 7. The games page
 
@@ -1146,7 +1196,7 @@ it changes when the game does.
   `ChessPiece`, `Disc`, `OrangeTree`, `SoapPicture`. The microbus's street is made
   of pictures (`public/assets/games/microbus`), since its drawings are too heavy
   to load for a tile. The café of tawla is the one of the game, with its lamps still.
-  They are `aria-hidden`; the
+  The house and street of `kahraba` are pictures too. They are `aria-hidden`; the
   link is named by the title and what the device knows.
 - **Every length in a scene is in `cqw` or `cqh`** of its window, so it is the
   same picture at any size. The name stands on a solid sill under the window:

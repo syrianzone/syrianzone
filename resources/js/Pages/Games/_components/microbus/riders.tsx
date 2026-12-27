@@ -26,9 +26,9 @@ interface LineProps {
   width?: number;
   colour?: string;
 }
-const Line = ({ d, width = 13, colour = NAVY }: LineProps): React.ReactElement => <path fill="none" stroke={colour} strokeWidth={width} d={d} />;
+export const Line = ({ d, width = 13, colour = NAVY }: LineProps): React.ReactElement => <path fill="none" stroke={colour} strokeWidth={width} d={d} />;
 
-function Scarf({ colour, fold }: { colour: string; fold: string }): React.ReactElement {
+export function Scarf({ colour, fold }: { colour: string; fold: string }): React.ReactElement {
   return (
     <>
       <path fill={colour} fillRule="evenodd" d={SCARF} />

@@ -5,7 +5,7 @@ import { playSound } from '../_lib/gameSounds';
 import HeaderButton from './HeaderButton';
 
 /** What makes its own sound when it is pressed. */
-const SPEAKS = '.sz-tbl__hand, .sz-lanes, .sz-tbl__bid, .sz-dbl__cards, .sz-board, .sz-die, .sz-race__shells, .sz-tin, .sz-chess-board, .sz-bus__sounds, .sz-tawla__board, .sz-tawla__throw, .sz-tawla__choices';
+const SPEAKS = '.sz-tbl__hand, .sz-lanes, .sz-tbl__bid, .sz-dbl__cards, .sz-board, .sz-die, .sz-race__shells, .sz-tin, .sz-chess-board, .sz-bus__sounds, .sz-tawla__board, .sz-tawla__throw, .sz-tawla__choices, .sz-kah__sounds';
 
 /** Everything else that can be pressed on a game's page, its dialogs too. */
 function tapped({ target }: MouseEvent): void {

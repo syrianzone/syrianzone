@@ -423,6 +423,63 @@
     rotate: 18deg;
 }
 
+/* A street at night, as wide as the page: the light comes on in all of it. */
+.sz-hub__tile--kahraba {
+    grid-column: 1 / -1;
+    grid-row: span 3;
+}
+
+.sz-hub__power {
+    animation: sz-hub-power 1300ms linear 500ms backwards;
+}
+
+.sz-hub__roofs,
+.sz-hub__home {
+    position: absolute;
+    left: 50%;
+    max-width: none;
+    translate: -50% 0;
+}
+
+.sz-hub__roofs {
+    bottom: 0;
+    width: max(100%, 230cqh);
+}
+
+/* Its door is behind the sill. */
+.sz-hub__home {
+    top: 5cqh;
+    width: min(74cqw, 130cqh);
+}
+
+@keyframes sz-hub-power {
+    0%,
+    14% {
+        filter: brightness(0.3) saturate(0.7);
+    }
+    18% {
+        filter: none;
+    }
+    26%,
+    46% {
+        filter: brightness(0.35) saturate(0.7);
+    }
+    52% {
+        filter: none;
+    }
+}
+
+/* The same, for who comes back to it. */
+@keyframes sz-hub-power-again {
+    0%,
+    30% {
+        filter: brightness(0.3) saturate(0.7);
+    }
+    38% {
+        filter: none;
+    }
+}
+
 /* ---- «دست اليوم» ------------------------------------------------------------ */
 .sz-hub__daily {
     grid-column: 1 / -1;
@@ -534,7 +591,8 @@
         grid-row: span 4;
     }
 
-    .sz-hub__tile--tawla {
+    .sz-hub__tile--tawla,
+    .sz-hub__tile--kahraba {
         grid-column: span 2;
         grid-row: span 4;
     }
@@ -604,6 +662,10 @@
 
     .sz-hub__tile:hover .sz-hub__tray {
         rotate: -4deg;
+    }
+
+    .sz-hub__tile:hover .sz-hub__power {
+        animation: sz-hub-power-again 900ms linear;
     }
 }
 

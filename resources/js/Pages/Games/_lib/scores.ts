@@ -23,6 +23,9 @@ export const GAMES_RECORD_KEYS = {
   'microbus-0': `${RECORD_PREFIX}microbus-0-riders`,
   'microbus-1': `${RECORD_PREFIX}microbus-1-riders`,
   'microbus-2': `${RECORD_PREFIX}microbus-2-riders`,
+  'kahraba-0': `${RECORD_PREFIX}kahraba-0-jobs`,
+  'kahraba-1': `${RECORD_PREFIX}kahraba-1-jobs`,
+  'kahraba-2': `${RECORD_PREFIX}kahraba-2-jobs`,
 } as const;
 
 /** Games whose record is a win/loss tally. */
@@ -44,6 +47,7 @@ export const GAMES_SAVE_KEYS = {
   // Not a run: the choices and the album of the bus.
   microbus: `${SAVE_PREFIX}microbus`,
   tawla: `${SAVE_PREFIX}tawla`,
+  kahraba: `${SAVE_PREFIX}kahraba`,
 } as const;
 
 type GameSlug = keyof typeof GAMES_RECORD_KEYS;

@@ -168,6 +168,12 @@ export const SCENES = {
       </span>
     </>
   ),
+  kahraba: (
+    <span className="sz-hub__power">
+      <img className="sz-hub__roofs" src="/assets/games/kahraba/street.webp" alt="" loading="lazy" />
+      <img className="sz-hub__home" src="/assets/games/kahraba/house.webp" alt="" loading="lazy" />
+    </span>
+  ),
 } as const;
 
 export type WorldSlug = keyof typeof SCENES;

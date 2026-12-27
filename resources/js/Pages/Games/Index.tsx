@@ -32,6 +32,7 @@ const WORLDS: readonly { slug: WorldSlug; tall: boolean }[] = [
   { slug: 'tawla', tall: false },
   { slug: 'solitare', tall: true },
   { slug: '2048', tall: true },
+  { slug: 'kahraba', tall: false },
 ];
 
 const OTHERS = GAMES.filter(({ slug }) => !(slug in SCENES));

@@ -288,7 +288,7 @@ changes, the visitor cannot know when, and the site has the data at that time.
 - **Used alone, with nothing to wait for:** `/compass`, `/priorities`,
   `/alignment`, `/shawarma`, `/board`, `/aman/reels`, `/aman/simulator`,
   `/aman/fakenews`, `/aman/checklist`,
-  `/games/solitaire`, `/games/2048`, `/games/microbus`, `/games/tawla`, `/games/officials`, `/games/jisr`, `/muslim/radio`,
+  `/games/solitaire`, `/games/2048`, `/games/microbus`, `/games/tawla`, `/games/kahraba`, `/games/officials`, `/games/jisr`, `/muslim/radio`,
   `/muslim/qibla`.
 - **`/guesswho`:** both players are already in the room.
 - **Outside this site:** answers, Codex, Joory, Jard, news, the president game

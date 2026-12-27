@@ -34,6 +34,12 @@ describe('readHubFacts', () => {
     expect(readHubFacts()).toEqual({ microbus: { kind: 'best', name: 'أكتر ركّاب: ', value: '21' } });
   });
 
+  it('tells the most things done in the three levels of the house', () => {
+    recordResult('kahraba-1', 31, 'higher');
+    recordResult('kahraba-2', 12, 'higher');
+    expect(readHubFacts()).toEqual({ kahraba: { kind: 'best', name: 'أكتر شغلات: ', value: '31' } });
+  });
+
   it('puts a game that waits to go on before its best', () => {
     recordResult('2048', 14_008, 'higher');
     writeSave('2048', { v: 1, tiles: [[2, 0, 0]], score: 4, keepPlaying: false });

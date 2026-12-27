@@ -225,6 +225,12 @@
    "object": "open backgammon board"
   },
   {
+   "id": "kahraba",
+   "group": "interactive",
+   "label": "إجت الكهربا",
+   "object": "light bulb"
+  },
+  {
    "id": "guesswho",
    "group": "interactive",
    "label": "من هو؟",

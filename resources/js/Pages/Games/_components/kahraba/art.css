@@ -1,0 +1,241 @@
+/* What moves in a drawing (`Art.tsx`) while the thing works. `.sz-kah__lit`
+   shows a drawing at work outside of the house: in the guide and on a card. */
+.sz-kah__art {
+    display: block;
+}
+
+.sz-kah-art__screen {
+    fill: #20263f;
+}
+
+.sz-kah-art__fill {
+    transform: scaleY(var(--work, 0));
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+.sz-kah-art__match,
+.sz-kah-art__wind,
+.sz-kah-art__frost {
+    opacity: 0;
+}
+
+.sz-kah-art__coil {
+    fill: #6b7690;
+}
+
+.sz-kah-art__steam {
+    fill: #fff;
+    opacity: 0;
+}
+
+.sz-kah-art__smoke {
+    fill: #4b4454;
+    opacity: 0;
+}
+
+.sz-kah-art__lit {
+    opacity: 0.3;
+}
+
+.sz-kah-art__charge {
+    transform: scaleX(var(--charge, 0));
+    transform-box: fill-box;
+    transform-origin: 100% 50%;
+}
+
+.sz-kah-art__water {
+    transform: scaleY(calc(0.06 + 0.94 * var(--work, 0)));
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+.sz-kah-art__needle {
+    transform: rotate(calc(-100deg + 200deg * var(--work, 0)));
+    transform-origin: 40px 34px;
+}
+
+/* A pipe without water is grey. */
+.sz-kah-art__pipe {
+    stroke: #97a0b8;
+}
+
+.sz-kah__night--water .sz-kah-art__pipe--town {
+    stroke: #43b5ee;
+    stroke-dasharray: 7 3;
+    animation: sz-kah-flows 0.5s linear infinite;
+}
+
+/* The car goes up with the work that is done. */
+.sz-kah-art__car {
+    transform: translateY(calc(26px - 23px * var(--work, 0)));
+}
+
+.sz-kah-art__cabin {
+    fill: #8d93ad;
+}
+
+.sz-kah__night--street .sz-kah-art__cabin {
+    fill: #ffd98a;
+}
+
+/* ---- At work ------------------------------------------------------------------ */
+:is(.sz-kah__thing--runs, .sz-kah__lit) :is(.sz-kah-art__match, .sz-kah-art__wind, .sz-kah-art__frost, .sz-kah-art__lit) {
+    opacity: 1;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__screen {
+    fill: #2b3f8c;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__coil {
+    fill: #ff5a3c;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__steam circle {
+    animation: sz-kah-steam 1.3s calc(var(--i) * -0.43s) linear infinite;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__steam {
+    opacity: 1;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__drum {
+    transform-origin: 40px 66px;
+    animation: sz-kah-turns 0.9s linear infinite;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__shakes {
+    animation: sz-kah-shakes 0.16s linear infinite;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__fan {
+    transform-origin: 49px 78.5px;
+    animation: sz-kah-turns 0.5s linear infinite;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__pipe {
+    stroke: #43b5ee;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__ball {
+    animation: sz-kah-ball 2.6s ease-in-out infinite;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__frost {
+    transform-origin: 37px 30px;
+    animation: sz-kah-turns 5s linear infinite;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__irons {
+    animation: sz-kah-irons 1.3s ease-in-out infinite alternate;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__wind {
+    animation: sz-kah-wind 0.45s linear infinite;
+}
+
+:is(.sz-kah__thing--runs, .sz-kah__lit) .sz-kah-art__blows {
+    transform-origin: 32px 64px;
+    animation: sz-kah-blows 0.7s ease-in-out infinite alternate;
+}
+
+/* Done, and still on: it burns the shirt. */
+.sz-kah__thing--over .sz-kah-art__steam {
+    opacity: 0;
+}
+
+.sz-kah__thing--over .sz-kah-art__smoke {
+    opacity: 0.9;
+}
+
+.sz-kah__thing--over .sz-kah-art__smoke circle {
+    animation: sz-kah-steam 0.9s calc(var(--i) * -0.3s) linear infinite;
+}
+
+.sz-kah__thing--stuck .sz-kah-art__sways {
+    transform-origin: 28px -40px;
+    animation: sz-kah-sways 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes sz-kah-turns {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes sz-kah-steam {
+    from {
+        opacity: 0.95;
+        transform: translateY(3px) scale(0.6);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-15px) scale(1.5);
+    }
+}
+
+@keyframes sz-kah-shakes {
+    25% {
+        transform: translate(0.9px, -0.5px);
+    }
+    75% {
+        transform: translate(-0.9px, 0.5px);
+    }
+}
+
+@keyframes sz-kah-ball {
+    0%,
+    100% {
+        transform: translate(-15px, 6px);
+    }
+    30% {
+        transform: translate(6px, -10px);
+    }
+    65% {
+        transform: translate(16px, 5px);
+    }
+}
+
+@keyframes sz-kah-irons {
+    from {
+        transform: translateX(6px);
+    }
+    to {
+        transform: translateX(-24px);
+    }
+}
+
+@keyframes sz-kah-wind {
+    from {
+        opacity: 0.3;
+        transform: translateX(6px);
+    }
+    to {
+        transform: translateX(-4px);
+    }
+}
+
+@keyframes sz-kah-blows {
+    from {
+        transform: rotate(-5deg);
+    }
+    to {
+        transform: rotate(6deg);
+    }
+}
+
+@keyframes sz-kah-sways {
+    from {
+        transform: rotate(-4deg);
+    }
+    to {
+        transform: rotate(4deg);
+    }
+}
+
+@keyframes sz-kah-flows {
+    to {
+        stroke-dashoffset: -10;
+    }
+}

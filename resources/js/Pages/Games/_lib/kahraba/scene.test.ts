@@ -1,0 +1,134 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { House } from './house';
+import { NEW_HERE, type Kept } from './kept';
+import { nextHand } from './player.testing';
+import { Scene, type Effect } from './scene';
+import { PEOPLE, TALK } from './talk';
+import { THING_IDS } from './things';
+
+let kept: Kept;
+const keep = vi.fn((next: Kept): void => void (kept = next));
+
+beforeEach(() => {
+  kept = NEW_HERE;
+  keep.mockClear();
+});
+
+const pass = (scene: Scene, seconds: number): void => {
+  for (let i = 0; i < seconds * 20; i++) scene.tick(0.05);
+};
+
+/** A night with the power on, where nothing more happens by itself. */
+function lit(): { scene: Scene; house: House } {
+  const scene = new Scene({ kept, keep });
+  const { house } = scene;
+  house.pace = { ...house.pace, surges: 0, knocks: 0, teases: 0, stays: [900, 900] };
+  scene.press('card');
+  for (let i = 0; i < 400 && !house.live; i++) scene.tick(0.05);
+  scene.take();
+  return { scene, house };
+}
+
+const sounds = (effects: Effect[]): string[] => effects.flatMap((effect) => (effect.type === 'sound' ? [effect.name] : []));
+const talking = (scene: Scene): number => PEOPLE.filter((who) => scene.view().people[who].says).length;
+
+describe('the finger', () => {
+  it('waits for the power, and then shows the first thing to plug in', () => {
+    const scene = new Scene({ kept, keep });
+    expect(scene.view().finger).toBeNull();
+    scene.press('card');
+    expect(scene.view().finger).toBeNull();
+    const { scene: later, house } = lit();
+    expect(later.view().finger).toBe(house.night.needs[0]);
+  });
+
+  it('shows the switch when it has fallen', () => {
+    const { scene, house } = lit();
+    house.breaker = 'down';
+    expect(scene.view().finger).toBe('lever');
+  });
+
+  it('is gone once the thing has been done three times', () => {
+    kept = { ...NEW_HERE, learned: { ...NEW_HERE.learned, plug: 3 } };
+    expect(lit().scene.view().finger).toBeNull();
+  });
+
+  it('keeps what was learned', () => {
+    const { scene, house } = lit();
+    scene.press(house.night.needs[0]);
+    expect(kept.learned.plug).toBe(1);
+  });
+});
+
+describe('what is seen and heard', () => {
+  it('shouts when the power comes and when it goes', () => {
+    const { scene, house } = lit();
+    expect(scene.view()).toMatchObject({ street: true, lamp: 'on', shout: { text: 'إجت!!', kind: 'came' } });
+    house.next = 0.01;
+    scene.tick(0.05);
+    expect(scene.view()).toMatchObject({ street: false, lamp: 'off', shout: { text: 'قطعت!', kind: 'went' } });
+    expect(sounds(scene.take())).toContain('went');
+  });
+
+  it('sends a spark to the bar for each thing that is done', () => {
+    const { scene, house } = lit();
+    const [first] = house.night.needs;
+    scene.press(first);
+    pass(scene, 40);
+    const effects = scene.take();
+    expect(effects).toContainEqual({ type: 'spark', from: first });
+    expect(sounds(effects)).toContain('done');
+    expect(scene.view().things[first].done).toBe(true);
+  });
+
+  it('gives a view that is the same while nothing changes', () => {
+    const { scene } = lit();
+    pass(scene, 0.05);
+    const before = JSON.stringify(scene.view());
+    scene.tick(0.001);
+    expect(JSON.stringify(scene.view())).toBe(before);
+  });
+
+  it('lets two of them talk at once, not more', () => {
+    const { scene, house } = lit();
+    for (let i = 0; i < 1_200; i++) {
+      if (i % 12 === 0 && house.stage === 'night') scene.press(THING_IDS[(i / 12) % THING_IDS.length]);
+      scene.tick(0.05);
+      expect(talking(scene)).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('goes through every word it knows before it says one again', () => {
+    const { scene, house } = lit();
+    const heard: string[] = [];
+    for (let i = 0; i < TALK.trembles.length; i++) {
+      house.trembling = false;
+      house.next = house.pace.trembles + 0.02;
+      scene.tick(0.05);
+      const said = PEOPLE.map((who) => scene.view().people[who].says).filter((text) => TALK.trembles.some(([, line]) => line === text) && !heard.includes(text!));
+      heard.push(...(said as string[]));
+    }
+    expect(new Set(heard).size).toBe(TALK.trembles.length);
+  });
+});
+
+describe('a whole game', () => {
+  it.each([0, 1, 2])('runs to its end on level %i, and says how it was', (level) => {
+    kept = { ...NEW_HERE, level };
+    const scene = new Scene({ kept, keep });
+    const { house } = scene;
+    let rest = 0;
+    for (let i = 0; i < 200_000 && !scene.result; i++) {
+      if (house.stage === 'card') scene.press('card');
+      scene.tick(0.05);
+      rest -= 0.05;
+      // Somebody slow, so that the game ends.
+      if (house.stage === 'night' && rest <= 0 && nextHand(house)) {
+        rest = 5;
+        nextHand(house)!();
+      }
+    }
+    expect(scene.result).toMatchObject({ level, jobs: house.jobs, nights: house.number + 1 });
+    expect(scene.view().lives).toBe(0);
+  });
+});

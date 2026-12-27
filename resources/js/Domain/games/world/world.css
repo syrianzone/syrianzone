@@ -99,6 +99,18 @@
     --world-lamp-ink: 348 62% 9%;
 }
 
+/* A street without light: the blue of the night, and one lamp that comes back. */
+.sz-world--kahraba {
+    --world-ground: 215 66% 15%;
+    --world-glow: 213 58% 29%;
+    --world-deep: 217 72% 10%;
+    --world-raised: 214 52% 22%;
+    --world-ink: 44 100% 96%;
+    --world-soft: 212 42% 83%;
+    --world-lamp: 39 100% 61%;
+    --world-lamp-ink: 217 72% 10%;
+}
+
 /* Walnut, bone and mother of pearl: a Damascus marquetry table. */
 .sz-world--chess {
     --world-ground: 20 46% 14%;

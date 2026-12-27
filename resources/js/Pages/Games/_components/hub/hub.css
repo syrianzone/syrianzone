@@ -373,6 +373,56 @@
     }
 }
 
+/* The café of the tawla: the two who always sit there, and the box between them. */
+.sz-hub__tile--tawla {
+    grid-column: 1 / -1;
+    grid-row: span 3;
+}
+
+.sz-hub__scene > .sz-cafe * {
+    animation: none;
+}
+
+.sz-hub__elders > span {
+    position: absolute;
+    bottom: -4cqh;
+    left: 3cqw;
+    width: min(31cqw, 66cqh);
+    transition: translate 420ms var(--world-spring);
+}
+
+.sz-hub__elders > span:last-child {
+    right: 3cqw;
+    left: auto;
+}
+
+.sz-hub__box {
+    inset: auto auto 5cqh 50%;
+    width: min(46cqw, 104cqh);
+    aspect-ratio: 640 / 400;
+    translate: -50% 0;
+    filter: drop-shadow(0 0.5rem 0.4rem rgb(30 6 4 / 0.5));
+    transition: scale 420ms var(--world-spring);
+}
+
+.sz-hub__bones > span {
+    position: absolute;
+    bottom: 3cqh;
+    left: calc(50cqw - min(23cqw, 52cqh) - 6cqh);
+    width: 17cqh;
+    aspect-ratio: 1;
+    rotate: -14deg;
+    filter: drop-shadow(0 0.25rem 0.25rem rgb(30 6 4 / 0.6));
+    transition: rotate 480ms var(--world-spring), translate 480ms var(--world-spring);
+}
+
+.sz-hub__bones > span:last-child {
+    right: calc(50cqw - min(23cqw, 52cqh) - 5cqh);
+    bottom: 7cqh;
+    left: auto;
+    rotate: 18deg;
+}
+
 /* ---- «دست اليوم» ------------------------------------------------------------ */
 .sz-hub__daily {
     grid-column: 1 / -1;
@@ -484,6 +534,11 @@
         grid-row: span 4;
     }
 
+    .sz-hub__tile--tawla {
+        grid-column: span 2;
+        grid-row: span 4;
+    }
+
     /* Under ludo, beside the chess tile that comes before it. */
     .sz-hub__tile--arbaa {
         grid-area: 10 / 1 / span 2;
@@ -532,6 +587,15 @@
     .sz-hub__tile:hover .sz-hub__shells > span {
         translate: 0 calc(var(--i) * -3cqw + 2cqw);
         rotate: calc(var(--i) * 47deg + 30deg);
+    }
+
+    .sz-hub__tile:hover .sz-hub__elders > span {
+        translate: 0 -4cqh;
+    }
+
+    .sz-hub__tile:hover .sz-hub__bones > span {
+        translate: 0 -9cqh;
+        rotate: 340deg;
     }
 
     .sz-hub__tile:hover .sz-hub__cars > img:nth-child(odd) {

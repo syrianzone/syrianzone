@@ -175,6 +175,16 @@
      "iconUrl": null
     },
     {
+     "id": "game_tawla",
+     "title": "طاولة الزهر",
+     "subtitle": "محبوسة وفرنجية، والخسران بيدفع الشاي",
+     "href": "/games/tawla",
+     "type": "web",
+     "target": "/games/tawla",
+     "iconKey": "tawla",
+     "iconUrl": null
+    },
+    {
      "id": "game_officials",
      "title": "وجوه الدولة",
      "subtitle": "هل تعرف الوزراء والمحافظين والمستشارين؟",
@@ -245,7 +255,7 @@
      "iconUrl": null
     }
    ],
-   "description": "ألعاب ورق وذكاء جماعية وفردية: شطرنج وتركس وطرنيب وبرسيس ولودو وورا الشوفير ومن هو؟ وسوليتير و2048 وهل تميّزها؟",
+   "description": "ألعاب ورق وذكاء جماعية وفردية: شطرنج وتركس وطرنيب وطاولة زهر وبرسيس ولودو وورا الشوفير ومن هو؟ وسوليتير و2048 وهل تميّزها؟",
    "keywords": ["games","cards","trivia","play"],
    "navbarSticky": false,
    "group": "interactive",

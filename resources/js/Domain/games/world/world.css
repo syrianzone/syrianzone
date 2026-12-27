@@ -87,6 +87,18 @@
     --world-lamp-ink: 257 56% 13%;
 }
 
+/* A velvet bench in an old café, by the turquoise of its tiles. */
+.sz-world--tawla {
+    --world-ground: 350 55% 17%;
+    --world-glow: 354 52% 29%;
+    --world-deep: 348 62% 9%;
+    --world-raised: 352 45% 23%;
+    --world-ink: 36 70% 95%;
+    --world-soft: 20 34% 80%;
+    --world-lamp: 176 60% 68%;
+    --world-lamp-ink: 348 62% 9%;
+}
+
 /* Walnut, bone and mother of pearl: a Damascus marquetry table. */
 .sz-world--chess {
     --world-ground: 20 46% 14%;

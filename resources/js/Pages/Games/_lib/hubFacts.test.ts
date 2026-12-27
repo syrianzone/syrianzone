@@ -38,12 +38,15 @@ describe('readHubFacts', () => {
     recordResult('2048', 14_008, 'higher');
     writeSave('2048', { v: 1, tiles: [[2, 0, 0]], score: 4, keepPlaying: false });
     writeSave('solitare', { number: 3, day: null, steps: ['draw'], seconds: 4 });
-    expect(readHubFacts()).toMatchObject({ 2048: { kind: 'going' }, solitare: { kind: 'going' } });
+    recordMatch('tawla', 'win');
+    writeSave('tawla', { kind: 'franjieh', waiting: { score: [1, 0] } });
+    expect(readHubFacts()).toMatchObject({ 2048: { kind: 'going' }, solitare: { kind: 'going' }, tawla: { kind: 'going' } });
   });
 
   it('does not call a game going when nothing was done in it', () => {
     writeSave('2048', { v: 1, tiles: [[2, 0, 0]], score: 0, keepPlaying: false });
     writeSave('solitare', { number: 3, day: null, steps: [], seconds: 0 });
+    writeSave('tawla', { kind: 'franjieh', waiting: null });
     expect(readHubFacts()).toEqual({});
   });
 });

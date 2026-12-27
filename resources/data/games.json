@@ -18,6 +18,11 @@
     "app": { "icon": "barsis-v1", "color": "#a6c48d" }
   },
   {
+    "slug": "tawla",
+    "title": "طاولة الزهر",
+    "app": { "icon": "tawla-v1", "color": "#25090e" }
+  },
+  {
     "slug": "ludo",
     "title": "لودو",
     "online": true,

@@ -30,6 +30,15 @@
   "icon": "barsis"
  },
  {
+  "slug": "tawla",
+  "title": "طاولة الزهر",
+  "app": {
+   "icon": "tawla-v1",
+   "color": "#25090e"
+  },
+  "icon": "tawla"
+ },
+ {
   "slug": "ludo",
   "title": "لودو",
   "online": true,

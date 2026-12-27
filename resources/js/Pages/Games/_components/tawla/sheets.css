@@ -1,0 +1,410 @@
+/* Everything in the café but the board: its door, the paper of the bill, and the end of a game. */
+
+/* ---- Before a match ---------------------------------------------------------- */
+.sz-tawla > .sz-cafe {
+    height: 58cqh;
+}
+
+.sz-tawla__door {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 30rem);
+    justify-content: center;
+    justify-items: center;
+    height: 100%;
+    /* The cloth of the table, from under the box to the bottom. */
+    background: linear-gradient(transparent 58cqh, var(--tawla-brass) 58cqh calc(58cqh + 3px), hsl(var(--world-ground)) calc(58cqh + 3px));
+}
+
+.sz-tawla__box {
+    align-self: end;
+    width: min(100%, 26rem, 62cqh);
+    padding: 0 1rem;
+    margin-bottom: min(2.5cqh, 1.25rem);
+    transition: scale 260ms var(--world-spring);
+}
+
+.sz-tawla__box > svg {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 0.75rem 0.7rem rgb(20 4 4 / 0.45));
+}
+
+@media (hover: hover) {
+    .sz-tawla__box:hover {
+        scale: 1.03;
+    }
+}
+
+.sz-tawla__box:active {
+    scale: 0.97;
+}
+
+.sz-tawla__choices {
+    display: grid;
+    gap: clamp(0.55rem, 1.9cqh, 1.1rem);
+    width: 100%;
+    padding: 0 1rem clamp(0.75rem, 3cqh, 1.75rem);
+}
+
+.sz-tawla__choice {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: 0.25rem;
+    border-radius: 1rem;
+    background: hsl(var(--world-deep));
+}
+
+.sz-tawla__choice button {
+    min-height: 2.6rem;
+    border-radius: 0.8rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    transition: background-color 160ms, color 160ms;
+}
+
+.sz-tawla__choice button[aria-pressed='true'] {
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+}
+
+.sz-tawla__rivals {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.sz-tawla__rivals button {
+    display: grid;
+    gap: 0.25rem;
+    justify-items: center;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.sz-tawla__rivals button > span {
+    display: grid;
+    place-items: center;
+    width: clamp(3.1rem, 9.4cqh, 4.75rem);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    box-shadow: 0 0 0 0.2rem transparent;
+    transition: box-shadow 200ms, scale 260ms var(--world-spring);
+}
+
+.sz-tawla__rivals button[aria-pressed='true'] > span {
+    box-shadow: 0 0 0 0.24rem hsl(var(--world-lamp));
+    scale: 1.06;
+}
+
+.sz-tawla__rivals button[aria-pressed='true'] {
+    color: hsl(var(--world-lamp));
+}
+
+.sz-tawla__rivals .lucide {
+    width: 52%;
+    height: 52%;
+}
+
+.sz-tawla__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.sz-tawla__go,
+.sz-tawla__other {
+    min-height: 3rem;
+    padding-inline: 1.4rem;
+    border-radius: 1rem;
+    font-size: 1.125rem;
+    font-weight: 800;
+    transition: scale 160ms var(--world-ease);
+}
+
+.sz-tawla__go {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    font-family: var(--font-display);
+}
+
+.sz-tawla__choices .sz-tawla__go {
+    flex: 1;
+}
+
+.sz-tawla__other {
+    box-shadow: inset 0 0 0 2px hsl(var(--world-soft) / 0.5);
+}
+
+@container tawla (min-aspect-ratio: 11/10) {
+    .sz-tawla > .sz-cafe {
+        height: 72cqh;
+    }
+
+    .sz-tawla__door {
+        grid-template: minmax(0, 1fr) / minmax(0, 27rem) minmax(0, 27rem);
+        gap: min(5cqw, 4rem);
+        background: linear-gradient(transparent 72cqh, var(--tawla-brass) 72cqh calc(72cqh + 3px), hsl(var(--world-ground)) calc(72cqh + 3px));
+    }
+
+    .sz-tawla__box {
+        width: min(100%, 27rem, 88cqh);
+        margin-bottom: 9cqh;
+    }
+
+    .sz-tawla__choices {
+        align-self: center;
+        padding: clamp(0.6rem, 3.4cqh, 1.5rem);
+        border-radius: 1.5rem;
+        background: hsl(var(--world-ground) / 0.94);
+    }
+}
+
+/* A phone on its side. */
+@container tawla (max-height: 23rem) and (min-aspect-ratio: 11/10) {
+    .sz-tawla__choices {
+        gap: 0.4rem;
+        padding-block: 0.5rem;
+        margin-top: 1.25rem;
+    }
+
+    .sz-tawla__choice button {
+        min-height: 2.25rem;
+    }
+
+    .sz-tawla__rivals button > span {
+        width: 2.6rem;
+    }
+
+    .sz-tawla__go,
+    .sz-tawla__other {
+        min-height: 2.5rem;
+    }
+}
+
+/* ---- The bill, and how to play: a sheet of the café's paper -------------------- */
+.sz-tawla__bill {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: safe center;
+    justify-items: center;
+    gap: 0.9rem;
+    padding: 2.4rem 0.75rem 1rem;
+    overflow: hidden auto;
+    background: hsl(var(--world-ground) / 0.72);
+}
+
+/* Ink on paper. Not for the key that shares: the picture it makes is in the colours of the world. */
+.sz-tawla__paper > :not(.sz-tawla__foot),
+.sz-tawla__paper > .sz-tawla__foot > :not(.sz-end__share) {
+    --world-ink: 8 43% 12%;
+    --world-soft: 14 30% 30%;
+    --world-lamp: 178 78% 23%;
+    --world-lamp-ink: 40 80% 96%;
+    --world-raised: 40 60% 87%;
+}
+
+.sz-tawla__paper .sz-end__share {
+    background: var(--tawla-ink);
+    color: var(--tawla-paper);
+}
+
+.sz-tawla__paper {
+    display: grid;
+    gap: 0.8rem;
+    width: 100%;
+    max-width: 27rem;
+    padding: 1.2rem 1.2rem 1.7rem;
+    background: var(--tawla-paper);
+    color: var(--tawla-ink);
+    filter: drop-shadow(0 0.8rem 1rem rgb(20 4 4 / 0.4));
+    /* Torn off the pad. */
+    --tooth: 0.7rem;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--tooth) 0.36rem repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 0.28rem) no-repeat;
+    animation: sz-tawla-paper 460ms var(--world-ease);
+}
+
+@keyframes sz-tawla-paper {
+    from {
+        opacity: 0;
+        transform: translateY(2.5rem) rotate(-3deg);
+    }
+}
+
+.sz-tawla .sz-tawla__paper:focus {
+    outline: none;
+}
+
+.sz-tawla__paper h2 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.sz-tawla__final {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: center;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.sz-tawla__final > span {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+}
+
+.sz-tawla__final > span:first-child {
+    justify-content: end;
+}
+
+.sz-tawla__final b {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.sz-tawla__final--won {
+    color: hsl(var(--world-lamp));
+}
+
+.sz-tawla__paper dl {
+    border-block: 2px dashed hsl(var(--world-soft) / 0.45);
+    padding-block: 0.4rem;
+}
+
+.sz-tawla__paper dl > div {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding-block: 0.2rem;
+    font-size: 1rem;
+}
+
+.sz-tawla__paper dd {
+    font-weight: 700;
+}
+
+.sz-tawla__reveal {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.sz-tawla__reveal p {
+    display: grid;
+    justify-items: center;
+    font-size: 1rem;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.sz-tawla__reveal span {
+    width: 4.6rem;
+    height: 4.6rem;
+    margin-bottom: 0.3rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: hsl(var(--world-raised));
+}
+
+.sz-tawla__reveal--knows span {
+    box-shadow: 0 0 0 0.2rem hsl(var(--world-lamp));
+}
+
+.sz-tawla__reveal b {
+    font-size: 1.125rem;
+}
+
+@container tawla (min-aspect-ratio: 11/10) {
+    .sz-tawla__paper:has(> dl) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        gap: 0.8rem 1.5rem;
+        max-width: 46rem;
+    }
+
+    .sz-tawla__paper:has(> dl) > :is(h2, .sz-tawla__final, .sz-tawla__foot) {
+        grid-column: 1 / -1;
+    }
+
+    .sz-tawla__paper:has(> dl) > .sz-tea {
+        order: 1;
+    }
+
+    .sz-tawla__paper:has(> dl) > .sz-tawla__foot {
+        order: 2;
+    }
+
+    .sz-tawla__paper:has(.sz-tawla-how) {
+        max-width: 50rem;
+    }
+
+    .sz-tawla__paper .sz-tawla-how {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 1.5rem;
+    }
+
+    .sz-tawla__paper .sz-tawla-how li:nth-child(2) {
+        border-top: 0;
+    }
+}
+
+/* ---- The end of a game ------------------------------------------------------------ */
+.sz-tawla__over {
+    position: absolute;
+    z-index: 5;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    gap: 0.5rem;
+    justify-items: center;
+    width: max-content;
+    max-width: 88%;
+    padding: 1rem 1.5rem 1.2rem;
+    border: 3px solid var(--tawla-brass);
+    border-radius: 1.25rem;
+    background: hsl(var(--world-ground));
+    box-shadow: 0 1rem 2.4rem rgb(20 4 4 / 0.6);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    animation: sz-tawla-over 420ms var(--world-spring) backwards;
+}
+
+.sz-tawla__over > p:first-child {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.sz-tawla__over .sz-tea-glass {
+    width: 2.6rem;
+    height: 3.7rem;
+}
+
+.sz-tawla__over .sz-tawla__go {
+    margin-top: 0.3rem;
+}
+
+@keyframes sz-tawla-over {
+    from {
+        opacity: 0;
+        scale: 0.7;
+    }
+}

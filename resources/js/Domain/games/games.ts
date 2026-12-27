@@ -13,6 +13,7 @@ import {
   PresidentIcon,
   SolitaireIcon,
   TarneebIcon,
+  TawlaIcon,
   TrixIcon,
 } from '@/Components/Icons/ProjectIcons';
 import raw from '../../../data/games.json';
@@ -50,6 +51,7 @@ const GAME_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   ludo: LudoIcon,
   microbus: MicrobusIcon,
   barsis: BarsisIcon,
+  tawla: TawlaIcon,
   officials: OfficialsQuizIcon,
   guesswho: GuessWhoIcon,
   president: PresidentIcon,

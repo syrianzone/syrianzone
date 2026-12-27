@@ -10,6 +10,10 @@ import RacePiece from '../race/RacePiece';
 import SoapPicture from '../soap/SoapPicture';
 import OrangeTree from '../solitaire/OrangeTree';
 import Face from '../table/Face';
+import { ClosedBox, DieFace } from '../tawla/art';
+import { Cafe } from '../tawla/Cafe';
+import { Person } from '../tawla/People';
+import { WATCHER_LOOKS } from '../tawla/watchers';
 
 const LOOKS = [0, 1, 2, 3];
 
@@ -66,6 +70,28 @@ export const SCENES = {
         {LOOKS.map((i) => (
           <span key={i} style={nth(i)}>
             {i === 1 ? <CowrieBack /> : <CowrieMouth />}
+          </span>
+        ))}
+      </span>
+    </>
+  ),
+  tawla: (
+    <>
+      <Cafe />
+      <span className="sz-hub__elders">
+        {WATCHER_LOOKS.map((look, i) => (
+          <span key={i}>
+            <Person look={look} mood={i === 0 ? 'happy' : 'calm'} />
+          </span>
+        ))}
+      </span>
+      <span className="sz-hub__box">
+        <ClosedBox />
+      </span>
+      <span className="sz-hub__bones">
+        {[5, 6].map((value) => (
+          <span key={value}>
+            <DieFace value={value} />
           </span>
         ))}
       </span>

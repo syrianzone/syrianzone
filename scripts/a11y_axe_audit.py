@@ -40,7 +40,7 @@ PUBLIC_ROUTES = [
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",
     "/muslim/prayer", "/muslim/ramadan", "/muslim/quran", "/muslim/radio", "/muslim/qibla", "/muslim/adhkar", "/muslim/sham",
-    "/games", "/games/2048", "/games/solitaire", "/games/tarneeb", "/games/trix", "/games/jisr", "/games/arbaa", "/games/arbaa/leaderboard", "/games/chess", "/games/chess/leaderboard", "/games/tarneeb/leaderboard", "/games/trix/leaderboard", "/games/ludo", "/games/microbus", "/games/ludo/leaderboard", "/games/barsis", "/games/barsis/leaderboard", "/games/officials",
+    "/games", "/games/2048", "/games/solitaire", "/games/tarneeb", "/games/trix", "/games/jisr", "/games/arbaa", "/games/arbaa/leaderboard", "/games/chess", "/games/chess/leaderboard", "/games/tarneeb/leaderboard", "/games/trix/leaderboard", "/games/ludo", "/games/microbus", "/games/ludo/leaderboard", "/games/barsis", "/games/tawla", "/games/barsis/leaderboard", "/games/officials",
     "/aman", "/aman/reels", "/aman/simulator", "/aman/fakenews", "/aman/checklist",
     "/board",
     "/mishwar", "/transit", "/transit/studio", "/currency",

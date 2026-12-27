@@ -63,6 +63,8 @@ const SHOWER: Record<SoundWorldName, () => Note[]> = {
   2048: () => times(9, (i) => hit('sweet', 0.16, 0.8 + 0.95 * (i / 9) ** 0.8, vary(430, 0.25), Math.random() * 1.2 - 0.6)),
   microbus: () => times(12, (i) => hit('jingle', 0.09, 0.8 + i * 0.05, vary(2_400, 0.2), Math.random() * 1.2 - 0.6)),
   chess: () => [...placed(1, 0.86), ...placed(0.2, 1.05)],
+  // Three glasses, and the spoons in them.
+  tawla: () => times(9, (i) => hit('teaGlass', 0.07 * 0.9 ** i, 0.8 + i * 0.09, vary(2_500 + (i % 3) * 320, 0.04), ((i % 3) - 1) * 0.5)),
 };
 
 const step: Draw = (scene) => {
@@ -98,7 +100,29 @@ const OPENING: Record<SoundWorldName, Draw> = {
   2048: () => [hit('board', 0.26, 0.05, 120), hit('wood', 0.12, 0.06, 300), hit('sweet', 0.2, 0.32, 470), hit('sweet', 0.2, 0.43, 400)],
   microbus: () => [hit('tin', 0.2, 0.05, 240), hit('dum', 0.3, 0.06)],
   chess: () => [hit('board', 0.2, 0, 130), hit('felt', 0.12, 0.05), ...times(8, (i) => hit('chessman', 0.08, 0.24 + i * 0.05, vary(1_000, 0.1), i % 2 ? 0.35 : -0.35))],
+  // The box is opened on the table and the pieces are pushed out of it.
+  tawla: () => [hit('board', 0.3, 0, 128), hit('copper', 0.05, 0.02, 900), hit('board', 0.24, 0.26, 160), ...times(12, (i) => hit('checker', vary(0.1, 0.3), 0.36 + i * 0.045, vary(760, 0.12), Math.random() - 0.5))],
 };
+
+/** Two dice knocking inside a closed hand. */
+const rattle: Draw = () => times(4, (i) => hit('bone', vary(0.13, 0.4), i * 0.034 + Math.random() * 0.014, vary(2_300, 0.16), Math.random() * 0.3 - 0.15));
+
+/** Two dice over an inlaid board: they fall, bounce lower each time, and the wood under them answers. */
+const bones: Draw = ({ pan }) =>
+  [0, 1].flatMap((die) =>
+    [0.1, 0.24, 0.35, 0.44, 0.51, 0.57, 0.61].flatMap((at, i) => {
+      const when = at + die * 0.05 + Math.random() * 0.02;
+      const less = 0.74 ** i;
+      return [hit('bone', vary(0.34 * less, 0.2), when, vary(1_900 - die * 260, 0.09), (die - 0.5) * 0.4 + pan * 0.3), hit('board', 0.2 * less, when + 0.002, vary(245, 0.08))];
+    }),
+  );
+
+/** A checker slammed onto its point, as it is done where people watch: the snap, the wood of the box, the table. */
+const checker = (force: number, at = 0): Note[] => [
+  hit('checker', 0.42 + 0.22 * force, at, vary(820 - 110 * force, 0.04)),
+  hit('board', 0.3 + 0.3 * force, at + 0.002, vary(182, 0.05)),
+  hit('tak', 0.08 + 0.12 * force, at, vary(520, 0.06)),
+];
 
 const SOUNDS = {
   /** A button. */
@@ -230,6 +254,17 @@ const SOUNDS = {
     ...phrase(scene, [0, 2, 4, 7].map((up) => scene.value + up - 4), 0.075, 0.15, 0.16),
   ],
 
+  /** «طاولة»: the dice in a hand, and thrown. */
+  rattle,
+  bones,
+  checker: ({ force }) => checker(force),
+  /** A checker comes down on another and holds it: two pieces, then the bolt of a gate. */
+  latch: () => [...checker(1), hit('checker', 0.3, 0.035, 640), hit('copper', 0.09, 0.15, 410), hit('tin', 0.2, 0.15, 520), hit('board', 0.34, 0.24, 120), hit('tin', 0.13, 0.25, 830)],
+  /** A checker is knocked off its point and flies to the bar. */
+  knock: () => [...checker(1), hit('checker', 0.36, 0.012, 1_020), hit('flick', 0.16, 0.06, 1_900), ...times(3, (i) => hit('checker', 0.17 * 0.6 ** i, 0.34 + i * 0.07, vary(900, 0.06)))],
+  /** A checker laid on the others in the drawer: `value` of them are there, each a little higher. */
+  off: (scene) => [hit('checker', 0.36, 0, 700 * 1.022 ** scene.value), hit('checker', 0.16, 0.05, 900), hit('board', 0.18, 0.004, 210), ...phrase(scene, [Math.min(scene.value - 1, 14)], 0, 0.09, 0.03)],
+
   /** A win: the drum, and a run up the game's scale to its first note. */
   win: (scene) => [
     ...[0, 0.46].map((at) => hit('dum', 0.5, at)),
@@ -261,8 +296,8 @@ export function notesOf(name: SoundWorldName, sound: GameSound, { value = 0, for
   return pan ? notes.map((note) => ({ ...note, pan: Math.max(-1, Math.min(1, (note.pan ?? 0) + pan)) })) : notes;
 }
 
-/** Everyone has their own throat, by portrait: مكدوس the deepest, نور the lightest. */
-const VOICES = [125, 158, 112, 176];
+/** Everyone has their own throat, by portrait: مكدوس the deepest of the players, نور the lightest; then the two old men of «طاولة». */
+const VOICES = [125, 158, 112, 176, 98, 138];
 const SYLLABLE_S = 0.078;
 
 /** Somebody at the table talks: a mumble as long as the line, which rises for a question and starts high for a shout. */
@@ -285,6 +320,9 @@ const TOUCH: Partial<Record<GameSound, number[]>> = {
   tick: [16],
   capture: [28],
   home: [12, 50, 12],
+  rattle: [8],
+  latch: [30, 40, 20],
+  knock: [30],
   win: [18, 60, 18, 60, 45],
 };
 
@@ -323,6 +361,9 @@ const SEAT_PAN = [0, 0.5, 0, -0.5];
 
 /** Let whoever has this portrait be heard saying a line, from their seat at the table. */
 export const playWords = (portrait: number, text: string, seat: number): void => play('words', () => mumble(portrait, text, SEAT_PAN[seat]));
+
+/** The same for whoever has no seat, from anywhere between left and right. */
+export const mumbled = (voice: number, text: string, pan: number): void => void play('words', () => mumble(voice, text, pan));
 
 /** What a bid sounds like: from `bold` up it is knocked twice. */
 export function bidMoment(said: { seat: number; value: number } | { seat: number; pass: true } | undefined, bold: number, me = 0): Moment | undefined {

@@ -273,6 +273,9 @@ Route::get('/games/microbus', function () {
 Route::get('/games/barsis', function () {
     return Inertia::render('Games/Barsis/Index');
 });
+Route::get('/games/tawla', function () {
+    return Inertia::render('Games/Tawla/Index');
+});
 // «وجوه الدولة»: the pool of faces is read live from the Government CVs
 // tracker, so the page needs a controller rather than a closure.
 Route::get('/games/officials', [\App\Http\Controllers\OfficialsGameController::class, 'show']);

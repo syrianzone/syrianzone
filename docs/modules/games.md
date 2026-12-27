@@ -31,6 +31,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/ludo` | `Games/Ludo/Index` | Playable (لودو: 2 to 4 players against the computer; `?mode=online` opens the online lobby) |
 | GET | `/games/barsis` | `Games/Barsis/Index` | Playable (برسيس: the cowrie-shell cross game, one against one or two teams of two, against the computer; `?mode=online` opens the online lobby) |
 | GET | `/games/microbus` | `Games/Microbus/Index` | Playable (ورا الشوفير: hands out the change on a Syrian microbus; one player, no online mode) |
+| GET | `/games/tawla` | `Games/Tawla/Index` | Playable (طاولة الزهر: محبوسة and فرنجية in a café, against the computer or a friend beside you; no online mode) |
 | GET | `/games/{tarneeb,trix}/play/{code}` | `Games/Cards/Online` | One online table, props `{table}` with the viewer's own hand only (`CardPageController@play`; 404 for an unknown code; noindex) |
 | GET | `/games/{ludo,barsis}/play/{code}` | `Games/Race/Online` | One online race table, props `{table}` (`CardPageController@play`; noindex) |
 | GET | `/games/{tarneeb,trix,ludo,barsis}/leaderboard` | `Games/Cards/Leaderboard` | The top 100 rated players of that game, props `{game, players}` (indexed) |
@@ -39,7 +40,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/jisr` | `Games/Jisr/Index` | Playable (Jisr geographic bridge game from Syria to the world; MapLibre 2D/3D + precomputed graph) |
 | GET | `/aman/fakenews` | `FakeNewsTest/Index` | Moved under [Aman](aman.md) (`/games/fakenews` 301-redirects here); media-literacy & fake-news verification quiz (`FakeNewsTestController`, backed by `resources/data/fake-news-claims.json` and `/api/v1/fakenews/{stats,answer,result}`) |
 
-The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`, `ludo`, `barsis`, `microbus`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
+The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`, `ludo`, `barsis`, `microbus`, `tawla`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
 
 The registry also carries `president`, which is `external` (hosted on another
 domain), so the hub opens it in a new tab and this app has no route for it.
@@ -463,6 +464,8 @@ resources/js/Pages/Games/
 │   ├── race/                    # the boards of ludo and barsis, offline and online
 │   ├── Microbus.tsx             # the bus: which of its screens is open
 │   ├── microbus/                # its seats, shelf, cars, album and ending (§5a)
+│   ├── Tawla.tsx                # the café: which of its screens is open
+│   ├── tawla/                   # the box, the dice, the café, whoever sits in it, the bill (§5b)
 │   └── table.css                # the shared .sz-tbl stage
 └── _lib/
     ├── cardDisplay.ts           # the large-card display preference
@@ -511,6 +514,7 @@ resources/js/Pages/Games/
     ├── trix.ts                  # trix contracts, kingdom and scoring (no React)
     ├── trixAi.ts                # trix contract choice and play (no React)
     ├── microbus/                # the bus: rules, words, street, horns and engine (§5a)
+    ├── tawla/                   # the two games of the box: rules, players, watchers, words (§5b)
     └── scores.ts                # localStorage records
 ```
 
@@ -846,6 +850,7 @@ license. Four files, from the ground up:
   | Solitaire | kurd | oud | a courtyard |
   | 2048 | rast | a music box | a stone khan |
   | The microbus | bayati | a bell | a small room |
+  | Tawla | rast | oud | a café |
 
   A game that is not in the list is heard at the card table. A loss is always
   told in saba, the scale of sad songs.
@@ -1075,6 +1080,46 @@ forward, and the player hands the change back.
   with the notes) and `sheets.css` (the start, the album, the end). The page is a
   size container named `bus`; a low, wide one puts the shelf beside the seats.
 
+## 5b. Tawla (طاولة الزهر)
+
+A backgammon box in an old café. The computer sits across it, and two old men
+watch: أبو صطيف and أبو حمدو. Each is sure of what to play, and only one of them
+understands the game. Which one is drawn at the start of every match and told on
+the bill at its end.
+
+- **Two games in one box** (`_lib/tawla/board.ts`). In محبوسة a lone checker is
+  held under the rival's until the rival leaves; in فرنجية it is hit and starts
+  again. Both count points from the side of whoever plays, 24 down to 1, so one
+  set of rules serves the two sides: `across(point)` is the same point seen from
+  the other side. Nothing leaves the board while a checker of that side is held.
+- **Both dice are played when both can be**, and the larger when only one can.
+  `movesFor` offers only the moves that keep this true; `turnsFor` gives every
+  whole turn, once for each board it leaves.
+- **A match is to three glasses of tea.** A game is worth one, and two when the
+  loser took nothing off (مارس) or, in محبوسة, when the last checker at the start
+  is held (`wonBy`). The winner of a game begins the next.
+- **The computer** (`players.ts`) scores a board by what a player looks at: who is
+  ahead, who stands alone and how many throws reach them, who is held, which
+  points are closed. What each counts for is in `weights.ts`, learned from games
+  the computer played against itself. «معلّم» also tries the answer to each of the
+  thirty-six throws for its four best turns. The two easier levels see the same
+  with a blur. `players.test.ts` checks that every level beats the one before.
+- **Advice** (`advice.ts`): the one who understands points at the best turn, the
+  other at one of the worse half. A tap on either plays it. The bill counts how
+  often each was heeded.
+- **`match.ts`** is a match as one value that never changes in place, so a move is
+  taken back by going to the value before it. `useTawla.ts` is the only clock:
+  the dice, the pauses of the computer, the talk and the sounds hang on it.
+- **The words** (`talk.ts`, `remarks.ts`): `remarksOn` says what there is to say
+  about a move and how likely it is; `talk.ts` has the lines. No line comes back
+  while others are unheard. Dice are called as in every café, «شيش بيش», in
+  `dice.ts`.
+- **The board** is a drawing under twenty-four buttons, each named with its number
+  and what stands on it. A checker moves by a tap and a tap, by two taps on it (the
+  larger die), by dragging, or from the keyboard. Every length is in `--c`, the
+  width of a checker, which follows the room there is: the café stands over the
+  board on a phone and beside it on a wide screen (`tawla.css`).
+
 ## 6. Storage
 
 Device-local only, under the `sz-games-record-<slug>` localStorage keys
@@ -1086,7 +1131,9 @@ settings-sync engine walks. `recordResult(slug, value, compare)` takes
 whether the run set a record, so the UI can say so. The microbus has a record for
 each of its levels, and keeps the city, the level, the album and what the player
 has learned under `sz-games-save-microbus`; `readKept` takes a value it does not
-know for a new one.
+know for a new one. Tawla keeps its two games, the rival, the level and a match
+that was left under `sz-games-save-tawla`. A match is kept between two throws, so
+a turn left in the middle is thrown again.
 
 ## 7. The games page
 
@@ -1098,15 +1145,17 @@ it changes when the game does.
   components as the tables: `PlayingCard`, `Face`, `BarsisCloth`, `LudoGlass`,
   `ChessPiece`, `Disc`, `OrangeTree`, `SoapPicture`. The microbus's street is made
   of pictures (`public/assets/games/microbus`), since its drawings are too heavy
-  to load for a tile. They are `aria-hidden`; the
+  to load for a tile. The café of tawla is the one of the game, with its lamps still.
+  They are `aria-hidden`; the
   link is named by the title and what the device knows.
 - **Every length in a scene is in `cqw` or `cqh`** of its window, so it is the
   same picture at any size. The name stands on a solid sill under the window:
   nothing is written over a picture.
 - **The layout** (`hub.css`) is two columns on a phone and four from 48rem, in
   rows of one unit. A short tile is two units and a tall one four, and the
-  microbus crosses the page on a street of its own. The order in `WORLDS` is the
-  one in which they close without a gap.
+  microbus crosses the page on a street of its own. Tawla crosses it on a phone and
+  is half of it from 48rem. The order in `WORLDS` is the one in which they close
+  without a gap.
 - **What the device remembers** (`_lib/hubFacts.ts`) is one fact a game: a saved
   run to go on with, or else the wins, the best score or the best time. A game
   nothing is known about says nothing. It is read after the page has mounted, so

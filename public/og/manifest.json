@@ -1,5 +1,5 @@
 {
-  "recipe": "dfc686707bde82fb",
+  "recipe": "beb5213e058a08ce",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -67,6 +67,7 @@
     "games-microbus": "bedb965727",
     "games-barsis": "7fac8739b2",
     "games-barsis-leaderboard": "6ca791f080",
+    "games-tawla": "309ac4aaf4",
     "games-jisr": "22fce11686",
     "guesswho": "65126351c5",
     "guesswho-invite": "a9d4b1ff72",

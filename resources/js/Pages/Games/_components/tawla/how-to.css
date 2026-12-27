@@ -1,0 +1,148 @@
+/* How to play, in pictures (`HowTo`): on the café's paper, and in the rules. */
+.sz-tawla-how li {
+    display: grid;
+    grid-template-columns: 8.25rem minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: center;
+    padding-block: 0.3rem;
+}
+
+.sz-tawla-how li + li {
+    border-top: 2px dashed color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.sz-tawla-how p {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.sz-tawla-how b {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.sz-tawla-how__picture {
+    position: relative;
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    justify-content: center;
+    height: 3.9rem;
+    overflow: hidden;
+    border-radius: 0.8rem;
+    background: #6b3a20;
+}
+
+.sz-tawla-how__dice {
+    display: flex;
+    flex: none;
+    gap: 0.25rem;
+}
+
+.sz-tawla-how__dice svg {
+    width: 1.9rem;
+}
+
+.sz-tawla-how__dice svg + svg {
+    transform: translateY(0.3rem) rotate(12deg);
+}
+
+/* Beside a row of points there is less room. */
+.sz-tawla-how__dice:has(+ .sz-tawla-how__row) {
+    flex-direction: column;
+}
+
+.sz-tawla-how__dice:has(+ .sz-tawla-how__row) svg {
+    width: 1.35rem;
+}
+
+.sz-tawla-how__finger {
+    width: 1.9rem;
+    margin-top: 1.4rem;
+    animation: sz-tawla-how-tap 0.9s ease-in-out infinite alternate;
+}
+
+.sz-tawla-how__finger svg {
+    display: block;
+    width: 100%;
+}
+
+@keyframes sz-tawla-how-tap {
+    from {
+        transform: translate(5px, 8px);
+    }
+}
+
+.sz-tawla-how__row {
+    --w: 1.02rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), var(--w));
+    align-self: end;
+    height: 3.45rem;
+}
+
+.sz-tawla-how__point {
+    position: relative;
+}
+
+.sz-tawla-how__point::before {
+    content: '';
+    position: absolute;
+    inset: 0.5rem 1px 0;
+    background: #a8482f;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.sz-tawla-how__point--light::before {
+    background: #e6cb9c;
+}
+
+.sz-tawla-how__point > span {
+    position: absolute;
+    bottom: calc(0.15rem + var(--h) * var(--w) * 0.8);
+    left: 0;
+    width: 100%;
+}
+
+.sz-tawla-how__point svg {
+    display: block;
+    width: 100%;
+}
+
+.sz-tawla-how__row > svg {
+    position: absolute;
+    inset: -0.4rem 0 auto;
+    width: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: #ffe3a1;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sz-tawla-how__tea {
+    display: flex;
+    gap: 0.25rem;
+    --world-ink: 40 80% 96%;
+}
+
+.sz-tawla-how__watcher {
+    align-self: end;
+    width: 3.6rem;
+}
+
+.sz-tawla-how__watcher svg {
+    display: block;
+    width: 100%;
+    margin-bottom: -0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-tawla-how * {
+        animation: none !important;
+    }
+}

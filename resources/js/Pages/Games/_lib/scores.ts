@@ -33,6 +33,7 @@ export const GAMES_MATCH_KEYS = {
   ludo: `${MATCH_PREFIX}ludo`,
   arbaa: `${MATCH_PREFIX}arbaa`,
   chess: `${MATCH_PREFIX}chess`,
+  tawla: `${MATCH_PREFIX}tawla`,
 } as const;
 
 /** Games that keep the run in progress, so a reload or a closed tab resumes it. */
@@ -42,6 +43,7 @@ export const GAMES_SAVE_KEYS = {
   'solitare-today': `${SAVE_PREFIX}solitaire-today`,
   // Not a run: the choices and the album of the bus.
   microbus: `${SAVE_PREFIX}microbus`,
+  tawla: `${SAVE_PREFIX}tawla`,
 } as const;
 
 type GameSlug = keyof typeof GAMES_RECORD_KEYS;

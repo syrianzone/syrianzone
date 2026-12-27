@@ -72,10 +72,8 @@ export default function MartyrsAdminIndex({ martyrs, pendingSuggestionsCount: in
     return (
         <AdminLayout
             title="إدارة شهداء الثورة"
-            subtitle="قبول اقتراح إضافة ينشر الاسم في الصفحة مباشرة. طلبات التصحيح والإزالة تُعالج يدوياً ثم تُقبل."
+            subtitle="القسم العام متوقّف مؤقتاً مع حفظ جميع البيانات؛ تبقى مراجعة الاقتراحات وتعديل السجلات متاحة هنا."
             activeSection="martyrs"
-            publicHref="/martyrs"
-            publicLabel="عرض شهداء الثورة"
         >
             <Tabs value={tab} onValueChange={openList} className="w-full">
                 <TabsList className="grid w-full max-w-md grid-cols-2 rounded-xl bg-muted/60 p-1">

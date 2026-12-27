@@ -522,9 +522,10 @@ Route::prefix('v1')->group(function () {
     });
 
     // Public add / suggest-change submissions across directory modules
+    // (`martyrs` is temporarily omitted while /martyrs is disabled.)
     Route::middleware(['auth:sanctum', 'throttle:15,60'])->group(function () {
         Route::post('/suggestions/{module}', [DirectorySuggestionController::class, 'store'])
-            ->whereIn('module', ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites', 'jobs', 'codex', 'martyrs'])
+            ->whereIn('module', ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites', 'jobs', 'codex'])
             ->name('api.v1.suggestions.store');
     });
 

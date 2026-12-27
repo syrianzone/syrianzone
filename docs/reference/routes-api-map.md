@@ -1069,7 +1069,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/justice` |  | closure |  |
 | GET | `/llms-full.txt` |  | LlmsTxtController@showFull |  |
 | GET | `/llms.txt` |  | LlmsTxtController@show |  |
-| GET | `/martyrs` |  | MartyrsController@index |  |
 | GET | `/ministries/{slug}` |  | MinistryController@show |  |
 | GET | `/ministries` |  | MinistryController@index |  |
 | GET | `/mishwar/{governorate}/{category}` |  | PlaceHubController@category |  |
@@ -1150,6 +1149,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/games/solitare` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/ghars/vegetation` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/leaderboard` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/martyrs` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/party` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/population` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/spotify` |  | RedirectController |  |

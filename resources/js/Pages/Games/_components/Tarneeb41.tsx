@@ -41,6 +41,7 @@ import Face, { type Mood } from './table/Face';
 import TableMenu from './table/TableMenu';
 import { CardGhost, SEAT_POSITIONS, TableHand, TableSeat } from './table/TableParts';
 import TableTrick from './table/TableTrick';
+import To41 from './table/To41';
 import WinBurst from './table/WinBurst';
 import './table/bids.css';
 
@@ -235,7 +236,7 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
                     {seat === PARTNER && <span className="sr-only">، شريكك</span>}
                   </>
                 }
-                total={matchOver ? undefined : points(match.scores[seat])}
+                total={matchOver ? undefined : <To41 score={match.scores[seat]} />}
                 avatar={<Face seat={seat} mood={moodOf(seat)} />}
                 ours={seat === PARTNER}
                 ring={bid !== null && !over && <BidRing bid={bid} taken={taken[seat]} />}

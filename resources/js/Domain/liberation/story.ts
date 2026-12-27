@@ -31,9 +31,9 @@ export interface Figure {
     unit: string;
     label: string;
     detail: string;
-    /** Who counted it; or the page of this site that holds it. */
-    source?: string;
-    href?: string;
+    source: string;
+    /** The section of this site that names them. It is offered only while the site lists that section. */
+    names?: string;
 }
 export const FIGURES: Figure[] = story.figures;
 export const SOURCES = story.sources;

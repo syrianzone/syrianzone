@@ -42,7 +42,7 @@ interface TableSeatProps {
   /** تركس: the kingdom is theirs, so they wear the crown. */
   king?: boolean;
   /** Where the seat stands, when everyone plays alone. */
-  total?: string;
+  total?: React.ReactNode;
   /** What the player has just said. */
   says?: Says;
   count: number;

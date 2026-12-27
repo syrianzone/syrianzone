@@ -30,7 +30,7 @@ export const CITIES: readonly City[] = [
   { id: 'deir-ezzor', name: 'دير الزور', from: 'حي الموظفين', to: 'حي الجورة', fare: 25, sky: 'sunset', wall: ['#e8cf9f', '#d3b57f', '#f4e2bf'] },
   { id: 'raqqa', name: 'الرقة', from: 'دوّار حزيمة', to: 'الساعة', fare: 20, sky: 'noon', wall: ['#e6c491', '#cfa671', '#f2dab4'] },
   { id: 'hasakah', name: 'الحسكة', from: 'كراج غويران', to: 'البلد', fare: 25, sky: 'morning', wall: ['#ead2a4', '#d5b984', '#f5e5c6'] },
-  { id: 'daraa', name: 'درعا', from: 'الشيخ مسكين', to: 'درعا', fare: 35, sky: 'dawn', wall: ['#d9cdb4', '#b9ab8e', '#ebe2cf'] },
+  { id: 'daraa', name: 'درعا', from: 'الشيخ مسكين', to: 'درعا', fare: 30, sky: 'dawn', wall: ['#d9cdb4', '#b9ab8e', '#ebe2cf'] },
   { id: 'suwayda', name: 'السويداء', from: 'السويداء', to: 'جرمانا', fare: 50, sky: 'night', wall: ['#77747e', '#5c5963', '#a29ca2'] },
-  { id: 'quneitra', name: 'القنيطرة', from: 'القنيطرة', to: 'كناكر', fare: 35, sky: 'morning', wall: ['#e5dcc6', '#cbbd9d', '#f3ecdc'] },
+  { id: 'quneitra', name: 'القنيطرة', from: 'القنيطرة', to: 'كناكر', fare: 30, sky: 'morning', wall: ['#e5dcc6', '#cbbd9d', '#f3ecdc'] },
 ];

@@ -1,4 +1,4 @@
-import { liveAudio } from '../gameAudio';
+import { liveAudio, whenAwake } from '../gameAudio';
 import { playOn, type BusMoment, type BusSoundName } from './busSounds';
 import { Cassette } from './cassette';
 import { Desk } from './desk';
@@ -38,6 +38,7 @@ export class BusAudio {
   play(name: BusSoundName, moment?: BusMoment): void {
     const live = this.live();
     if (live) playOn(live.desk, live.horns, name, moment);
+    else whenAwake(() => this.play(name, moment));
   }
 
   /** The engine and the cassette, on every frame of a ride. Returns the step of the music. */

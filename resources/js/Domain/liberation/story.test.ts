@@ -18,14 +18,13 @@ describe('the story of the liberation', () => {
 
     it('names a listed source for every line, figure and freed place, and lists none it does not use', () => {
         const rows = [...table('freed-places'), ...table('joined-places')].map((row) => row[row.length - 1].trim());
-        const named = [...BEATS.map(({ source }) => source), ...FIGURES.flatMap(({ source }) => source ?? []), ...rows, ...ROUTES];
+        const named = [...BEATS.map(({ source }) => source), ...FIGURES.map(({ source }) => source), ...rows, ...ROUTES];
         expect([...new Set(named)].sort()).toEqual(SOURCES.map(({ id }) => id).sort());
         for (const { url } of SOURCES) expect(url).toMatch(/^https:\/\//);
-        for (const figure of FIGURES) expect(Boolean(figure.source) !== Boolean(figure.href), figure.label).toBe(true);
     });
 
     it('gives the martyrs the number their page gives', () => {
-        expect(FIGURES.find(({ href }) => href === '/martyrs#deterrence')?.value).toBe(String(DETERRENCE_ANNOUNCED));
+        expect(FIGURES.find(({ names }) => names === '/martyrs')?.value).toBe(String(DETERRENCE_ANNOUNCED));
     });
 
     it('puts a caption in every chapter, short enough for a phone', () => {

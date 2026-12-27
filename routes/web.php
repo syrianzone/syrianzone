@@ -303,9 +303,9 @@ Route::get('/abroad/{slug}', [\App\Http\Controllers\AbroadController::class, 'sh
     ->where('slug', '[a-z0-9-]+');
 // Open jobs from the official pages of Syrian institutions, read daily by jobs:sync.
 Route::get('/jobs', [\App\Http\Controllers\JobsController::class, 'index']);
-// The memorial of the revolution's martyrs: curated records plus the people visitors add.
-Route::get('/martyrs', [\App\Http\Controllers\MartyrsController::class, 'index']);
-
+// Temporarily disabled while the memorial is under review (data & code preserved):
+// Route::get('/martyrs', [\App\Http\Controllers\MartyrsController::class, 'index']);
+Route::redirect('/martyrs', '/', 302);
 // The story of the liberation battle and the country's reunification, on a relief of Syria.
 Route::get('/liberation', [\App\Http\Controllers\LiberationController::class, 'index']);
 Route::get('/crossings', function () {

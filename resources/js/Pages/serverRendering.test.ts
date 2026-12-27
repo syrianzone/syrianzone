@@ -1983,7 +1983,9 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         for (const { title } of chapters) expect(page).toContain(title);
         for (const { text } of beats) expect(page).toContain(text.replace(/&/g, '&amp;').replace(/"/g, '&quot;'));
         for (const { url } of sources) expect(page).toContain(`href="${url.replace(/&/g, '&amp;')}"`);
-        expect(page).toContain('href="/martyrs#deterrence"');
+        // The martyrs' number opens their names only while the site lists that section.
+        const modules = readFileSync(resolve(process.cwd(), 'resources/data/site-modules.json'), 'utf8');
+        expect(page.includes('href="/martyrs#deterrence"')).toBe(/"href": "\/martyrs"/.test(modules));
         expect(page).toContain('liberation-poster');
     });
 

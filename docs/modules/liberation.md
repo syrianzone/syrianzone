@@ -7,7 +7,8 @@ until the north-east joined the state and one map was left. In page order:
 1. **The stage**: the film on the map (about four minutes), with its clock, its
    caption, the timeline and the search «متى تحررت بلدتك؟». It closes with a verse.
 2. **فصول الحكاية**: the ten chapters as pictures of the map. Each opens the film there.
-3. **المعركة بالأرقام**: four figures. The martyrs' number opens `/martyrs#deterrence`.
+3. **المعركة بالأرقام**: four figures. The martyrs' number opens their names
+   on `/martyrs`, but only while `site-modules.json` lists that section.
 4. **The record**: the same story in words, every line with its source, then all the
    sources and what the map cannot say.
 
@@ -33,7 +34,7 @@ until the north-east joined the state and one map was left. In page order:
   battle do not show. The page says so, and «متى تحررت بلدتك؟» answers «تقريباً».
 - **Land outside the state is drawn apart**: the Golan (occupied since 1967), the
   buffer zone (since 8 December 2024) and parts of Suwayda (since July 2025).
-- The martyrs' figure is the defence ministry's 434, as on `/martyrs`. A test keeps
+- The martyrs' figure is the defence minister's 434, as in `martyrs.json`. A test keeps
   the two equal.
 
 ### Changing the story

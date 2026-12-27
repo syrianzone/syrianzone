@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import { BriefcaseBusiness, ExternalLink, Plus } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { SectionHeading } from '@/Components/brand/SectionHeading';
+import { SectionCredit } from '@/Components/SectionCredit';
 import { DirectoryFacetFilter } from '@/Components/directory/DirectoryFacetFilter';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import DirectoryLoadMore from '@/Components/directory/DirectoryLoadMore';
@@ -130,8 +131,11 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
     const resetKey = `${directory.query}\u0000${JSON.stringify(directory.filters)}`;
     const progressive = useProgressiveList(grouped, { initial: PAGE_SIZE, step: PAGE_SIZE, resetKey });
     const choose = (facet: string, values: string[]) => directory.setFilters({ ...directory.filters, [facet]: values });
-    const chosen = (facet: string) => directory.filters[facet]?.[0] ?? null;
-    const region = chosen(REGION);
+    const chosen = (facet: string) => directory.filters[facet] ?? [];
+    const chosenRegions = chosen(REGION);
+    const { countsFor } = directory;
+    const counts = useMemo(() => new Map(facets.map(({ key }) => [key, countsFor(key)])), [facets, countsFor]);
+    const countsOf = (facet: string) => counts.get(facet) ?? new Map<string, number>();
 
     const suggest = (target: SuggestionTargetOption | null) => {
         setSuggestionTarget(target);
@@ -165,7 +169,7 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                     divider
                 />
 
-                <PageBody className="grid gap-8 pt-6">
+                <PageBody className="grid gap-8 pt-6 pb-4">
                     <SplitLayout
                         side="start"
                         sticky
@@ -189,7 +193,13 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                                                 aria-controls="jobs-map-panel"
                                                 onClick={() => setMapOpen(!mapOpen)}
                                             >
-                                                {mapOpen ? 'إخفاء الخريطة' : region ? `الخريطة: ${regionLabel(region)}` : 'عرض الخريطة'}
+                                                {mapOpen
+                                                    ? 'إخفاء الخريطة'
+                                                    : chosenRegions.length === 1
+                                                      ? `الخريطة: ${regionLabel(chosenRegions[0])}`
+                                                      : chosenRegions.length > 1
+                                                        ? `الخريطة: ${chosenRegions.length} أماكن`
+                                                        : 'عرض الخريطة'}
                                             </Button>
                                         }
                                     >
@@ -198,8 +208,9 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                                     <div id="jobs-map-panel" className={cn(!mapOpen && 'max-lg:hidden')}>
                                         <JobsMap
                                             regions={regions}
-                                            selected={region}
-                                            onSelect={(next) => choose(REGION, next ? [next] : [])}
+                                            counts={countsOf(REGION)}
+                                            selected={chosenRegions}
+                                            onSelect={(next) => choose(REGION, next)}
                                         />
                                     </div>
                                 </section>
@@ -222,7 +233,9 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                                             key={facet.key}
                                             label={facet.label}
                                             options={facet.options}
-                                            value={directory.filters[facet.key] ?? []}
+                                            multiple
+                                            counts={countsOf(facet.key)}
+                                            value={chosen(facet.key)}
                                             onChange={(values) => choose(facet.key, values)}
                                         />
                                     ))}
@@ -311,33 +324,36 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                         </section>
                     )}
 
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                        الوظائف منقولة عن المواقع الرسمية لجهات مدرجة في{' '}
-                        <Link href="/sites" className={noteLink}>
-                            دليل المواقع
-                        </Link>{' '}
-                        و
-                        <Link href="/ministries" className={noteLink}>
-                            وزارات سوريا
-                        </Link>{' '}
-                        و
-                        <Link href="/syofficial" className={noteLink}>
-                            الحسابات الرسمية
-                        </Link>{' '}
-                        ومن مرصد{' '}
-                        <a href="https://jard.chat/jobs" target="_blank" rel="noopener noreferrer" className={noteLink}>
-                            جَرد (jard.chat)
-                            <span className="sr-only"> (يُفتح في نافذة جديدة)</span>
-                        </a>
-                        ، وتُراجَع كل يوم.
-                        {checkedAt && (
-                            <>
-                                {' '}
-                                آخر مراجعة: <time dateTime={checkedAt}>{formatSyrianDateTime(checkedAt)}</time>.
-                            </>
-                        )}{' '}
-                        المرجع هو الإعلان الأصلي، والتقديم يتم لدى الجهة نفسها.
-                    </p>
+                    <div className="grid gap-4">
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                            الوظائف منقولة عن المواقع الرسمية لجهات مدرجة في{' '}
+                            <Link href="/sites" className={noteLink}>
+                                دليل المواقع
+                            </Link>{' '}
+                            و
+                            <Link href="/ministries" className={noteLink}>
+                                وزارات سوريا
+                            </Link>{' '}
+                            و
+                            <Link href="/syofficial" className={noteLink}>
+                                الحسابات الرسمية
+                            </Link>{' '}
+                            ومن مرصد{' '}
+                            <a href="https://jard.chat/jobs" target="_blank" rel="noopener noreferrer" className={noteLink}>
+                                جَرد (jard.chat)
+                                <span className="sr-only"> (يُفتح في نافذة جديدة)</span>
+                            </a>
+                            ، وتُراجَع كل يوم.
+                            {checkedAt && (
+                                <>
+                                    {' '}
+                                    آخر مراجعة: <time dateTime={checkedAt}>{formatSyrianDateTime(checkedAt)}</time>.
+                                </>
+                            )}{' '}
+                            المرجع هو الإعلان الأصلي، والتقديم يتم لدى الجهة نفسها.
+                        </p>
+                        <SectionCredit by="mohamadNour" />
+                    </div>
                 </PageBody>
             </div>
 

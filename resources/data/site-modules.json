@@ -688,22 +688,6 @@
    "groupOrder": 4
   },
   {
-   "id": "martyrs",
-   "title": "شهداء الثورة",
-   "subtitle": "وجوه وأسماء من قضوا في الثورة السورية ومعركة ردع العدوان",
-   "href": "/martyrs",
-   "type": "web",
-   "target": "/martyrs",
-   "iconKey": "martyrs",
-   "iconUrl": null,
-   "isInternal": true,
-   "subCategories": [],
-   "description": "وجوه وأسماء من قضوا في الثورة السورية ومعركة ردع العدوان",
-   "keywords": ["martyrs","memorial","revolution","victims","missing","deterrence of aggression"],
-   "group": "state",
-   "groupOrder": 5
-  },
-  {
    "id": "liberation",
    "title": "هكذا تحررت",
    "subtitle": "معركة ردع العدوان ساعة بساعة على خريطة مجسّمة، حتى عادت خريطة واحدة",
@@ -717,7 +701,7 @@
    "description": "معركة ردع العدوان ساعة بساعة على خريطة مجسّمة، حتى عادت خريطة واحدة",
    "keywords": ["liberation","deterrence of aggression","battle","aleppo","damascus","map","history"],
    "group": "state",
-   "groupOrder": 6
+   "groupOrder": 5
   },
   {
    "id": "syid",

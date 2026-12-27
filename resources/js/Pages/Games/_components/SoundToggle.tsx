@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
-import { loadMute, setMute, unlockAudio } from '../_lib/gameAudio';
+import { loadMute, setMute, wakeOnGesture } from '../_lib/gameAudio';
 import { playSound } from '../_lib/gameSounds';
 import HeaderButton from './HeaderButton';
 
@@ -17,12 +17,10 @@ export default function SoundToggle(): React.ReactElement {
   const [muted, setMuted] = useState(false);
   useEffect(() => {
     setMuted(loadMute());
-    document.addEventListener('pointerdown', unlockAudio, true);
-    document.addEventListener('keydown', unlockAudio, true);
+    const sleep = wakeOnGesture();
     document.addEventListener('click', tapped, true);
     return () => {
-      document.removeEventListener('pointerdown', unlockAudio, true);
-      document.removeEventListener('keydown', unlockAudio, true);
+      sleep();
       document.removeEventListener('click', tapped, true);
     };
   }, []);

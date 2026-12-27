@@ -32,14 +32,15 @@ describe('what is said at the café', () => {
 
   it('says everything before anything comes back, and then only after a rest', () => {
     const one: Words = { who: 0, moment: 'gossip' };
+    const { length } = linesFor(one, 1).anyone;
     let heard: Heard = {};
     const said: string[] = [];
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < length; i += 1) {
       const line = lineFor(one, 1, heard, i)!;
       said.push(line);
       heard = { ...heard, [line]: i };
     }
-    expect(new Set(said).size).toBe(6);
+    expect(new Set(said).size).toBe(length);
     expect(lineFor(one, 1, heard, 1_000)).toBeNull();
     expect(lineFor(one, 1, heard, REST_MS + 10)).toBe(said[0]);
   });

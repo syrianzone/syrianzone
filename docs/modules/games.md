@@ -1119,7 +1119,8 @@ the bill at its end.
   taken back by going to the value before it. `useTawla.ts` is the only clock:
   the dice, the pauses of the computer, the talk and the sounds hang on it.
 - **The words** (`talk.ts`, `remarks.ts`): `remarksOn` says what there is to say
-  about a move and how likely it is; `talk.ts` has the lines. No line comes back
+  about a move and how likely it is; `talk.ts` has the lines. أبو صطيف talks as in
+  Damascus and أبو حمدو as in Aleppo. No line comes back
   while others are unheard. Dice are called as in every café, «شيش بيش», in
   `dice.ts`.
 - **The board** is a drawing under twenty-four buttons, each named with its number
@@ -1163,6 +1164,10 @@ before it goes again.
   the family says, by occasion. Each occasion goes through all its lines before
   one is said again. They leave out politics, insults and names of makers, and
   speak to the player in the plural.
+- **Ten neighbours, one from each side of Syria** (`neighbours.ts`): what each says
+  at the door is in the words of his own town, and he pays for the cable with its
+  dish. All ten come before one comes back. The dishes are kept, and stand on the
+  table at the end of a game.
 - **Everything is elements and SVG**, with no canvas: a thing is a button only
   while the family needs it. `useHouse` writes the few numbers that change on each
   frame as custom properties, and React draws again only when the view changes.
@@ -1187,7 +1192,8 @@ has learned under `sz-games-save-microbus`; `readKept` takes a value it does not
 know for a new one. Tawla keeps its two games, the rival, the level and a match
 that was left under `sz-games-save-tawla`. A match is kept between two throws and
 at the end of a game, so a turn left in the middle is thrown again. The house does the
-same with `kahraba-0` to `kahraba-2` and `sz-games-save-kahraba`.
+same with `kahraba-0` to `kahraba-2` and `sz-games-save-kahraba`, where the dishes
+of the neighbours are too.
 
 ## 7. The games page
 

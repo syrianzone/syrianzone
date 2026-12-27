@@ -1,13 +1,15 @@
 import React, { memo } from 'react';
+import type { NeighbourId } from '../../_lib/kahraba/neighbours';
 import type { FamilyMood } from '../../_lib/kahraba/scene';
 import type { PersonId } from '../../_lib/kahraba/talk';
 import { Line, RIDER_LOOKS, Scarf } from '../microbus/riders';
 import { Portrait } from '../table/Face';
 import { NAVY, type Look } from '../table/looks';
+import { NEIGHBOUR_LOOKS } from './neighbours';
 
 // Who lives in the flat, on the heads of the other games: each caught in the middle of something.
 
-const [, , , GRANDMOTHER, WOMAN, MOUSTACHE_MAN, GRANDFATHER, , BOY, GIRL] = RIDER_LOOKS;
+const [, , , GRANDMOTHER, WOMAN, MOUSTACHE_MAN, , , BOY, GIRL] = RIDER_LOOKS;
 
 /** Soap, before the water was hot. */
 const FOAM = 'M300 430c-70-20-90-110-20-140-20-80 70-130 130-90 20-80 150-100 200-30 60-50 160-20 160 50 80-10 120 80 70 130 40 60-10 120-70 100-60 40-120 10-140-20-50 30-110 30-150-6-50 30-120 26-180 6z';
@@ -24,7 +26,7 @@ const Rollers = (): React.ReactElement => (
   </g>
 );
 
-const LOOKS: Readonly<Record<PersonId, Look>> = {
+const LOOKS: Readonly<Record<Exclude<PersonId, 'neighbour'>, Look>> = {
   grandma: GRANDMOTHER,
   mother: {
     ...WOMAN,
@@ -53,16 +55,6 @@ const LOOKS: Readonly<Record<PersonId, Look>> = {
     ),
   },
   brother: BOY,
-  neighbour: {
-    ...GRANDFATHER,
-    clothes: '#e9eef8',
-    dress: (
-      <>
-        <path fill="#f4efe2" d="M456 776l84 108 76-106z" />
-        <Line colour="#5f86c9" width={26} d="M270 960v500M400 900v560M540 900v560M690 900v560M830 960v500" />
-      </>
-    ),
-  },
   aunt: {
     ...WOMAN,
     skin: '#eec19b',
@@ -81,14 +73,16 @@ const LOOKS: Readonly<Record<PersonId, Look>> = {
 
 interface PersonProps extends Pick<React.SVGProps<SVGSVGElement>, 'x' | 'y' | 'width' | 'height'> {
   who: PersonId;
+  /** Which of the neighbours, when he is one. */
+  from?: NeighbourId;
   mood?: FamilyMood;
   /** The father waits for hot water with soap on his head. */
   soapy?: boolean;
 }
 
 /** Somebody of the house, down to the shoulders. */
-export const Person = memo(function Person({ who, mood = 'calm', soapy = false, ...place }: PersonProps): React.ReactElement {
-  const look = LOOKS[who];
+export const Person = memo(function Person({ who, from = 'damascus', mood = 'calm', soapy = false, ...place }: PersonProps): React.ReactElement {
+  const look = who === 'neighbour' ? NEIGHBOUR_LOOKS[from] : LOOKS[who];
   const shown: Look = soapy
     ? {
         ...look,

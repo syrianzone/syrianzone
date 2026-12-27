@@ -275,6 +275,7 @@
     background: var(--kah-red);
     color: #fff;
     font-size: 1.2rem;
+    text-align: center;
     transform: rotate(-3deg);
 }
 
@@ -302,6 +303,27 @@
 .sz-kah__facts dd {
     font-size: 1.5rem;
     line-height: 1.3;
+}
+
+/* The table that the neighbours fill, a plate for each of them. */
+.sz-kah__cloth {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 1px;
+    width: 100%;
+    padding: 0.35rem 0.4rem;
+    border: 3px solid var(--kah-ink);
+    border-radius: 0.6rem;
+    background: repeating-conic-gradient(#e8483a26 0 25%, #fff 0 50%) 0 0 / 1.1rem 1.1rem;
+}
+
+.sz-kah__dish {
+    display: block;
+    width: 100%;
+}
+
+.sz-kah__dish--empty {
+    opacity: 0.38;
 }
 
 .sz-kah__sheet--end .sz-kah__levels {
@@ -596,14 +618,16 @@
     }
 
     .sz-kah__sheet--end > .sz-kah__paper {
-        grid-template: repeat(4, auto) / 1fr 1.3fr;
+        grid-template: repeat(5, auto) / 1fr 1.5fr;
         column-gap: 1.2rem;
         align-items: center;
         width: min(100%, 38rem);
     }
 
     .sz-kah__sheet--end > .sz-kah__paper > h2 {
-        grid-column: 1 / -1;
+        grid-area: 1 / 1;
+        text-align: center;
+        text-wrap: balance;
     }
 
     .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__huge {
@@ -612,18 +636,30 @@
 
     .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__huge + p {
         grid-area: 4 / 1;
+        font-size: 1rem;
     }
 
     .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__facts {
-        grid-area: 2 / 2;
+        grid-area: 1 / 2 / 3 / 3;
+        border-top: 0;
     }
 
     .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__levels {
         grid-area: 3 / 2;
+        grid-template-columns: repeat(3, auto);
+    }
+
+    .sz-kah__sheet--end .sz-kah__levels button {
+        font-size: clamp(0.9375rem, 2.2cqw, 1.125rem);
     }
 
     .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__foot {
         grid-area: 4 / 2;
+    }
+
+    .sz-kah__sheet--end > .sz-kah__paper > .sz-kah__cloth {
+        grid-area: 5 / 1 / 6 / -1;
+        margin-top: 0.35rem;
     }
 
     .sz-kah__sheet--end > .sz-app--end {
@@ -646,5 +682,33 @@
 
     .sz-kah__card > :is(.sz-kah__wanted, .sz-kah__lesson, .sz-kah__go) {
         grid-column: 1 / -1;
+    }
+}
+
+/* The lowest phones, upright or on their side: the last paper fits without scrolling. */
+@container kah (max-height: 28rem) {
+    .sz-kah__sheet--end > .sz-kah__paper {
+        row-gap: 0.2rem;
+        padding-block: 0.15rem 0.7rem;
+    }
+
+    .sz-kah__sheet--end h2 {
+        line-height: 1.2;
+    }
+
+    .sz-kah__sheet--end .sz-kah__huge b {
+        font-size: 2.6rem;
+    }
+
+    .sz-kah__facts {
+        padding-block: 0.1rem 0.2rem;
+    }
+
+    .sz-kah__facts dd {
+        line-height: 1.1;
+    }
+
+    .sz-kah__sheet--end .sz-kah__levels button {
+        min-height: 2.75rem;
     }
 }

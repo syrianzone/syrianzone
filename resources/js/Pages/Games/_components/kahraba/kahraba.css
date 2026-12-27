@@ -454,6 +454,15 @@
     white-space: nowrap;
 }
 
+/* The plate stands on the edge of its card. */
+.sz-kah__shout .sz-kah__dish {
+    display: inline-block;
+    width: 1.9em;
+    margin-block: -0.35em -0.2em;
+    margin-inline-end: 0.25em;
+    vertical-align: middle;
+}
+
 .sz-kah__shout.sz-kah__shout--red b {
     background: var(--kah-red);
     color: #fff;

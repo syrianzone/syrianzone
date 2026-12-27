@@ -5,6 +5,7 @@ import type { Place, Result, View } from '../../_lib/kahraba/scene';
 import { useHouse } from '../../_lib/kahraba/useHouse';
 import { useFocusRescue } from '../../_lib/useFocusRescue';
 import { cn } from '@/Lib/utils';
+import { Dish } from './Dish';
 import { HouseBar } from './HouseBar';
 import { Needs } from './Needs';
 import { NightCard } from './NightCard';
@@ -16,7 +17,7 @@ import { Sky } from './Sky';
 const pressed = ({ target }: React.SyntheticEvent): Place | undefined => (target as Element).closest<HTMLElement>('button[data-place]')?.dataset.place as Place | undefined;
 
 /** The word that the whole street shouts. */
-function Shout({ shout: { id, text, kind, on } }: Pick<View, 'shout'>): React.ReactElement {
+function Shout({ shout: { id, text, kind, on, dish } }: Pick<View, 'shout'>): React.ReactElement {
   return (
     <div key={id} aria-hidden="true" className={cn('sz-kah__shout', `sz-kah__shout--${kind}`, on && 'sz-kah__shout--on')}>
       {kind === 'came' && (
@@ -24,7 +25,10 @@ function Shout({ shout: { id, text, kind, on } }: Pick<View, 'shout'>): React.Re
           <path d={Array.from({ length: 32 }, (_, i) => { const [a, r] = [(i * Math.PI) / 16, i % 2 ? 62 : 98]; return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }).join('')} />
         </svg>
       )}
-      <b>{text}</b>
+      <b>
+        {dish && <Dish of={dish} />}
+        {text}
+      </b>
     </div>
   );
 }

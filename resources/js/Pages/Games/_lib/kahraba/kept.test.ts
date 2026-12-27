@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeSave } from '../scores';
-import { NEW_HERE, readBest, readKept, recordHouse, writeKept } from './kept';
+import { NEW_HERE, readBest, readKept, recordHouse, writeKept, type Kept } from './kept';
 
 beforeEach(() => {
   const store = new Map<string, string>();
@@ -18,14 +18,14 @@ describe('what the house remembers', () => {
   });
 
   it('reads back what it wrote', () => {
-    const kept = { level: 2, learned: { ...NEW_HERE.learned, plug: 3, iron: 1 } };
+    const kept: Kept = { level: 2, learned: { ...NEW_HERE.learned, plug: 3, iron: 1 }, dishes: ['homs', 'daraa'] };
     writeKept(kept);
     expect(readKept()).toEqual(kept);
   });
 
   it('takes what it does not know for new', () => {
-    writeSave('kahraba', { level: 9, learned: { plug: 'x', lever: -4, iron: 2, other: 5 } });
-    expect(readKept()).toEqual({ level: 0, learned: { ...NEW_HERE.learned, iron: 2 } });
+    writeSave('kahraba', { level: 9, learned: { plug: 'x', lever: -4, iron: 2, other: 5 }, dishes: ['hama', 'hama', 'atlantis', 7] });
+    expect(readKept()).toEqual({ level: 0, learned: { ...NEW_HERE.learned, iron: 2 }, dishes: ['hama'] });
     writeSave('kahraba', ['damaged']);
     expect(readKept()).toEqual(NEW_HERE);
   });

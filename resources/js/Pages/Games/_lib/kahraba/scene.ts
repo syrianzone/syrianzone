@@ -1,10 +1,11 @@
 // A night at home as it is seen and heard. The rules are in `House`; here is what the family says, what shakes, what is
 // heard and what is still being taught. It has one clock of its own, so a paused house is paused in everything.
-import { bagOf } from '../microbus/chance';
+import { bagOf, oneOf } from '../microbus/chance';
 import { House, LIVES, type Breaker, type HouseEvent, type Loss, type Stage } from './house';
 import type { HouseMoment, HouseSoundName } from './houseSounds';
-import type { Kept, Lesson } from './kept';
+import { dishesOf, type Kept, type Lesson } from './kept';
 import type { News } from './levels';
+import { NEIGHBOUR, NEIGHBOURS, type Neighbour, type NeighbourId, type VisitMoment } from './neighbours';
 import { DONE_TALK, PEOPLE, TALK, type Line, type Occasion, type PersonId } from './talk';
 import { LIMIT, THINGS, THING_IDS, wordFor, type ThingId } from './things';
 
@@ -59,8 +60,10 @@ export interface View {
   stuck: number | null;
   /** The neighbour at the door: he waits, or his cable is in. */
   cable: 'asks' | 'on' | null;
+  /** Which of the neighbours is at the door, or was last. */
+  guest: NeighbourId;
   people: Readonly<Record<PersonId, PersonView>>;
-  shout: { id: number; text: string; kind: ShoutKind; on: boolean };
+  shout: { id: number; text: string; kind: ShoutKind; on: boolean; dish?: NeighbourId };
   /** What happened in the last moment that somebody has to know, for who does not see it. */
   said: string;
   finger: Place | null;
@@ -104,6 +107,8 @@ export class Scene {
   private readonly keep: (kept: Kept) => void;
   private readonly lines = Object.fromEntries(Object.entries(TALK).map(([occasion, lines]) => [occasion, bagOf<Line>(lines)])) as Record<Occasion, () => Line>;
   private readonly done = Object.fromEntries(THING_IDS.map((id) => [id, bagOf<Line>(DONE_TALK[id])])) as Record<ThingId, () => Line>;
+  private readonly visits = bagOf<Neighbour>(NEIGHBOURS);
+  private guest: NeighbourId = 'damascus';
   private effects: Effect[] = [];
   private queue: { left: number; run: () => void }[] = [];
   private count = 0;
@@ -197,11 +202,21 @@ export class Scene {
   }
 
   private talk(occasion: Occasion): void {
-    this.says(this.lines[occasion]());
+    const line = this.lines[occasion]();
+    const [, , from] = line;
+    // Whoever stands at the door is not pushed aside by another.
+    if (from && from !== this.guest && this.house.cable) return;
+    this.guest = from ?? this.guest;
+    this.says(line);
   }
 
-  private tell(text: string, kind: ShoutKind, seconds = 1.4): void {
-    this.shout = { id: ++this.count, text, kind, on: true };
+  /** The neighbour at the door, in his own words. */
+  private visit(moment: VisitMoment): void {
+    this.says(['neighbour', oneOf(NEIGHBOUR[this.guest][moment])]);
+  }
+
+  private tell(text: string, kind: ShoutKind, seconds = 1.4, dish?: NeighbourId): void {
+    this.shout = { id: ++this.count, text, kind, on: true, dish };
     this.note(text);
     this.quiet = seconds;
   }
@@ -417,29 +432,25 @@ export class Scene {
         this.talk('gaveUp');
         break;
       case 'knock':
-        this.note('الجار بدّو وصلة كهربا');
+        this.guest = this.visits().id;
+        this.note(`جار من ${NEIGHBOUR[this.guest].city} بدّو وصلة كهربا`);
         this.play('knock');
-        this.talk('knock');
+        this.visit('knock');
         break;
       case 'cable':
         this.learn('greet');
         this.play('plug');
-        this.talk('cable');
+        this.visit('cable');
         this.feel('happy', 2, ['neighbour']);
         break;
       case 'offended':
       case 'leaves':
         this.play('unplug');
-        this.talk(event.type);
+        this.visit(event.type);
         break;
       case 'gift':
         // The end of the night is told first.
-        this.later(this.house.stage === 'night' ? 0 : 1.4, () => {
-          this.tell(event.candle ? 'رجعت شمعة!' : 'هديّة!', 'gold');
-          this.play('gift');
-          this.talk('gift');
-          this.feel('happy', 2.4, ['neighbour']);
-        });
+        this.later(this.house.stage === 'night' ? 0 : 1.4, () => this.gift(event.candle));
         break;
       case 'strike':
         this.why = event.why;
@@ -449,6 +460,18 @@ export class Scene {
         if (this.house.lives > 0) this.later(2, () => this.talk('strike'));
         break;
     }
+  }
+
+  /** The dish of his town, and with it a candle when one is out. */
+  private gift(candle: boolean): void {
+    const { dish } = NEIGHBOUR[this.guest];
+    this.kept = { ...this.kept, dishes: dishesOf([...this.kept.dishes, this.guest]) };
+    this.keep(this.kept);
+    if (candle) this.note(dish);
+    this.tell(candle ? 'رجعت شمعة!' : dish, 'gold', 2.2, this.guest);
+    this.play('gift');
+    this.visit('gift');
+    this.feel('happy', 2.4, ['neighbour']);
   }
 
   private end(): void {
@@ -490,6 +513,7 @@ export class Scene {
       water: house.water,
       stuck: house.stuck?.pulls ?? null,
       cable: house.cable && (house.cable.on ? 'on' : 'asks'),
+      guest: this.guest,
       people: Object.fromEntries(PEOPLE.map((who) => [who, { mood: this.moodOf(who), says: this.sayings[who]?.text ?? null }])) as View['people'],
       shout: this.shout,
       said: this.said,

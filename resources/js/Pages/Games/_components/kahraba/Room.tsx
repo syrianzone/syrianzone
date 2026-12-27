@@ -1,4 +1,5 @@
 import React from 'react';
+import { NEIGHBOUR } from '../../_lib/kahraba/neighbours';
 import type { View } from '../../_lib/kahraba/scene';
 import type { PersonId } from '../../_lib/kahraba/talk';
 import { CABLE, THINGS, wordFor, type RoomId, type ThingId } from '../../_lib/kahraba/things';
@@ -59,18 +60,19 @@ function Plug({ id, view }: PlugProps): React.ReactElement {
 
 /** The neighbour's door: shut until he knocks. */
 function Door({ view }: { view: View }): React.ReactElement {
-  const { cable, people } = view;
+  const { cable, guest, people } = view;
+  const name = `جار من ${NEIGHBOUR[guest].city}`;
   const here = cable !== null || people.neighbour.says !== null;
   const inside = (
     <>
-      <span className="sz-kah__doorway">{here && <Person who="neighbour" mood={cable === 'asks' ? 'happy' : people.neighbour.mood} />}</span>
+      <span className="sz-kah__doorway">{here && <Person who="neighbour" from={guest} mood={cable === 'asks' ? 'happy' : people.neighbour.mood} />}</span>
       <span className="sz-kah__leaf" />
     </>
   );
   const names = cn('sz-kah__door', here && 'sz-kah__door--open', cable === 'on' && 'sz-kah__door--on');
   if (!cable) return <span className={names}>{inside}</span>;
   return (
-    <button type="button" data-place="cable" aria-pressed={cable === 'on'} aria-label={cable === 'on' ? 'الجار، وصلتو شغّالة' : `الجار بدّو وصلة كهربا، ${CABLE.amps} أمبير`} className={names}>
+    <button type="button" data-place="cable" aria-pressed={cable === 'on'} aria-label={cable === 'on' ? `${name}، وصلتو شغّالة` : `${name} بدّو وصلة كهربا، ${CABLE.amps} أمبير`} className={names}>
       {inside}
       <span className="sz-kah__tag">
         <i />

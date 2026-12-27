@@ -4,10 +4,12 @@ import type { Loss } from '../../_lib/kahraba/house';
 import type { HouseAudio } from '../../_lib/kahraba/houseAudio';
 import type { Kept } from '../../_lib/kahraba/kept';
 import { LEVELS } from '../../_lib/kahraba/levels';
+import { NEIGHBOURS } from '../../_lib/kahraba/neighbours';
 import type { Result } from '../../_lib/kahraba/scene';
 import { GameAppAtEnd } from '../match/GameApp';
 import ShareResult from '../match/ShareResult';
 import { Bolt } from './Amps';
+import { Dish } from './Dish';
 import { Facade } from './Facade';
 import { Levels } from './Levels';
 
@@ -56,6 +58,14 @@ export function Ending({ result, record, best, kept, keep, audio, onAgain }: End
             </div>
           ))}
         </dl>
+        <ul className="sz-kah__cloth" aria-label={`سفرة الجيران: ${kept.dishes.length} من ${NEIGHBOURS.length}`}>
+          {NEIGHBOURS.map(({ id, dish }) => (
+            <li key={id}>
+              <Dish of={id} empty={!kept.dishes.includes(id)} />
+              {kept.dishes.includes(id) && <span className="sr-only">{dish}</span>}
+            </li>
+          ))}
+        </ul>
         <Levels
           level={kept.level}
           onLevel={(next) => {

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { House } from './house';
 import { NEW_HERE, type Kept } from './kept';
+import { NEIGHBOUR, NEIGHBOURS } from './neighbours';
 import { nextHand } from './player.testing';
 import { Scene, type Effect } from './scene';
 import { PEOPLE, TALK } from './talk';
@@ -167,5 +168,63 @@ describe('a whole game', () => {
     }
     expect(scene.result).toMatchObject({ level, jobs: house.jobs, nights: house.number + 1 });
     expect(scene.view().lives).toBe(0);
+  });
+});
+
+describe('the neighbours', () => {
+  /** Somebody knocks now. */
+  const knock = (scene: Scene, house: House): void => {
+    Object.assign(house, { cable: null, knockIn: 0.01 });
+    pass(scene, 0.1);
+  };
+
+  it('come one after the other, and nobody twice before all have been', () => {
+    const { scene, house } = lit();
+    const came = NEIGHBOURS.map(() => {
+      knock(scene, house);
+      return scene.view().guest;
+    });
+    expect(new Set(came).size).toBe(NEIGHBOURS.length);
+  });
+
+  it('speak as people do at home, from the knock to the door', () => {
+    const { scene, house } = lit();
+    knock(scene, house);
+    const { guest, people, said } = scene.view();
+    expect(NEIGHBOUR[guest].knock).toContain(people.neighbour.says);
+    expect(said).toContain(NEIGHBOUR[guest].city);
+    scene.press('cable');
+    expect(NEIGHBOUR[guest].cable).toContain(scene.view().people.neighbour.says);
+    scene.press('cable');
+    expect(NEIGHBOUR[guest].offended).toContain(scene.view().people.neighbour.says);
+  });
+
+  it('stay who they are until they have gone', () => {
+    const { scene, house } = lit();
+    knock(scene, house);
+    const { guest } = scene.view();
+    scene.press('cable');
+    for (let i = 0; i < 40; i++) {
+      house.cable = { on: true, left: 900, full: 900 };
+      house.power = !house.power;
+      pass(scene, 3);
+      expect(scene.view().guest).toBe(guest);
+    }
+  });
+
+  it('bring the dish of their town, which is kept once', () => {
+    const { scene, house } = lit();
+    const visit = (): void => {
+      knock(scene, house);
+      house.cable = { on: true, left: 0.01, full: 7 };
+      pass(scene, 0.1);
+    };
+    visit();
+    const { guest, shout, said } = scene.view();
+    expect(shout).toMatchObject({ text: NEIGHBOUR[guest].dish, dish: guest, on: true });
+    expect(said).toContain(NEIGHBOUR[guest].dish);
+    expect(kept.dishes).toEqual([guest]);
+    for (let i = 1; i <= NEIGHBOURS.length; i++) visit();
+    expect(kept.dishes).toHaveLength(NEIGHBOURS.length);
   });
 });

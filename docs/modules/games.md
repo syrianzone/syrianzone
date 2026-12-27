@@ -1111,7 +1111,9 @@ the bill at its end.
   points are closed. What each counts for is in `weights.ts`, learned from games
   the computer played against itself. «معلّم» also tries the answer to each of the
   thirty-six throws for its four best turns. The two easier levels see the same
-  with a blur. `players.test.ts` checks that every level beats the one before.
+  with a blur. `players.test.ts` checks that «عالبركة» beats chance and «لعّيب»
+  beats «عالبركة». «معلّم» thinks too long for a test: measured by hand, it won 79
+  of 91 games of محبوسة and 133 of 185 of فرنجية against «لعّيب».
 - **Advice** (`advice.ts`): the one who understands points at the best turn, the
   other at one of the worse half. A tap on either plays it. The bill counts how
   often each was heeded.

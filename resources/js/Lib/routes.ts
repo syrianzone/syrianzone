@@ -47,6 +47,16 @@ export function isFullBleed(pathname: string): boolean {
     );
 }
 
+/**
+ * True on a game and on every page under it, not on the list of games. A game is
+ * played on the whole screen, down to the corners where the site's cards open.
+ */
+export function isInGame(pathname: string): boolean {
+    const path = pathnameOf(pathname);
+
+    return path !== '/games' && isUnderPath(path, '/games');
+}
+
 /** Whether the navbar stays sticky on this page. */
 export function isNavbarSticky(pathname: string): boolean {
     return siteModuleOf(pathname)?.navbarSticky ?? true;

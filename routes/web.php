@@ -643,6 +643,11 @@ Route::middleware(['auth:web,sanctum', FirstPartyAdminTransport::class])->group(
             ->middleware('martyrs_admin:any');
     });
 
+    Route::middleware('justice_admin')->group(function () {
+        Route::get('/admin/justice', [\App\Http\Controllers\JusticeAdminController::class, 'renderIndex'])
+            ->middleware('justice_admin:any');
+    });
+
     // 7. Compass Admin Panel: anonymised statistics + character roster.
     // The index entry accepts any compass capability so figures/personas-only
     // moderators clicking the sidebar link are redirected to their section

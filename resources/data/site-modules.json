@@ -1019,6 +1019,7 @@
      "abroad.edit",
      "jobs.edit",
      "martyrs.edit",
+     "justice.edit",
      "promises.review",
      "places.review",
      "places.approve",
@@ -1132,6 +1133,15 @@
    "group": "directories",
    "gate": {
     "module": "martyrs"
+   }
+  },
+  {
+   "id": "justice",
+   "label": "العدالة الانتقالية",
+   "href": "/admin/justice",
+   "group": "directories",
+   "gate": {
+    "module": "justice"
    }
   },
   {

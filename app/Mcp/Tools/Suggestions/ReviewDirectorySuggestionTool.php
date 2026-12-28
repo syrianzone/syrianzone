@@ -22,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 #[Name('review-directory-suggestion')]
 #[Title('Review Directory Suggestion')]
 #[Description(
-    'Mark a pending visitor directory suggestion (govtcvs, syofficial, govapps, phonebook, abroad, sites, jobs, or martyrs) as accepted '
+    'Mark a pending visitor directory suggestion (govtcvs, syofficial, govapps, phonebook, abroad, sites, jobs, codex, martyrs, or justice) as accepted '
     .'or dismissed after reviewing or applying it. Accepting a martyrs addition publishes it on the memorial at once. Requires the corresponding module edit capability.'
 )]
 #[IsDestructive]
@@ -39,6 +39,7 @@ class ReviewDirectorySuggestionTool extends AuditedTool
             PermissionCatalogue::CIVIC_SITES,
             PermissionCatalogue::JOBS_EDIT,
             PermissionCatalogue::MARTYRS_EDIT,
+            PermissionCatalogue::JUSTICE_EDIT,
         ];
     }
 
@@ -47,7 +48,7 @@ class ReviewDirectorySuggestionTool extends AuditedTool
         return [
             'module' => $schema->string()
                 ->enum(DirectorySuggestion::MODULES)
-                ->description('Directory module the suggestion belongs to: govtcvs, syofficial, govapps, phonebook, abroad, sites, jobs, or martyrs.')
+                ->description('Directory module the suggestion belongs to: govtcvs, syofficial, govapps, phonebook, abroad, sites, jobs, codex, martyrs, or justice.')
                 ->required(),
 
             'id' => $schema->integer()

@@ -147,6 +147,12 @@ const MODULE_LABELS: Record<string, string> = {
   syofficial: 'الدليل الرسمي',
   govapps: 'التطبيقات الحكومية',
   phonebook: 'دليل الهواتف',
+  abroad: 'السوريون في الخارج',
+  sites: 'دليل المواقع',
+  jobs: 'فرص العمل',
+  codex: 'مجتمع كوديكس',
+  martyrs: 'شهداء الثورة',
+  justice: 'العدالة الانتقالية',
 };
 
 const KIND_LABELS: Record<string, string> = {

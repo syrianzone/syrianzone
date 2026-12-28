@@ -8,7 +8,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * Validation rules for visitor suggestions across `govtcvs`, `syofficial`,
- * `govapps`, `phonebook`, `abroad`, `sites`, `jobs` and `martyrs`, and for an editor's review of one.
+ * `govapps`, `phonebook`, `abroad`, `sites`, `jobs`, `codex`, `martyrs` and
+ * `justice`, and for an editor's review of one.
  */
 final class DirectorySuggestionRules
 {
@@ -68,6 +69,11 @@ final class DirectorySuggestionRules
             'payload.github_url.required' => 'يرجى إدخال رابط مستودع المشروع.',
             'payload.github_url.url' => 'يرجى إدخال رابط مستودع صحيح يبدأ بـ https:// أو http://.',
             'payload.homepage_url.url' => 'يرجى إدخال رابط معاينة صحيح يبدأ بـ https:// أو http://.',
+            'payload.section.in' => 'يرجى اختيار القسم من القائمة.',
+            'payload.verdict_status.in' => 'يرجى اختيار حالة الحكم أو التوقيف من القائمة.',
+            'payload.verdict_date.date_format' => 'يرجى اختيار تاريخ الحكم من التقويم.',
+            'payload.role.max' => 'الصفة أو المنصب طويل جداً (الحد الأقصى 200 حرف).',
+            'payload.court.max' => 'اسم المحكمة طويل جداً (الحد الأقصى 200 حرف).',
         ];
     }
 
@@ -187,6 +193,13 @@ final class DirectorySuggestionRules
                 'payload.license' => ['nullable', 'string', 'max:64'],
             ],
             'martyrs' => MartyrRules::facts('payload.'),
+            'justice' => [
+                'payload.section' => ['nullable', 'string', Rule::in(['verdict', 'detainee', 'hierarchy', 'general'])],
+                'payload.role' => ['nullable', 'string', 'max:200'],
+                'payload.verdict_status' => ['nullable', 'string', Rule::in(['death', 'life', 'prison', 'trial', 'detained', 'other'])],
+                'payload.court' => ['nullable', 'string', 'max:200'],
+                'payload.verdict_date' => ['nullable', 'date_format:Y-m-d'],
+            ],
             default => [],
         };
     }

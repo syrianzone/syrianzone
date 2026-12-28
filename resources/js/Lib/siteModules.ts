@@ -49,7 +49,7 @@ export interface SiteModule {
     isInternal: boolean;
     /** Search copy: what the palette matches besides the title and subtitle. */
     description: string;
-    /** English search words (lowercase), so «dollar» finds the currency tool. */
+    /** Everyday search words, English (lowercase) and Arabic: «dollar» and «دولار» find the currency tool. */
     keywords: string[];
     subCategories: SiteSubCategory[];
     /** Path prefixes whose pages take the whole viewport (no page scroll). */

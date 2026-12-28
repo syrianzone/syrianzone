@@ -123,7 +123,8 @@ role (`role="region"` + `aria-label`) or it counts as "content outside landmarks
 ## Touch targets
 
 - Interactive icon buttons should be ≥36px and ideally 44px. The 28px
-  (`h-7`) ones were bumped; avoid reintroducing sub-32px targets.
+  (`h-7`) ones were bumped; avoid reintroducing sub-32px targets. `FilterChip`
+  is at least 36px everywhere, so a page does not set its height.
 
 ## The automated gate
 

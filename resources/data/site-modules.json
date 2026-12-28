@@ -41,7 +41,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "التقويم السوري والهجري والمناسبات ومواقيت الصلاة",
-   "keywords": ["calendar","date","holidays","hijri","ramadan","events"],
+   "keywords": ["calendar","date","holidays","hijri","ramadan","events","تقويم","هجري","أعياد","عطل","مناسبات","إجازات"],
    "group": "daily",
    "groupOrder": 0
   },
@@ -118,7 +118,7 @@
     }
    ],
    "description": "مواقيت الصلاة والقرآن الكريم وإذاعة القرآن",
-   "keywords": ["prayer times","quran","adhan","qibla","ramadan","islam","radio"],
+   "keywords": ["prayer times","quran","adhan","qibla","ramadan","islam","radio","أذان","صلاة","قرآن","مصحف","قبلة","رمضان","إمساكية","أدعية"],
    "navbarSticky": false,
    "group": "daily",
    "groupOrder": 1
@@ -266,7 +266,7 @@
     }
    ],
    "description": "ألعاب ورق وذكاء جماعية وفردية: شطرنج وتركس وطرنيب وطاولة زهر وبرسيس ولودو وورا الشوفير ومن هو؟ وسوليتير و2048 وهل تميّزها؟",
-   "keywords": ["games","cards","trivia","play"],
+   "keywords": ["games","cards","trivia","play","ورق","شدة","تسلية","لعبة","طاولة"],
    "navbarSticky": false,
    "group": "interactive",
    "groupOrder": 3
@@ -294,7 +294,7 @@
     }
    ],
    "description": "خريطة خطوط النقل العام والسرفيس والباصات في المدن السورية",
-   "keywords": ["transport","bus","microbus","service","routes","public transport"],
+   "keywords": ["transport","bus","microbus","service","routes","public transport","سرفيس","باص","ميكروباص","كراج","مواصلات"],
    "fullBleedPrefixes": [
     "/transit/studio",
     "/transit/admin",
@@ -316,7 +316,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "دليل الأماكن والمطاعم والمقاهي والفنادق في سوريا",
-   "keywords": ["places","map","restaurants","cafes","hotels","tourism","landmarks"],
+   "keywords": ["places","map","restaurants","cafes","hotels","tourism","landmarks","مطعم","كافيه","فندق","سياحة","طلعة"],
    "group": "maps",
    "groupOrder": 1
   },
@@ -332,7 +332,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "لوحة أدوات ومعلومات سورية مخصصة قابلة للترتيب",
-   "keywords": ["dashboard","widgets","my board","weather","news"],
+   "keywords": ["dashboard","widgets","my board","weather","news","لوحتي","طقس","أخبار"],
    "group": "daily",
    "groupOrder": 3
   },
@@ -348,7 +348,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "اختبار بوصلة سوريا لتحديد توجهاتك السياسية",
-   "keywords": ["political compass","quiz","politics","test"],
+   "keywords": ["political compass","quiz","politics","test","سياسة","اختبار","سياسي","يمين","يسار"],
    "group": "interactive",
    "groupOrder": 1
   },
@@ -405,7 +405,7 @@
     }
    ],
    "description": "منصة أمان للوعي الرقمي في سوريا: ريلز توعوية، محاكي هاتف لكشف الاحتيال، اختبار تمييز الشائعات، وفحص الأمان",
-   "keywords": ["digital security","safety","scam","fraud","privacy","phishing"],
+   "keywords": ["digital security","safety","scam","fraud","privacy","phishing","نصب","احتيال","اختراق","تهكير","حماية","خصوصية"],
    "fullBleedPrefixes": [
     "/aman/reels",
     "/aman/simulator"
@@ -425,7 +425,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "اختبار الأخبار الكاذبة والشائعات في سوريا: اسحب يميناً أو يساراً للحكم على 12 ادّعاءً موثّقاً بالمصادر",
-   "keywords": ["fake news","misinformation","rumors","fact check","quiz"],
+   "keywords": ["fake news","misinformation","rumors","fact check","quiz","إشاعة","أخبار","كاذبة","تضليل"],
    "group": "interactive",
    "groupOrder": 5
   },
@@ -452,7 +452,7 @@
     }
    ],
    "description": "تقييم أداء الوزراء والجهات الحكومية ومشاركة الترتيب",
-   "keywords": ["tier list","government rating","ministers","ranking"],
+   "keywords": ["tier list","government rating","ministers","ranking","تصنيف","تصويت","وزراء","محافظين"],
    "group": "interactive",
    "groupOrder": 0
   },
@@ -468,7 +468,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "وعود المسؤولين العلنية ومواعيدها وما تحقق منها",
-   "keywords": ["promises","officials","accountability","tracker"],
+   "keywords": ["promises","officials","accountability","tracker","وعد","مشاريع","إنجازات","حكومة"],
    "group": "state",
    "groupOrder": 2
   },
@@ -495,7 +495,7 @@
     }
    ],
    "description": "السير الذاتية للوزراء والمحافظين والمسؤولين الحكوميين وسجل التعيينات والتنقلات منذ 8 كانون الأول 2024",
-   "keywords": ["officials","cv","biography","ministers","government"],
+   "keywords": ["officials","cv","biography","ministers","government","وزير","محافظ","مسؤول","سيرة","رئيس"],
    "group": "state",
    "groupOrder": 1
   },
@@ -511,7 +511,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "استبيان وترتيب أولويات إعادة الإعمار والتنمية في سوريا",
-   "keywords": ["priorities","reconstruction","survey","development"],
+   "keywords": ["priorities","reconstruction","survey","development","استطلاع","رأي","إعمار"],
    "group": "interactive",
    "groupOrder": 2
   },
@@ -527,7 +527,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "حالة المعابر البرية والمطارات والمرافئ السورية لحظة بلحظة",
-   "keywords": ["border","crossings","airport","port","travel","open"],
+   "keywords": ["border","crossings","airport","port","travel","open","معبر","حدود","مطار","مرفأ","سفر"],
    "group": "daily",
    "groupOrder": 6
   },
@@ -543,7 +543,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "السفارات والجهات الرسمية ومنظمات المساعدة حسب بلد الإقامة",
-   "keywords": ["embassy","consulate","passport","refugees","diaspora","asylum","abroad"],
+   "keywords": ["embassy","consulate","passport","refugees","diaspora","asylum","abroad","جواز","سفارة","قنصلية","لاجئ","مغترب","إقامة","لجوء"],
    "group": "daily",
    "groupOrder": 7
   },
@@ -559,7 +559,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "شواغر الوزارات والهيئات والمنظمات السورية من صفحاتها الرسمية",
-   "keywords": ["jobs","vacancies","careers","employment","work"],
+   "keywords": ["jobs","vacancies","careers","employment","work","وظيفة","وظائف","شغل","توظيف","مسابقة"],
    "group": "daily",
    "groupOrder": 8
   },
@@ -575,7 +575,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "موسوعة وصفات المطبخ السوري التقليدي الأصيل",
-   "keywords": ["recipes","food","cooking","cuisine","kitchen"],
+   "keywords": ["recipes","food","cooking","cuisine","kitchen","طبخ","أكل","طبخة","مطبخ","حلويات"],
    "group": "community",
    "groupOrder": 3
   },
@@ -591,7 +591,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "منصة الأسئلة والأجوبة المجتمعية حول سوريا",
-   "keywords": ["questions","answers","q&a","community","ask"],
+   "keywords": ["questions","answers","q&a","community","ask","سؤال","أسئلة","استفسار"],
    "group": "community",
    "groupOrder": 4
   },
@@ -607,7 +607,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "دليل الحسابات والصفحات الرسمية للوزارات والمؤسسات السورية",
-   "keywords": ["official accounts","social media","ministries","verified","pages"],
+   "keywords": ["official accounts","social media","ministries","verified","pages","صفحة","فيسبوك","تلغرام","وزارة"],
    "group": "state",
    "groupOrder": 6
   },
@@ -623,7 +623,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "أرقام الطوارئ والاستعلامات والخدمات العامة في المحافظات",
-   "keywords": ["phone","emergency","police","ambulance","fire","numbers","hotline"],
+   "keywords": ["phone","emergency","police","ambulance","fire","numbers","hotline","رقم","إسعاف","شرطة","إطفاء","نجدة","شكوى"],
    "group": "daily",
    "groupOrder": 4
   },
@@ -639,7 +639,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "دليل المواقع والمنصات والمبادرات الرقمية السورية",
-   "keywords": ["websites","directory","platforms","initiatives","links"],
+   "keywords": ["websites","directory","platforms","initiatives","links","موقع","روابط","منصات"],
    "group": "community",
    "groupOrder": 2
   },
@@ -655,7 +655,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "لوحة المساهمين والمطورين في المشاريع السورية مفتوحة المصدر",
-   "keywords": ["github","developers","open source","contributors","codex"],
+   "keywords": ["github","developers","open source","contributors","codex","مبرمجين","مطورين","متطوعين"],
    "group": "community",
    "groupOrder": 6
   },
@@ -671,7 +671,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "دليل التطبيقات الحكومية والخدمية الرسمية في سوريا",
-   "keywords": ["government apps","e-government","services","apps","android","ios"],
+   "keywords": ["government apps","e-government","services","apps","android","ios","تطبيق","برنامج","تحميل","خدمات"],
    "group": "daily",
    "groupOrder": 5
   },
@@ -687,7 +687,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "مرصد مجلس الشعب 2026 وتوزيع المقاعد والأعضاء",
-   "keywords": ["parliament","people's assembly","mps","elections","members"],
+   "keywords": ["parliament","people's assembly","mps","elections","members","برلمان","نواب","نائب","انتخابات"],
    "group": "state",
    "groupOrder": 3
   },
@@ -703,7 +703,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "العدالة الانتقالية والتوثيق والمحاسبة",
-   "keywords": ["transitional justice","accountability","documentation","trials","wanted"],
+   "keywords": ["transitional justice","accountability","documentation","trials","wanted","محاكمة","محكمة","موقوفين","مطلوبين"],
    "group": "state",
    "groupOrder": 4
   },
@@ -719,7 +719,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "دليل الهوية البصرية السورية الرسمية: الألوان والخطوط والشعارات",
-   "keywords": ["visual identity","brand","flag","logo","colors","fonts","emblem"],
+   "keywords": ["visual identity","brand","flag","logo","colors","fonts","emblem","شعار","علم","خط","ألوان","عقاب"],
    "group": "community",
    "groupOrder": 0
   },
@@ -766,7 +766,7 @@
     }
    ],
    "description": "أطلس السكان والخرائط الديمغرافية والتقسيمات الإدارية",
-   "keywords": ["atlas","population","demographics","displacement","climate","map","data","telecom","internet","speed","latency","fiber","submarine cable","starlink","4g","network","town","village","returnees","night lights","vegetation","forest","land cover","drought","fao","giews","ndvi"],
+   "keywords": ["atlas","population","demographics","displacement","climate","map","data","telecom","internet","speed","latency","fiber","submarine cable","starlink","4g","network","town","village","returnees","night lights","vegetation","forest","land cover","drought","fao","giews","ndvi","خريطة","سكان","نزوح","إنترنت","طقس","غابات"],
    "group": "maps",
    "groupOrder": 3
   },
@@ -803,7 +803,7 @@
     }
    ],
    "description": "مساحة المشاريع السورية مفتوحة المصدر: التعريف بالبرمجيات المفتوحة، دليل المشاريع السورية على GitHub، وميثاق وقنوات مجتمع كوديكس على ديسكورد",
-   "keywords": ["codex","developers","programmers","open source","github","discord","community","designers","projects"],
+   "keywords": ["codex","developers","programmers","open source","github","discord","community","designers","projects","برمجة","مبرمجين","مطورين","مشاريع"],
    "group": "community",
    "groupOrder": 5
   },
@@ -819,7 +819,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "إضافة متصفح لتبديل العلم القديم بالعلم السوري",
-   "keywords": ["flag","browser extension","chrome","twitter","x"],
+   "keywords": ["flag","browser extension","chrome","twitter","x","علم","إضافة","كروم"],
    "group": "community",
    "groupOrder": 1
   },
@@ -835,7 +835,7 @@
    "isInternal": false,
    "subCategories": [],
    "description": "مساعد ذكي باللغة العربية",
-   "keywords": ["ai","assistant","chatbot"],
+   "keywords": ["ai","assistant","chatbot","ذكاء","اصطناعي","دردشة"],
    "group": "external",
    "groupOrder": 2
   },
@@ -851,7 +851,7 @@
    "isInternal": false,
    "subCategories": [],
    "description": "منصة جرد",
-   "keywords": ["inventory","jard"],
+   "keywords": ["inventory","jard","جرد"],
    "group": "external",
    "groupOrder": 1,
    "iconUrlDark": "https://jard.chat/images/logo-dark.svg"
@@ -868,7 +868,7 @@
    "isInternal": false,
    "subCategories": [],
    "description": "متابعة آخر أخبار سوريا من المصادر الموثوقة",
-   "keywords": ["news","headlines"],
+   "keywords": ["news","headlines","خبر","عاجل","أخبار"],
    "group": "external",
    "groupOrder": 0
   },
@@ -884,7 +884,7 @@
    "isInternal": false,
    "subCategories": [],
    "description": "محاكي رئيس الجمهورية: لعبة سياسية تفاعلية",
-   "keywords": ["president","simulator","game"],
+   "keywords": ["president","simulator","game","لعبة","رئيس"],
    "group": "interactive",
    "groupOrder": 6
   },
@@ -900,7 +900,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "حاسبة تحويل الليرة السورية الجديدة والقديمة بنسبة 100 إلى 1 وتفصيل الأوراق النقدية ومواعيد الاستبدال",
-   "keywords": ["currency","exchange","dollar","usd","lira","pound","money","converter","banknotes"],
+   "keywords": ["currency","exchange","dollar","usd","lira","pound","money","converter","banknotes","دولار","عملة","صرف","مصاري","ليرة","أوراق","نقدية"],
    "group": "daily",
    "groupOrder": 2
   },
@@ -916,7 +916,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "دليل محافظات سوريا الأربع عشرة: السكان والمحافظون ومواقيت الصلاة والمواصلات والمعابر والأماكن وأرقام الطوارئ",
-   "keywords": ["governorates","provinces","cities","population","map","aleppo","damascus","homs"],
+   "keywords": ["governorates","provinces","cities","population","map","aleppo","damascus","homs","محافظة","مدينة","دمشق","حلب","حمص"],
    "group": "maps",
    "groupOrder": 2
   },
@@ -932,7 +932,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "دليل موثّق المصادر لحيوانات سوريا وطيورها وزواحفها ووضعها في البلاد",
-   "keywords": ["wildlife","animals","birds","nature","species"],
+   "keywords": ["wildlife","animals","birds","nature","species","حيوان","طيور","طبيعة"],
    "group": "maps",
    "groupOrder": 4
   },
@@ -967,7 +967,7 @@
     }
    ],
    "description": "دليل توعوي موثّق المصادر لنباتات سوريا القابلة للزراعة المنزلية مع محرك اقتراحات حسب المحافظة والمناخ والمكان وأسلوب المعيشة",
-   "keywords": ["plants","gardening","agriculture","trees","farming","herbs"],
+   "keywords": ["plants","gardening","agriculture","trees","farming","herbs","زراعة","نبات","شجرة","ورد","بلكون"],
    "group": "maps",
    "groupOrder": 5
   },
@@ -983,7 +983,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "دليل وزارات سوريا والهيئات السيادية والخط الزمني لتعاقب الوزراء والمراسيم والحسابات الرسمية (2024–2026)",
-   "keywords": ["ministries","government","cabinet","ministers"],
+   "keywords": ["ministries","government","cabinet","ministers","وزارة","وزير","حكومة"],
    "group": "state",
    "groupOrder": 0
   },
@@ -999,7 +999,7 @@
    "isInternal": true,
    "subCategories": [],
    "description": "رصد شهري مستقل لجودة وأمان وإمكانية وصول المواقع الحكومية السورية وتوفّرها ومطابقتها للدليل الاسترشادي لهيئة تقانة المعلومات (NAITS)",
-   "keywords": ["government websites","monitor","uptime","web standards"],
+   "keywords": ["government websites","monitor","uptime","web standards","موقع","حكومي","متوقف"],
    "group": "state",
    "groupOrder": 7
   }

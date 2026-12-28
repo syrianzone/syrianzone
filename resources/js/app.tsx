@@ -7,6 +7,7 @@ import { pageResolver } from '@/Lib/pages';
 import { watchSystemTheme } from '@/Lib/theme';
 import { watchFontStorage } from '@/Lib/font';
 import { watchInstallPrompt } from '@/Lib/installApp';
+import { watchFailedVisits } from '@/Lib/failedVisit';
 import { loadAnalytics, trackPageView } from '@/Lib/analyticsConsent';
 import { AppRoot } from '@/Providers/AppRoot';
 import { clientHintsFrom } from '@/Lib/clientHints';
@@ -34,6 +35,7 @@ if (import.meta.env.VITE_SENTRY_DSN) {
 watchSystemTheme();
 watchFontStorage();
 watchInstallPrompt();
+watchFailedVisits();
 
 // Only a visitor who allowed notifications can have a subscription to repair.
 if ('Notification' in window && Notification.permission === 'granted') {

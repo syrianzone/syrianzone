@@ -67,6 +67,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/games.md](modules/games.md) | Games hub at `/games`: 2048, Solitaire, Tarneeb, Trix (FakeNewsTest moved to `/aman/fakenews`) |
 | [modules/guess-who.md](modules/guess-who.md) | Multiplayer Guess Who game relayed over Laravel Reverb |
 | [modules/mishwar-places.md](modules/mishwar-places.md) | Hidden Places ("مشوار") at `/mishwar` — data model, image pipeline, API, moderation |
+| [modules/news-map.md](modules/news-map.md) | News map at `/news-map`: what official channels announced that changes a place, how a post becomes a story, the rules of the reader and how to change them |
 | [modules/muslim-corner.md](modules/muslim-corner.md) | Muslim Corner: prayer times, Quran reader, followed-recitation radio, Ramadan imsakiya |
 | [modules/atlas.md](modules/atlas.md) | Atlas of Syria at `/atlas` and the dark-sky and night-lights views at `/atlas/nights`: the drawn governorate and district map, its data (`atlas_*` tables, `AtlasData`, the live layer), the Black Marble monthly grid, colour tokens, API and tests (legacy `/population` redirects) |
 | [modules/atlas-telecom.md](modules/atlas-telecom.md) | Telecom map at `/atlas/telecom`: speed-test dots and figures, the cable drawing, sources and how to update them (legacy `/telecom-map` redirects) |

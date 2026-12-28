@@ -1,9 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\CivicAdminPagesController;
+use App\Http\Controllers\Admin\NewsMapAdminController;
 use Illuminate\Support\Facades\Route;
 
-// Inertia admin CRUD pages for Crossings, Syrian Sites, and House Members 2026.
+// Inertia admin pages for Crossings, Syrian Sites, House Members 2026 and the news map.
 // Intended to be required from routes/web.php.
 Route::middleware(['auth', 'superadmin'])->group(function () {
     Route::get('/admin/crossings', [CivicAdminPagesController::class, 'crossings'])
@@ -14,4 +15,7 @@ Route::middleware(['auth', 'superadmin'])->group(function () {
 
     Route::get('/admin/house', [CivicAdminPagesController::class, 'house'])
         ->name('admin.house.index');
+
+    Route::get('/admin/news-map', [NewsMapAdminController::class, 'renderIndex'])
+        ->name('admin.news-map.index');
 });

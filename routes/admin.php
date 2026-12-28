@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CodexAdminController;
 use App\Http\Controllers\Admin\CrossingAdminController;
 use App\Http\Controllers\Admin\DirectoryParityAdminController;
 use App\Http\Controllers\Admin\HouseAdminController;
+use App\Http\Controllers\Admin\NewsMapAdminController;
 use App\Http\Controllers\Admin\SyrianSiteAdminController;
 use App\Http\Controllers\Admin\UsersAdminController;
 use App\Http\Controllers\ApiTokenAdminController;
@@ -65,6 +66,10 @@ Route::prefix('v1/admin')
     ->group(function () {
         // Civic datasets: Crossings, Syrian Sites and House Members 2026.
         Route::middleware('superadmin')->group(function () {
+            Route::put('news-stories/{story}', [NewsMapAdminController::class, 'update'])
+                ->whereNumber('story')
+                ->name('api.v1.admin.news-stories.update');
+
             Route::prefix('crossings')->group(function () {
                 Route::get('/', [CrossingAdminController::class, 'index'])
                     ->name('api.v1.admin.crossings.index');

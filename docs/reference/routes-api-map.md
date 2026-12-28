@@ -324,6 +324,12 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | GET | `/api/v1/navigation` | `api.v1.navigation.show` | SiteNavigationAdminController@show | `api_user`, `throttle:60,1` |
 
+## API: /api/v1/news-stories
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/news-stories` | `api.v1.news-stories.index` | NewsStoriesApiController@index | `throttle:public-api` |
+
 ## API: /api/v1/phonebook
 
 | Method | Path | Name | Handler | Guards |
@@ -689,6 +695,12 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | PUT | `/api/v1/admin/navigation` | `api.v1.admin.navigation.update` | SiteNavigationAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `site_admin`, `site_admin:site.navigation` |
 
+## Admin API: /api/v1/admin/news-stories
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| PUT | `/api/v1/admin/news-stories/{story}` | `api.v1.admin.news-stories.update` | NewsMapAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+
 ## Admin API: /api/v1/admin/phonebook
 
 | Method | Path | Name | Handler | Guards |
@@ -954,6 +966,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/admin/martyrs` |  | MartyrsAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `martyrs_admin`, `martyrs_admin:any` |
 | GET | `/admin/ministries` | `admin.ministries.index` | MinistryAdminController@renderIndex | `auth`, `govtcvs_admin`, `govtcvs_admin:govtcvs.slots` |
 | GET | `/admin/navigation` |  | SiteNavigationAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `site_admin`, `site_admin:site.navigation` |
+| GET | `/admin/news-map` | `admin.news-map.index` | NewsMapAdminController@renderIndex | `auth`, `superadmin` |
 | GET | `/admin/phonebook` |  | PhonebookAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `phonebook_admin`, `phonebook_admin:any` |
 | GET | `/admin/places` |  | PlaceAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `places_admin`, `places_admin:any` |
 | GET | `/admin/polls` | `admin.polls.index` | AdminOverviewController@polls | `auth`, `polls_admin:any` |
@@ -1096,6 +1109,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/muslim/ramadan` |  | closure |  |
 | GET | `/muslim/sham` | `muslim.sham` | closure |  |
 | GET | `/muslim` |  | closure |  |
+| GET | `/news-map` |  | NewsMapController@index |  |
 | GET | `/notifications` |  | NotificationsController@index |  |
 | GET | `/og/r/{type}/{key}.{format}` |  | OgCardController@show | `throttle:300,1` |
 | GET | `/on-this-day` |  | closure |  |

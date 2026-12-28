@@ -59,6 +59,7 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `mishwar` | مشوار | maps | Aleppo citadel: walls on the glacis, the gate tower and its rising bridge |
 | `atlas` | أطلس | maps | Globe under a magnifier |
 | `governorates` | محافظات سوريا | maps | Syria's outline |
+| `news_map` | ما الذي تغيّر؟ | maps | Folded map under a pin |
 | `wild` | الحياة البرية | maps | Gazelle head with lyre horns |
 | `compass` | بوصلة سوريا | interactive | Two-axis political chart |
 | `games` | الألعاب | interactive | Die, the centre pip is the spark |

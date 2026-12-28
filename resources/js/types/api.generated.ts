@@ -3597,6 +3597,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/news-stories/{story}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.admin.news-stories.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/news-stories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What official channels announced that changes a place, newest first, from
+         *     the first day to the last (days in Damascus, both included). Each story
+         *     links to its newest post; `steps` are the posts that told it, in order.
+         *     `meta.read_at` is when the channels were last read
+         */
+        get: operations["v1.news-stories.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/push-subscription": {
         parameters: {
             query?: never;
@@ -35574,6 +35612,159 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.news-stories.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The story ID */
+                story: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    hidden: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            hidden: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.news-stories.index": {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            link: string;
+                            told_at: string;
+                            title: string;
+                            short: string | null;
+                            reach: string;
+                            thing: string;
+                            state: string;
+                            number: {
+                                value: number;
+                                unit: string;
+                            } | null;
+                            places: {
+                                name: string;
+                                governorate: string | null;
+                                country: string | null;
+                                at: number[];
+                            }[];
+                            audience: string | null;
+                            abroad: {
+                                name: string;
+                                governorate: string | null;
+                                country: string | null;
+                                at: number[];
+                            }[];
+                            steps: {
+                                link: string;
+                                told_at: string;
+                                state: string;
+                                title: string;
+                            }[];
+                            follows: string | null;
+                            total: {
+                                what: string;
+                                count: number;
+                            } | null;
+                            road: {
+                                ends: string[];
+                                line: number[][];
+                            } | null;
+                            detour: {
+                                at: number[];
+                                sides: {
+                                    side: string;
+                                    at: number[];
+                                }[];
+                                ways: {
+                                    from: string;
+                                    to: string;
+                                    meters_before: number;
+                                    meters_now: number;
+                                    before: number[][];
+                                    now: number[][];
+                                }[];
+                            } | null;
+                        }[];
+                        meta?: {
+                            total: number;
+                            read_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {

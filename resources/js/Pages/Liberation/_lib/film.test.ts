@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { STORY_START } from '@/Domain/liberation/clock';
 import { CAMERA, CHAPTERS } from '@/Domain/liberation/story';
-import { FILM_SECONDS, filmAt, secondAt } from './film';
+import { TELLINGS } from '@/Domain/liberation/voice';
+import { endOf, FILM_SECONDS, filmAt, filmWith, secondAt, startOf } from './film';
 
 describe('the film', () => {
     it('runs from the first moment to the last without going back', () => {
@@ -23,6 +24,16 @@ describe('the film', () => {
             expect(view.far).toBeCloseTo(stop.far, 3);
             expect(view.turn).toBeCloseTo(stop.turn, 3);
             expect(Math.abs(filmAt(sec + 0.01).view.x - filmAt(sec - 0.01).view.x)).toBeLessThan(3);
+        }
+    });
+
+    it('goes with the narrator: each caption appears when its sentence begins, and the film never turns back', () => {
+        for (const telling of TELLINGS) {
+            if (!telling) continue;
+            telling.starts.forEach((start, k) => expect(filmWith(telling, start).second).toBeCloseTo(startOf(telling.first + k), 5));
+            expect(filmWith(telling, telling.seconds).second).toBeCloseTo(endOf(telling.first + telling.starts.length - 1), 5);
+            const seconds = Array.from({ length: 200 }, (_, i) => filmWith(telling, (i / 199) * telling.seconds).second);
+            expect(seconds.every((second, i) => i === 0 || second >= seconds[i - 1])).toBe(true);
         }
     });
 

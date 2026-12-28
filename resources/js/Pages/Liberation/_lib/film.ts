@@ -1,4 +1,5 @@
-import { CAMERA } from '@/Domain/liberation/story';
+import { BEATS, CAMERA } from '@/Domain/liberation/story';
+import type { Telling } from '@/Domain/liberation/voice';
 import type { View } from './camera';
 
 /** The film: seconds of watching, and where the story and the camera are at each. */
@@ -41,4 +42,19 @@ export function secondAt(t: number): number {
     if (t >= STOPS[STOPS.length - 1].t) return FILM_SECONDS;
     const [a, b] = [STOPS[i], STOPS[i + 1]];
     return a.sec + ((t - a.t) / (b.t - a.t)) * (b.sec - a.sec);
+}
+
+const SHOWN = BEATS.map(({ t }) => secondAt(t));
+/** The second of the film at which a caption appears. */
+export const startOf = (beat: number): number => SHOWN[beat];
+/** The second of the film at which a caption gives way to the next. */
+export const endOf = (beat: number): number => SHOWN[beat + 1] ?? FILM_SECONDS;
+
+/** Where the film is when the narrator is `at` seconds into a chapter, and how many seconds of film pass there in a second of voice. */
+export function filmWith(telling: Telling, at: number): { second: number; pace: number } {
+    const k = Math.max(0, telling.starts.findLastIndex((start) => start <= at));
+    const [from, to] = [telling.starts[k], telling.starts[k + 1] ?? telling.seconds];
+    const beat = telling.first + k;
+    const pace = (endOf(beat) - startOf(beat)) / (to - from);
+    return { second: Math.min(endOf(beat), startOf(beat) + (at - from) * pace), pace };
 }

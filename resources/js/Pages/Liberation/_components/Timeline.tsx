@@ -1,4 +1,4 @@
-import { Pause, Play, RotateCcw } from 'lucide-react';
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { CHAPTERS } from '@/Domain/liberation/story';
@@ -18,13 +18,15 @@ interface Props {
     onSeek: (second: number) => void;
     onChapter: (index: number) => void;
     onSpeed: (speed: number) => void;
+    onVoice: (on: boolean) => void;
 }
 
-/** The film's line: play, drag to any moment, open a chapter, or change the speed. */
-export function Timeline({ status, onPlay, onPause, onSeek, onChapter, onSpeed }: Props) {
-    const { playing, phase, chapter, date } = status;
+/** The film's line: play, drag to any moment, open a chapter, silence the narrator, or change the speed. */
+export function Timeline({ status, onPlay, onPause, onSeek, onChapter, onSpeed, onVoice }: Props) {
+    const { playing, phase, chapter, date, voice } = status;
     const label = playing ? 'إيقاف' : phase === 'end' ? 'من البداية' : 'تشغيل';
     const Icon = playing ? Pause : phase === 'end' ? RotateCcw : Play;
+    const Voice = voice ? Volume2 : VolumeX;
     return (
         <div className="flex items-start gap-3 sm:gap-4">
             <Button type="button" size="icon" className="size-11 shrink-0 rounded-full" aria-label={label} onClick={playing ? onPause : onPlay}>
@@ -68,6 +70,9 @@ export function Timeline({ status, onPlay, onPause, onSeek, onChapter, onSpeed }
                     ))}
                 </ol>
             </div>
+            <Button type="button" variant="outline" size="icon" className="size-11 shrink-0 rounded-full bg-background/80" aria-label="صوت الراوي" aria-pressed={voice} title={voice ? 'كتم الراوي' : 'تشغيل الراوي'} onClick={() => onVoice(!voice)}>
+                <Voice className="size-5" aria-hidden="true" />
+            </Button>
             <Select value={String(status.speed)} onValueChange={(value) => onSpeed(Number(value))}>
                 <SelectTrigger aria-label="سرعة العرض" className="h-11 w-auto min-w-16 shrink-0 gap-1 rounded-full bg-background/80 px-3 font-semibold tabular-nums">
                     <SelectValue />

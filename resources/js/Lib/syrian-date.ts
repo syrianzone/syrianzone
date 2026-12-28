@@ -134,3 +134,10 @@ export function formatSyrianDateTime(value: string | number | Date, digits: Date
   const time = `${String(parts.hour).padStart(2, '0')}:${String(parts.minute).padStart(2, '0')}`;
   return `${digitsOf(parts.day, digits)} ${SYRIAN_MONTHS_AR[parts.month]} ${digitsOf(parts.year, digits)}، ${digitsOf(time, digits)}`;
 }
+
+/** e.g. "9:12 مساءً": the time of day a reader is told, in Syria for an instant. */
+export function formatSyrianClock(value: string | number | Date): string {
+  const parts = parseParts(value);
+  if (!parts) return '';
+  return `${parts.hour % 12 || 12}:${String(parts.minute).padStart(2, '0')} ${parts.hour < 12 ? 'صباحاً' : 'مساءً'}`;
+}

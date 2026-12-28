@@ -1,5 +1,5 @@
 {
-  "version": "9da5843a",
+  "version": "30fdaba2",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -132,6 +132,10 @@
     "kahraba": {
       "light": "4eff6208",
       "dark": "40e04f77"
+    },
+    "liberation": {
+      "light": "094b31ca",
+      "dark": "a442159d"
     },
     "ludo": {
       "light": "dc18c21c",

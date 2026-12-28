@@ -25,22 +25,21 @@ const VERDICT: Partial<Record<PromiseState, string>> = {
     retracted: 'سُحب',
 };
 
-/** The caption under the numeral, and the full sentence for screen readers. */
+/** The caption under the number of days, and the full sentence for screen readers. */
 function describe(state: PromiseState, { mode, value }: PromiseCounter): { caption: string; spoken: string } {
     const n = value ?? 0;
-    const word = dayWord(n);
     const days = daysPhrase(n);
     const verdict = VERDICT[state] ?? STATE_META[state].label;
 
     switch (mode) {
-        case 'left': return { caption: `${word} حتى الموعد`, spoken: `بقي ${days} حتى الموعد` };
+        case 'left': return { caption: 'حتى الموعد', spoken: `بقي ${days} حتى الموعد` };
         case 'today': return { caption: 'الموعد اليوم', spoken: 'الموعد اليوم' };
-        case 'overdue': return { caption: `${word} من التأخير`, spoken: `تجاوز الموعد بـ${days}` };
-        case 'since': return { caption: `${word} منذ إطلاق الوعد`, spoken: `مضى ${days} منذ إطلاق الوعد` };
-        case 'early': return { caption: `${word} قبل الموعد`, spoken: `${verdict} قبل الموعد بـ${days}` };
+        case 'overdue': return { caption: 'من التأخير', spoken: `تجاوز الموعد بـ${days}` };
+        case 'since': return { caption: 'منذ إطلاق الوعد', spoken: `مضى ${days} منذ إطلاق الوعد` };
+        case 'early': return { caption: 'قبل الموعد', spoken: `${verdict} قبل الموعد بـ${days}` };
         case 'ontime': return { caption: 'في يوم الموعد', spoken: `${verdict} في يوم الموعد` };
-        case 'late': return { caption: `${word} بعد الموعد`, spoken: `${verdict} بعد الموعد بـ${days}` };
-        case 'took': return { caption: `${word} بعد إطلاقه`, spoken: `${verdict} بعد ${days} من إطلاقه` };
+        case 'late': return { caption: 'بعد الموعد', spoken: `${verdict} بعد الموعد بـ${days}` };
+        case 'took': return { caption: 'بعد إطلاقه', spoken: `${verdict} بعد ${days} من إطلاقه` };
         case 'closed': return { caption: STATE_META[state].label, spoken: verdict };
     }
 }
@@ -60,6 +59,11 @@ export default function Countdown({ state, counter, deadlineDate, statementDate,
     const { caption, spoken } = describe(state, counter);
     const calendarCaption = calendarCounterCaption(counter, { deadlineDate, statementDate });
     const Icon = STATE_META[state].icon;
+    // The number counts days even where the caption says it in months or years.
+    const unit = counter.value === null || counter.mode === 'today' ? null : dayWord(counter.value);
+    // Two days are one word in Arabic (يومان), so the unit stands in for the numeral.
+    const dual = counter.value === 2;
+    const numeralSize = { sm: 'text-2xl sm:text-4xl', md: 'text-5xl', lg: 'text-6xl md:text-7xl' }[size];
 
     return (
         <div className="flex flex-col items-center text-center">
@@ -69,19 +73,26 @@ export default function Countdown({ state, counter, deadlineDate, statementDate,
             ) : (
                 <span
                     aria-hidden="true"
-                    dir="ltr"
-                    translate="no"
                     className={cn(
-                        'font-black leading-none tabular-nums',
-                        { sm: 'text-2xl sm:text-4xl', md: 'text-5xl', lg: 'text-6xl md:text-7xl' }[size],
+                        'flex items-baseline font-black leading-none',
+                        size === 'sm' ? 'gap-1.5 max-sm:flex-col max-sm:items-center max-sm:gap-0.5' : 'gap-2',
                         open ? STATE_META[state].tone : 'text-muted-foreground',
                     )}
                 >
-                    {counter.mode === 'overdue' ? `+${counter.value}` : counter.value}
+                    {!dual && (
+                        <span dir="ltr" translate="no" className={cn('tabular-nums', numeralSize)}>
+                            {counter.mode === 'overdue' ? `+${counter.value}` : counter.value}
+                        </span>
+                    )}
+                    {unit && (
+                        <span className={dual ? numeralSize : cn('font-bold', { sm: 'text-xs sm:text-sm', md: 'text-base', lg: 'text-xl' }[size])}>
+                            {unit}
+                        </span>
+                    )}
                 </span>
             )}
             {size === 'sm' ? (
-                // Phones get the short day caption; the calendar wording needs the wider column.
+                // Phones get the short caption; the calendar wording needs the wider column.
                 <span aria-hidden="true" className="mt-1 text-xs font-medium leading-tight text-muted-foreground">
                     <span className="sm:hidden">{caption}</span>
                     <span className="max-sm:hidden">{calendarCaption ?? caption}</span>

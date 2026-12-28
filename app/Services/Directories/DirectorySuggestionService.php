@@ -13,6 +13,7 @@ use App\Models\OfficialEntity;
 use App\Models\PhonebookEntry;
 use App\Models\SyrianSite;
 use App\Models\User;
+use App\Services\Civic\JusticeData;
 use App\Services\Martyrs\MartyrService;
 use App\Support\Auth\Actor;
 use App\Support\JsonMap;
@@ -25,13 +26,14 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Shared public submission and editorial review workflow for directory
  * suggestions (`add` and `edit`) across `govtcvs`, `syofficial`, `govapps`,
- * `phonebook`, `abroad`, `sites`, `jobs` and `martyrs`.
+ * `phonebook`, `abroad`, `sites`, `jobs`, `codex`, `martyrs` and `justice`.
  */
 final class DirectorySuggestionService
 {
     public function __construct(
         private readonly DirectorySuggestionPolicy $policy,
         private readonly MartyrService $martyrs,
+        private readonly JusticeData $justice,
     ) {}
 
     /**
@@ -228,6 +230,7 @@ final class DirectorySuggestionService
             'jobs' => $this->resolveJob($targetId),
             'codex' => $this->resolveCodex($targetId),
             'martyrs' => $this->resolveMartyr($targetId),
+            'justice' => $this->justice->resolveTarget($targetId),
             default => null,
         };
     }
@@ -423,6 +426,8 @@ final class DirectorySuggestionService
             'codex' => str_starts_with($targetId, 'project:') ? '/admin/codex?edit_id='.rawurlencode(substr($targetId, 8)) : null,
             // The curated records change in resources/data/martyrs.json, not in the admin.
             'martyrs' => str_starts_with($targetId, 'added-') ? '/admin/martyrs?edit='.rawurlencode($targetId) : null,
+            // The curated records change in resources/data/justice.json, not in the admin.
+            'justice' => null,
             default => null,
         };
     }
@@ -445,6 +450,7 @@ final class DirectorySuggestionService
             'jobs' => ['organization', 'url', 'place', 'deadline'],
             'codex' => ['github_url', 'homepage_url', 'category', 'primary_language', 'license'],
             'martyrs' => ['role', 'governorate', 'died_on', 'bio'],
+            'justice' => ['section', 'role', 'verdict_status', 'court', 'verdict_date'],
             default => [],
         };
 

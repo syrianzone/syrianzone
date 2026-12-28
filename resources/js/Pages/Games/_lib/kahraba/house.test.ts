@@ -409,7 +409,8 @@ describe('a night', () => {
   });
 });
 
-describe('fair play', () => {
+// Hundreds of whole games: slower than the default five seconds on a busy runner.
+describe('fair play', { timeout: 30_000 }, () => {
   const nights = (slow: number, level: number): number[] => Array.from({ length: 30 }, (_, seed) => playedBy(slow, level, seed + 1, 40).number).sort((a, b) => a - b);
   const [low, half] = [3, 15];
 

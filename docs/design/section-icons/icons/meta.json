@@ -129,6 +129,12 @@
    "object": "standing memorial panel"
   },
   {
+   "id": "liberation",
+   "group": "state",
+   "label": "هكذا تحررت",
+   "object": "crossed swords"
+  },
+  {
    "id": "syofficial",
    "group": "state",
    "label": "الحسابات الرسمية",

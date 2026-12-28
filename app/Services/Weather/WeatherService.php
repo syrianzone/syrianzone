@@ -175,7 +175,9 @@ class WeatherService
         foreach ($daily['time'] as $i => $date) {
             $min = $daily['temperature_2m_min'][$i] ?? null;
             $max = $daily['temperature_2m_max'][$i] ?? null;
-            if ($min === null || $max === null) {
+            // Code 0 means a clear sky, so a missing code must not become 0.
+            $code = $daily['weather_code'][$i] ?? null;
+            if ($min === null || $max === null || $code === null) {
                 continue;
             }
 
@@ -183,7 +185,7 @@ class WeatherService
                 'date' => (string) $date,
                 'min' => (int) round($min),
                 'max' => (int) round($max),
-                'code' => (int) ($daily['weather_code'][$i] ?? 0),
+                'code' => (int) $code,
             ];
         }
 

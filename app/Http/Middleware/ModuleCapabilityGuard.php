@@ -78,6 +78,7 @@ final class ModuleCapabilityGuard
         'jobs_admin' => 'jobs',
         'codex_admin' => 'codex',
         'martyrs_admin' => 'martyrs',
+        'justice_admin' => 'justice',
         'phonebook_admin' => 'phonebook',
         'places_admin' => 'places',
         'polls_admin' => 'polls',

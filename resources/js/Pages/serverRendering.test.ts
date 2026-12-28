@@ -48,8 +48,14 @@ async function renderOnServer(component: string, props: Record<string, unknown>,
 
     // The body also carries the page props in a `data-page` script; drop it
     // so the assertions look at rendered markup only, not at the raw data.
-    return (rendered as unknown as { body: string }).body.replace(/<script data-page="[^"]*"[^>]*>.*?<\/script>/s, '');
+    const markup = (rendered as unknown as { body: string }).body.replace(/<script data-page="[^"]*"[^>]*>.*?<\/script>/s, '');
+    // A browser closes a <p> before any block inside it, so the page no longer
+    // matches what React sent and is drawn a second time.
+    expect(markup.match(BLOCK_IN_PARAGRAPH)?.[0]).toBeUndefined();
+    return markup;
 }
+
+const BLOCK_IN_PARAGRAPH = /<p[\s>](?:(?!<\/p>).)*?<(?:div|p|ul|ol|dl|table|section|article|form|h[1-6])[\s>]/s;
 
 const entry = (id: string, name: string, number: string) => ({
     id,
@@ -1119,6 +1125,9 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanFull).toContain('5,876,543');
         expect(cleanFull).toContain('عدد السكان (تقدير أيلول 2026)');
         expect(cleanFull).toContain('فواز هلال');
+        expect(cleanFull).toContain('21 كانون الأول 2024');
+        expect(cleanFull).toContain('24 تشرين الثاني 2026');
+        expect(cleanFull).not.toMatch(/>[^<]*\d{4}-\d{2}-\d{2}/);
         expect(cleanFull).toContain('05:15');
         expect(cleanFull).toContain('/muslim/ramadan/aleppo');
         expect(cleanFull).toContain('خط الجامعة');
@@ -1785,6 +1794,12 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanCat).toContain('href="/mishwar/1-place"');
     });
 
+    it('renders the gallery, not the map, for a shared gallery link', async () => {
+        const pressed = (html: string) => html.match(/aria-pressed="true"[^>]*>.*?<\/svg>([^<]+)/s)?.[1];
+        expect(pressed(await renderOnServer('Places/Index', {}, '/mishwar'))).toBe('خريطة');
+        expect(pressed(await renderOnServer('Places/Index', {}, '/mishwar?view=grid'))).toBe('معرض');
+    });
+
     it('renders the wildlife guide and a species page with headings, crawlable links, citations and sources', async () => {
         // The props WildlifeData builds on the server; full records satisfy the card type.
         const wildlife = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/wildlife.json'), 'utf8')) as {
@@ -1969,6 +1984,24 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         };
         for (const { name } of [...leaders, ...register, ...added]) expect(page).toContain(name);
         for (const name of deterrence.names) expect(page).toContain(name);
+    });
+
+    it('tells the whole story of the liberation in words, with its sources, before the map loads', async () => {
+        const page = await renderOnServer('Liberation/Index', {}, '/liberation');
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        const { chapters, beats, sources } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/liberation.json'), 'utf8')) as {
+            chapters: { title: string }[];
+            beats: { text: string }[];
+            sources: { url: string }[];
+        };
+        for (const { title } of chapters) expect(page).toContain(title);
+        for (const { text } of beats) expect(page).toContain(text.replace(/&/g, '&amp;').replace(/"/g, '&quot;'));
+        for (const { url } of sources) expect(page).toContain(`href="${url.replace(/&/g, '&amp;')}"`);
+        // The martyrs' number opens their names only while the site lists that section.
+        const modules = readFileSync(resolve(process.cwd(), 'resources/data/site-modules.json'), 'utf8');
+        expect(page.includes('href="/martyrs#deterrence"')).toBe(/"href": "\/martyrs"/.test(modules));
+        expect(page).toContain('liberation-poster');
     });
 
     it('renders the jobs page with one h1 and a link to every announcement on its first page', async () => {

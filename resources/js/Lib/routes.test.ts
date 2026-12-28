@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     isActive,
     isFullBleed,
+    isInGame,
     isNavbarSticky,
     isUnderPath,
     pathnameOf,
@@ -77,6 +78,21 @@ describe('isFullBleed', () => {
         expect(isFullBleed('/games/tarneeb')).toBe(false);
         expect(isFullBleed('/mishwar')).toBe(false);
         expect(isFullBleed('/')).toBe(false);
+    });
+});
+
+describe('isInGame', () => {
+    it('is true on a game and on every page under it', () => {
+        expect(isInGame('/games/ludo')).toBe(true);
+        expect(isInGame('/games/microbus?from=hub')).toBe(true);
+        expect(isInGame('/games/tarneeb/play/AB12')).toBe(true);
+    });
+
+    it('is false on the list of games and everywhere else', () => {
+        expect(isInGame('/games')).toBe(false);
+        expect(isInGame('/games/')).toBe(false);
+        expect(isInGame('/')).toBe(false);
+        expect(isInGame('/atlas')).toBe(false);
     });
 });
 

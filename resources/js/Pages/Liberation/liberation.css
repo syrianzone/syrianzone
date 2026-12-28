@@ -1,0 +1,242 @@
+/* The stage of /liberation: the colours the scene is painted with (read by `_lib/palette.ts`),
+   and what lies over it. */
+.liberation-stage {
+    --land-free-low: 85 27% 47.5%;
+    --land-free-high: 49 53% 79.2%;
+    --land-held-low: 354 12% 33.1%;
+    --land-held-high: 8 16% 59.6%;
+    --land-sdf-low: 39 43% 51.0%;
+    --land-sdf-high: 42 57% 74.3%;
+    --land-rock-low: 32 26% 54.3%;
+    --land-rock-high: 38 48% 79.0%;
+    --land-fire: 21 90% 47.8%;
+    --land-ember: 22 68% 53.9%;
+    --land-gold: 40 76% 48.4%;
+    --land-apart: 221 14% 60.4%;
+    --land-way: 16 90% 38.2%;
+    --land-lamp: 38 86% 29.0%;
+    --land-stone: 40 100% 97.1%;
+    --land-cloud: 0 0% 100.0%;
+    --land-day: 36 18% 65.9%;
+    --land-dawn: 26 49% 58.6%;
+    --land-dusk: 19 50% 57.5%;
+    --land-sky: 224 8% 52.7%;
+    --land-night-sky: 222 12% 60%;
+    /* The sky is the page itself, so the land floats on every theme. */
+    --land-air: var(--background);
+    --land-cast: 33 20% 26%;
+    --land-cast-depth: 0.42;
+    --land-shine: 0;
+    /* Who holds the land, on the bar. */
+    --side-free: 88 34% 42%;
+    --side-regime: 354 14% 34%;
+    --side-sdf: 39 48% 52%;
+    --side-apart: 221 14% 62%;
+
+    /* Where the country stands before the film, from the middle of the stage, in halves of it. */
+    --opening-x: 0;
+    --opening-y: 0.34;
+
+    height: calc(100svh - var(--sz-navbar-h));
+    min-height: 34rem;
+    isolation: isolate;
+    container-type: size;
+}
+
+@media (min-width: 768px) {
+    .liberation-stage {
+        --opening-x: -0.22;
+        --opening-y: 0.13;
+    }
+}
+
+/* The scene's first picture (scripts/liberation/build_poster.py), exactly where the scene will draw it. */
+.liberation-poster {
+    position: absolute;
+    top: calc(50% - 50% * var(--opening-y));
+    left: calc(50% + 50% * var(--opening-x));
+    width: min(115cqh, 100cqw);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: url('/assets/liberation/opening-light.webp') center / contain no-repeat;
+}
+
+[data-scheme='dark'] .liberation-poster {
+    background-image: url('/assets/liberation/opening-dark.webp');
+}
+
+[data-scheme='dark'] .liberation-stage {
+    --land-free-low: 114 25% 23.1%;
+    --land-free-high: 55 30% 59.8%;
+    --land-held-low: 330 17% 9.4%;
+    --land-held-high: 354 20% 27.8%;
+    --land-sdf-low: 39 45% 20.0%;
+    --land-sdf-high: 42 32% 47.5%;
+    --land-rock-low: 21 24% 16.1%;
+    --land-rock-high: 30 28% 43.3%;
+    --land-fire: 24 100% 56.1%;
+    --land-ember: 17 73% 38.0%;
+    --land-gold: 39 100% 69.0%;
+    --land-apart: 222 17% 44.9%;
+    --land-way: 27 100% 58.2%;
+    --land-lamp: 38 100% 77.1%;
+    --land-stone: 41 64% 87.1%;
+    --land-cloud: 221 26% 78.2%;
+    --land-day: 38 100% 92.0%;
+    --land-dawn: 25 100% 73.9%;
+    --land-dusk: 19 100% 71.0%;
+    --land-sky: 218 15% 43.7%;
+    --land-night-sky: 227 34% 46.9%;
+    --land-cast: 0 0% 0%;
+    --land-cast-depth: 0.55;
+    --land-shine: 1;
+    --side-free: 76 34% 56%;
+    --side-regime: 354 22% 40%;
+    --side-sdf: 39 52% 58%;
+    --side-apart: 221 18% 52%;
+}
+
+/* A finger that moves up or down scrolls the page; across, it turns the land. */
+.liberation-land {
+    touch-action: pan-y;
+    cursor: grab;
+}
+
+.liberation-land:active {
+    cursor: grabbing;
+}
+
+/* The scene fades in over its own picture, which then steps away. */
+.liberation-land,
+.liberation-poster {
+    transition: opacity 0.4s ease;
+}
+
+.liberation-stage[data-waiting='true'] .liberation-land,
+.liberation-stage[data-waiting='false'] .liberation-poster {
+    opacity: 0;
+}
+
+.liberation-stage[data-waiting='false'] .liberation-poster {
+    transition: opacity 0.2s ease 0.4s;
+}
+
+/* The words stay readable over any land, and the picture fades into the page. */
+.liberation-veil {
+    background:
+        linear-gradient(to top, hsl(var(--background)) 0, hsl(var(--background) / 0.86) 7rem, hsl(var(--background) / 0.5) 12rem, transparent 17rem),
+        linear-gradient(to bottom, hsl(var(--background) / 0.6), transparent 6rem);
+}
+
+.liberation-name {
+    position: absolute;
+    inset: 0 auto auto 0;
+    padding-inline: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.625rem;
+    white-space: nowrap;
+    color: hsl(var(--foreground));
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    text-shadow:
+        0 0 3px hsl(var(--background)),
+        0 0 6px hsl(var(--background)),
+        0 0 12px hsl(var(--background));
+    will-change: transform;
+}
+
+.liberation-name[data-shown='true'] {
+    opacity: 1;
+}
+
+/* The stem that ties a name to its place. */
+.liberation-name::after {
+    content: '';
+    position: absolute;
+    inset: 100% auto auto 50%;
+    width: 1.5px;
+    height: 1.125rem;
+    translate: -50%;
+    border-radius: 1px;
+    background: linear-gradient(hsl(var(--foreground) / 0.75), hsl(var(--foreground) / 0.1));
+}
+
+.liberation-name[data-rank='0'] {
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.liberation-name[data-state='held'][data-shown='true'] {
+    opacity: 0.72;
+}
+
+.liberation-name[data-state='fresh'],
+.liberation-name[data-rank='pin'] {
+    border-radius: 999px;
+    padding-inline: 0.625rem;
+    color: hsl(var(--sz-node-foreground, var(--background)));
+    background: hsl(var(--land-gold));
+    text-shadow: none;
+}
+
+.liberation-name[data-state='fresh']::after,
+.liberation-name[data-rank='pin']::after {
+    background: linear-gradient(hsl(var(--land-gold)), hsl(var(--land-gold) / 0.2));
+}
+
+/* The film's line: the part already told, over the chapters. */
+.liberation-told {
+    transform: scaleX(var(--film, 0));
+    transform-origin: right;
+}
+
+.liberation-scrub {
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.liberation-scrub::-webkit-slider-thumb {
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 0.284rem;
+    background: hsl(var(--sz-node));
+    box-shadow: 0 0 0 3px hsl(var(--background));
+}
+
+.liberation-scrub::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border: 0;
+    border-radius: 0.284rem;
+    background: hsl(var(--sz-node));
+    box-shadow: 0 0 0 3px hsl(var(--background));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .liberation-verse {
+        animation: liberation-verse 2.4s ease 0.8s backwards;
+    }
+
+    .liberation-rise {
+        animation: liberation-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+
+}
+
+@keyframes liberation-rise {
+    from {
+        opacity: 0;
+        translate: 0 0.75rem;
+    }
+}
+
+@keyframes liberation-verse {
+    from {
+        opacity: 0;
+        filter: blur(6px);
+    }
+}
+

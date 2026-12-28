@@ -59,10 +59,10 @@ export function ResourceCard({
             aria-labelledby={headingId}
         >
             <header className="grid gap-2">
-                <p className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                     {kind && <Badge variant="node">{kind.badgeAr}</Badge>}
                     {hasArabic && <Badge variant="saffron">بالعربية</Badge>}
-                </p>
+                </div>
                 <Heading id={headingId} className="text-base font-bold leading-snug text-foreground">
                     {resource.name_ar}
                 </Heading>

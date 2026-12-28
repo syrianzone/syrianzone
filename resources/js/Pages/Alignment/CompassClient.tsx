@@ -423,27 +423,27 @@ export default function CompassClient() {
                             </CardHeader>
                             <CardContent className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label className="text-xs">أعلى اليسار</Label>
-                                    <div className="flex gap-2">
-                                        <Input type="color" aria-label="أعلى اليسار" value={colors.topLeft} onChange={(e) => setColors({ ...colors, topLeft: e.target.value })} className="w-12 h-8 p-0 border-0" />
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
                                     <Label className="text-xs">أعلى اليمين</Label>
                                     <div className="flex gap-2">
                                         <Input type="color" aria-label="أعلى اليمين" value={colors.topRight} onChange={(e) => setColors({ ...colors, topRight: e.target.value })} className="w-12 h-8 p-0 border-0" />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label className="text-xs">أسفل اليسار</Label>
+                                    <Label className="text-xs">أعلى اليسار</Label>
                                     <div className="flex gap-2">
-                                        <Input type="color" aria-label="أسفل اليسار" value={colors.bottomLeft} onChange={(e) => setColors({ ...colors, bottomLeft: e.target.value })} className="w-12 h-8 p-0 border-0" />
+                                        <Input type="color" aria-label="أعلى اليسار" value={colors.topLeft} onChange={(e) => setColors({ ...colors, topLeft: e.target.value })} className="w-12 h-8 p-0 border-0" />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
                                     <Label className="text-xs">أسفل اليمين</Label>
                                     <div className="flex gap-2">
                                         <Input type="color" aria-label="أسفل اليمين" value={colors.bottomRight} onChange={(e) => setColors({ ...colors, bottomRight: e.target.value })} className="w-12 h-8 p-0 border-0" />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label className="text-xs">أسفل اليسار</Label>
+                                    <div className="flex gap-2">
+                                        <Input type="color" aria-label="أسفل اليسار" value={colors.bottomLeft} onChange={(e) => setColors({ ...colors, bottomLeft: e.target.value })} className="w-12 h-8 p-0 border-0" />
                                     </div>
                                 </div>
                             </CardContent>

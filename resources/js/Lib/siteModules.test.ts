@@ -40,9 +40,10 @@ describe('the site-module catalogue', () => {
         }
     });
 
-    it('gives every internal module English search keywords', () => {
+    it('gives every internal module English and Arabic search keywords', () => {
         for (const module of SITE_MODULES.filter((m) => m.isInternal)) {
-            expect(module.keywords.length, module.id).toBeGreaterThan(0);
+            expect(module.keywords.some((k) => /[a-z]/.test(k)), module.id).toBe(true);
+            expect(module.keywords.some((k) => /[ء-ي]/.test(k)), module.id).toBe(true);
             for (const keyword of module.keywords) {
                 expect(keyword, module.id).toBe(keyword.toLowerCase().trim());
             }

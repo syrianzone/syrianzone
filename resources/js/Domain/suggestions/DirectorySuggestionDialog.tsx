@@ -30,6 +30,10 @@ import { trackEvent } from '@/Lib/analyticsConsent';
 import { notify } from '@/Lib/notify';
 import { cn } from '@/Lib/utils';
 import { suggestionsApi } from '@/Domain/suggestions/api';
+import {
+    JUSTICE_SECTION_OPTIONS,
+    JUSTICE_VERDICT_STATUS_OPTIONS,
+} from './justiceOptions';
 import type {
     DirectorySuggestionPayload,
     SuggestionCategoryOption,
@@ -208,6 +212,24 @@ const MODULE_COPY: Record<SuggestionModule, ModuleCopy> = {
         detailsPlaceholderEdit: 'ما الخطأ وما الصواب؟ وإن كنت من الأسرة وتطلب الإزالة فاذكر ذلك.',
         sourceLabel: 'رابط مصدر أو خبر (اختياري)',
     },
+    justice: {
+        dialogTitleAdd: 'إضافة سجل أو الإبلاغ عن خطأ',
+        dialogTitleEdit: 'الإبلاغ عن خطأ أو اقتراح تحديث',
+        dialogDescription:
+            'شاركنا حكماً قضائياً جديداً أو تحديثاً على وضع موقوف، أو أبلغ عن خطأ في الأسماء أو المناصب أو المصادر؛ يراجع فريق التحرير كل مساهمة قبل تحديث السجل.',
+        addTabLabel: 'إضافة حكم أو سجل',
+        editTabLabel: 'الإبلاغ عن خطأ أو تحديث',
+        addTitleLabel: 'الاسم الكامل أو عنوان السجل',
+        addTitlePlaceholder: 'مثال: فلان الفلاني — حكم محكمة الجنايات الرابعة',
+        editTitleLabel: 'ملخص الخطأ أو التحديث (اختياري)',
+        editTitlePlaceholder: 'مثال: صدور حكم قضائي جديد أو تصحيح المنصب أو رابط لا يعمل',
+        targetPickerLabel: 'اختر الشخص أو الحكم المراد تحديثه (اختياري)',
+        targetSearchPlaceholder: 'ابحث بالاسم أو المنصب أو الحكم...',
+        detailsPlaceholderAdd: 'اذكر ملخص الحكم أو التوقيف أو التهمة وأي تفاصيل موثّقة من مصدر رسمي...',
+        detailsPlaceholderEdit:
+            'وضّح الخطأ أو التحديث المطلوب بدقة (تغيّر الوضع القانوني، تصحيح معلومة، رابط معطّل، خطأ في الأرقام)...',
+        sourceLabel: 'رابط المصدر الرسمي (وزارة العدل، الداخلية، الهيئة الوطنية، سانا) (اختياري)',
+    },
 };
 
 export interface DirectorySuggestionDialogProps {
@@ -221,6 +243,8 @@ export interface DirectorySuggestionDialogProps {
     defaultCategoryId?: string;
     initialTitle?: string;
     initialDetails?: string;
+    /** Optional element to restore keyboard focus to when the dialog closes without a DialogTrigger. */
+    returnFocusTo?: HTMLElement | null;
 }
 
 export default function DirectorySuggestionDialog({
@@ -234,6 +258,7 @@ export default function DirectorySuggestionDialog({
     defaultCategoryId = '',
     initialTitle = '',
     initialDetails = '',
+    returnFocusTo = null,
 }: DirectorySuggestionDialogProps) {
     const page = usePage<{ auth?: { user?: { id: number; name?: string } | null } }>();
     const user = page.props.auth?.user ?? null;
@@ -270,12 +295,19 @@ export default function DirectorySuggestionDialog({
     const [martyrRole, setMartyrRole] = useState('');
     const [martyrDiedOn, setMartyrDiedOn] = useState('');
     const [martyrBio, setMartyrBio] = useState('');
+    const [justiceRole, setJusticeRole] = useState('');
+    const [justiceVerdictStatus, setJusticeVerdictStatus] = useState('');
+    const [justiceCourt, setJusticeCourt] = useState('');
+    const [justiceVerdictDate, setJusticeVerdictDate] = useState('');
 
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [saving, setSaving] = useState(false);
     const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
     const doneRef = useRef<HTMLDivElement>(null);
     const formRef = useRef<HTMLFormElement>(null);
+    const openedFromRef = useRef<HTMLElement | null>(null);
+    // Monotonic dialog-session token so late responses from a closed/reset form never mutate a reopened one.
+    const sessionRef = useRef(0);
     // Bumped only when a submit fails, so focus moves after the errors render.
     const [failedSubmit, setFailedSubmit] = useState(0);
     // Picking or clearing a target unmounts the focused control: say where focus goes next.
@@ -284,6 +316,8 @@ export default function DirectorySuggestionDialog({
     const targetSearchRef = useRef<HTMLInputElement>(null);
 
     const resetFields = (nextKind: SuggestionKind, nextTargetId: string) => {
+        sessionRef.current += 1;
+        setSaving(false);
         setKind(nextKind);
         setSelectedTargetId(nextTargetId);
         setTargetQuery('');
@@ -313,12 +347,20 @@ export default function DirectorySuggestionDialog({
         setMartyrRole('');
         setMartyrDiedOn('');
         setMartyrBio('');
+        setJusticeRole('');
+        setJusticeVerdictStatus('');
+        setJusticeCourt('');
+        setJusticeVerdictDate('');
         setErrors({});
         setSubmittedMessage(null);
     };
 
     useEffect(() => {
-        if (!open) return;
+        if (!open) {
+            sessionRef.current += 1;
+            setSaving(false);
+            return;
+        }
         resetFields(fixedTarget ? 'edit' : defaultKind, fixedTarget?.id ?? '');
     }, [open, fixedTarget, defaultKind, defaultCategoryId, initialTitle, initialDetails]);
 
@@ -424,6 +466,15 @@ export default function DirectorySuggestionDialog({
                 bio: martyrBio.trim() || undefined,
             };
         }
+        if (module === 'justice') {
+            return {
+                section: categoryId || undefined,
+                role: justiceRole.trim() || undefined,
+                verdict_status: justiceVerdictStatus || undefined,
+                court: justiceCourt.trim() || undefined,
+                verdict_date: justiceVerdictDate || undefined,
+            };
+        }
         return {
             category_id: categoryId || undefined,
             number: phoneNumber.trim() || undefined,
@@ -433,6 +484,7 @@ export default function DirectorySuggestionDialog({
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
+        const session = sessionRef.current;
         setSaving(true);
         setErrors({});
 
@@ -448,25 +500,51 @@ export default function DirectorySuggestionDialog({
                 source_url: sourceUrl.trim() || null,
                 payload: buildPayload(),
             });
-            notify.success(res.message);
             trackEvent('directory_suggestion_submit', { module, kind: effectiveKind });
+            notify.success(res.message);
+            if (sessionRef.current !== session) return;
             setSubmittedMessage(res.message);
         } catch (err) {
+            if (sessionRef.current !== session) return;
             setErrors(apiFieldErrors(err));
             setFailedSubmit((n) => n + 1);
             notify.error(apiErrorMessage(err, 'تعذّر إرسال الاقتراح، يرجى التحقق من الحقول.'));
         } finally {
-            setSaving(false);
+            if (sessionRef.current === session) {
+                setSaving(false);
+            }
         }
     };
 
     const isCodexAdd = module === 'codex' && effectiveKind === 'add';
+    // Mirror DirectorySuggestionRules::store(): title is required on `add` and on `edit` when no target is selected.
+    const titleRequired = effectiveKind === 'add' || !selectedTarget;
+    const titleLabel =
+        effectiveKind === 'add'
+            ? copy.addTitleLabel
+            : titleRequired
+              ? copy.editTitleLabel.replace(/\s*\(اختياري\)\s*$/, '')
+              : copy.editTitleLabel;
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
                 dir="rtl"
                 className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden rounded-2xl border-border/80 bg-card p-0 sm:max-w-xl"
+                onOpenAutoFocus={() => {
+                    openedFromRef.current =
+                        returnFocusTo ??
+                        (document.activeElement instanceof HTMLElement
+                            ? document.activeElement
+                            : null);
+                }}
+                onCloseAutoFocus={(event) => {
+                    const target = returnFocusTo ?? openedFromRef.current;
+                    if (target && target.isConnected) {
+                        event.preventDefault();
+                        target.focus({ preventScroll: true });
+                    }
+                }}
             >
                 <DialogHeader className="border-b border-border/60 bg-muted/20 px-6 py-5 pe-12 text-start">
                     <DialogTitle className="font-display text-lg font-bold text-foreground">
@@ -488,6 +566,8 @@ export default function DirectorySuggestionDialog({
                             redirectPath={appendQueryParams(page.url || '/', {
                                 suggest: '1',
                                 suggest_target: fixedTarget?.id ?? null,
+                                suggest_kind: fixedTarget ? null : effectiveKind,
+                                suggest_category: categoryId || defaultCategoryId || null,
                             })}
                             onCancel={() => onOpenChange(false)}
                         />
@@ -545,11 +625,22 @@ export default function DirectorySuggestionDialog({
                                         {fixedTarget.label}
                                     </strong>
                                 </div>
-                                {fixedTarget.subtitle && (
-                                    <span dir="ltr" className="shrink-0 font-mono text-xs text-muted-foreground">
-                                        {fixedTarget.subtitle}
-                                    </span>
-                                )}
+                                {fixedTarget.subtitle && (() => {
+                                    const isLtrSubtitle = /^[A-Za-z0-9+/_.:@?#=&%-]+$/.test(
+                                        fixedTarget.subtitle.trim(),
+                                    );
+                                    return (
+                                        <span
+                                            dir={isLtrSubtitle ? 'ltr' : 'auto'}
+                                            className={cn(
+                                                'shrink-0 truncate max-w-[45%] text-xs text-muted-foreground',
+                                                isLtrSubtitle && 'font-mono',
+                                            )}
+                                        >
+                                            {fixedTarget.subtitle}
+                                        </span>
+                                    );
+                                })()}
                             </div>
                         ) : (
                             <div
@@ -683,9 +774,7 @@ export default function DirectorySuggestionDialog({
                         {/* Title / Name (codex add mode pairs this beside category below) */}
                         {!isCodexAdd && (
                             <div className="space-y-1.5">
-                                <Label htmlFor="suggestion-title">
-                                    {effectiveKind === 'add' ? copy.addTitleLabel : copy.editTitleLabel}
-                                </Label>
+                                <Label htmlFor="suggestion-title">{titleLabel}</Label>
                                 <Input
                                     id="suggestion-title"
                                     value={title}
@@ -695,6 +784,8 @@ export default function DirectorySuggestionDialog({
                                             ? copy.addTitlePlaceholder
                                             : copy.editTitlePlaceholder
                                     }
+                                    required={titleRequired}
+                                    aria-required={titleRequired || undefined}
                                     maxLength={200}
                                     {...fieldA11y('suggestion-title-error', errors.title)}
                                 />
@@ -1200,6 +1291,131 @@ export default function DirectorySuggestionDialog({
                                         {...fieldA11y('sg-martyr-bio-error', errors['payload.bio'])}
                                     />
                                     <FieldError id="sg-martyr-bio-error" message={errors['payload.bio']} />
+                                </div>
+                            </div>
+                        )}
+
+                        {module === 'justice' && (
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-justice-section">
+                                        القسم المتعلق بالملاحظة (اختياري)
+                                    </Label>
+                                    <Select value={categoryId} onValueChange={setCategoryId}>
+                                        <SelectTrigger
+                                            id="sg-justice-section"
+                                            {...fieldA11y(
+                                                'sg-justice-section-error',
+                                                errors['payload.section'],
+                                            )}
+                                        >
+                                            <SelectValue placeholder="اختر القسم" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {(categories.length > 0
+                                                ? categories
+                                                : JUSTICE_SECTION_OPTIONS
+                                            ).map((opt) => (
+                                                <SelectItem key={opt.id} value={opt.id}>
+                                                    {opt.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FieldError
+                                        id="sg-justice-section-error"
+                                        message={errors['payload.section']}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-justice-status">
+                                        الوضع القانوني أو نوع الحكم (اختياري)
+                                    </Label>
+                                    <Select
+                                        value={justiceVerdictStatus}
+                                        onValueChange={setJusticeVerdictStatus}
+                                    >
+                                        <SelectTrigger
+                                            id="sg-justice-status"
+                                            {...fieldA11y(
+                                                'sg-justice-status-error',
+                                                errors['payload.verdict_status'],
+                                            )}
+                                        >
+                                            <SelectValue placeholder="اختر الوضع القانوني" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {JUSTICE_VERDICT_STATUS_OPTIONS.map((opt) => (
+                                                <SelectItem key={opt.id} value={opt.id}>
+                                                    {opt.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FieldError
+                                        id="sg-justice-status-error"
+                                        message={errors['payload.verdict_status']}
+                                    />
+                                </div>
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="sg-justice-role">
+                                        المنصب أو الصفة السابقة (اختياري)
+                                    </Label>
+                                    <Input
+                                        id="sg-justice-role"
+                                        value={justiceRole}
+                                        onChange={(e) => setJusticeRole(e.target.value)}
+                                        placeholder="مثال: رئيس فرع أمني سابق أو ضابط في الفرقة الرابعة"
+                                        maxLength={200}
+                                        {...fieldA11y(
+                                            'sg-justice-role-error',
+                                            errors['payload.role'],
+                                        )}
+                                    />
+                                    <FieldError
+                                        id="sg-justice-role-error"
+                                        message={errors['payload.role']}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-justice-court">
+                                        المحكمة أو الجهة المعلِنة (اختياري)
+                                    </Label>
+                                    <Input
+                                        id="sg-justice-court"
+                                        value={justiceCourt}
+                                        onChange={(e) => setJusticeCourt(e.target.value)}
+                                        placeholder="مثال: محكمة الجنايات الرابعة بدمشق أو وزارة الداخلية"
+                                        maxLength={200}
+                                        {...fieldA11y(
+                                            'sg-justice-court-error',
+                                            errors['payload.court'],
+                                        )}
+                                    />
+                                    <FieldError
+                                        id="sg-justice-court-error"
+                                        message={errors['payload.court']}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-justice-date">
+                                        تاريخ الحكم أو الإعلان (اختياري)
+                                    </Label>
+                                    <Input
+                                        id="sg-justice-date"
+                                        type="date"
+                                        dir="ltr"
+                                        value={justiceVerdictDate}
+                                        onChange={(e) => setJusticeVerdictDate(e.target.value)}
+                                        {...fieldA11y(
+                                            'sg-justice-date-error',
+                                            errors['payload.verdict_date'],
+                                        )}
+                                    />
+                                    <FieldError
+                                        id="sg-justice-date-error"
+                                        message={errors['payload.verdict_date']}
+                                    />
                                 </div>
                             </div>
                         )}

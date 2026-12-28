@@ -18,7 +18,6 @@ use App\Models\GuessWhoCategory;
 use App\Models\GuessWhoCharacter;
 use App\Models\GuessWhoGame;
 use App\Models\Hotel;
-use App\Models\HouseMember2026;
 use App\Models\JobListing;
 use App\Models\MealPlan;
 use App\Models\OfficialEntity;
@@ -38,11 +37,13 @@ use App\Models\Stop;
 use App\Models\SyrianSite;
 use App\Models\WildlifeSpecies;
 use App\Services\Aman\AmanStats;
+use App\Services\Civic\CivicDirectory;
 use App\Services\Compass\CompassPublicStats;
 use App\Services\FakeNews\FakeNewsStats;
 use App\Services\Games\OfficialsQuizStats;
 use App\Services\TierlistLeaderboard;
 use App\Support\Facts;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -66,6 +67,7 @@ final class PlatformStatsService
         private readonly OfficialsQuizStats $officialsQuizStats,
         private readonly TierlistLeaderboard $tierlistLeaderboard,
         private readonly Ga4AnalyticsService $ga4Analytics,
+        private readonly CivicDirectory $civic,
     ) {}
 
     /**
@@ -581,33 +583,33 @@ final class PlatformStatsService
             ])->values()->all();
         }
 
+        $members = $this->sittingHouseMembers();
         $house = [
-            'total' => 0,
-            'top_governorates' => [],
-        ];
-
-        if (Schema::hasTable('house_members_2026')) {
-            $house['total'] = HouseMember2026::where('status', 'active')->count();
-            $house['top_governorates'] = HouseMember2026::where('status', 'active')
-                ->selectRaw('governorate_ar, COUNT(*) as c')
-                ->whereNotNull('governorate_ar')
-                ->where('governorate_ar', '!=', '')
-                ->groupBy('governorate_ar')
-                ->orderByDesc('c')
-                ->limit(6)
-                ->get()
-                ->map(fn ($row): array => [
-                    'name' => (string) $row->governorate_ar,
-                    'count' => (int) $row->c,
-                ])
+            'total' => $members->count(),
+            'top_governorates' => $members
+                ->countBy('governorate_display_ar')
+                ->forget('')
+                ->sortDesc()
+                ->take(6)
+                ->map(fn (int $count, string $name): array => ['name' => $name, 'count' => $count])
                 ->values()
-                ->all();
-        }
+                ->all(),
+        ];
 
         return [
             'officials' => $officials,
             'house' => $house,
         ];
+    }
+
+    /**
+     * The members /house shows as sitting: the table's, or the snapshot's while it is empty.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function sittingHouseMembers(): Collection
+    {
+        return collect($this->civic->publicHouseMembers())->where('status', 'active');
     }
 
     /**
@@ -1036,7 +1038,7 @@ final class PlatformStatsService
                 'key' => 'house',
                 'label' => 'أعضاء مجلس الشعب',
                 'href' => '/house',
-                'count' => Schema::hasTable('house_members_2026') ? HouseMember2026::where('status', 'active')->count() : 0,
+                'count' => $this->sittingHouseMembers()->count(),
             ],
             [
                 'key' => 'phonebook',

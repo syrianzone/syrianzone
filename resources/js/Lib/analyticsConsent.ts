@@ -216,8 +216,12 @@ export function resolveConsent(
     return privacySignal ? 'denied' : stored;
 }
 
+// The answer of this visit, for a browser that does not let the site store it:
+// without it the question would stay open however often it is answered.
+let answeredHere: AnalyticsConsent | null = null;
+
 export function currentConsent(): AnalyticsConsent | null {
-    return resolveConsent(readConsent(), deniedByPrivacySignal());
+    return resolveConsent(readConsent() ?? answeredHere, deniedByPrivacySignal());
 }
 
 /**
@@ -372,6 +376,7 @@ export function loadAnalytics(): boolean {
  * Both answers are equally easy: one call, no confirmation.
  */
 export function setConsent(consent: AnalyticsConsent): void {
+    answeredHere = consent;
     writeConsent(consent);
 
     if (consent === 'granted') {

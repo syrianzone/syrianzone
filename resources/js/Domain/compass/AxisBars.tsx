@@ -23,7 +23,7 @@ export default function AxisBars({ axes }: { axes: Partial<Record<AxisId, number
           <div key={a.id}>
             <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
               <span className="truncate font-medium text-foreground/90">{rightLabel}</span>
-              <span className="shrink-0 font-mono text-primary">{has ? fmt(val) : '—'}</span>
+              <span dir="ltr" className="shrink-0 font-mono text-primary">{has ? fmt(val) : '—'}</span>
               <span className="truncate font-medium text-foreground/90">{leftLabel}</span>
             </div>
             <div className="relative h-2 bg-muted rounded-full">

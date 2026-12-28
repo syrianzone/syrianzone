@@ -126,7 +126,8 @@ zero runtime CPU on compression:
   only `['/']` on install (avoiding a ~1.9 MB install storm across all sections).
   On `X-Inertia` visits, `cacheDocumentIfMissing()` warms the visited route's
   HTML and its matching `SECTION_SHELLS` entry in the background so offline
-  reloads stay on the visited section.
+  reloads stay on the visited section. A page load that hangs opens the saved
+  copy after four seconds, with its date. Rules: `docs/modules/pwa.md`, "Saved copies".
 - **Progressive list rendering (`useProgressiveList`)**: large client-filtered
   directories render an initial slice (`initial = 30`), keep full-array
   filtering in memory, reset when `resetKey` changes, and append `step = 30`

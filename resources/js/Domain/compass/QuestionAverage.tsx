@@ -121,11 +121,11 @@ export default function QuestionAverage({ questions, scope, scopeLabel }: Props)
                             <div className="mt-4 flex items-end gap-4">
                                 <div>
                                     <p className="text-xs text-muted-foreground">متوسط الإجابة ({scopeLabel})</p>
-                                    <p className="text-3xl font-extrabold text-primary tabular-nums">{fmt(qMean)}</p>
+                                    <p className="text-3xl font-extrabold text-primary tabular-nums"><span dir="ltr">{fmt(qMean)}</span></p>
                                 </div>
                                 <div className="pb-1 text-xs text-muted-foreground">
                                     <p>عدد الإجابات: {qScope.n}</p>
-                                    {scope !== 'all' && qAllMean != null && <p>المتوسط العام: {fmt(qAllMean)}</p>}
+                                    {scope !== 'all' && qAllMean != null && <p>المتوسط العام: <span dir="ltr">{fmt(qAllMean)}</span></p>}
                                 </div>
                             </div>
 

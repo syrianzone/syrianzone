@@ -60,7 +60,7 @@ export interface DossierTarget {
 export interface DossierDialogProps {
     dossier: DossierTarget | null;
     onClose: () => void;
-    onSuggest: (dossier: DossierTarget) => void;
+    onSuggest: (dossier: DossierTarget, returnFocusTo: HTMLElement | null) => void;
     detaineesSource: string;
     detaineesUpdatedAr: string;
     researchSource: string;
@@ -90,7 +90,8 @@ export function DossierDialog({
 
     const handleSuggest = () => {
         transitioningToSuggest.current = true;
-        onSuggest(dossier);
+        const opener = openedFrom.current instanceof HTMLElement ? openedFrom.current : null;
+        onSuggest(dossier, opener);
     };
 
     return (
@@ -102,13 +103,14 @@ export function DossierDialog({
                     transitioningToSuggest.current = false;
                     openedFrom.current = document.activeElement;
                 }}
-                onCloseAutoFocus={() => {
+                onCloseAutoFocus={(event) => {
                     if (transitioningToSuggest.current) {
                         transitioningToSuggest.current = false;
+                        event.preventDefault();
                         return;
                     }
-                    if (document.activeElement !== document.body) return;
-                    if (openedFrom.current instanceof HTMLElement) {
+                    if (openedFrom.current instanceof HTMLElement && openedFrom.current.isConnected) {
+                        event.preventDefault();
                         openedFrom.current.focus({ preventScroll: true });
                     }
                 }}

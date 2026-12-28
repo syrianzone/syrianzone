@@ -47,6 +47,7 @@ import {
     detaineeTargetId,
     HIERARCHY_ROOT_GROUP_TITLE,
     hierarchyTargetId,
+    isJusticeSectionKey,
     sectionForTab,
     sectionForTargetId,
     verdictTargetId,
@@ -315,10 +316,12 @@ export default function JusticePage() {
     const [dossier, setDossier] = useState<DossierTarget | null>(null);
 
     // Directory Suggestion Dialog
+    const [suggestionMounted, setSuggestionMounted] = useState(false);
     const [suggestionOpen, setSuggestionOpen] = useState(false);
     const [suggestionTarget, setSuggestionTarget] = useState<SuggestionTargetOption | null>(null);
     const [suggestionKind, setSuggestionKind] = useState<SuggestionKind>('add');
     const [suggestionSection, setSuggestionSection] = useState<JusticeSectionKey>('hierarchy');
+    const [suggestionReturnFocus, setSuggestionReturnFocus] = useState<HTMLElement | null>(null);
 
     const suggestionTargets = useMemo(
         () => buildJusticeSuggestionTargets({ verdicts, hierarchy, individuals }),
@@ -329,24 +332,37 @@ export default function JusticePage() {
         target: SuggestionTargetOption | null,
         kind: SuggestionKind,
         section?: JusticeSectionKey,
+        returnFocusEl?: HTMLElement | null,
     ) => {
+        const opener =
+            returnFocusEl !== undefined
+                ? returnFocusEl
+                : document.activeElement instanceof HTMLElement
+                  ? document.activeElement
+                  : null;
+        setSuggestionReturnFocus(opener);
         setDossier(null);
         setSuggestionTarget(target);
         setSuggestionKind(target ? 'edit' : kind);
         setSuggestionSection(
             section ?? (target ? sectionForTargetId(target.id) : sectionForTab(activeTab)),
         );
+        setSuggestionMounted(true);
         setSuggestionOpen(true);
     };
 
-    useAutoOpenSuggestion((targetId) => {
+    useAutoOpenSuggestion((targetId, context) => {
         const match = targetId
             ? suggestionTargets.find((item) => item.id === targetId) ?? null
             : null;
         if (match) {
-            openSuggestion(match, 'edit', sectionForTargetId(match.id));
+            openSuggestion(match, 'edit', sectionForTargetId(match.id), null);
         } else {
-            openSuggestion(null, 'add', sectionForTab(activeTab));
+            const restoredKind = context.kind ?? 'add';
+            const restoredSection = isJusticeSectionKey(context.category)
+                ? context.category
+                : sectionForTab(activeTab);
+            openSuggestion(null, restoredKind, restoredSection, null);
         }
     });
 
@@ -1108,14 +1124,16 @@ export default function JusticePage() {
             <DossierDialog
                 dossier={dossier}
                 onClose={() => setDossier(null)}
-                onSuggest={(target) => openSuggestion(target.targetOption, 'edit', target.section)}
+                onSuggest={(target, opener) =>
+                    openSuggestion(target.targetOption, 'edit', target.section, opener)
+                }
                 detaineesSource={meta.source}
                 detaineesUpdatedAr={detaineesUpdatedAr}
                 researchSource={verdictsMeta.researchSource}
                 researchUrl={verdictsMeta.researchUrl}
             />
 
-            {suggestionOpen && (
+            {suggestionMounted && (
                 <Suspense fallback={null}>
                     <DirectorySuggestionDialog
                         module="justice"
@@ -1126,6 +1144,7 @@ export default function JusticePage() {
                         targets={suggestionTargets}
                         categories={JUSTICE_SECTION_OPTIONS}
                         defaultCategoryId={suggestionSection}
+                        returnFocusTo={suggestionReturnFocus}
                     />
                 </Suspense>
             )}

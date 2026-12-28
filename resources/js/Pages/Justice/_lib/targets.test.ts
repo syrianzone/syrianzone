@@ -4,6 +4,7 @@ import {
     buildJusticeSuggestionTargets,
     detaineeTargetId,
     hierarchyTargetId,
+    isJusticeSectionKey,
     sectionForTab,
     sectionForTargetId,
     verdictTargetId,
@@ -55,5 +56,15 @@ describe('justice suggestion targets', () => {
         expect(sectionForTargetId(null)).toBe('general');
         expect(sectionForTargetId(undefined)).toBe('general');
         expect(sectionForTargetId('')).toBe('general');
+    });
+
+    it('validates justice section keys for post-sign-in restoration', () => {
+        expect(isJusticeSectionKey('verdict')).toBe(true);
+        expect(isJusticeSectionKey('detainee')).toBe(true);
+        expect(isJusticeSectionKey('hierarchy')).toBe(true);
+        expect(isJusticeSectionKey('general')).toBe(true);
+        expect(isJusticeSectionKey('unknown')).toBe(false);
+        expect(isJusticeSectionKey(null)).toBe(false);
+        expect(isJusticeSectionKey(undefined)).toBe(false);
     });
 });

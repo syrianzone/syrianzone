@@ -243,6 +243,8 @@ export interface DirectorySuggestionDialogProps {
     defaultCategoryId?: string;
     initialTitle?: string;
     initialDetails?: string;
+    /** Optional element to restore keyboard focus to when the dialog closes without a DialogTrigger. */
+    returnFocusTo?: HTMLElement | null;
 }
 
 export default function DirectorySuggestionDialog({
@@ -256,6 +258,7 @@ export default function DirectorySuggestionDialog({
     defaultCategoryId = '',
     initialTitle = '',
     initialDetails = '',
+    returnFocusTo = null,
 }: DirectorySuggestionDialogProps) {
     const page = usePage<{ auth?: { user?: { id: number; name?: string } | null } }>();
     const user = page.props.auth?.user ?? null;
@@ -302,6 +305,7 @@ export default function DirectorySuggestionDialog({
     const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
     const doneRef = useRef<HTMLDivElement>(null);
     const formRef = useRef<HTMLFormElement>(null);
+    const openedFromRef = useRef<HTMLElement | null>(null);
     // Bumped only when a submit fails, so focus moves after the errors render.
     const [failedSubmit, setFailedSubmit] = useState(0);
     // Picking or clearing a target unmounts the focused control: say where focus goes next.
@@ -514,6 +518,20 @@ export default function DirectorySuggestionDialog({
             <DialogContent
                 dir="rtl"
                 className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden rounded-2xl border-border/80 bg-card p-0 sm:max-w-xl"
+                onOpenAutoFocus={() => {
+                    openedFromRef.current =
+                        returnFocusTo ??
+                        (document.activeElement instanceof HTMLElement
+                            ? document.activeElement
+                            : null);
+                }}
+                onCloseAutoFocus={(event) => {
+                    const target = returnFocusTo ?? openedFromRef.current;
+                    if (target && target.isConnected) {
+                        event.preventDefault();
+                        target.focus({ preventScroll: true });
+                    }
+                }}
             >
                 <DialogHeader className="border-b border-border/60 bg-muted/20 px-6 py-5 pe-12 text-start">
                     <DialogTitle className="font-display text-lg font-bold text-foreground">
@@ -535,6 +553,10 @@ export default function DirectorySuggestionDialog({
                             redirectPath={appendQueryParams(page.url || '/', {
                                 suggest: '1',
                                 suggest_target: fixedTarget?.id ?? null,
+                                suggest_kind: fixedTarget ? null : effectiveKind,
+                                suggest_category: fixedTarget
+                                    ? null
+                                    : categoryId || defaultCategoryId || null,
                             })}
                             onCancel={() => onOpenChange(false)}
                         />

@@ -2,6 +2,15 @@ import type { SuggestionTargetOption } from '@/Domain/suggestions/types';
 
 export type JusticeSectionKey = 'verdict' | 'detainee' | 'hierarchy' | 'general';
 
+export function isJusticeSectionKey(value: string | null | undefined): value is JusticeSectionKey {
+    return (
+        value === 'verdict' ||
+        value === 'detainee' ||
+        value === 'hierarchy' ||
+        value === 'general'
+    );
+}
+
 export const HIERARCHY_ROOT_GROUP_TITLE = 'المخابرات والأمن';
 
 export function verdictTargetId(id: string): string {

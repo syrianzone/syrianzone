@@ -70,7 +70,9 @@ not read. The voice is synthetic (Google's `gemini-2.5-pro-preview-tts`, voice C
 - **The voice leads and the film goes with it** (`filmWith`): a caption appears when its sentence begins (`at`),
   so the film takes about four and a half minutes. With the narrator off it keeps its own time.
 - **The visitor's choice of silence is kept** on the device (`sz-liberation-voice`). At a quarter of the
-  speed the narrator is silent, because nobody would understand it.
+  speed the narrator is silent, because nobody would understand it, and he comes back with the next caption.
+- **He rests when the film does**: while it is stopped, while a town is shown, scrolled out of sight or in
+  another tab. In the last two no frame runs, so the player tells him itself (`rest`). He goes on where he stopped.
 - **A caption that is rewritten** no longer matches the one in `liberation-voice.json`, and its chapter is silent
   until it is told again. A test fails to say so. Record the whole chapter with the same voice, save it with
   `ffmpeg -i take.wav -ac 1 -ar 24000 -c:a libmp3lame -b:a 48k -write_xing 0 voice/<chapter>.mp3`, write the

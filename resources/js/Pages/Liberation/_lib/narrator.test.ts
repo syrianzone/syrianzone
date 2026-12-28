@@ -192,6 +192,51 @@ describe('the narrator', () => {
         expect(audio.src).toBe('blob:/1');
     });
 
+    it('rests while nobody sees the film, and goes on where it stopped', async () => {
+        const narrator = new Narrator(TELLINGS, stopped);
+        await show(narrator, ONE);
+        audio.currentTime = 4;
+        narrator.rest();
+        audio.tell();
+        expect(audio.paused).toBe(true);
+        expect(stopped).not.toHaveBeenCalled();
+        narrator.follow(ONE, 4, true, 1, 60_000);
+        expect([audio.paused, narrator.place?.at]).toEqual([false, 4]);
+    });
+
+    it('comes back with the next caption after a quarter of the speed, and never leads the film back', async () => {
+        const narrator = new Narrator(TELLINGS, stopped);
+        await show(narrator, ONE);
+        audio.currentTime = 4;
+        await show(narrator, ONE + 1, { from: 1000, speed: 0.25 });
+        expect(narrator.place).toBeNull();
+        expect(narrator.waits(1, 1700)).toBe(false);
+        expect(await show(narrator, ONE + 1, { from: 1700, shown: 3 })).toBe(false);
+        expect(await show(narrator, ONE + 2, { from: 2400 })).toBe(true);
+        expect(audio.currentTime).toBe(10);
+    });
+
+    it('lets the film go on when a recording breaks while it is told', async () => {
+        const report = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const narrator = new Narrator(TELLINGS, stopped);
+        await show(narrator, ONE);
+        audio.dispatchEvent(new Event('error'));
+        expect(narrator.place).toBeNull();
+        expect(report).toHaveBeenCalledOnce();
+        expect(await show(narrator, TWO, { from: 1000 })).toBe(true);
+        report.mockRestore();
+    });
+
+    it('lets the film wait for the first recording from the moment it is started, however long the title was read', async () => {
+        const narrator = new Narrator(TELLINGS, stopped);
+        narrator.follow(ONE, 0, false, 1, 0);
+        narrator.follow(ONE, 0, false, 1, 30_000);
+        expect(narrator.waits(1, 30_016)).toBe(true);
+        narrator.follow(ONE, 0, true, 1, 30_016);
+        expect(fetch).toHaveBeenCalledWith('/1');
+        expect(narrator.waits(1, 31_500)).toBe(true);
+    });
+
     it('begins with the next caption, not in the middle of one, when a recording comes late', async () => {
         const narrator = new Narrator(TELLINGS, stopped);
         narrator.follow(ONE, 0, true, 1, 0);

@@ -47,6 +47,7 @@ export class Narrator {
         this.audio.preload = 'auto';
         this.audio.addEventListener('ended', this.finished);
         this.audio.addEventListener('pause', this.stopped);
+        this.audio.addEventListener('error', this.broken);
         document.addEventListener('click', this.wake, { capture: true });
     }
 
@@ -83,6 +84,13 @@ export class Narrator {
         this.moved = true;
     }
 
+    /** The film stands still: the voice stops where it is, and goes on from there with the next frame that runs. */
+    rest(): void {
+        if (this.state !== 'speaking' || this.held) return;
+        this.held = true;
+        this.audio.pause();
+    }
+
     /**
      * Called with every frame: the caption that is shown, how long it has been shown, and whether the film runs.
      * Returns true when the voice begins with this caption; the film then goes to its start.
@@ -95,11 +103,16 @@ export class Narrator {
             this.chapter = chapter;
             this.moved = false;
         }
-        if (!playing || !this.reads(speed)) {
-            if (this.state === 'speaking' && !this.held) {
-                this.held = true;
-                this.audio.pause();
-            }
+        if (!playing) {
+            this.rest();
+            // The film waits for a recording from the moment it runs, not from the moment its title was shown.
+            if (this.state === 'quiet') this.since = now - SETTLE_MS;
+            return false;
+        }
+        if (!this.reads(speed)) {
+            // The film goes on without the voice, which comes back with the next caption and never leads the film back.
+            this.hush();
+            this.since = now - PATIENCE_MS;
             return false;
         }
         if (this.audio.playbackRate !== speed) this.audio.playbackRate = speed;
@@ -124,11 +137,18 @@ export class Narrator {
         document.removeEventListener('click', this.wake, { capture: true });
         this.audio.removeEventListener('ended', this.finished);
         this.audio.removeEventListener('pause', this.stopped);
+        this.audio.removeEventListener('error', this.broken);
         for (const url of this.clips.values()) if (url) URL.revokeObjectURL(url);
     }
 
     private readonly finished = (): void => {
         if (this.state === 'speaking') this.state = 'told';
+    };
+
+    private readonly broken = (): void => {
+        if (this.state !== 'speaking') return;
+        this.state = 'told';
+        console.error(new Error(`The narrator's chapter ${this.chapter + 1} broke off (${this.audio.error?.message ?? 'no reason given'}).`));
     };
 
     private readonly stopped = (): void => {

@@ -118,8 +118,16 @@ export class Player {
     }
 
     private watch(): void {
-        const seen = new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; });
+        const seen = new IntersectionObserver(([entry]) => {
+            this.visible = entry.isIntersecting;
+            if (!this.visible) this.narrator.rest();
+        });
         seen.observe(this.canvas);
+        // In a tab that is not shown no frame runs, and the voice would go on alone.
+        const away = () => {
+            if (document.hidden) this.narrator.rest();
+        };
+        document.addEventListener('visibilitychange', away);
         const size = new ResizeObserver(() => { this.dirty = true; this.names?.measure(); });
         size.observe(this.canvas);
         const theme = new MutationObserver(() => { this.scene?.repaint(readPalette(this.stage)); this.dirty = true; });
@@ -127,6 +135,7 @@ export class Player {
         const lost = (event: Event) => {
             event.preventDefault();
             cancelAnimationFrame(this.frame);
+            this.narrator.rest();
             if (!this.closed) this.tell({ phase: 'failed', playing: false });
         };
         this.canvas.addEventListener('webglcontextlost', lost);
@@ -139,6 +148,7 @@ export class Player {
         this.canvas.addEventListener('wheel', pinch, { passive: false });
         this.watchers.push(seen, size, theme, {
             disconnect: () => {
+                document.removeEventListener('visibilitychange', away);
                 this.canvas.removeEventListener('webglcontextlost', lost);
                 this.canvas.removeEventListener('wheel', pinch);
             },
@@ -293,7 +303,7 @@ export class Player {
         this.frame = requestAnimationFrame(this.tick);
         const passed = Math.min(0.1, (time - this.last) / 1000 || 0);
         this.last = time;
-        if (!this.visible || !this.scene) return;
+        if (!this.visible || document.hidden || !this.scene) return;
         const { phase, playing } = this.status;
         if (!this.still) this.wind += passed;
 
@@ -313,6 +323,8 @@ export class Player {
             const back = this.canvas.clientWidth >= 768 ? 0.5 : 0.24;
             view = { ...view, far: view.far * (1 + back * smooth(0, 3, past)), turn: view.turn + (this.still ? 0 : Math.sin(past * 0.1) * 6) };
         }
+        // A visit to a town shows other hours; the voice stays with the film.
+        const told = currentIndex(BEATS, t);
         if (this.visit) ({ t, view } = this.visiting(time));
         this.now = { t, view };
         const seen = { ...view, far: view.far * this.hand.zoom, pitch: clamp(view.pitch + this.hand.pitch, 14, 88), turn: view.turn + this.hand.turn };
@@ -331,7 +343,7 @@ export class Player {
         const chapter = currentIndex(CHAPTERS, t);
         const beat = currentIndex(BEATS, t);
         if (beat !== this.status.beat) this.dirty = true;
-        if (this.narrator.follow(beat, this.second - startOf(beat), playing && !this.holding && phase === 'film', this.status.speed, time)) this.second = startOf(beat);
+        if (this.narrator.follow(told, this.second - startOf(told), playing && !this.holding && phase === 'film', this.status.speed, time)) this.second = startOf(told);
         this.tell({
             ...moment, chapter, beat,
             second: Math.floor(this.second),

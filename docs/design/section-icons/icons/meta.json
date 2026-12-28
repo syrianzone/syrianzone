@@ -301,6 +301,12 @@
    "group": "community",
    "label": "مجتمع كوديكس",
    "object": "Discord-style face under three stars"
+  },
+  {
+   "id": "museum",
+   "group": "community",
+   "label": "كنوز سوريا",
+   "object": "columns of Palmyra, one of them broken"
   }
  ]
 }

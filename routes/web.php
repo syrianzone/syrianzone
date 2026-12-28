@@ -386,6 +386,10 @@ Route::get('/currency', function () {
         'currency' => \App\Support\Facts::currency(),
     ]);
 });
+
+// كنوز سوريا: the pieces of Syria's history, wherever they are kept today.
+Route::get('/museum', [\App\Http\Controllers\MuseumController::class, 'index']);
+
 Route::get('/syid', [ExternalDataController::class, 'syid']);
 Route::redirect('/syid/materials', '/syid', 301);
 Route::get('/syid/materials/{file}', [LegacyRedirectController::class, 'syidMaterial'])

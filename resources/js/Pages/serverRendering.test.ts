@@ -2157,3 +2157,20 @@ describe('/atlas/telecom on the server', () => {
         for (const id of cited) expect(html, id).toContain(`id="${id}"`);
     });
 });
+
+describe('/museum on the server', () => {
+    it('carries every era and piece before any script runs', async () => {
+        const html = await renderOnServer('Museum/Index', {}, '/museum');
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        const { eras, pieces } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/museum.json'), 'utf8')) as {
+            eras: { id: string; name: string; text: string }[];
+            pieces: { id: string; name: string }[];
+        };
+        for (const { id, name, text } of eras) for (const words of [`id="${id}"`, `href="#${id}"`, name, text]) expect(html).toContain(words);
+        for (const { id, name } of pieces) {
+            expect(html).toContain(`id="${id}"`);
+            expect(html).toContain(name);
+        }
+    });
+});

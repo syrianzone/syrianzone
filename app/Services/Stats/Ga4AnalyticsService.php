@@ -111,6 +111,7 @@ final class Ga4AnalyticsService
         '/wild' => 'الحياة البرية',
         '/ghars' => 'غرس للنباتات',
         '/syid' => 'الهوية البصرية',
+        '/museum' => 'كنوز سوريا',
         '/currency' => 'محوّل الليرة',
         '/roznama' => 'الروزنامة',
         '/stats' => 'الإحصائيات',

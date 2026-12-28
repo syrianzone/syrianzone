@@ -1,5 +1,5 @@
 {
-  "version": "65dfe2ae",
+  "version": "30fdaba2",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -156,6 +156,10 @@
     "mishwar": {
       "light": "51d61c21",
       "dark": "9fc0604a"
+    },
+    "museum": {
+      "light": "61062a03",
+      "dark": "44ee6385"
     },
     "muslim": {
       "light": "8d5f38c7",

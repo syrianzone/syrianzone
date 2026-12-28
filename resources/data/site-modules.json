@@ -740,6 +740,22 @@
    "groupOrder": 0
   },
   {
+   "id": "museum",
+   "title": "كنوز سوريا",
+   "subtitle": "ثمانية آلاف عام من تاريخ سوريا، في آثارٍ باقية",
+   "href": "/museum",
+   "type": "web",
+   "target": "/museum",
+   "iconKey": "museum",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "ثمانية آلاف عام من تاريخ سوريا، في آثارٍ باقية",
+   "keywords": ["museum","history","art","calligraphy","mari","ugarit","ebla","palmyra","umayyad","antiquities","متحف","آثار","تاريخ","حضارة","تحف","مخطوطات","أوغاريت","تدمر"],
+   "group": "community",
+   "groupOrder": 7
+  },
+  {
    "id": "atlas",
    "title": "أطلس",
    "subtitle": "أطلس السكان والخرائط الديمغرافية والتقسيمات الإدارية",

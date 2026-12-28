@@ -39,7 +39,7 @@ class LlmsTxt
         ],
         'عن المنصة' => ['/about', '/notifications', '/changelog', '/stats', '/privacy', '/terms'],
         'Optional' => [
-            '/syid', '/syid/logo', '/syid/flag', '/muslim/quran', '/muslim/radio',
+            '/syid', '/syid/logo', '/syid/flag', '/museum', '/muslim/quran', '/muslim/radio',
             '/recipes/about', '/shawarma', '/board', '/games',
         ],
     ];

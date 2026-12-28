@@ -36,6 +36,7 @@ export const JisrIcon = projectIcon('jisr');
 export const GuessWhoIcon = projectIcon('guesswho');
 export const PhonebookIcon = projectIcon('phonebook');
 export const SyIdIcon = projectIcon('syid');
+export const MuseumIcon = projectIcon('museum');
 export const PartyIcon = projectIcon('party');
 export const TierlistIcon = projectIcon('tierlist');
 export const HouseIcon = projectIcon('house');

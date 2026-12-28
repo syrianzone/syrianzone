@@ -500,6 +500,14 @@ export default function DirectorySuggestionDialog({
     };
 
     const isCodexAdd = module === 'codex' && effectiveKind === 'add';
+    // Mirror DirectorySuggestionRules::store(): title is required on `add` and on `edit` when no target is selected.
+    const titleRequired = effectiveKind === 'add' || !selectedTarget;
+    const titleLabel =
+        effectiveKind === 'add'
+            ? copy.addTitleLabel
+            : titleRequired
+              ? copy.editTitleLabel.replace(/\s*\(اختياري\)\s*$/, '')
+              : copy.editTitleLabel;
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -733,9 +741,7 @@ export default function DirectorySuggestionDialog({
                         {/* Title / Name (codex add mode pairs this beside category below) */}
                         {!isCodexAdd && (
                             <div className="space-y-1.5">
-                                <Label htmlFor="suggestion-title">
-                                    {effectiveKind === 'add' ? copy.addTitleLabel : copy.editTitleLabel}
-                                </Label>
+                                <Label htmlFor="suggestion-title">{titleLabel}</Label>
                                 <Input
                                     id="suggestion-title"
                                     value={title}
@@ -745,6 +751,8 @@ export default function DirectorySuggestionDialog({
                                             ? copy.addTitlePlaceholder
                                             : copy.editTitlePlaceholder
                                     }
+                                    required={titleRequired}
+                                    aria-required={titleRequired || undefined}
                                     maxLength={200}
                                     {...fieldA11y('suggestion-title-error', errors.title)}
                                 />

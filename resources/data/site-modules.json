@@ -953,6 +953,22 @@
    "groupOrder": 2
   },
   {
+   "id": "news_map",
+   "title": "ما الذي تغيّر؟",
+   "subtitle": "ما بدأ وما افتُتح وما توقف في سوريا، على الخريطة",
+   "href": "/news-map",
+   "type": "web",
+   "target": "/news-map",
+   "iconKey": "news_map",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "الأخبار الرسمية على الخريطة: ما بدأ وما افتُتح وما توقف في كل محافظة وبلدة، برابط كل منشور",
+   "keywords": ["news","map","projects","reconstruction","roads","outage","أخبار","خريطة","مشاريع","إعمار","طريق","جسر","كهرباء","مياه","انقطاع","افتتاح"],
+   "group": "maps",
+   "groupOrder": 6
+  },
+  {
    "id": "wild",
    "title": "الحياة البرية",
    "subtitle": "دليل موثّق لحيوانات سوريا وطيورها",
@@ -1180,6 +1196,15 @@
    "id": "crossings",
    "label": "المنافذ الحدودية",
    "href": "/admin/crossings",
+   "group": "directories",
+   "gate": {
+    "superadmin": true
+   }
+  },
+  {
+   "id": "news_map",
+   "label": "ما الذي تغيّر؟",
+   "href": "/admin/news-map",
    "group": "directories",
    "gate": {
     "superadmin": true

@@ -34,6 +34,13 @@ if (app()->environment('production')) {
         ->withoutOverlapping(60)
         ->onOneServer();
 
+    // Read what the official channels posted into the news map.
+    Schedule::command('news-map:sync')
+        ->everyFiveMinutes()
+        ->runInBackground()
+        ->withoutOverlapping(30)
+        ->onOneServer();
+
     // Refresh Codex open-source project metadata (stars, forks, issues, last
     // push) via GitHub REST with ETag caching for unchanged repositories.
     Schedule::command('codex:sync-projects')

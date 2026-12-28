@@ -234,6 +234,10 @@ previous Vite chunk hashes. The purge step is advisory so a transient Cloudflare
 error (or a `pending` zone during DNS migration) does not fail an already-live
 deploy. See [runbooks/cloudflare-and-r2.md](../runbooks/cloudflare-and-r2.md).
 
+Optional, only in `/opt/syrianzone/.env`: `JARD_KEY`, the key of Jard's feed for
+the news map ([modules/news-map.md](../modules/news-map.md)). Without it the page
+reads the official channels alone.
+
 ## Tierlist announcements on X
 
 Production samples the `best-ministers` ranking every five minutes. It records

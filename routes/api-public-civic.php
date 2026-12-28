@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\GovernoratesApiController;
 use App\Http\Controllers\Api\GovWebApiController;
 use App\Http\Controllers\Api\JobsApiController;
 use App\Http\Controllers\Api\MinistriesApiController;
+use App\Http\Controllers\Api\NewsStoriesApiController;
 use App\Http\Controllers\Api\PhonebookApiController;
 use App\Http\Controllers\Api\PromisesPublicApiController;
 use App\Http\Controllers\Api\SyOfficialApiController;
@@ -86,6 +87,10 @@ Route::middleware('throttle:public-api')->group(function () {
     // Jobs announced on the official pages of Syrian institutions (/jobs).
     Route::get('/jobs', [JobsApiController::class, 'index'])
         ->name('api.v1.jobs.index');
+
+    // What official channels announced that changes a place (the news map).
+    Route::get('/news-stories', [NewsStoriesApiController::class, 'index'])
+        ->name('api.v1.news-stories.index');
 
     // Syrian Codex: open-source projects and GitHub contributors directory (/codex).
     Route::get('/codex/projects', [CodexApiController::class, 'projects'])

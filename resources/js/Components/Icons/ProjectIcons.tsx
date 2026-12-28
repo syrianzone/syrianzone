@@ -64,6 +64,7 @@ export const JobsIcon = projectIcon('jobs');
 export const FakeNewsTestIcon = projectIcon('fakenews');
 export const CurrencyIcon = projectIcon('currency');
 export const GovernoratesIcon = projectIcon('governorates');
+export const NewsMapIcon = projectIcon('news_map');
 export const TelecomMapIcon = projectIcon('telecom_map');
 export const MinistriesIcon = projectIcon('ministries');
 export const GovWebIcon = projectIcon('gov_web');

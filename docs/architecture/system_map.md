@@ -147,6 +147,7 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | «هكذا تحررت» (معركة ردع العدوان) | `/liberation` | LiberationController | Liberation/ | [modules/liberation.md](../modules/liberation.md) |
 | Museum (كنوز سوريا) | `/museum` | MuseumController | Museum/ | [modules/museum.md](../modules/museum.md) |
 | Jobs (فرص العمل) | `/jobs`, `/admin/jobs`; `/api/v1/jobs` | JobsController, JobsAdminController, Api\JobsApiController; `jobs:sync` (daily) | Jobs/, Admin/Jobs/ | [modules/jobs.md](../modules/jobs.md) |
+| News map (خريطة الأخبار) | `/news-map`, `/admin/news-map`; `/api/v1/news-stories` | NewsMapController, Admin\NewsMapAdminController, Api\NewsStoriesApiController; `news-map:sync` (every five minutes) | NewsMap/ | [modules/news-map.md](../modules/news-map.md) |
 | Currency (الليرة السورية) | `/currency` | Inertia closure | Currency/ | — |
 | Wildlife (الحياة البرية) | `/wild`, `/wild/{slug}` | WildlifeController | Wild/ | [modules/wildlife.md](../modules/wildlife.md) |
 | Wasfatna recipes (وصفاتنا) | `/recipes*`, `/admin/recipes*`, `/api/v1/recipes*`, `/api/v1/admin/recipes/*` | Recipe* controllers, `app/Services/Recipes/*` | Recipes/, Admin/Recipes/ | [modules/recipes.md](../modules/recipes.md) |

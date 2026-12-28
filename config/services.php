@@ -29,6 +29,12 @@ return [
         'token' => env('GITHUB_TOKEN'),
     ],
 
+    // Jard collects the posts of official channels; with a key the news map
+    // reads its feed as a second opinion (app/Services/NewsMap/JardFeed.php).
+    'jard' => [
+        'key' => env('JARD_KEY'),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),

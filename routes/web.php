@@ -313,6 +313,8 @@ Route::get('/jobs', [\App\Http\Controllers\JobsController::class, 'index']);
 // Temporarily disabled while the memorial is under review (data & code preserved):
 // Route::get('/martyrs', [\App\Http\Controllers\MartyrsController::class, 'index']);
 Route::redirect('/martyrs', '/', 302);
+// The story of the liberation battle and the country's reunification, on a relief of Syria.
+Route::get('/liberation', [\App\Http\Controllers\LiberationController::class, 'index']);
 Route::get('/crossings', function () {
     $data = \App\Models\Crossing::publicDataset();
 

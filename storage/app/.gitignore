@@ -6,6 +6,8 @@
 # caches they are cut from are not.
 !seed_data/atlas/
 !seed_data/atlas/**
+!seed_data/liberation/
+!seed_data/liberation/**
 seed_data/atlas/sources/
 seed_data/atlas/admin-divisions/*/maps/
 !.gitignore

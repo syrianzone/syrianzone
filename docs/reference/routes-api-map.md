@@ -1076,6 +1076,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/house` |  | ExternalDataController@house |  |
 | GET | `/jobs` |  | JobsController@index |  |
 | GET | `/justice` |  | closure |  |
+| GET | `/liberation` |  | LiberationController@index |  |
 | GET | `/llms-full.txt` |  | LlmsTxtController@showFull |  |
 | GET | `/llms.txt` |  | LlmsTxtController@show |  |
 | GET | `/ministries/{slug}` |  | MinistryController@show |  |

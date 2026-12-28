@@ -1,0 +1,19 @@
+{
+  "comment": "The story's own clock: hours since 27 November 2024 00:00 (UTC+3) during the twelve days, then a faster count for the months after. Read by scripts/liberation/build_land.py and Domain/liberation/clock.ts.",
+  "box": [224, 144, 624, 564],
+  "cell": 1.5,
+  "marks": [
+    ["2020-03-05T00:00", -60],
+    ["2024-11-26T00:00", -24],
+    ["2024-12-12T00:00", 360],
+    ["2025-03-10T00:00", 384],
+    ["2025-07-13T00:00", 396],
+    ["2026-01-06T00:00", 420],
+    ["2026-01-16T00:00", 450],
+    ["2026-01-24T00:00", 546],
+    ["2026-02-01T00:00", 566],
+    ["2026-03-10T00:00", 596],
+    ["2026-08-25T00:00", 620],
+    ["2026-12-08T00:00", 640]
+  ]
+}

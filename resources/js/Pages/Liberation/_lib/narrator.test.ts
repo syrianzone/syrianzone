@@ -216,6 +216,17 @@ describe('the narrator', () => {
         expect(audio.currentTime).toBe(10);
     });
 
+    it('leaves out the caption that ran at a quarter of the speed, also when the film was stopped in between', async () => {
+        const narrator = new Narrator(TELLINGS, stopped);
+        await show(narrator, ONE);
+        await show(narrator, ONE + 1, { from: 1000, speed: 0.25 });
+        await show(narrator, ONE + 1, { from: 1700, shown: 0.5, playing: false });
+        // The film must neither go back nor stand still for a voice that does not come.
+        expect(narrator.waits(1, 2400)).toBe(false);
+        expect(await show(narrator, ONE + 1, { from: 2400, shown: 0.5 })).toBe(false);
+        expect(await show(narrator, ONE + 2, { from: 3100 })).toBe(true);
+    });
+
     it('lets the film go on when a recording breaks while it is told', async () => {
         const report = vi.spyOn(console, 'error').mockImplementation(() => undefined);
         const narrator = new Narrator(TELLINGS, stopped);

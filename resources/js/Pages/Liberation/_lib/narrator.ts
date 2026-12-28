@@ -38,6 +38,8 @@ export class Narrator {
     private from = 0;
     private since = 0;
     private moved = true;
+    /** The caption that ran too slowly to be spoken; the voice comes back after it. */
+    private skipped = -1;
     /** Whether it was stopped halfway, to go on from there. */
     private held = false;
     private closed = false;
@@ -82,6 +84,7 @@ export class Narrator {
     jump(): void {
         this.hush();
         this.moved = true;
+        this.skipped = -1;
     }
 
     /** The film stands still: the voice stops where it is, and goes on from there with the next frame that runs. */
@@ -106,12 +109,13 @@ export class Narrator {
         if (!playing) {
             this.rest();
             // The film waits for a recording from the moment it runs, not from the moment its title was shown.
-            if (this.state === 'quiet') this.since = now - SETTLE_MS;
+            if (this.state === 'quiet') this.since = now - (beat === this.skipped ? PATIENCE_MS : SETTLE_MS);
             return false;
         }
         if (!this.reads(speed)) {
             // The film goes on without the voice, which comes back with the next caption and never leads the film back.
             this.hush();
+            this.skipped = beat;
             this.since = now - PATIENCE_MS;
             return false;
         }
@@ -125,7 +129,7 @@ export class Narrator {
         const telling = this.tellings[chapter];
         const url = telling && this.clip(chapter);
         // A recording that came late begins with the next caption, not in the middle of this one.
-        if (!url || (now - this.since > PATIENCE_MS && shown > 1)) return false;
+        if (!url || beat === this.skipped || (now - this.since > PATIENCE_MS && shown > 1)) return false;
         this.tell(url, telling.starts[beat - telling.first]);
         this.clip(chapter + 1);
         return true;

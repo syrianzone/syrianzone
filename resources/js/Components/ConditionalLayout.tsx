@@ -6,6 +6,7 @@ import UnblockSyriaNotification from './UnblockSyriaNotification'
 import AppCards from './AppCards'
 import ErrorBoundary from './ErrorBoundary'
 import { FocusModeProvider } from '@/Contexts/FocusModeContext'
+import { useConsentBannerPending } from '@/Lib/analyticsConsent'
 import { gameAppAt } from '@/Lib/gameApps'
 import { setPageGame } from '@/Lib/installApp'
 import { recordVisit } from '@/Lib/visit'
@@ -14,6 +15,8 @@ import { isFullBleed, isInGame, isNavbarSticky, pathnameOf, routeFamily } from '
 const DevRoleSwitcher = import.meta.env.DEV
   ? React.lazy(() => import('./DevRoleSwitcher').then((m) => ({ default: m.DevRoleSwitcher })))
   : null
+
+const GameConsentDialog = React.lazy(() => import('./GameConsentDialog'))
 
 export default function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const { url } = usePage()
@@ -35,6 +38,7 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
   const isHome = path === '/'
   const fullBleed = isFullBleed(path)
   const playing = isInGame(path)
+  const asksInGame = useConsentBannerPending() && playing
   const sticky = !isHome && !fullBleed && isNavbarSticky(path)
 
   return (
@@ -65,6 +69,13 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
         {routeFamily(path) !== 'transit' && !fullBleed && !playing && <UnblockSyriaNotification />}
         {/* /notifications shows the install steps itself. */}
         <AppCards path={path} allowed={routeFamily(path) !== 'transit' && !fullBleed && !focus && !playing && path !== '/notifications'} />
+        {asksInGame && (
+          <ErrorBoundary resetKey={path} fallback={null}>
+            <Suspense fallback={null}>
+              <GameConsentDialog />
+            </Suspense>
+          </ErrorBoundary>
+        )}
         {DevRoleSwitcher && (
           <Suspense fallback={null}>
             <DevRoleSwitcher />

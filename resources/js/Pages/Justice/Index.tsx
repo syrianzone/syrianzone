@@ -361,7 +361,9 @@ export default function JusticePage() {
             const restoredKind = context.kind ?? 'add';
             const restoredSection = isJusticeSectionKey(context.category)
                 ? context.category
-                : sectionForTab(activeTab);
+                : targetId
+                  ? sectionForTargetId(targetId)
+                  : sectionForTab(activeTab);
             openSuggestion(null, restoredKind, restoredSection, null);
         }
     });

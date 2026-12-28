@@ -306,6 +306,8 @@ export default function DirectorySuggestionDialog({
     const doneRef = useRef<HTMLDivElement>(null);
     const formRef = useRef<HTMLFormElement>(null);
     const openedFromRef = useRef<HTMLElement | null>(null);
+    // Monotonic dialog-session token so late responses from a closed/reset form never mutate a reopened one.
+    const sessionRef = useRef(0);
     // Bumped only when a submit fails, so focus moves after the errors render.
     const [failedSubmit, setFailedSubmit] = useState(0);
     // Picking or clearing a target unmounts the focused control: say where focus goes next.
@@ -314,6 +316,8 @@ export default function DirectorySuggestionDialog({
     const targetSearchRef = useRef<HTMLInputElement>(null);
 
     const resetFields = (nextKind: SuggestionKind, nextTargetId: string) => {
+        sessionRef.current += 1;
+        setSaving(false);
         setKind(nextKind);
         setSelectedTargetId(nextTargetId);
         setTargetQuery('');
@@ -352,7 +356,11 @@ export default function DirectorySuggestionDialog({
     };
 
     useEffect(() => {
-        if (!open) return;
+        if (!open) {
+            sessionRef.current += 1;
+            setSaving(false);
+            return;
+        }
         resetFields(fixedTarget ? 'edit' : defaultKind, fixedTarget?.id ?? '');
     }, [open, fixedTarget, defaultKind, defaultCategoryId, initialTitle, initialDetails]);
 
@@ -476,6 +484,7 @@ export default function DirectorySuggestionDialog({
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
+        const session = sessionRef.current;
         setSaving(true);
         setErrors({});
 
@@ -491,15 +500,19 @@ export default function DirectorySuggestionDialog({
                 source_url: sourceUrl.trim() || null,
                 payload: buildPayload(),
             });
-            notify.success(res.message);
             trackEvent('directory_suggestion_submit', { module, kind: effectiveKind });
+            notify.success(res.message);
+            if (sessionRef.current !== session) return;
             setSubmittedMessage(res.message);
         } catch (err) {
+            if (sessionRef.current !== session) return;
             setErrors(apiFieldErrors(err));
             setFailedSubmit((n) => n + 1);
             notify.error(apiErrorMessage(err, 'تعذّر إرسال الاقتراح، يرجى التحقق من الحقول.'));
         } finally {
-            setSaving(false);
+            if (sessionRef.current === session) {
+                setSaving(false);
+            }
         }
     };
 
@@ -554,9 +567,7 @@ export default function DirectorySuggestionDialog({
                                 suggest: '1',
                                 suggest_target: fixedTarget?.id ?? null,
                                 suggest_kind: fixedTarget ? null : effectiveKind,
-                                suggest_category: fixedTarget
-                                    ? null
-                                    : categoryId || defaultCategoryId || null,
+                                suggest_category: categoryId || defaultCategoryId || null,
                             })}
                             onCancel={() => onOpenChange(false)}
                         />

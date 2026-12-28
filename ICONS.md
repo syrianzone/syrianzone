@@ -46,6 +46,7 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `jobs` | فرص العمل | daily | Briefcase |
 | `phonebook` | دليل الهاتف | daily | Handset with a call wave |
 | `govapps` | التطبيقات الحكومية | daily | App grid, the fourth app is the badge |
+| `on_this_day` | في مثل هذا اليوم | daily | Clock turned back |
 | `ministries` | وزارات سوريا | state | Pediment building |
 | `promises` | عداد الوعود | state | Hourglass: sand left on top, the node is the pile below |
 | `govtcvs` | السير الذاتية للمسؤولين | state | CV document with a portrait |

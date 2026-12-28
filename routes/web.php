@@ -304,6 +304,13 @@ Route::get('/shawarma', function () {
 Route::get('/justice', function () {
     return Inertia::render('Justice/Index');
 });
+// «في مثل هذا اليوم»: today is the date in Syria, not the visitor's or the server's.
+Route::get('/on-this-day', function () {
+    return Inertia::render('OnThisDay/Index', [
+        'today' => \App\Http\Controllers\PrayerController::todaySyriaInfo()['iso'],
+        'events' => \App\Support\Facts::json('on-this-day'),
+    ]);
+});
 // Syrians abroad: a directory of sources and resources per host country.
 Route::get('/abroad', [\App\Http\Controllers\AbroadController::class, 'index']);
 Route::get('/abroad/{slug}', [\App\Http\Controllers\AbroadController::class, 'show'])

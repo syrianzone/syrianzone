@@ -2174,3 +2174,35 @@ describe('/museum on the server', () => {
         }
     });
 });
+
+describe('/on-this-day on the server', () => {
+    const event = (date: string, title: string) => ({
+        date,
+        title,
+        body: `نص ${title}`,
+        sources: [{ name: `مصدر ${title}`, url: 'https://example.org/' }],
+    });
+    const events = [event('2024-12-08', 'حدث ثالث'), event('1963-03-08', 'حدث ثان'), event('1920-03-08', 'حدث أول')];
+    const render = async (today: string) => {
+        const html = await renderOnServer('OnThisDay/Index', { today, events }, '/on-this-day');
+        const [todayHtml, monthsHtml] = html.split('الانتقال إلى شهر');
+        return { todayHtml, monthsHtml };
+    };
+
+    it('shows the anniversaries of the day, oldest first, then every event by month', async () => {
+        const { todayHtml, monthsHtml } = await render('2027-03-08');
+        expect(todayHtml.indexOf('حدث أول')).toBeGreaterThan(-1);
+        expect(todayHtml.indexOf('حدث ثان')).toBeGreaterThan(todayHtml.indexOf('حدث أول'));
+        expect(todayHtml).not.toContain('حدث ثالث');
+        for (const { title, body } of events) {
+            for (const text of [title, body, `مصدر ${title}`]) expect(monthsHtml).toContain(text);
+        }
+        expect(monthsHtml.indexOf('حدث ثالث')).toBeGreaterThan(monthsHtml.indexOf('حدث ثان'));
+    });
+
+    it('says so on a day without events', async () => {
+        const { todayHtml, monthsHtml } = await render('2027-03-09');
+        expect(todayHtml).toContain('لا يوجد حدث مسجّل في مثل هذا اليوم.');
+        expect(monthsHtml).toContain('حدث أول');
+    });
+});

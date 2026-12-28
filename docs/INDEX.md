@@ -56,6 +56,8 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/abroad.md](modules/abroad.md) | Syrians abroad (`/abroad`) — a directory of sources per host country: data model, sourcing rules, verification record |
 | [modules/house.md](modules/house.md) | People's Assembly (`/house`): the four pictures made of its members (map, land, hall, generations), the governorate view, its data and photos, and how to rebuild the honeycomb |
 | [modules/martyrs.md](modules/martyrs.md) | Martyrs memorial (`/martyrs`) — the curated records and portraits, the names of «ردع العدوان», the figures' sources, adding people and corrections |
+| [modules/liberation.md](modules/liberation.md) | «هكذا تحررت» (`/liberation`) — the 3D film of «ردع العدوان» on the map: the story's data and sources, how the land is built, the scene |
+| [modules/museum.md](modules/museum.md) | «كنوز سوريا» (`/museum`) — the time line of eras: the pieces and their sources, how photographs become lit and turning things, how the page stays light |
 | [modules/jobs.md](modules/jobs.md) | Jobs (`/jobs`) — openings read every day from official job pages: sources, sync rules, suggestions, how to add a source |
 | [modules/agent-mcp.md](modules/agent-mcp.md) | Agent/MCP surfaces: authenticated `/mcp/admin` (tokens, permission ceiling, audit trail) and unauthenticated read-only `/mcp/public` |
 | [modules/aman.md](modules/aman.md) | Aman digital safety hub (`/aman`): reels, Syrian phone simulator, checklists, fake-news quiz, anonymous stats, dynamic OG previews |

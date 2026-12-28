@@ -51,6 +51,7 @@ function pageViewContext(overrides: Partial<PageViewContext> = {}): PageViewCont
 
 afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
 });
 
 describe('consent state', () => {
@@ -86,6 +87,25 @@ describe('consent state', () => {
         const blockedWrite = memoryStorage({}, { throwOnWrite: true });
         expect(() => writeConsent('granted', blockedWrite.storage)).not.toThrow();
         expect(blockedWrite.data.size).toBe(0);
+    });
+
+    it('keeps the answer for this visit when the browser blocks storage', async () => {
+        vi.stubGlobal('window', {
+            navigator: {},
+            GA_ID: 'G-TEST123',
+            get localStorage(): Storage {
+                throw new Error('blocked');
+            },
+        });
+        vi.resetModules();
+        const fresh = await import('./analyticsConsent');
+        const heard = vi.fn();
+        fresh.subscribeConsent(heard);
+
+        expect(fresh.consentBannerPending()).toBe(true);
+        fresh.setConsent('denied');
+        expect(fresh.consentBannerPending()).toBe(false);
+        expect(heard).toHaveBeenCalledWith('denied');
     });
 
     it('writes under the module key only', () => {

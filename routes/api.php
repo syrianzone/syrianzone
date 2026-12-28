@@ -525,7 +525,7 @@ Route::prefix('v1')->group(function () {
     // (`martyrs` is temporarily omitted while /martyrs is disabled.)
     Route::middleware(['auth:sanctum', 'throttle:15,60'])->group(function () {
         Route::post('/suggestions/{module}', [DirectorySuggestionController::class, 'store'])
-            ->whereIn('module', ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites', 'jobs', 'codex'])
+            ->whereIn('module', ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites', 'jobs', 'codex', 'justice'])
             ->name('api.v1.suggestions.store');
     });
 

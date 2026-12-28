@@ -1,0 +1,23 @@
+# The north-east, 2025-2026: when each place came under the state. Names on the map only; the areas come from control-map.csv.
+place,name,when,source
+C1240,دير حافر,2026-01-17T10:00,wiki-northeast
+38.07/35.96,مسكنة,2026-01-17T12:00,wiki-northeast
+38.21/35.93,دبسي عفنان,2026-01-17T18:00,wiki-northeast
+C5929,الطبقة,2026-01-18T06:00,wiki-northeast
+38.555/35.873,سد الفرات,2026-01-18T08:00,wiki-northeast
+C5710,الرقة,2026-01-18T15:00,wiki-northeast
+C5110,البصيرة,2026-01-18T11:00,wiki-northeast
+C5119,الشحيل,2026-01-18T12:00,wiki-northeast
+40.52/35.09,حقل العمر,2026-01-18T10:00,wiki-northeast
+C5905,عين عيسى,2026-01-19T14:00,wiki-northeast
+C4454,مركدة,2026-01-19T04:00,wiki-northeast
+C4446,الشدادة,2026-01-19T08:00,wiki-northeast
+C1836,سد تشرين,2026-01-19T12:00,wiki-control
+C4519,الهول,2026-01-20T12:00,wiki-northeast
+C4639,تل حميس,2026-01-20T16:00,wiki-northeast
+C4969,اليعربية,2026-01-20T18:00,wiki-northeast
+C2074,صرين,2026-01-20T20:00,wiki-northeast
+C4477,تل براك,2026-01-21T12:00,wiki-northeast
+C4360,الحسكة,2026-02-02T12:00,wiki-northeast
+C4564,القامشلي,2026-02-03T12:00,wiki-northeast
+C1946,عين العرب (كوباني),2026-02-27T12:00,wiki-northeast

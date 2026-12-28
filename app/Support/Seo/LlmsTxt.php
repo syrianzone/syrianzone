@@ -23,7 +23,7 @@ class LlmsTxt
     private const SECTIONS = [
         'بيانات وأدلة' => [
             '/promises', '/promises/suggest', '/govtcvs', '/govtcvs/movements', '/ministries', '/gov-web',
-            '/syofficial', '/phonebook', '/govapps', '/sites', '/house', '/justice', '/on-this-day', '/crossings',
+            '/syofficial', '/phonebook', '/govapps', '/sites', '/house', '/justice', '/on-this-day', '/liberation', '/crossings',
             '/atlas', '/atlas/telecom', '/atlas/nights', '/atlas/my-town', '/atlas/vegetation', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns',
             '/abroad', '/jobs', '/codex', '/codex/projects', '/codex/explore',
         ],
@@ -39,7 +39,7 @@ class LlmsTxt
         ],
         'عن المنصة' => ['/about', '/notifications', '/changelog', '/stats', '/privacy', '/terms'],
         'Optional' => [
-            '/syid', '/syid/logo', '/syid/flag', '/muslim/quran', '/muslim/radio',
+            '/syid', '/syid/logo', '/syid/flag', '/museum', '/muslim/quran', '/muslim/radio',
             '/recipes/about', '/shawarma', '/board', '/games',
         ],
     ];

@@ -1986,6 +1986,24 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         for (const name of deterrence.names) expect(page).toContain(name);
     });
 
+    it('tells the whole story of the liberation in words, with its sources, before the map loads', async () => {
+        const page = await renderOnServer('Liberation/Index', {}, '/liberation');
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        const { chapters, beats, sources } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/liberation.json'), 'utf8')) as {
+            chapters: { title: string }[];
+            beats: { text: string }[];
+            sources: { url: string }[];
+        };
+        for (const { title } of chapters) expect(page).toContain(title);
+        for (const { text } of beats) expect(page).toContain(text.replace(/&/g, '&amp;').replace(/"/g, '&quot;'));
+        for (const { url } of sources) expect(page).toContain(`href="${url.replace(/&/g, '&amp;')}"`);
+        // The martyrs' number opens their names only while the site lists that section.
+        const modules = readFileSync(resolve(process.cwd(), 'resources/data/site-modules.json'), 'utf8');
+        expect(page.includes('href="/martyrs#deterrence"')).toBe(/"href": "\/martyrs"/.test(modules));
+        expect(page).toContain('liberation-poster');
+    });
+
     it('renders the jobs page with one h1 and a link to every announcement on its first page', async () => {
         const { jobs, read_at: readAt } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/jobs.json'), 'utf8')) as {
             read_at: string;
@@ -2137,6 +2155,23 @@ describe('/atlas/telecom on the server', () => {
         const cited = new Set([...html.matchAll(/href="#(source-[\w-]+)"/g)].map((match) => match[1]));
         expect(cited.size).toBeGreaterThan(20);
         for (const id of cited) expect(html, id).toContain(`id="${id}"`);
+    });
+});
+
+describe('/museum on the server', () => {
+    it('carries every era and piece before any script runs', async () => {
+        const html = await renderOnServer('Museum/Index', {}, '/museum');
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        const { eras, pieces } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/museum.json'), 'utf8')) as {
+            eras: { id: string; name: string; text: string }[];
+            pieces: { id: string; name: string }[];
+        };
+        for (const { id, name, text } of eras) for (const words of [`id="${id}"`, `href="#${id}"`, name, text]) expect(html).toContain(words);
+        for (const { id, name } of pieces) {
+            expect(html).toContain(`id="${id}"`);
+            expect(html).toContain(name);
+        }
     });
 });
 

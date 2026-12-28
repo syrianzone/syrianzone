@@ -724,6 +724,22 @@
    "groupOrder": 9
   },
   {
+   "id": "liberation",
+   "title": "هكذا تحررت",
+   "subtitle": "معركة ردع العدوان ساعة بساعة على خريطة مجسّمة، حتى عادت خريطة واحدة",
+   "href": "/liberation",
+   "type": "web",
+   "target": "/liberation",
+   "iconKey": "liberation",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "معركة ردع العدوان ساعة بساعة على خريطة مجسّمة، حتى عادت خريطة واحدة",
+   "keywords": ["liberation","deterrence of aggression","battle","aleppo","damascus","map","history","تحرير","ردع العدوان","معركة","حلب","دمشق","خريطة","تاريخ"],
+   "group": "state",
+   "groupOrder": 5
+  },
+  {
    "id": "syid",
    "title": "الهوية البصرية",
    "subtitle": "دليل الهوية البصرية السورية الرسمية: الألوان والخطوط والشعارات",
@@ -738,6 +754,22 @@
    "keywords": ["visual identity","brand","flag","logo","colors","fonts","emblem","شعار","علم","خط","ألوان","عقاب"],
    "group": "community",
    "groupOrder": 0
+  },
+  {
+   "id": "museum",
+   "title": "كنوز سوريا",
+   "subtitle": "ثمانية آلاف عام من تاريخ سوريا، في آثارٍ باقية",
+   "href": "/museum",
+   "type": "web",
+   "target": "/museum",
+   "iconKey": "museum",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "ثمانية آلاف عام من تاريخ سوريا، في آثارٍ باقية",
+   "keywords": ["museum","history","art","calligraphy","mari","ugarit","ebla","palmyra","umayyad","antiquities","متحف","آثار","تاريخ","حضارة","تحف","مخطوطات","أوغاريت","تدمر"],
+   "group": "community",
+   "groupOrder": 7
   },
   {
    "id": "atlas",
@@ -1035,6 +1067,7 @@
      "abroad.edit",
      "jobs.edit",
      "martyrs.edit",
+     "justice.edit",
      "promises.review",
      "places.review",
      "places.approve",
@@ -1148,6 +1181,15 @@
    "group": "directories",
    "gate": {
     "module": "martyrs"
+   }
+  },
+  {
+   "id": "justice",
+   "label": "العدالة الانتقالية",
+   "href": "/admin/justice",
+   "group": "directories",
+   "gate": {
+    "module": "justice"
    }
   },
   {

@@ -30,6 +30,7 @@ import {
     AbroadIcon,
     CodexCommunityIcon,
     JobsIcon,
+    JusticeIcon,
     MartyrsIcon,
     GovAppsIcon,
     GovtCvsIcon,
@@ -54,6 +55,7 @@ import { REPORT_REASON_LABELS as PLACE_REPORT_REASON_LABELS } from '@/Domain/pla
 import type { PlaceCategory, PlaceReportReason } from '@/Domain/places/types';
 import { promisesApi } from '@/Domain/promises/api';
 import { suggestionsApi } from '@/Domain/suggestions/api';
+import { formatJusticePayloadValue } from '@/Domain/suggestions/justiceOptions';
 import type {
     IncomingItemType,
     IncomingSectionId,
@@ -79,6 +81,7 @@ const SECTION_ICONS: Record<IncomingSectionId, React.ComponentType<{ className?:
     jobs: JobsIcon,
     codex: CodexCommunityIcon,
     martyrs: MartyrsIcon,
+    justice: JusticeIcon,
     promises: PromisesIcon,
     places: MishwarIcon,
     transit: TransitIcon,
@@ -95,6 +98,7 @@ const DIRECTORY_SECTION_CAPABILITY: Record<SuggestionModule, Capability> = {
     jobs: 'jobs.edit',
     codex: 'codex.edit',
     martyrs: 'martyrs.edit',
+    justice: 'justice.edit',
 };
 
 const ITEM_TYPE_META: Record<
@@ -151,6 +155,10 @@ const PAYLOAD_LABELS: Record<string, string> = {
     governorate: 'المحافظة',
     died_on: 'تاريخ الاستشهاد',
     bio: 'النبذة',
+    section: 'القسم',
+    verdict_status: 'الوضع القانوني',
+    court: 'المحكمة أو الجهة',
+    verdict_date: 'تاريخ الحكم أو الإعلان',
     sources_count: 'المصادر',
     statement_date: 'تاريخ التصريح',
     origin: 'المصدر',
@@ -207,6 +215,8 @@ function formatPayloadValue(key: string, val: string | number | boolean): string
         return PLACE_REPORT_REASON_LABELS[str as PlaceReportReason];
     }
     if (key === 'governorate') return GOVERNORATES_BY_ID[str]?.nameAr ?? str;
+    const justiceFormatted = formatJusticePayloadValue(key, str);
+    if (justiceFormatted !== null) return justiceFormatted;
     if (key === 'origin' && str in ORIGIN_LABELS) {
         return ORIGIN_LABELS[str];
     }
@@ -798,7 +808,8 @@ export default function IncomingSuggestionsIndex({ initialOverview }: Props) {
                                                                         dir={
                                                                             key === 'number' ||
                                                                             key === 'name_en' ||
-                                                                            key === 'statement_date'
+                                                                            key === 'statement_date' ||
+                                                                            key === 'verdict_date'
                                                                                 ? 'ltr'
                                                                                 : undefined
                                                                         }

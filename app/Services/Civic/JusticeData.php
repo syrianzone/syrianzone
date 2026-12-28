@@ -72,6 +72,87 @@ final class JusticeData
         ];
     }
 
+    /**
+     * Resolve a visitor-suggestion target id (`verdict:<id>`, `hierarchy:<name>`,
+     * or `detainee:<name>`) against the curated justice dataset.
+     *
+     * @return array{id: string, label: string}|null
+     */
+    public function resolveTarget(string $targetId): ?array
+    {
+        /** @var array{verdicts?: list<array{id?: string, name?: string, verdictLabel?: string}>, individuals?: list<array{name?: string}>, hierarchy?: array{root?: array{name?: string}, groups?: list<array{members?: list<array{name?: string}>}>}} $facts */
+        $facts = $this->facts ?? Facts::json('justice');
+
+        if (str_starts_with($targetId, 'verdict:')) {
+            $needle = substr($targetId, 8);
+            if ($needle === '') {
+                return null;
+            }
+
+            foreach ($facts['verdicts'] ?? [] as $verdict) {
+                if (isset($verdict['id']) && (string) $verdict['id'] === $needle) {
+                    $name = (string) ($verdict['name'] ?? '');
+                    $verdictLabel = (string) ($verdict['verdictLabel'] ?? '');
+
+                    return [
+                        'id' => 'verdict:'.$verdict['id'],
+                        'label' => mb_substr($name.' — '.$verdictLabel, 0, 255),
+                    ];
+                }
+            }
+
+            return null;
+        }
+
+        if (str_starts_with($targetId, 'hierarchy:')) {
+            $needle = trim(substr($targetId, 10));
+            if ($needle === '') {
+                return null;
+            }
+
+            $members = [];
+            if (isset($facts['hierarchy']['root'])) {
+                $members[] = $facts['hierarchy']['root'];
+            }
+            foreach ($facts['hierarchy']['groups'] ?? [] as $group) {
+                foreach ($group['members'] ?? [] as $member) {
+                    $members[] = $member;
+                }
+            }
+
+            foreach ($members as $member) {
+                if (isset($member['name']) && trim((string) $member['name']) === $needle) {
+                    return [
+                        'id' => 'hierarchy:'.$member['name'],
+                        'label' => mb_substr((string) $member['name'], 0, 255),
+                    ];
+                }
+            }
+
+            return null;
+        }
+
+        if (str_starts_with($targetId, 'detainee:')) {
+            $needle = trim(substr($targetId, 9));
+            if ($needle === '') {
+                return null;
+            }
+
+            foreach ($facts['individuals'] ?? [] as $person) {
+                if (isset($person['name']) && trim((string) $person['name']) === $needle) {
+                    return [
+                        'id' => 'detainee:'.$person['name'],
+                        'label' => mb_substr((string) $person['name'], 0, 255),
+                    ];
+                }
+            }
+
+            return null;
+        }
+
+        return null;
+    }
+
     private function sect(?string $value): ?string
     {
         $value = trim($value ?? '');

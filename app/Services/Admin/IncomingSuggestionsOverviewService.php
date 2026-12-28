@@ -66,6 +66,10 @@ final class IncomingSuggestionsOverviewService
             'label' => 'شهداء الثورة',
             'admin_url' => '/admin/martyrs',
         ],
+        'justice' => [
+            'label' => 'العدالة الانتقالية',
+            'admin_url' => '/admin/justice',
+        ],
         'promises' => [
             'label' => 'عداد الوعود',
             'admin_url' => '/admin/promises/review',
@@ -99,6 +103,7 @@ final class IncomingSuggestionsOverviewService
         'jobs' => ['jobs.edit'],
         'codex' => ['codex.edit'],
         'martyrs' => ['martyrs.edit'],
+        'justice' => ['justice.edit'],
         // 'sites' is intentionally omitted here: /admin/sites is superadmin-only,
         // so only $user->isSuperAdmin() (handled above) receives the 'sites' section.
         'promises' => ['promises.review'],

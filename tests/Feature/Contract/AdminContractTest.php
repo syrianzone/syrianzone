@@ -273,6 +273,7 @@ it('answers a module queue as data with its counts in meta, and a review as the 
     'sites' => ['sites', ['url' => 'https://example.sy', 'category' => 'تقنية']],
     'martyrs' => ['martyrs', ['role' => 'مسعف', 'governorate' => 'homs', 'died_on' => 'آذار 2012']],
     'jobs' => ['jobs', ['organization' => 'وزارة', 'url' => 'https://example.gov.sy/jobs/1', 'deadline' => '2026-12-31']],
+    'justice' => ['justice', ['section' => 'verdict', 'role' => 'ضابط سابق', 'verdict_status' => 'death', 'court' => 'محكمة الجنايات الرابعة بدمشق', 'verdict_date' => '2026-08-11']],
 ]);
 
 // The overview is checked, with every section filled, in

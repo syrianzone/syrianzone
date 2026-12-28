@@ -105,6 +105,7 @@ it('pins the migration catalogue to the capabilities that existed when it ran', 
         PermissionCatalogue::CODEX_EDIT,
         PermissionCatalogue::CODEX_TOGGLE,
         PermissionCatalogue::CODEX_DELETE,
+        PermissionCatalogue::JUSTICE_EDIT,
     ];
 
     expect(roleGrantsMigrationCatalogue())

@@ -35,7 +35,7 @@ from urllib.parse import quote
 PUBLIC_ROUTES = [
     "/", "/about", "/changelog", "/notifications", "/privacy", "/terms", "/stats",
     "/syofficial", "/phonebook", "/govapps", "/house",
-    "/justice", "/liberation", "/sites", "/codex", "/codex/projects", "/codex/explore", "/syid", "/syid/logo", "/syid/flag", "/museum", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town", "/atlas/vegetation",
+    "/justice", "/on-this-day", "/liberation", "/sites", "/codex", "/codex/projects", "/codex/explore", "/syid", "/syid/logo", "/syid/flag", "/museum", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town", "/atlas/vegetation",
     "/crossings", "/governorates", "/shawarma", "/roznama", "/priorities", "/alignment",
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",

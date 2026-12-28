@@ -105,6 +105,12 @@
    "object": "app grid, the fourth app is the badge"
   },
   {
+   "id": "on_this_day",
+   "group": "daily",
+   "label": "في مثل هذا اليوم",
+   "object": "clock turned back"
+  },
+  {
    "id": "ministries",
    "group": "state",
    "label": "وزارات سوريا",

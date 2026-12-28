@@ -49,6 +49,7 @@ export const GovAppsIcon = projectIcon('govapps');
 export const TransitIcon = projectIcon('transit');
 export const JusticeIcon = projectIcon('justice');
 export const MartyrsIcon = projectIcon('martyrs');
+export const OnThisDayIcon = projectIcon('on_this_day');
 export const MishwarIcon = projectIcon('mishwar');
 export const BoardIcon = projectIcon('board');
 export const RecipesIcon = projectIcon('recipes');

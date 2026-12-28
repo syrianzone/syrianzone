@@ -1,5 +1,5 @@
 {
-  "version": "5f4df191",
+  "version": "42240e68",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -164,6 +164,10 @@
     "officials": {
       "light": "adc719eb",
       "dark": "fbc4dc8f"
+    },
+    "on_this_day": {
+      "light": "3d425b97",
+      "dark": "e67684f5"
     },
     "party": {
       "light": "ee7f2b39",

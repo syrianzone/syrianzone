@@ -1087,6 +1087,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/muslim` |  | closure |  |
 | GET | `/notifications` |  | NotificationsController@index |  |
 | GET | `/og/r/{type}/{key}.{format}` |  | OgCardController@show | `throttle:300,1` |
+| GET | `/on-this-day` |  | closure |  |
 | GET | `/phonebook` |  | PhonebookController@index |  |
 | GET | `/places` |  | closure |  |
 | GET | `/polls/{slug}/leaderboard` |  | PollController@renderLeaderboard |  |

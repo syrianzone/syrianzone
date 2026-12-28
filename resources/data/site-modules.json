@@ -708,6 +708,22 @@
    "groupOrder": 4
   },
   {
+   "id": "on_this_day",
+   "title": "في مثل هذا اليوم",
+   "subtitle": "أحداث من تاريخ سوريا وثورتها في ذكراها، مع مصادرها",
+   "href": "/on-this-day",
+   "type": "web",
+   "target": "/on-this-day",
+   "iconKey": "on_this_day",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "أحداث من تاريخ سوريا وثورتها في ذكراها، مع مصادرها",
+   "keywords": ["history","on this day","anniversary","revolution","تاريخ","ذكرى","أحداث","الثورة"],
+   "group": "daily",
+   "groupOrder": 9
+  },
+  {
    "id": "syid",
    "title": "الهوية البصرية",
    "subtitle": "دليل الهوية البصرية السورية الرسمية: الألوان والخطوط والشعارات",

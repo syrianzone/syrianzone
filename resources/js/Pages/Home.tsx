@@ -12,7 +12,6 @@ import AppearanceMenu from '@/Components/AppearanceMenu';
 import InstallBand from '@/Components/InstallBand';
 import { Logo } from '@/Components/brand/Logo';
 import { Node } from '@/Components/brand/Node';
-import OnThisDay, { type OnThisDayEvent } from '@/Pages/Home/_components/OnThisDay';
 import type { CustomLink } from '@/Pages/Home/_lib/links';
 import { initialCustomLinks, readCustomLinks, saveCustomLinks } from '@/Pages/Home/_lib/links';
 import {
@@ -75,7 +74,7 @@ function GoogleMark() {
     );
 }
 
-export default function Home({ onThisDay }: { onThisDay: OnThisDayEvent[] }) {
+export default function Home() {
     const { props } = usePage<{ auth?: { user: { id: number; name: string; email: string; avatar_url: string; role: string; settings?: Record<string, any> | null } | null } }>();
     const user = props.auth?.user ?? null;
     const { homeLinks, groups } = useSiteNavigation();
@@ -508,8 +507,6 @@ export default function Home({ onThisDay }: { onThisDay: OnThisDayEvent[] }) {
                             </a>
                         ))}
                     </nav>
-
-                    <OnThisDay events={onThisDay} />
 
                     {/* Borderless Startpage Grid: all 6 groups separated by crisp hairlines */}
                     <div className="space-y-5 sm:space-y-6">

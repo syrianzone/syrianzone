@@ -119,7 +119,7 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 
 | Module | Routes | Controllers | Pages (`resources/js/Pages/`) | Doc |
 |---|---|---|---|---|
-| Home portal | `/` | HomeController, `app/Support/OnThisDay.php` | Home.tsx | — |
+| Home portal | `/` | HomeController | Home.tsx | — |
 | Polls / Tier list | `/polls/*`, `/tierlist*`, `/admin/polls`, `/api/v1/polls*` | PollController, CandidateController, CandidateGroupController, Api\V1\VotingDataController | Polls/, TierList/, Admin/Polls/ | [reference/api.md](../reference/api.md#5-polls--tier-list-voting-api-apiv1polls) |
 | Transit | `/transit*`, `/admin/transit` (canonical; `/transit/admin` kept for backwards compatibility), `/api/v1/transit/*` | TransitAdminController, TransitStudioController, Api\V1\TransitController | Transit/ | [modules/transit.md](../modules/transit.md), [reference/api.md](../reference/api.md#4-transit--transit-studio-api-apiv1transit) |
 | Mishwar (hidden places) | `/mishwar`, `/api/v1/places…`, `/my/places…` | Place*, PlaceDiscovery, PlaceEngagement controllers | Places/ | [modules/mishwar-places.md](../modules/mishwar-places.md) |
@@ -144,6 +144,7 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Crossings (المعابر الحدودية) | `/crossings`, `/crossings/{slug}`, `/admin/crossings` | Inertia closures; Admin\CrossingAdminController | Crossings/, Admin/Crossings/ | [modules/crossings.md](../modules/crossings.md) |
 | Syrians abroad (دليل السوريين في الخارج) | `/abroad`, `/abroad/{country}`; `/api/v1/abroad/*` | AbroadController, Api\AbroadApiController; `abroad:check-links` (monthly) | Abroad/ | [modules/abroad.md](../modules/abroad.md) |
 | Martyrs memorial (شهداء الثورة) | `/martyrs`, `/admin/martyrs` | MartyrsController, MartyrsAdminController, `app/Services/Martyrs/*` | Martyrs/, Admin/Martyrs/ | [modules/martyrs.md](../modules/martyrs.md) |
+| On this day (في مثل هذا اليوم) | `/on-this-day` | closure in `routes/web.php`, reads `resources/data/on-this-day.json` | OnThisDay/ | — |
 | Jobs (فرص العمل) | `/jobs`, `/admin/jobs`; `/api/v1/jobs` | JobsController, JobsAdminController, Api\JobsApiController; `jobs:sync` (daily) | Jobs/, Admin/Jobs/ | [modules/jobs.md](../modules/jobs.md) |
 | Currency (الليرة السورية) | `/currency` | Inertia closure | Currency/ | — |
 | Wildlife (الحياة البرية) | `/wild`, `/wild/{slug}` | WildlifeController | Wild/ | [modules/wildlife.md](../modules/wildlife.md) |

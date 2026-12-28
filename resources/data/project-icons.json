@@ -261,6 +261,10 @@
     "telecom_map": {
       "viewBox": "0 0 32 32",
       "body": "<g stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 11.5L10.5 27.5H21.5Z\" stroke-width=\"2\" class=\"fill-[#007C7A]/15 dark:fill-[#58C5C1]/15 stroke-[#007C7A] dark:stroke-[#58C5C1]\"/><path d=\"M12.7 21.5h6.6M7.5 27.5h17\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#007C7A] dark:stroke-[#58C5C1]\"/><path d=\"M11.6 15.2a6.2 6.2 0 0 1 0-7.4M20.4 7.8a6.2 6.2 0 0 1 0 7.4\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#007C7A] dark:stroke-[#58C5C1]\"/><path d=\"M8.3 18.2a10.4 10.4 0 0 1 0-13.4M23.7 4.8a10.4 10.4 0 0 1 0 13.4\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#007C7A] dark:stroke-[#58C5C1]\"/><circle cx=\"16\" cy=\"11.5\" r=\"2.6\" fill=\"hsl(var(--sz-node))\"/></g>"
+    },
+    "on_this_day": {
+      "viewBox": "0 0 32 32",
+      "body": "<g stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6.5 16A10.5 10.5 0 1 1 27.5 16A10.5 10.5 0 1 1 6.5 16Z\" stroke-width=\"2\" class=\"fill-[#9D6300]/15 dark:fill-[#E2A355]/15 stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"M17 9v2.4\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"M21.6 16h2\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"M3.5 12.6L6.5 16.4L10.6 13.8\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#9D6300] dark:stroke-[#E2A355]\"/><circle transform=\"translate(17 16)\" r=\"2.6\" fill=\"hsl(var(--sz-node))\"/></g>"
     }
   }
 }

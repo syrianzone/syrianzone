@@ -105,6 +105,7 @@ final class Ga4AnalyticsService
         '/abroad' => 'السوريون في الخارج',
         '/jobs' => 'فرص العمل',
         '/martyrs' => 'شهداء الثورة',
+        '/on-this-day' => 'في مثل هذا اليوم',
         '/recipes' => 'وصفاتنا',
         '/sites' => 'دليل المواقع السورية',
         '/wild' => 'الحياة البرية',

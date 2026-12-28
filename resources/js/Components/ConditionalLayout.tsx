@@ -4,6 +4,7 @@ import Navbar from './Navbar'
 import SiteFooter from './SiteFooter'
 import UnblockSyriaNotification from './UnblockSyriaNotification'
 import AppCards from './AppCards'
+import SavedCopyNotice from './SavedCopyNotice'
 import ErrorBoundary from './ErrorBoundary'
 import { FocusModeProvider } from '@/Contexts/FocusModeContext'
 import { gameAppAt } from '@/Lib/gameApps'
@@ -50,6 +51,7 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
           </a>
         )}
         {!focus && !isHome && <Navbar sticky={sticky} />}
+        <SavedCopyNotice />
         <main
           id="main-content"
           tabIndex={-1}

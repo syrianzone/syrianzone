@@ -49,6 +49,12 @@ class PublicHtmlEdgeCache
     public const CACHE_CONTROL = 'max-age=0, public, s-maxage=300, stale-while-revalidate=300';
 
     /**
+     * Marks a page drawn for a guest, with or without a session. `public/sw.js`
+     * opens the saved copy of such a page, and of no other, while the network hangs.
+     */
+    public const GUEST_PAGE_HEADER = 'X-Guest-Page';
+
+    /**
      * Pre-render eligibility check shared with `SecurityHeaders` so the Blade
      * shell and CSP policy know before rendering whether this response is a
      * stateless public HTML candidate (SHA-256 CSP hashes, no per-request nonce
@@ -132,9 +138,22 @@ class PublicHtmlEdgeCache
         return true;
     }
 
+    private static function isGuestPage(Request $request, Response $response): bool
+    {
+        return $request->isMethod('GET')
+            && $response->getStatusCode() === 200
+            && str_contains(strtolower((string) $response->headers->get('Content-Type', '')), 'text/html')
+            && ! $response->headers->hasCacheControlDirective('no-store')
+            && $request->user() === null;
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
+
+        if (self::isGuestPage($request, $response)) {
+            $response->headers->set(self::GUEST_PAGE_HEADER, '1');
+        }
 
         if (! self::isCacheableResponse($request, $response)) {
             return $response;

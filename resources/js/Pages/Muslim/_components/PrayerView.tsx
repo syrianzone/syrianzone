@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { AlertCircle, Calendar, ChevronLeft, Compass, HelpCircle, Image as ImageIcon, MapPin, MoonStar, Settings } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Badge } from '@/Components/ui/badge';
@@ -28,6 +28,7 @@ import {
 import { qiblaBearing } from '../../../Domain/qibla/bearing';
 import { governoratesByPickerOrder } from '../../../Domain/geography/governorates';
 import { usePageDialog } from '@/Lib/appShell';
+import { savedOnAnotherDay } from '@/Lib/savedCopy';
 import QiblaDial from '../Qibla/_components/QiblaDial';
 import SharePrayerCalendarDialog from './SharePrayerCalendarDialog';
 
@@ -180,15 +181,18 @@ export default function PrayerView({
   const matchesInitialCity = !followPreference
     || (!initialCity && !isDeviceLocation(storedLocation) && !usesCustomCoordinates(storedLocation)
       && storedLocation.city === (initialPrayer?.governorate ?? 'damascus'));
+  const { savedCopyAt } = usePage().props;
   const { timings, hijri, loading, error: prayerError, timeZone, reload } = usePrayerTimes(location, prefs.method, {
     timeoutMs: 12_000,
     initialData: matchesInitialCity && initialPrayer && initialPrayer.method === prefs.method
       ? { timings: initialPrayer.timings, hijri: initialPrayer.hijri }
       : null,
+    initialIsOld: savedOnAnotherDay(savedCopyAt),
   });
   // A timed-out request keeps the previous list on screen (no error copy) on
-  // this page; the "إعادة المحاولة" button appears only for real failures.
-  const error = prayerError && !prayerError.timedOut
+  // this page; the "إعادة المحاولة" button appears only when there is no list to
+  // keep and for real failures.
+  const error = prayerError && (!prayerError.timedOut || !timings)
     ? prayerError.message || 'حدث خطأ أثناء الاتصال'
     : null;
 

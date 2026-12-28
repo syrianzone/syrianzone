@@ -98,6 +98,8 @@ export interface PrayerTimesOptions {
     timings: Record<string, string>;
     hijri: PrayerHijri | null;
   } | null;
+  /** The page is a copy saved on an earlier day, so `initialData` is not today's. */
+  initialIsOld?: boolean;
 }
 
 export interface PrayerTimesState {
@@ -166,7 +168,7 @@ export function usePrayerTimes(
   method: number,
   options: PrayerTimesOptions = {},
 ): PrayerTimesState {
-  const { enabled = true, timeoutMs = 10_000, sessionCache = false, initialData = null } = options;
+  const { enabled = true, timeoutMs = 10_000, sessionCache = false, initialData = null, initialIsOld = false } = options;
   const [timings, setTimings] = useState<Record<string, string> | null>(() => initialData?.timings ?? null);
   const [hijri, setHijri] = useState<PrayerHijri | null>(() => initialData?.hijri ?? null);
   const [loading, setLoading] = useState(() => enabled && !initialData?.timings);
@@ -179,6 +181,13 @@ export function usePrayerTimes(
   const cacheKey = sessionCache ? prayerTimesCacheKey(location, method) : null;
   const paramsRef = useRef(params);
   paramsRef.current = params;
+
+  // After mounting, because the first paint must match the saved HTML.
+  useEffect(() => {
+    if (!initialIsOld) return;
+    setTimings(null);
+    setHijri(null);
+  }, [initialIsOld]);
 
   useEffect(() => {
     if (!enabled) {

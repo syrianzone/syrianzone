@@ -38,11 +38,8 @@ const IMMUTABLE_PATH_PREFIXES = [
 ];
 
 // Public GET API endpoints that should work offline with stale-while-revalidate
+// (weather is not here: an old reading would look like the current one)
 const OFFLINE_API_PATHS = [
-    '/api/v1/prayer-times',
-    '/api/v1/weather',
-    '/api/v1/events/today',
-    '/api/v1/recipes/today',
     '/api/v1/feed',
     '/api/v1/transit/cities',
     '/api/v1/search/global',
@@ -50,6 +47,17 @@ const OFFLINE_API_PATHS = [
     '/api/v1/places/map',
     '/api/v1/hotels/map',
 ];
+
+// Answers for one day in Syria. A saved copy is used only on the day it was
+// saved: an earlier day's prayer times carry nothing that tells them apart.
+const TODAY_API_PATHS = [
+    '/api/v1/prayer-times',
+    '/api/v1/events/today',
+    '/api/v1/recipes/today',
+];
+
+// How long a page load waits for the network before the saved copy opens.
+const SAVED_PAGE_AFTER_MS = 4000;
 
 // Generated bundle files the client reads, cached the same way.
 const OFFLINE_BUILD_PATHS = ['/build/manifest.json'];
@@ -132,18 +140,29 @@ async function runtimeCacheFirst(request) {
     return response;
 }
 
-function runtimeStaleWhileRevalidate(request) {
+function dayInSyria(date) {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Damascus' }).format(date);
+}
+
+function savedToday(response) {
+    const saved = new Date(response.headers.get('Date') || NaN);
+    return !Number.isNaN(saved.getTime()) && dayInSyria(saved) === dayInSyria(new Date());
+}
+
+function runtimeStaleWhileRevalidate(request, isUsable = () => true) {
     return caches.open(RUNTIME_CACHE).then((cache) =>
-        cache.match(request).then((hit) => {
+        cache.match(request).then((saved) => {
+            const hit = saved && isUsable(saved) ? saved : undefined;
             const network = fetch(request)
                 .then((response) => {
                     if (response && (response.status === 200 || response.type === 'opaque')) {
                         cache.put(request, response.clone()).catch(() => undefined);
                     }
                     return response;
-                })
-                .catch(() => hit);
-            return hit || network;
+                });
+            if (!hit) return network;
+            network.catch(() => undefined);
+            return hit;
         }),
     );
 }
@@ -157,8 +176,41 @@ function runtimeNetworkFirst(request, cacheName = RUNTIME_CACHE) {
                 }
                 return response;
             })
-            .catch(() => cache.match(request)),
+            .catch(() => cache.match(request).then(markSaved)),
     );
+}
+
+// A saved page says when it was saved in its own data (`props.savedCopyAt`): the
+// strip above it prints that, and a page about one day can tell that it is old.
+async function markSaved(response) {
+    const isHtml = Boolean(response?.headers.get('Content-Type')?.includes('text/html'));
+    // Anything else, such as a picture opened in a tab, goes back byte for byte.
+    if (!isHtml && !response?.headers.has('X-Inertia')) return response;
+    const body = await response.text();
+    const headers = new Headers(response.headers);
+    headers.delete('Content-Encoding');
+    headers.delete('Content-Length');
+    const data = isHtml ? body.indexOf('<script data-page=') : 0;
+    const props = data < 0 ? -1 : body.indexOf('"props":{', data);
+    if (props < 0) return new Response(body, { headers });
+    const at = props + '"props":{'.length;
+    const mark = `"savedCopyAt":${JSON.stringify(headers.get('Date') || '')}${body[at] === '}' ? '' : ','}`;
+    return new Response(body.slice(0, at) + mark + body.slice(at), { headers });
+}
+
+// The saved copy to open while the network still hangs. Only a page drawn for a
+// guest (PublicHtmlEdgeCache.php marks it): another account may have been signed in.
+async function savedGuestPage(request) {
+    const hit = await (await caches.open(CACHE_NAME)).match(request);
+    return hit?.headers.has('X-Guest-Page') && !hit.redirected ? markSaved(hit) : undefined;
+}
+
+// Keeps the newest copy of a page, and drops the copy of a page that is gone.
+function refreshSavedPage(request, response) {
+    const gone = response.status === 404 || response.status === 410;
+    if (response.status !== 200 && !gone) return undefined;
+    const copy = gone ? undefined : response.clone();
+    return caches.open(CACHE_NAME).then((cache) => (copy ? cache.put(request, copy) : cache.delete(request)));
 }
 
 function cacheDocumentIfMissing(pathname, search = '') {
@@ -196,6 +248,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    if (TODAY_API_PATHS.includes(url.pathname)) {
+        event.respondWith(runtimeStaleWhileRevalidate(event.request, savedToday));
+        return;
+    }
+
     if (isOfflineReadableApi(url.pathname)) {
         event.respondWith(runtimeStaleWhileRevalidate(event.request));
         return;
@@ -225,28 +282,25 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    event.respondWith(
-        fetch(event.request)
-            .then((response) => {
-                if (response.status === 200) {
-                    const responseClone = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(event.request, responseClone);
-                    });
-                }
-                return response;
-            })
-            .catch(async () => {
-                const exact = await caches.match(event.request);
-                if (exact) return exact;
+    let saving;
+    const network = fetch(event.request).then((response) => {
+        saving = refreshSavedPage(event.request, response);
+        return response;
+    });
+    const savedWhileWaiting = new Promise((resolve) => setTimeout(resolve, SAVED_PAGE_AFTER_MS))
+        .then(() => savedGuestPage(event.request))
+        .then((page) => page || network);
 
-                for (const { prefix, shell } of SECTION_SHELLS) {
-                    if (url.pathname.startsWith(prefix)) {
-                        return (await caches.match(shell)) || (await caches.match('/')) || undefined;
-                    }
-                }
-                return (await caches.match('/')) || undefined;
-            }),
+    // A late answer still refreshes the saved copy for the next visit.
+    event.waitUntil(network.then(() => saving).catch(() => undefined));
+    event.respondWith(
+        Promise.race([network, savedWhileWaiting]).catch(async () => {
+            const exact = await caches.match(event.request);
+            if (exact) return markSaved(exact);
+
+            const shell = SECTION_SHELLS.find(({ prefix }) => url.pathname.startsWith(prefix))?.shell;
+            return markSaved((shell && (await caches.match(shell))) || (await caches.match('/')));
+        }),
     );
 });
 

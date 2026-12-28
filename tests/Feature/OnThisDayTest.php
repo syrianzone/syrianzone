@@ -5,7 +5,7 @@ use Illuminate\Support\Carbon;
 
 test('every event has a real date, its text and an https source', function () {
     foreach (Facts::json('on-this-day') as $event) {
-        expect(Carbon::canBeCreatedFromFormat($event['date'], 'Y-m-d'))->toBeTrue($event['date'])
+        expect(Carbon::parse($event['date'])->format('Y-m-d'))->toBe($event['date'])
             ->and($event['title'])->not->toBe('')
             ->and($event['body'])->not->toBe('')
             ->and($event['sources'])->not->toBeEmpty();

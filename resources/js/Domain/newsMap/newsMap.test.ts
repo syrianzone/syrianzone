@@ -201,7 +201,7 @@ describe('the address', () => {
     const read = (search: string) => readAddress(search, reading);
     const write = (part: Partial<View>, story: string | null = null) => writeAddress(view({ period: lastDay(reading), ...part }), story, reading);
     expect(write({})).toBe('');
-    expect(read('')).toEqual({ where: SYRIA, town: null, period: lastDay(reading), topics: [], story: null });
+    expect(read('')).toEqual({ where: SYRIA, town: null, period: lastDay(reading), topics: [], mark: null, total: null, story: null });
     const homs = write({ where: { kind: 'governorate', id: 'homs' }, period: everything(reading), topics: ['edu', 'water'] }, 'HomsGov1-9202');
     expect(homs).toBe('?in=homs&s=all&x=edu.water&p=HomsGov1-9202');
     expect(read(homs)).toMatchObject({ where: { id: 'homs' }, period: everything(reading), topics: ['edu', 'water'], story: 'HomsGov1-9202' });
@@ -210,8 +210,15 @@ describe('the address', () => {
     expect(write({ period: daysBetween(10, 10) })).toBe(`?d=${isoDay(10)}`);
   });
 
+  it('keeps the chosen state and total: a shared list opens with the same news', () => {
+    for (const part of [{ mark: 'stopped' }, { total: 'water' }] as const) {
+      const { mark, total } = readAddress(writeAddress(view(part), null, reading), reading);
+      expect({ mark, total }).toEqual({ mark: null, total: null, ...part });
+    }
+  });
+
   it('ignores what it does not know', () => {
-    expect(readAddress('?in=constructor&out=zz&d=2030-01-01&x=nothing&t=1,2', reading)).toEqual(readAddress('', reading));
+    expect(readAddress('?in=constructor&out=zz&d=2030-01-01&x=nothing&t=1,2&m=constructor&c=people', reading)).toEqual(readAddress('', reading));
   });
 });
 

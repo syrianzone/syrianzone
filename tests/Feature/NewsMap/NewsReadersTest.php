@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\NewsMap\PostReader;
 use App\Services\NewsMap\Reading\Arabic;
 use App\Services\NewsMap\Reading\Channels;
 use App\Services\NewsMap\Reading\GovernorateReader;
@@ -10,6 +11,7 @@ use App\Services\NewsMap\Reading\OutageReader;
 use App\Services\NewsMap\Reading\Rx;
 use App\Services\NewsMap\Reading\SanaReader;
 use App\Services\NewsMap\Reading\Towns;
+use Carbon\CarbonImmutable;
 
 /*
 | Real posts of official channels, and what the reader says about each: the
@@ -108,4 +110,16 @@ test('what is counted, and a month, are not villages', function () {
         ->and($names($read('افتتاح مركز صحي في دير الزور خلال تشرين الثاني', 'deir-ez-zor')))->not->toContain('تشرين')
         ->and($names($read('انتهاء أعمال ربط خطوط مياه الشرب في بلدة تشرين بريف دير الزور الشرقي', 'deir-ez-zor')))->toBe(['تشرين'])
         ->and($names(app(MinistryReader::class)->read("جهود مكثفة لإعادة تأهيل أبراج خط حماة 2 — الرصافة بعد انهيار أربعة أبراج توتر\n\n#وزارة_الطاقة")))->toBe(['الرصافة']);
+});
+
+test('a ministry\'s own channel tells students a new date; what it explains, answers or praises is left out', function () {
+    $read = fn (string $text): array => array_map(
+        fn (array $story): array => [$story['title'], $story['reach'], $story['thing'], $story['state'], $story['audience']],
+        app(PostReader::class)->read('SyMOHEASR', ['id' => 12684, 'told_at' => CarbonImmutable::parse('2026-08-16 21:15', 'Asia/Damascus'), 'text' => $text, 'address' => null]),
+    );
+
+    expect($read("تأجيل امتحانات الدورة التكميلية لطلاب المعاهد التقانية. \n\n#وزارة_التعليم_العالي_والبحث_العلمي"))->toBe([['تأجيل امتحانات الدورة التكميلية لطلاب المعاهد التقانية', 'country', 'uni', 'announced', 'edu']])
+        ->and($read('ذروة التسجيل في مفاضلات القبول الجامعي والنقل والتحويل المماثل تعكس كفاءة البنية الرقمية الوطنية - وزارة التعليم العالي والبحث العلمي.'))->toBe([])
+        ->and($read('ما هي الإجراءات المطلوبة للطالب الحاصل على شهادة ثانوية غير سورية، صادرة من تركيا أو غيرها من الدول، من أجل التسجيل في الجامعات السورية الحكومية أو الخاصة؟'))->toBe([])
+        ->and($read('الجواب: تُصدر وزارة التعليم العالي والبحث العلمي تعليمات النقل والتحويل المماثل وغير المماثل عادةً بالتزامن مع صدور المفاضلة العامة، والمتوقع الإعلان عنها مطلع شهر أيلول.'))->toBe([]);
 });

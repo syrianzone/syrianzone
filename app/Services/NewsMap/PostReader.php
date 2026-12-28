@@ -64,7 +64,7 @@ final class PostReader
         }
         $governorate = Channels::GOVERNORATES[$channel] ?? null;
         if ($governorate === null) {
-            return [$this->ministries->read($text)];
+            return [$this->ministries->read($text), $this->notices->newDate($text)];
         }
 
         return [$this->outages->read($text, $governorate) ?? $this->governorates->read($text, $governorate), $this->notices->read($text, $governorate)];

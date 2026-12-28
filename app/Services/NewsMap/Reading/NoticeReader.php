@@ -28,6 +28,19 @@ final class NoticeReader
     }
 
     /**
+     * From a ministry's own channel: it also explains, answers and praises, and
+     * only a date for students that it sets or moves is news for certain.
+     *
+     * @return Reading|null
+     */
+    public function newDate(string $text): ?array
+    {
+        $reading = $this->read($text);
+
+        return $reading && $reading['who'] === 'edu' && Rx::has(Rx::ar(Words::of('notices.new date')), Arabic::norm($reading['title'])) ? $reading : null;
+    }
+
+    /**
      * For a story that is on the map already: the cities abroad it speaks of.
      *
      * @return list<array{0: string, 1: string, 2: list<float>}>

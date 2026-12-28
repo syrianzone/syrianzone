@@ -2,6 +2,9 @@
 
 namespace App\Services\NewsMap\Telling;
 
+use App\Services\NewsMap\Reading\Arabic;
+use App\Services\NewsMap\Reading\SanaReader;
+
 /**
  * Several posts about one thing are one story with its stages: the same road,
  * the same job in the same town, a service that stopped and came back.
@@ -55,16 +58,12 @@ final class Joiner
                 $steps[$i]['state'] = 'open';
             }
         }
-        $back = $story['outage'] && $new['state'] !== $story['state'];   // the number who lost it is not the number who got it back
-        $main = $new['number'] || ! $story['number'] || $back ? $new : $story;
         $exact = self::RANK[$new['reach']] >= self::RANK[$story['reach']] ? $new : $story;
-        $state = $steps[count($steps) - 1]['state'];
-        $others = array_values(array_filter($steps, fn (array $one): bool => $one['link'] !== $main['link']));
 
-        return [
-            ...$story, 'link' => $main['link'], 'title' => $main['title'], 'short' => $main['short'], 'told_at' => $new['told_at'], 'state' => $state,
-            'number' => $back ? $new['number'] : ($new['number'] ?? $story['number']), 'reach' => $exact['reach'], 'places' => $exact['places'], 'ends' => $new['ends'] ?? $story['ends'],
-            'steps' => [...$others, ['link' => $main['link'], 'told_at' => $new['told_at'], 'state' => $state, 'title' => $main['title']]],
+        return [   // the newest post tells the story, with its own number or none: an older number stands in its own step
+            ...$story, 'link' => $new['link'], 'title' => $new['title'], 'short' => $new['short'], 'told_at' => $new['told_at'], 'state' => $steps[count($steps) - 1]['state'],
+            'number' => $new['number'], 'reach' => $exact['reach'], 'places' => $exact['places'], 'ends' => $new['ends'] ?? $story['ends'],
+            'steps' => $steps,
         ];
     }
 
@@ -98,7 +97,8 @@ final class Joiner
                 continue;
             }
             $shared = Bag::shared($words, self::words($old));
-            if ($new['number'] && $old['number'] && $new['number'] != $old['number'] && $shared < .75
+            $number = $new['number'] ? self::lastNumber($old) : null;
+            if ($number && $new['number'] != $number && $shared < .75
                 || $days > 6 && ! ($town && $shared >= .5 && in_array($old['state'], ['started', 'needed'], true) && ! $new['site'])) {
                 continue;
             }
@@ -146,6 +146,21 @@ final class Joiner
     private static function began(array $story): string
     {
         return StoryBook::steps($story)[0]['told_at'];
+    }
+
+    /** @param Story $story @return array{value: float, unit: string}|null Its number, or the last one an earlier post of it told */
+    private static function lastNumber(array $story): ?array
+    {
+        if ($story['number']) {
+            return $story['number'];
+        }
+        foreach (array_reverse(StoryBook::steps($story)) as $step) {
+            if ($number = SanaReader::number(Arabic::norm($step['title']))) {
+                return ['value' => (float) $number[0], 'unit' => $number[1]];
+            }
+        }
+
+        return null;
     }
 
     /** @param Story $story @return list<string> */

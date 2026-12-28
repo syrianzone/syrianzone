@@ -43,3 +43,28 @@ test('a story does not follow a story it took in', function () {
         ->and($story['follows'])->toBeNull()
         ->and($book->gone())->toBe([2 => 1]);
 });
+
+test('a story is told by its newest post, and every post keeps its own day and number', function () {
+    $book = app(StoryBook::class);
+    $book->open([toldStory('begun', '2026-11-01T10:00', 'بدء بناء مدرسة الأندلس في بلدة تلبيسة لنحو 600 طالب', ['row' => 1, 'state' => 'started', 'number' => ['value' => 600.0, 'unit' => 'pupil']])]);
+    $book->add([toldStory('opened', '2026-12-20T10:00', 'افتتاح مدرسة الأندلس في بلدة تلبيسة')]);
+
+    $story = $book->told()[0];
+    expect($book->told())->toHaveCount(1)
+        ->and([$story['link'], $story['title'], $story['state'], $story['told_at'], $story['number']])->toBe(['opened', 'افتتاح مدرسة الأندلس في بلدة تلبيسة', 'open', '2026-12-20T10:00:00+03:00', null])
+        ->and(array_map(fn (array $step): array => [$step['link'], $step['told_at'], $step['state']], $story['steps']))->toBe([
+            ['begun', '2026-11-01T10:00:00+03:00', 'started'], ['opened', '2026-12-20T10:00:00+03:00', 'open'],
+        ]);
+});
+
+test('two amounts are two pieces of news, also when a post between them told none', function () {
+    $sewer = ['thing' => 'sewage', 'state' => 'started'];
+    $book = app(StoryBook::class);
+    $book->open([toldStory('long', '2026-12-14T10:00', 'بدء مشروع صرف صحي بطول 1800 متر في حي الحرفيين ببلدة تلبيسة', ['row' => 1, ...$sewer, 'number' => ['value' => 1800.0, 'unit' => 'm']])]);
+    $book->add([
+        toldStory('none', '2026-12-16T10:00', 'تواصل مشروع الصرف الصحي في حي الحرفيين ببلدة تلبيسة', $sewer),
+        toldStory('short', '2026-12-18T10:00', 'بدء مشروع صرف صحي بطول 300 متر في شارع المنصور ببلدة تلبيسة', [...$sewer, 'number' => ['value' => 300.0, 'unit' => 'm']]),
+    ]);
+
+    expect(toldLinks($book))->toBe(['short' => ['short'], 'none' => ['long', 'none']]);
+});

@@ -17,7 +17,7 @@
 ## How a post becomes a story
 
 1. `ChannelPage` opens the channel's public web page (`t.me/s/<channel>?after=<post>`) and goes forward from the last post it read. A page without posts that does not say so is an error, never a quiet day.
-2. `PostReader` gives the post to the reader that knows the channel (`Reading/`): SANA, a governorate, a ministry, lost services (electricity, water, phones), announcements for students and Syrians abroad. They are rules, not a model that writes: what they are not sure of is left out.
+2. `PostReader` gives the post to the reader that knows the channel (`Reading/`): SANA, a governorate, a ministry, lost services (electricity, water, phones), announcements for students and Syrians abroad (from a ministry's own channel only a date for students that it sets or moves). They are rules, not a model that writes: what they are not sure of is left out.
 3. For governorates and ministries a second opinion must agree (`SecondOpinion`): a small table of word weights learned from 60,000 posts, `resources/data/news-map-second-opinion.gz`.
 4. `Telling/StoryBook` takes it into the stories: posts about one thing are one story with steps (`Joiner`, `NoticeJoiner`), the same news from two channels is told once (`Twins`), `Mender` corrects or leaves out what the headline itself contradicts, `Chain` links it to what came before.
 

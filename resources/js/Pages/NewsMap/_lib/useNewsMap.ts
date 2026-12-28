@@ -24,7 +24,7 @@ export function useNewsMap(initial: { stories: Story[]; readAt: string; from: st
   const { stories, reading, loadedFrom, failed, loadAll } = data;
 
   const [link] = useState(() => readAddress(initial.search, readingAt(initial.readAt)));
-  const [view, setView] = useState<View>({ where: link.where, period: link.period, topics: link.topics, mark: null, total: null, added: [] });
+  const [view, setView] = useState<View>({ where: link.where, period: link.period, topics: link.topics, mark: link.mark, total: link.total, added: [] });
   const [openLink, setOpenLink] = useState<string | null>(null);
   const [moment, setMoment] = useState<number | null>(null);
   const [limit, setLimit] = useState(PAGE);

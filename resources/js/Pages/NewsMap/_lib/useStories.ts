@@ -30,6 +30,12 @@ const AGAIN_DAYS = 7;
 /** How long "nothing new" stays on the button. */
 const SAID_FOR = 3000;
 
+type AskedBy = 'page' | 'clock' | 'hand';
+
+/** The first day to ask for. A press asks again for all three months, so that a story an editor took off is gone; the clock only for the last days. */
+export const firstDayAsked = (by: AskedBy, hasRecent: boolean, edge: number, readAt: string) =>
+  by === 'clock' && hasRecent ? Math.max(edge, readingAt(readAt).days - AGAIN_DAYS) : edge;
+
 const newestFirst = (a: Story, b: Story) => (a.toldAt === b.toldAt ? (a.link < b.link ? 1 : -1) : a.toldAt < b.toldAt ? 1 : -1);
 
 interface Held {
@@ -58,12 +64,12 @@ export function useStories(initial: { stories: Story[]; readAt: string; from: st
     setWaiting(null);
   }, []);
 
-  const askRecent = useCallback(async (by: 'page' | 'clock' | 'hand') => {
+  const askRecent = useCallback(async (by: AskedBy) => {
     askedAt.current = Date.now();
     if (by !== 'page') setState('asking');
     try {
       const { recent: before, hasRecent, readAt: readBefore } = heldRef.current;
-      const from = hasRecent ? Math.max(edge, readingAt(readBefore).days - AGAIN_DAYS) : edge;
+      const from = firstDayAsked(by, hasRecent, edge, readBefore);
       const { stories: told, readAt } = await fetchStories({ from: isoDay(from) });
       const recent = hasRecent ? withFresh(before, told, from) : told;
       const known = new Set([...heldRef.current.recent, ...(heldRef.current.older ?? [])].flatMap((story) => story.steps.map((step) => step.link)));

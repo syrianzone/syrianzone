@@ -114,9 +114,11 @@ export function nearestStory(known: readonly Story[], view: View): { story: Stor
   return best;
 }
 
+export const TOTALS = ['water', 'home', 'school'] as const;
+
 /** What came back to people: only numbers the announcements give, each read by a person first. */
 export function totalsOf(known: readonly Story[], view: View, reading: Reading): { what: TotalKind; count: number }[] {
-  return (['water', 'home', 'school'] as const)
+  return TOTALS
     .map((what) => ({ what, count: known.filter((story) => passes(story, { ...view, total: what, mark: null }, reading)).reduce((sum, story) => sum + story.total!.count, 0) }))
     .filter((total) => total.count > 0);
 }

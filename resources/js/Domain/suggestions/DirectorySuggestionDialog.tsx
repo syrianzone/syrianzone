@@ -30,6 +30,10 @@ import { trackEvent } from '@/Lib/analyticsConsent';
 import { notify } from '@/Lib/notify';
 import { cn } from '@/Lib/utils';
 import { suggestionsApi } from '@/Domain/suggestions/api';
+import {
+    JUSTICE_SECTION_OPTIONS,
+    JUSTICE_VERDICT_STATUS_OPTIONS,
+} from './justiceOptions';
 import type {
     DirectorySuggestionPayload,
     SuggestionCategoryOption,
@@ -208,6 +212,24 @@ const MODULE_COPY: Record<SuggestionModule, ModuleCopy> = {
         detailsPlaceholderEdit: 'ما الخطأ وما الصواب؟ وإن كنت من الأسرة وتطلب الإزالة فاذكر ذلك.',
         sourceLabel: 'رابط مصدر أو خبر (اختياري)',
     },
+    justice: {
+        dialogTitleAdd: 'إضافة سجل أو الإبلاغ عن خطأ',
+        dialogTitleEdit: 'الإبلاغ عن خطأ أو اقتراح تحديث',
+        dialogDescription:
+            'شاركنا حكماً قضائياً جديداً أو تحديثاً على وضع موقوف، أو أبلغ عن خطأ في الأسماء أو المناصب أو المصادر؛ يراجع فريق التحرير كل مساهمة قبل تحديث السجل.',
+        addTabLabel: 'إضافة حكم أو سجل',
+        editTabLabel: 'الإبلاغ عن خطأ أو تحديث',
+        addTitleLabel: 'الاسم الكامل أو عنوان السجل',
+        addTitlePlaceholder: 'مثال: فلان الفلاني — حكم محكمة الجنايات الرابعة',
+        editTitleLabel: 'ملخص الخطأ أو التحديث (اختياري)',
+        editTitlePlaceholder: 'مثال: صدور حكم قضائي جديد أو تصحيح المنصب أو رابط لا يعمل',
+        targetPickerLabel: 'اختر الشخص أو الحكم المراد تحديثه (اختياري)',
+        targetSearchPlaceholder: 'ابحث بالاسم أو المنصب أو الحكم...',
+        detailsPlaceholderAdd: 'اذكر ملخص الحكم أو التوقيف أو التهمة وأي تفاصيل موثّقة من مصدر رسمي...',
+        detailsPlaceholderEdit:
+            'وضّح الخطأ أو التحديث المطلوب بدقة (تغيّر الوضع القانوني، تصحيح معلومة، رابط معطّل، خطأ في الأرقام)...',
+        sourceLabel: 'رابط المصدر الرسمي (وزارة العدل، الداخلية، الهيئة الوطنية، سانا) (اختياري)',
+    },
 };
 
 export interface DirectorySuggestionDialogProps {
@@ -270,6 +292,10 @@ export default function DirectorySuggestionDialog({
     const [martyrRole, setMartyrRole] = useState('');
     const [martyrDiedOn, setMartyrDiedOn] = useState('');
     const [martyrBio, setMartyrBio] = useState('');
+    const [justiceRole, setJusticeRole] = useState('');
+    const [justiceVerdictStatus, setJusticeVerdictStatus] = useState('');
+    const [justiceCourt, setJusticeCourt] = useState('');
+    const [justiceVerdictDate, setJusticeVerdictDate] = useState('');
 
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [saving, setSaving] = useState(false);
@@ -313,6 +339,10 @@ export default function DirectorySuggestionDialog({
         setMartyrRole('');
         setMartyrDiedOn('');
         setMartyrBio('');
+        setJusticeRole('');
+        setJusticeVerdictStatus('');
+        setJusticeCourt('');
+        setJusticeVerdictDate('');
         setErrors({});
         setSubmittedMessage(null);
     };
@@ -422,6 +452,15 @@ export default function DirectorySuggestionDialog({
                 governorate: categoryId || undefined,
                 died_on: martyrDiedOn.trim() || undefined,
                 bio: martyrBio.trim() || undefined,
+            };
+        }
+        if (module === 'justice') {
+            return {
+                section: categoryId || undefined,
+                role: justiceRole.trim() || undefined,
+                verdict_status: justiceVerdictStatus || undefined,
+                court: justiceCourt.trim() || undefined,
+                verdict_date: justiceVerdictDate || undefined,
             };
         }
         return {
@@ -545,11 +584,22 @@ export default function DirectorySuggestionDialog({
                                         {fixedTarget.label}
                                     </strong>
                                 </div>
-                                {fixedTarget.subtitle && (
-                                    <span dir="ltr" className="shrink-0 font-mono text-xs text-muted-foreground">
-                                        {fixedTarget.subtitle}
-                                    </span>
-                                )}
+                                {fixedTarget.subtitle && (() => {
+                                    const isLtrSubtitle = /^[A-Za-z0-9+/_.:@?#=&%-]+$/.test(
+                                        fixedTarget.subtitle.trim(),
+                                    );
+                                    return (
+                                        <span
+                                            dir={isLtrSubtitle ? 'ltr' : 'auto'}
+                                            className={cn(
+                                                'shrink-0 truncate max-w-[45%] text-xs text-muted-foreground',
+                                                isLtrSubtitle && 'font-mono',
+                                            )}
+                                        >
+                                            {fixedTarget.subtitle}
+                                        </span>
+                                    );
+                                })()}
                             </div>
                         ) : (
                             <div
@@ -1200,6 +1250,131 @@ export default function DirectorySuggestionDialog({
                                         {...fieldA11y('sg-martyr-bio-error', errors['payload.bio'])}
                                     />
                                     <FieldError id="sg-martyr-bio-error" message={errors['payload.bio']} />
+                                </div>
+                            </div>
+                        )}
+
+                        {module === 'justice' && (
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-justice-section">
+                                        القسم المتعلق بالملاحظة (اختياري)
+                                    </Label>
+                                    <Select value={categoryId} onValueChange={setCategoryId}>
+                                        <SelectTrigger
+                                            id="sg-justice-section"
+                                            {...fieldA11y(
+                                                'sg-justice-section-error',
+                                                errors['payload.section'],
+                                            )}
+                                        >
+                                            <SelectValue placeholder="اختر القسم" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {(categories.length > 0
+                                                ? categories
+                                                : JUSTICE_SECTION_OPTIONS
+                                            ).map((opt) => (
+                                                <SelectItem key={opt.id} value={opt.id}>
+                                                    {opt.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FieldError
+                                        id="sg-justice-section-error"
+                                        message={errors['payload.section']}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-justice-status">
+                                        الوضع القانوني أو نوع الحكم (اختياري)
+                                    </Label>
+                                    <Select
+                                        value={justiceVerdictStatus}
+                                        onValueChange={setJusticeVerdictStatus}
+                                    >
+                                        <SelectTrigger
+                                            id="sg-justice-status"
+                                            {...fieldA11y(
+                                                'sg-justice-status-error',
+                                                errors['payload.verdict_status'],
+                                            )}
+                                        >
+                                            <SelectValue placeholder="اختر الوضع القانوني" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {JUSTICE_VERDICT_STATUS_OPTIONS.map((opt) => (
+                                                <SelectItem key={opt.id} value={opt.id}>
+                                                    {opt.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FieldError
+                                        id="sg-justice-status-error"
+                                        message={errors['payload.verdict_status']}
+                                    />
+                                </div>
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="sg-justice-role">
+                                        المنصب أو الصفة السابقة (اختياري)
+                                    </Label>
+                                    <Input
+                                        id="sg-justice-role"
+                                        value={justiceRole}
+                                        onChange={(e) => setJusticeRole(e.target.value)}
+                                        placeholder="مثال: رئيس فرع أمني سابق أو ضابط في الفرقة الرابعة"
+                                        maxLength={200}
+                                        {...fieldA11y(
+                                            'sg-justice-role-error',
+                                            errors['payload.role'],
+                                        )}
+                                    />
+                                    <FieldError
+                                        id="sg-justice-role-error"
+                                        message={errors['payload.role']}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-justice-court">
+                                        المحكمة أو الجهة المعلِنة (اختياري)
+                                    </Label>
+                                    <Input
+                                        id="sg-justice-court"
+                                        value={justiceCourt}
+                                        onChange={(e) => setJusticeCourt(e.target.value)}
+                                        placeholder="مثال: محكمة الجنايات الرابعة بدمشق أو وزارة الداخلية"
+                                        maxLength={200}
+                                        {...fieldA11y(
+                                            'sg-justice-court-error',
+                                            errors['payload.court'],
+                                        )}
+                                    />
+                                    <FieldError
+                                        id="sg-justice-court-error"
+                                        message={errors['payload.court']}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-justice-date">
+                                        تاريخ الحكم أو الإعلان (اختياري)
+                                    </Label>
+                                    <Input
+                                        id="sg-justice-date"
+                                        type="date"
+                                        dir="ltr"
+                                        value={justiceVerdictDate}
+                                        onChange={(e) => setJusticeVerdictDate(e.target.value)}
+                                        {...fieldA11y(
+                                            'sg-justice-date-error',
+                                            errors['payload.verdict_date'],
+                                        )}
+                                    />
+                                    <FieldError
+                                        id="sg-justice-date-error"
+                                        message={errors['payload.verdict_date']}
+                                    />
                                 </div>
                             </div>
                         )}

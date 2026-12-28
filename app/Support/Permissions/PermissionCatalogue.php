@@ -76,6 +76,8 @@ final class PermissionCatalogue
 
     public const MARTYRS_EDIT = 'martyrs.edit';
 
+    public const JUSTICE_EDIT = 'justice.edit';
+
     public const TRANSIT_REVIEW_DRAFTS = 'transit.review_drafts';
 
     public const TRANSIT_APPROVE = 'transit.approve';
@@ -226,6 +228,9 @@ final class PermissionCatalogue
             'martyrs' => [
                 self::MARTYRS_EDIT => 'مراجعة اقتراحات شهداء الثورة وتعديل من أضافهم الزوار',
             ],
+            'justice' => [
+                self::JUSTICE_EDIT => 'مراجعة اقتراحات وبلاغات قسم العدالة الانتقالية',
+            ],
             'transit' => [
                 self::TRANSIT_REVIEW_DRAFTS => 'مراجعة المسارات المقترحة',
                 self::TRANSIT_APPROVE => 'الموافقة على المسارات ونشرها',
@@ -322,6 +327,7 @@ final class PermissionCatalogue
             'jobs' => ['label' => 'فرص العمل', 'icon' => 'jobs'],
             'codex' => ['label' => 'مجتمع كوديكس', 'icon' => 'codex'],
             'martyrs' => ['label' => 'شهداء الثورة', 'icon' => 'martyrs'],
+            'justice' => ['label' => 'العدالة الانتقالية', 'icon' => 'justice'],
             'transit' => ['label' => 'ترانزيت', 'icon' => 'transit'],
             'places' => ['label' => 'مشوار', 'icon' => 'places'],
             'phonebook' => ['label' => 'دليل الهاتف', 'icon' => 'phonebook'],

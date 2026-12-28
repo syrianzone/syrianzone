@@ -5,6 +5,7 @@
     "jobs.create": true,
     "jobs.edit": true,
     "jobs.toggle": true,
+    "justice.edit": true,
     "martyrs.edit": true,
     "assets.manage": true,
     "civic.crossings": true,

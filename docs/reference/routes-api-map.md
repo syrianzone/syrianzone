@@ -658,6 +658,14 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/admin/jobs` | `api.v1.admin.jobs.store` | JobsAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `jobs_admin`, `jobs_admin:jobs.create` |
 | PUT | `/api/v1/admin/jobs/{slug}` | `api.v1.admin.jobs.update` | JobsAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `jobs_admin`, `jobs_admin:jobs.edit` |
 
+## Admin API: /api/v1/admin/justice
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/justice/suggestions` | `api.v1.admin.justice.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `justice_admin`, `justice_admin:any` |
+| POST | `/api/v1/admin/justice/suggestions/{id}/accept` | `api.v1.admin.justice.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `justice_admin`, `justice_admin:justice.edit` |
+| POST | `/api/v1/admin/justice/suggestions/{id}/dismiss` | `api.v1.admin.justice.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `justice_admin`, `justice_admin:justice.edit` |
+
 ## Admin API: /api/v1/admin/martyrs
 
 | Method | Path | Name | Handler | Guards |
@@ -942,6 +950,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/admin/guesswho` |  | GuessWhoAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `guesswho_admin`, `guesswho_admin:guesswho.manage` |
 | GET | `/admin/house` | `admin.house.index` | CivicAdminPagesController@house | `auth`, `superadmin` |
 | GET | `/admin/jobs` |  | JobsAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `jobs_admin`, `jobs_admin:any` |
+| GET | `/admin/justice` |  | JusticeAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `justice_admin`, `justice_admin:any` |
 | GET | `/admin/martyrs` |  | MartyrsAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `martyrs_admin`, `martyrs_admin:any` |
 | GET | `/admin/ministries` | `admin.ministries.index` | MinistryAdminController@renderIndex | `auth`, `govtcvs_admin`, `govtcvs_admin:govtcvs.slots` |
 | GET | `/admin/navigation` |  | SiteNavigationAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `site_admin`, `site_admin:site.navigation` |

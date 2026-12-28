@@ -688,6 +688,21 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.martyrs.suggestions.dismiss');
         });
 
+        Route::prefix('justice')->middleware('justice_admin')->group(function () {
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'justice')
+                ->middleware('justice_admin:any')
+                ->name('api.v1.admin.justice.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'justice')
+                ->middleware('justice_admin:justice.edit')
+                ->name('api.v1.admin.justice.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'justice')
+                ->middleware('justice_admin:justice.edit')
+                ->name('api.v1.admin.justice.suggestions.dismiss');
+        });
+
         Route::middleware('site_admin')->group(function () {
             Route::get('/site-popup', [SitePopupAdminController::class, 'show'])
                 ->middleware('site_admin:site.popup')

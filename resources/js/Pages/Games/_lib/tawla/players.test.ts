@@ -93,7 +93,8 @@ describe('what the computer plays', () => {
   });
 });
 
-describe('the levels', () => {
+// Dozens of whole games: slower than the default five seconds on a busy runner.
+describe('the levels', { timeout: 30_000 }, () => {
   it.each(['mahbouseh', 'franjieh'] as const)('of %s are each stronger than the one before', (kind) => {
     const random = seeded(41);
     expect(winsOf(kind, [computer(0, random), anything(random)], 14, random)).toBeGreaterThanOrEqual(11);

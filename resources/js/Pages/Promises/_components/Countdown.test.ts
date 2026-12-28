@@ -32,7 +32,6 @@ describe('Countdown caption rendering', () => {
     });
 
     it.each<[PromiseState, CounterMode, number | null, string]>([
-        ['overdue', 'overdue', 30, 'يوماً من التأخير'],
         ['fulfilled', 'ontime', null, 'في يوم الموعد'],
         ['broken', 'closed', null, 'لم يتحقق'],
     ])('preserves the existing %s / %s caption', (state, mode, value, caption) => {
@@ -41,5 +40,22 @@ describe('Countdown caption rendering', () => {
         })));
 
         expect(text).toContain(caption);
+    });
+
+    /** The visible lines, top to bottom, without the screen reader's sentence. */
+    const visible = (state: PromiseState, mode: CounterMode, value: number) => renderToStaticMarkup(createElement(Countdown, {
+        state, counter: { mode, value }, deadlineDate: '2025-01-01', statementDate: '2025-01-01',
+    })).replace(/<span class="sr-only">.*?<\/span>/, '').split(/<[^>]*>/).filter(Boolean);
+
+    it.each<[PromiseState, CounterMode, number, string[]]>([
+        ['overdue', 'overdue', 30, ['+30', 'يوماً', 'من التأخير']],
+        ['broken', 'late', 31, ['31', 'يوماً', 'شهر بعد الموعد']],
+        ['in_progress', 'left', 5, ['5', 'أيام', 'حتى الموعد']],
+        ['in_progress', 'since', 0, ['0', 'يوم', 'منذ إطلاق الوعد']],
+        // Arabic says two days in one word, without the numeral.
+        ['overdue', 'overdue', 2, ['يومان', 'من التأخير']],
+        ['in_progress', 'today', 0, ['0', 'الموعد اليوم']],
+    ])('names the unit of the number itself for %s / %s, %i', (state, mode, value, lines) => {
+        expect(visible(state, mode, value)).toEqual(lines);
     });
 });

@@ -64,7 +64,7 @@ Static sub-paths register before `/recipes/{slug}`:
 - `GET /recipes` → `Recipes/Index` (browse, search, filters, stats, `recipeOfTheDay`)
 - `GET /recipes/cities` → `Recipes/Cities/Index`
 - `GET /recipes/cities/{slug}` → `Recipes/Cities/Show`
-- `GET /recipes/randomizer` → `Recipes/Randomizer`
+- `GET /recipes/randomizer` → `Recipes/Randomizer`. `Domain/recipes/suggestionRound.ts` keeps one round per set of preferences; the API's `pool_count` is what is left to suggest, so the page adds what it already suggested to show the total. With no preferences the total grows once: when every recipe with the default tags was suggested, the server goes on with the rest.
 - `GET /recipes/about` → `Recipes/About`
 - `GET /recipes/lists` → `Recipes/Lists/Index`
 - `GET /recipes/lists/{id}` → `Recipes/Lists/Show`

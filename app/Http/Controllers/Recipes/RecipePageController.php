@@ -128,7 +128,6 @@ class RecipePageController extends Controller
                 ->values()
                 ->all(),
             'difficulties' => Recipe::DIFFICULTIES,
-            'stats' => $this->directory->stats(),
         ]);
     }
 

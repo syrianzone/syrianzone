@@ -48,8 +48,14 @@ async function renderOnServer(component: string, props: Record<string, unknown>,
 
     // The body also carries the page props in a `data-page` script; drop it
     // so the assertions look at rendered markup only, not at the raw data.
-    return (rendered as unknown as { body: string }).body.replace(/<script data-page="[^"]*"[^>]*>.*?<\/script>/s, '');
+    const markup = (rendered as unknown as { body: string }).body.replace(/<script data-page="[^"]*"[^>]*>.*?<\/script>/s, '');
+    // A browser closes a <p> before any block inside it, so the page no longer
+    // matches what React sent and is drawn a second time.
+    expect(markup.match(BLOCK_IN_PARAGRAPH)?.[0]).toBeUndefined();
+    return markup;
 }
+
+const BLOCK_IN_PARAGRAPH = /<p[\s>](?:(?!<\/p>).)*?<(?:div|p|ul|ol|dl|table|section|article|form|h[1-6])[\s>]/s;
 
 const entry = (id: string, name: string, number: string) => ({
     id,
@@ -1119,6 +1125,9 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanFull).toContain('5,876,543');
         expect(cleanFull).toContain('عدد السكان (تقدير أيلول 2026)');
         expect(cleanFull).toContain('فواز هلال');
+        expect(cleanFull).toContain('21 كانون الأول 2024');
+        expect(cleanFull).toContain('24 تشرين الثاني 2026');
+        expect(cleanFull).not.toMatch(/>[^<]*\d{4}-\d{2}-\d{2}/);
         expect(cleanFull).toContain('05:15');
         expect(cleanFull).toContain('/muslim/ramadan/aleppo');
         expect(cleanFull).toContain('خط الجامعة');
@@ -1783,6 +1792,12 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanCat).toContain('أماكن أثرية وتاريخية في حماة');
         expect(cleanCat).toContain('href="/mishwar/hama"');
         expect(cleanCat).toContain('href="/mishwar/1-place"');
+    });
+
+    it('renders the gallery, not the map, for a shared gallery link', async () => {
+        const pressed = (html: string) => html.match(/aria-pressed="true"[^>]*>.*?<\/svg>([^<]+)/s)?.[1];
+        expect(pressed(await renderOnServer('Places/Index', {}, '/mishwar'))).toBe('خريطة');
+        expect(pressed(await renderOnServer('Places/Index', {}, '/mishwar?view=grid'))).toBe('معرض');
     });
 
     it('renders the wildlife guide and a species page with headings, crawlable links, citations and sources', async () => {

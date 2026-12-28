@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
+import { usePage } from '@inertiajs/react';
 
 import { X } from 'lucide-react';import MainLayout from '@/Layouts/MainLayout';
 import { FilterBar, parseLatLng, type ViewFilter } from './_components/FilterBar';
@@ -62,15 +63,15 @@ export default function Index({
   const [fetchedQuery, setFetchedQuery] = useState('');
   const [geoResults, setGeoResults] = useState<GeoSuggestion[]>([]);
   const geoReqRef = useRef(0);
-  // the url is the source of truth on load so grid links share
+  // The url is the source of truth on load so grid links share. Inertia's copy
+  // is the same on the server, so both draw the same first page.
+  const { url } = usePage();
+  const [asked] = useState(() => new URLSearchParams(url.split('#')[0].split('?')[1]));
   const [guide, setGuide] = useState<{ id: number; name: string } | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const raw = new URLSearchParams(window.location.search).get('guide');
+    const raw = asked.get('guide');
     return raw && /^\d+$/.test(raw) ? { id: Number(raw), name: '' } : null;
   });
-  const [view, setView] = useState<'map' | 'grid'>(() =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'grid' ? 'grid' : 'map',
-  );
+  const [view, setView] = useState<'map' | 'grid'>(asked.get('view') === 'grid' ? 'grid' : 'map');
 
   // One panel instance: the sheet below `md`, the side panel from `md` up. The
   // server renders the side panel (CSS-hidden on phones); the sheet replaces it

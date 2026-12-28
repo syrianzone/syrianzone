@@ -36,6 +36,7 @@ import { GROUP_LABEL_ONE, STATUS_LABELS } from '@/Domain/wildlife/wildlife';
 import { ReturnedTowns } from './_components/ReturnedTowns';
 import type { GovernorateShowProps } from './_types';
 import { formatNumber } from '@/Lib/number';
+import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 
 function cleanPhoneHref(phone: string, isWhatsapp: boolean): string {
     const digits = phone.replace(/[^\d+]/g, '');
@@ -316,8 +317,8 @@ export default function GovernorateShow({
                                         {officials.governor.start_date && (
                                             <span>
                                                 تاريخ التعيين:{' '}
-                                                <span dir="ltr" className="font-mono tabular-nums text-foreground">
-                                                    {officials.governor.start_date}
+                                                <span className="tabular-nums text-foreground">
+                                                    {formatGregorianSyrianShort(officials.governor.start_date)}
                                                 </span>
                                             </span>
                                         )}
@@ -399,11 +400,7 @@ export default function GovernorateShow({
                                     <span>{officials.jard_credit.name_ar}</span>
                                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                                 </a>
-                                {' '}(تحديث{' '}
-                                <span dir="ltr" className="font-mono tabular-nums">
-                                    {officials.jard_credit.as_of}
-                                </span>
-                                ).
+                                {' '}(تحديث {formatGregorianSyrianShort(officials.jard_credit.as_of)}).
                             </p>
                         )}
                     </section>

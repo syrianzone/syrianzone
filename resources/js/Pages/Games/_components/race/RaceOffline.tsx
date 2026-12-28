@@ -1,17 +1,28 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
-
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { RaceGameSlug, RaceMove } from '@/Domain/cards/types';
-import { cn } from '@/Lib/utils';
 import * as barsis from '../../_lib/barsis';
+import { TABLE_NAMES } from '../../_lib/cast';
 import * as ludo from '../../_lib/ludo';
-import { isBarsis, type RaceState } from '../../_lib/raceText';
-import HeaderButton from '../HeaderButton';
-import HeaderPortal from '../HeaderPortal';
+import { raceCast, raceNews, raceResult } from '../../_lib/raceEnd';
+import { raceEndTalk, raceTalk, readerWon } from '../../_lib/raceTalk';
+import { homeCounts, isBarsis, type RaceState } from '../../_lib/raceText';
+import { useBanter, useImpatience } from '../../_lib/useBanter';
+import { useMatchRecord } from '../../_lib/useMatchRecord';
+import { useRaceMotion } from '../../_lib/useRaceMotion';
+import { useSoundOn } from '../../_lib/useSoundOn';
+import MatchEnd from '../match/MatchEnd';
+import type { Mood } from '../table/Face';
+import ModeSwitch from '../table/ModeSwitch';
+import TableMenu from '../table/TableMenu';
 import { useComputerMove } from '../useComputerMove';
-import RacePlay from './RacePlay';
+import RaceMark from './RaceMark';
+import RaceStandings from './RaceStandings';
+import RaceTable from './RaceTable';
 
 const HUMAN = 0;
+/** The board already shows every throw and step, so the computer only takes a breath. */
+const BREATH_MS = { min: 220, more: 260 };
+const breath = (): number => BREATH_MS.min + Math.random() * BREATH_MS.more;
 
 /** A fair random number in [0, 1) from the browser's crypto source when there is one. */
 function random(): number {
@@ -21,122 +32,126 @@ function random(): number {
   return Math.random();
 }
 
-function create(game: RaceGameSlug, players: number): RaceState {
-  return game === 'barsis' ? barsis.createGame(players) : ludo.createGame(players);
+const create = (game: RaceGameSlug, players: number): RaceState => (game === 'barsis' ? barsis.createGame(players) : ludo.createGame(players));
+
+const rollFor = (state: RaceState): RaceState =>
+  isBarsis(state) ? barsis.roll(state, barsis.drawThrows(random)) : ludo.roll(state, 1 + Math.floor(random() * 6));
+
+const moveFor = (state: RaceState, move: RaceMove): RaceState => (isBarsis(state) ? barsis.move(state, move.piece, move.index) : ludo.move(state, move.piece));
+
+const legalFor = (state: RaceState): RaceMove[] => (isBarsis(state) ? barsis.legalMoves(state) : ludo.legalMoves(state));
+
+/** The computer throws, or plays the best move it sees. */
+function computerPlay(state: RaceState): RaceState {
+  if (state.phase === 'over' || state.turn === HUMAN) return state;
+  if (state.phase === 'roll') return rollFor(state);
+  const choice = isBarsis(state) ? barsis.chooseMove(state) : ludo.chooseMove(state);
+  return choice ? moveFor(state, choice) : state;
 }
 
-function rollFor(state: RaceState): RaceState {
-  return isBarsis(state) ? barsis.roll(state, barsis.drawThrows(random)) : ludo.roll(state, 1 + Math.floor(random() * 6));
-}
+const SIZES: Record<RaceGameSlug, { value: number; label: string }[]> = {
+  ludo: [
+    { value: 2, label: 'اثنان' },
+    { value: 3, label: 'ثلاثة' },
+    { value: 4, label: 'أربعة' },
+  ],
+  barsis: [
+    { value: 2, label: 'اثنان' },
+    { value: 4, label: 'فريقان' },
+  ],
+};
 
-function moveFor(state: RaceState, move: RaceMove): RaceState {
-  return isBarsis(state) ? barsis.move(state, move.piece, move.index) : ludo.move(state, move.piece);
-}
+/** «لودو» or «برسيس» against the computer on this device: the reader has seat 0, and in «برسيس» with four a partner across the board. */
+export default function RaceOffline({ game }: { game: RaceGameSlug }): React.ReactElement {
+  const [state, setState] = useState<RaceState>(() => create(game, game === 'barsis' ? 2 : 4));
+  const motion = useRaceMotion(state);
+  const { settled } = motion;
+  const [record, finish] = useMatchRecord(game);
+  const [announcement, setAnnouncement] = useState('');
+  const [match, setMatch] = useState(0);
 
-function legalFor(state: RaceState): RaceMove[] {
-  return isBarsis(state) ? barsis.legalMoves(state) : ludo.legalMoves(state);
-}
-
-const SIZES: Record<RaceGameSlug, number[]> = { ludo: [2, 3, 4], barsis: [2, 4] };
-
-/**
- * «لودو» or «برسيس» against the computer on this device: the person plays
- * seat 0, the computer every other seat (and, in Barsis with four, the
- * person's partner too). The dice come from the browser here; online, the
- * server throws them.
- */
-export default function RaceOffline({ game }: { game: RaceGameSlug }) {
-  const [players, setPlayers] = useState(game === 'barsis' ? 2 : 4);
-  const [state, setState] = useState<RaceState>(() => create(game, players));
-
-  const restart = useCallback(
-    (count: number) => {
-      setPlayers(count);
-      setState(create(game, count));
-    },
-    [game],
-  );
-
-  const over = state.phase === 'over';
-  const computerTurn = !over && state.turn !== HUMAN ? state : null;
-  useComputerMove(computerTurn, () => {
-    setState((current) => {
-      if (current.phase === 'over' || current.turn === HUMAN) return current;
-      if (current.phase === 'roll') return rollFor(current);
-      const choice = isBarsis(current) ? barsis.chooseMove(current) : ludo.chooseMove(current);
-      return choice ? moveFor(current, choice) : current;
-    });
-  });
-
-  const myTurn = !over && state.turn === HUMAN;
+  const { players } = state;
+  const over = state.phase === 'over' && settled;
+  const won = over && readerWon(state);
+  const cast = useMemo(() => raceCast(state), [state]);
+  const { line, lastWord, say } = useBanter(cast);
+  const names = cast.map((face) => TABLE_NAMES[face]);
+  const myTurn = state.phase !== 'over' && state.turn === HUMAN;
   const moves = useMemo(() => (myTurn ? legalFor(state) : []), [myTurn, state]);
   const teams = game === 'barsis' && players === 4;
-  const seats = Array.from({ length: players }, (_, seat) => ({
-    name: seat === HUMAN ? 'أنت' : teams && seat === 2 ? 'شريكك (الحاسوب)' : `الحاسوب ${seat}`,
-    bot: seat !== HUMAN,
-  }));
 
-  const winner = state.winner;
-  const won = winner !== null && (isBarsis(state) ? winner === barsis.unitOf(players, HUMAN) : winner === HUMAN);
+  useComputerMove(settled && !myTurn && !over ? state : null, () => setState(computerPlay), { delay: breath });
+
+  /** The state the last words were about; none yet in a new match. */
+  const told = useRef<RaceState | null>(null);
+  useEffect(() => {
+    if (!settled || told.current === state) return;
+    const text = told.current ? raceNews(told.current, state, names) : '';
+    told.current = state;
+    if (text) setAnnouncement(text);
+    const ended = state.phase === 'over';
+    say(ended ? raceEndTalk(state) : raceTalk(state), ended);
+    if (ended) finish(readerWon(state) ? 'win' : 'loss');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the names only change with the number of players, in a new state
+  }, [settled, state, say, finish]);
+  useImpatience(settled && myTurn, say, teams ? [1, 2, 3] : cast.slice(1).map((_, i) => i + 1));
+  useSoundOn(over && !won, 'loss');
+
+  const restart = (count: number): void => {
+    told.current = null;
+    setMatch((played) => played + 1);
+    setState(create(game, count));
+  };
+
+  const homes = homeCounts(state);
+  const moods = over
+    ? cast.map((_, seat): Mood => (state.winner === (isBarsis(state) ? barsis.unitOf(players, seat) : seat) ? 'happy' : 'sad'))
+    : undefined;
+  const { title, result } = raceResult(state);
 
   return (
     <>
-      <HeaderPortal>
-        <HeaderButton icon={RotateCcw} onClick={() => restart(players)} title="ابدأ لعبة جديدة">
-          لعبة جديدة
-        </HeaderButton>
-      </HeaderPortal>
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
-          <span id={`${game}-players`} className="font-bold">
-            عدد اللاعبين
-          </span>
-          <div role="group" aria-labelledby={`${game}-players`} className="flex gap-1 rounded-xl border border-border bg-background p-1">
-            {SIZES[game].map((count) => (
-              <button
-                key={count}
-                type="button"
-                aria-pressed={players === count}
-                onClick={() => restart(count)}
-                className={cn(
-                  'min-h-9 rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  players === count ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-accent',
-                )}
-              >
-                {game === 'barsis' && count === 4 ? '4 (فريقان)' : count}
-              </button>
-            ))}
-          </div>
-        </div>
-        <p className="sr-only" aria-live="polite">
-          {over ? (won ? 'فزت!' : 'فاز الحاسوب.') : myTurn ? 'دورك' : ''}
-        </p>
-        <RacePlay
-          state={state}
-          seats={seats}
-          mySeat={HUMAN}
-          turn={over ? null : state.turn}
-          canRoll={myTurn && state.phase === 'roll'}
-          moves={moves}
-          onRoll={() => setState((s) => (s.phase === 'roll' && s.turn === HUMAN ? rollFor(s) : s))}
-          onMove={(move) => setState((s) => (s.turn === HUMAN ? moveFor(s, move) : s))}
-          teams={teams}
-          footer={
-            over ? (
-              <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 text-center">
-                <p className="text-lg font-black text-primary">{won ? (teams ? 'فزتم!' : 'فزت!') : 'فاز الحاسوب هذه المرة.'}</p>
-                <button
-                  type="button"
-                  onClick={() => restart(players)}
-                  className="mt-3 min-h-11 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  لعبة جديدة
-                </button>
-              </div>
-            ) : undefined
-          }
-        />
+      <div role="status" className="sr-only">
+        {announcement}
       </div>
+      <TableMenu
+        scores={cast.map((_, seat) => ({ label: names[seat], value: `${homes[seat]}/${ludo.PIECES}`, ours: seat === HUMAN || (teams && seat === 2) }))}
+        stats={record.stats}
+        onNew={() => restart(players)}
+      >
+        <ModeSwitch label="عدد اللاعبين" options={SIZES[game]} value={players} onChange={restart} />
+      </TableMenu>
+      <RaceTable
+        game={game}
+        motion={motion}
+        seats={cast.map((face, seat) => ({ name: names[seat], face: seat === HUMAN ? undefined : face, me: seat === HUMAN, partner: teams && seat === 2, ours: teams && seat % 2 === 0 }))}
+        mySeat={HUMAN}
+        turn={state.phase === 'over' ? null : state.turn}
+        canRoll={myTurn && state.phase === 'roll'}
+        moves={moves}
+        onRoll={() => setState((current) => (current.phase === 'roll' && current.turn === HUMAN ? rollFor(current) : current))}
+        onMove={(move) => setState((current) => (current.phase === 'move' && current.turn === HUMAN ? moveFor(current, move) : current))}
+        line={line}
+        moods={moods}
+        won={won}
+        match={match}
+      >
+        {over && (
+          <MatchEnd
+            title={title}
+            record={record}
+            line={lastWord && { ...lastWord, seat: cast[lastWord.seat] }}
+            result={result}
+            mark={<RaceMark game={game} />}
+            onAgain={() => restart(players)}
+          >
+            <RaceStandings
+              game={game}
+              rows={cast.map((look, seat) => ({ name: names[seat], look, home: homes[seat], won: moods?.[seat] === 'happy' }))}
+            />
+          </MatchEnd>
+        )}
+      </RaceTable>
     </>
   );
 }

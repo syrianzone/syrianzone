@@ -123,6 +123,14 @@ test('a member who left the Assembly is shown as a former member, not among the 
     expect($meta['title'])->toContain('عضو سابق في مجلس الشعب السوري عن محافظة اللاذقية');
     $this->get('/house/members/197')->assertOk()->assertDontSee('"memberOf"', false);
 
+    // The statistics count the snapshot too while the table is empty, as /house does.
+    $house = fn () => app(PlatformStatsService::class)->compute()['civic']['representation']['house'];
+    expect($house()['total'])->toBe(206)
+        ->and($house()['top_governorates'])->toHaveCount(6)
+        ->and($house()['top_governorates'][0])->toBe(['name' => 'حلب', 'count' => 47])
+        ->and($house()['top_governorates'][1])->toBe(['name' => 'حمص', 'count' => 18]);
+    expect(collect(app(PlatformStatsService::class)->compute()['community']['directories'])->firstWhere('key', 'house')['count'])->toBe(206);
+
     // The same, when the page reads the table.
     foreach ([['901', 'active'], ['902', 'active'], ['903', 'resigned']] as [$number, $status]) {
         HouseMember2026::create(['name_ar' => "عضو {$number}", 'member_number' => $number, 'governorate_ar' => 'حمص', 'status' => $status]);
@@ -130,7 +138,7 @@ test('a member who left the Assembly is shown as a former member, not among the 
     $this->get('/house/members/901')->assertInertia(fn ($page) => $page
         ->has('sameGovernorateMembers', 1)
         ->where('sameGovernorateMembers.0.member_number', '902'));
-    expect(app(PlatformStatsService::class)->compute()['civic']['representation']['house'])->toBe([
+    expect($house())->toBe([
         'total' => 2,
         'top_governorates' => [['name' => 'حمص', 'count' => 2]],
     ]);

@@ -2,22 +2,41 @@
   {
     "slug": "chess",
     "title": "شطرنج",
-    "online": true
+    "online": true,
+    "app": { "icon": "chess-v1", "color": "#1f100a" }
   },
   {
     "slug": "arbaa",
     "title": "الأربعة تربح",
-    "online": true
+    "online": true,
+    "app": { "icon": "arbaa-v1", "color": "#e3a1af" }
   },
   {
     "slug": "barsis",
     "title": "برسيس",
-    "online": true
+    "online": true,
+    "app": { "icon": "barsis-v1", "color": "#a6c48d" }
+  },
+  {
+    "slug": "tawla",
+    "title": "طاولة الزهر",
+    "app": { "icon": "tawla-v1", "color": "#25090e" }
   },
   {
     "slug": "ludo",
     "title": "لودو",
-    "online": true
+    "online": true,
+    "app": { "icon": "ludo-v1", "color": "#0a0e24" }
+  },
+  {
+    "slug": "microbus",
+    "title": "ورا الشوفير",
+    "app": { "icon": "microbus-v1", "color": "#190f34" }
+  },
+  {
+    "slug": "kahraba",
+    "title": "إجت الكهربا",
+    "app": { "icon": "kahraba-v1", "color": "#07152c" }
   },
   {
     "slug": "officials",
@@ -25,20 +44,26 @@
   },
   {
     "slug": "2048",
-    "title": "2048"
+    "title": "2048",
+    "app": { "icon": "2048-v1", "color": "#1b1f0f" }
   },
   {
     "slug": "solitare",
     "href": "/games/solitaire",
-    "title": "سوليتير"
+    "title": "سوليتير",
+    "app": { "icon": "solitare-v1", "color": "#98c3d7" }
   },
   {
     "slug": "tarneeb",
-    "title": "طرنيب"
+    "title": "طرنيب",
+    "online": true,
+    "app": { "icon": "tarneeb-v1", "color": "#052529" }
   },
   {
     "slug": "trix",
-    "title": "تركس"
+    "title": "تركس",
+    "online": true,
+    "app": { "icon": "trix-v1", "color": "#210e25" }
   },
   {
     "slug": "guesswho",

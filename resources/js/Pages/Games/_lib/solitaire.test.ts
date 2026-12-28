@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card, Suit } from '@/Domain/games/cards';
-import { applyMove, canMove, createDeal, drawStock, liftable, type Deal } from './solitaire';
+import { applyMove, bestPlace, canMove, createDeal, drawStock, hintFor, isSettled, isWon, liftable, seeded, sendNext, type Deal, type Destination, type Source } from './solitaire';
 
 const card = (rank: number, suit: Suit, faceUp = true): Card => ({
   id: `${suit}${rank}`,
@@ -81,5 +81,100 @@ describe('drawStock', () => {
     expect(recycled.stock.map((c) => c.rank)).toEqual([1, 2]);
     expect(recycled.stock.every((c) => !c.faceUp)).toBe(true);
     expect(recycled.waste).toHaveLength(0);
+  });
+});
+
+/** Every card of a suit up to `rank`, home. */
+const home = (suit: Suit, rank: number): Card[] => Array.from({ length: rank }, (_, i) => card(i + 1, suit));
+
+describe('bestPlace', () => {
+  it('sends a card home before anywhere else', () => {
+    const deal = board([[card(3, 'S', false), card(2, 'S')], [card(3, 'H')]]);
+    deal.foundations[0] = home('S', 1);
+    expect(bestPlace(deal, { kind: 'tableau', column: 0, cardIndex: 1 })).toEqual({ kind: 'foundation', index: 0 });
+  });
+
+  it('tries the next place when the same card is tapped again', () => {
+    const deal = board([[card(5, 'H')], [card(6, 'C')], [card(6, 'S')]]);
+    const first = bestPlace(deal, { kind: 'tableau', column: 0, cardIndex: 0 });
+    expect(first).toEqual({ kind: 'tableau', column: 1 });
+    const moved = applyMove(deal, { kind: 'tableau', column: 0, cardIndex: 0 }, { kind: 'tableau', column: 1 });
+    expect(bestPlace(moved, { kind: 'tableau', column: 1, cardIndex: 1 }, [{ kind: 'tableau', column: 0 }])).toEqual({ kind: 'tableau', column: 2 });
+  });
+
+  it('reaches every place of a card that can also go home, for whoever cannot drag', () => {
+    let deal = board([[card(6, 'S'), card(5, 'H')], [card(6, 'C')]]);
+    const hearts = 1;
+    deal.foundations[hearts] = home('H', 4);
+    let from: Source = { kind: 'tableau', column: 0, cardIndex: 1 };
+    const tried: Destination[] = [{ kind: 'tableau', column: 0 }];
+    const tap = (): Destination | null => {
+      const to = bestPlace(deal, from, tried);
+      if (!to) return null;
+      deal = applyMove(deal, from, to);
+      tried.push(to);
+      from = to.kind === 'foundation' ? to : { ...to, cardIndex: deal.tableau[to.column].length - 1 };
+      return to;
+    };
+    expect([tap(), tap(), tap(), tap()]).toEqual([
+      { kind: 'foundation', index: hearts },
+      { kind: 'tableau', column: 1 },
+      { kind: 'tableau', column: 0 },
+      { kind: 'foundation', index: hearts },
+    ]);
+  });
+
+  it('leaves a king that already stands on the cloth where it is', () => {
+    expect(bestPlace(board([[card(13, 'S')]]), { kind: 'tableau', column: 0, cardIndex: 0 })).toBeNull();
+    expect(bestPlace(board([[card(4, 'D', false), card(13, 'S')]]), { kind: 'tableau', column: 0, cardIndex: 1 })).toEqual({ kind: 'tableau', column: 1 });
+  });
+
+  it('knows when a card has nowhere to go', () => {
+    expect(bestPlace(board([[card(5, 'H')], [card(6, 'D')]]), { kind: 'tableau', column: 0, cardIndex: 0 })).toBeNull();
+  });
+});
+
+describe('hintFor', () => {
+  it('turns up a hidden card before it moves one for nothing', () => {
+    const deal = board([[card(9, 'S', false), card(5, 'H')], [card(6, 'C')], [card(5, 'D')]]);
+    expect(hintFor(deal)).toEqual({ from: { kind: 'tableau', column: 0, cardIndex: 1 }, to: { kind: 'tableau', column: 1 } });
+  });
+
+  it('looks through the stock, and says so when nothing there helps', () => {
+    const deal = board([[card(9, 'S', false), card(7, 'H')], [card(7, 'D')]]);
+    deal.stock = [card(4, 'S', false), card(6, 'C', false)];
+    expect(hintFor(deal)).toBe('draw');
+    deal.stock = [card(4, 'S', false)];
+    expect(hintFor(deal)).toBeNull();
+  });
+});
+
+describe('a settled board', () => {
+  it('has no card left face down, and goes home by itself, the lowest first', () => {
+    let deal = board([[card(13, 'H'), card(12, 'S')], [card(13, 'S')]]);
+    deal.foundations = [home('S', 11), home('H', 12), home('D', 13), home('C', 13)];
+    expect(isSettled(deal)).toBe(true);
+    const order: string[] = [];
+    while (!isWon(deal)) {
+      const next = sendNext(deal);
+      expect(next).not.toBe(deal);
+      order.push(next.foundations.flat().find((one) => !deal.foundations.flat().some(({ id }) => id === one.id))!.id);
+      deal = next;
+    }
+    expect(order).toEqual(['S12', 'S13', 'H13']);
+    expect(isSettled(board([[card(2, 'S', false), card(3, 'S')]]))).toBe(false);
+  });
+});
+
+describe('seeded', () => {
+  it('gives the same row of numbers for the same seed', () => {
+    const row = (seed: number): number[] => {
+      const next = seeded(seed);
+      return [next(), next(), next()];
+    };
+    expect(row(7)).toEqual(row(7));
+    expect(row(7)).not.toEqual(row(8));
+    for (const value of row(7)) expect(value).toBeGreaterThanOrEqual(0);
+    for (const value of row(7)) expect(value).toBeLessThan(1);
   });
 });

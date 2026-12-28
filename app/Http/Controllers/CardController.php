@@ -85,7 +85,7 @@ class CardController extends Controller
         return Envelope::make($this->presenter->table($this->tables->start($request->user(), $game, $code), $request->user()->id));
     }
 
-    /** Bid, pass, name trump or a contract, play a card, roll, or move a piece, with the `step` the client saw. */
+    /** Bid, pass, name trump or a contract, double, play a card, roll, or move a piece, with the `step` the client saw. */
     public function act(Request $request, string $game, string $code): JsonResponse
     {
         $data = $request->validate(CardRequestRules::action());
@@ -95,6 +95,7 @@ class CardController extends Controller
             'suit' => $data['suit'] ?? null,
             'card' => $data['card'] ?? null,
             'contract' => $data['contract'] ?? null,
+            'cards' => $data['cards'] ?? null,
             'piece' => isset($data['piece']) ? (int) $data['piece'] : null,
             'index' => isset($data['index']) ? (int) $data['index'] : null,
         ], fn ($value) => $value !== null);

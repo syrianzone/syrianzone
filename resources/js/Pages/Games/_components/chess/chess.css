@@ -1,0 +1,271 @@
+/* The chess board and its pieces, wherever they are drawn: on the table, in a
+   list, in the look picker. The board has a separate palette from the page. */
+:root {
+    --sz-chess-white: hsl(42 33% 99%);
+    --sz-chess-black: hsl(220 8% 21%);
+    --sz-chess-ink: hsl(218 13% 11%);
+    --sz-chess-light: hsl(64 45% 88%);
+    --sz-chess-dark: hsl(91 29% 48%);
+    --sz-chess-highlight: hsl(58 96% 58%);
+    --sz-chess-alert: hsl(2 81% 51%);
+}
+
+/* A Damascene box: at every crossing of four squares, a small diamond of pearl. */
+[data-chess-board="mosaic"] {
+    --sz-chess-light: hsl(39 52% 80%);
+    --sz-chess-dark: hsl(20 40% 43%);
+    --sz-chess-highlight: hsl(168 72% 52%);
+    --pearl: hsl(174 34% 92%) 7.4%, transparent 8%;
+    --sz-chess-surface:
+        linear-gradient(45deg, var(--pearl)), linear-gradient(135deg, var(--pearl)),
+        linear-gradient(225deg, var(--pearl)), linear-gradient(315deg, var(--pearl));
+}
+[data-chess-board="brown"] {
+    --sz-chess-light: hsl(34 65% 82%);
+    --sz-chess-dark: hsl(26 37% 54%);
+}
+[data-chess-board="blue"] {
+    --sz-chess-light: hsl(207 32% 88%);
+    --sz-chess-dark: hsl(207 28% 53%);
+}
+[data-chess-board="tournament"] {
+    --sz-chess-light: hsl(52 37% 89%);
+    --sz-chess-dark: hsl(160 38% 36%);
+}
+[data-chess-board="ice"] {
+    --sz-chess-light: hsl(182 51% 92%);
+    --sz-chess-dark: hsl(191 35% 54%);
+    --sz-chess-surface: linear-gradient(132deg, transparent 24%, hsl(185 90% 97% / .22) 25%, transparent 58%);
+}
+[data-chess-board="walnut"], [data-chess-board="ebony"] {
+    --sz-chess-light: hsl(36 57% 77%);
+    --sz-chess-dark: hsl(22 39% 45%);
+    --sz-chess-surface:
+        repeating-linear-gradient(86deg, transparent 0 3px, hsl(26 64% 18% / .06) 4px, transparent 6px 10px),
+        repeating-radial-gradient(ellipse 32% 280% at -12% 140%, transparent 0 9%, hsl(42 78% 89% / .12) 11%, transparent 14%);
+}
+[data-chess-board="ebony"] {
+    --sz-chess-light: hsl(32 34% 72%);
+    --sz-chess-dark: hsl(21 26% 32%);
+}
+[data-chess-board="marble"] {
+    --sz-chess-light: hsl(48 12% 90%);
+    --sz-chess-dark: hsl(212 8% 45%);
+    --sz-chess-surface:
+        linear-gradient(147deg, transparent 40%, hsl(42 50% 95% / .18) 49%, transparent 51%),
+        linear-gradient(26deg, transparent 29%, hsl(212 12% 12% / .09) 31%, transparent 62%);
+}
+[data-chess-board="glass"] {
+    --sz-chess-light: hsl(225 35% 87%);
+    --sz-chess-dark: hsl(235 22% 48%);
+    --sz-chess-surface: linear-gradient(153deg, hsl(233 88% 98% / .24), transparent 49%, hsl(236 80% 10% / .08) 50%, transparent);
+}
+[data-chess-board="bubblegum"] {
+    --sz-chess-light: hsl(338 76% 93%);
+    --sz-chess-dark: hsl(334 47% 60%);
+}
+
+/* The board paints its squares, and the pearls where they meet, in one piece:
+   painted one by one, a phone's pixels leave hairlines between them. */
+.sz-chess-board {
+    --checker: conic-gradient(var(--sz-chess-dark) 25%, var(--sz-chess-light) 0 50%, var(--sz-chess-dark) 0 75%, var(--sz-chess-light) 0) 0 0 / 25% 25%;
+    background: var(--checker);
+}
+.sz-chess-board[data-chess-board="mosaic"] {
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath d='M25 17.3 32.7 25 25 32.7 17.3 25z' fill='%23e4f2f0'/%3E%3C/svg%3E") 7.142857% 7.142857% / 12.5% 12.5%,
+        var(--checker);
+}
+
+.sz-chess-sq--light,
+.sz-chess-sq--dark {
+    background-color: var(--square);
+    background-image: var(--sz-chess-surface, none);
+}
+.sz-chess-board .sz-chess-sq:not(.sz-chess-sq--last, .sz-chess-sq--selected) {
+    background-color: transparent;
+}
+.sz-chess-board[data-chess-board="mosaic"] .sz-chess-sq:not(.sz-chess-sq--last, .sz-chess-sq--selected) {
+    --sz-chess-surface: none;
+}
+.sz-chess-sq--light {
+    --square: var(--sz-chess-light);
+    color: color-mix(in srgb, var(--sz-chess-dark) 72%, var(--sz-chess-ink));
+}
+.sz-chess-sq--dark {
+    --square: var(--sz-chess-dark);
+    color: var(--sz-chess-light);
+}
+.sz-chess-sq--last,
+.sz-chess-sq--selected {
+    background-color: color-mix(in srgb, var(--square), var(--sz-chess-highlight) 48%);
+    color: var(--sz-chess-ink);
+}
+.sz-chess-sq--selected {
+    background-color: color-mix(in srgb, var(--square), var(--sz-chess-highlight) 74%);
+}
+.sz-chess-sq--check {
+    background-image: radial-gradient(circle, var(--sz-chess-alert) 12%, color-mix(in srgb, var(--sz-chess-alert) 74%, transparent) 46%, transparent 75%);
+}
+.sz-chess-sq:focus-visible {
+    outline: 2px solid var(--sz-chess-ink);
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 4px var(--sz-chess-white);
+}
+.sz-chess-dot {
+    background: color-mix(in srgb, var(--sz-chess-ink) 28%, transparent);
+}
+.sz-chess-capture {
+    background: radial-gradient(circle, transparent 59%, color-mix(in srgb, var(--sz-chess-ink) 36%, transparent) 61%);
+}
+
+/* Model the pieces in two planes. Keep the rim dark on both sides, with
+   lighter engraved lines to separate the black pieces' crowns and bases. */
+.sz-chess-piece {
+    --edge: var(--sz-chess-ink);
+    --face: var(--sz-chess-white);
+    --shade: hsl(214 10% 79%);
+    --glint: hsl(0 0% 100%);
+    --detail: var(--edge);
+    fill: var(--face);
+    stroke: var(--edge);
+    stroke-width: 2.45;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+.sz-chess-piece--b {
+    --face: var(--sz-chess-black);
+    --shade: hsl(219 12% 13%);
+    --glint: hsl(218 5% 44%);
+    --detail: hsl(220 6% 70%);
+}
+.sz-chess-piece[data-chess-set="pearl"] {
+    --edge: hsl(20 45% 18%);
+    --face: hsl(40 40% 96%);
+    --shade: hsl(176 28% 80%);
+}
+.sz-chess-piece--b[data-chess-set="pearl"] {
+    --edge: hsl(16 40% 7%);
+    --face: hsl(18 30% 17%);
+    --shade: hsl(16 50% 12%);
+    --glint: hsl(28 45% 48%);
+    --detail: hsl(38 50% 78%);
+}
+.sz-chess-piece[data-chess-set="wood"] {
+    --edge: hsl(21 51% 13%);
+    --face: hsl(39 86% 85%);
+    --shade: hsl(31 56% 64%);
+    --glint: hsl(46 95% 95%);
+}
+.sz-chess-piece--b[data-chess-set="wood"] {
+    --face: hsl(21 49% 29%);
+    --shade: hsl(18 53% 19%);
+    --glint: hsl(25 41% 52%);
+    --detail: hsl(32 60% 73%);
+}
+/* A thin light rim keeps the black pieces distinct on dark grain. */
+:is([data-chess-board="ebony"], [data-chess-board="walnut"]) .sz-chess-sq--dark .sz-chess-piece--b {
+    filter: drop-shadow(0 0 1px var(--sz-chess-white)) drop-shadow(0 0 .45px var(--sz-chess-white));
+}
+.sz-chess-piece[data-chess-set="contrast"] {
+    --face: hsl(0 0% 100%);
+    --edge: hsl(0 0% 0%);
+    stroke-width: 3.4;
+}
+.sz-chess-piece--b[data-chess-set="contrast"] {
+    --face: hsl(0 0% 0%);
+    --detail: hsl(0 0% 100%);
+    filter: drop-shadow(0 0 1px var(--detail));
+}
+.sz-chess-piece .shade { fill: var(--shade); stroke: none; }
+.sz-chess-piece .line { stroke: var(--detail); fill: none; }
+.sz-chess-piece .ink { fill: var(--detail); stroke: none; }
+.sz-chess-piece .glint { stroke: var(--glint); fill: none; stroke-width: 3; }
+.sz-chess-piece[data-chess-set="contrast"] :is(.shade, .glint) { display: none; }
+.sz-chess-piece[data-chess-set="simple"] { stroke-width: 1.6; }
+.sz-chess-piece--b[data-chess-set="simple"] { stroke: var(--sz-chess-white); }
+.sz-chess-piece .sz-chess-piece__detail { fill: none; }
+.sz-chess-piece .sz-chess-piece__detail-dot { fill: var(--detail); }
+
+/* ---- What moves ---------------------------------------------------------- */
+.sz-chess-man {
+    position: absolute;
+    inset: 6%;
+    display: block;
+    pointer-events: none;
+    transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* In the hand: a little closer to the reader. */
+.sz-chess-sq--selected > .sz-chess-man {
+    transform: translateY(-5%) scale(1.1);
+}
+/* A move slides from its start square to where it lands. The piece box is 88%
+   of a square (inset 6%), so one square is 100% / 0.88. */
+.sz-chess-slide {
+    animation: sz-chess-slide 260ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes sz-chess-slide {
+    from {
+        transform: translate(
+            calc(var(--sz-chess-slide-x, 0) * 113.64%),
+            calc(var(--sz-chess-slide-y, 0) * 113.64%)
+        );
+    }
+    to {
+        transform: none;
+    }
+}
+/* Whoever is taken stands there until the other arrives. */
+.sz-chess-gone {
+    animation: sz-chess-gone 220ms 150ms ease-in both;
+}
+@keyframes sz-chess-gone {
+    to {
+        opacity: 0;
+        transform: scale(0.55) rotate(-14deg);
+    }
+}
+/* Mate: the king tips over. */
+.sz-chess-fallen {
+    transform-origin: 28% 90%;
+    animation: sz-chess-fall 720ms 380ms cubic-bezier(0.5, 0, 0.75, 0.4) forwards;
+}
+@keyframes sz-chess-fall {
+    72% {
+        transform: translate(14%, 0) rotate(84deg);
+    }
+    84% {
+        transform: translate(14%, 0) rotate(72deg);
+    }
+    to {
+        transform: translate(14%, 0) rotate(84deg);
+    }
+}
+/* A new game is set up from the edges in. */
+.sz-chess-setting {
+    animation: sz-chess-set 420ms calc(var(--i) * 28ms + 260ms) cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+@keyframes sz-chess-set {
+    from {
+        opacity: 0;
+        transform: translateY(-46%) scale(1.3);
+    }
+}
+
+.chess-marks {
+    color: hsl(33 100% 52%);
+    filter: drop-shadow(0 1px 1px hsl(18 90% 15% / .65));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-chess-man {
+        animation: none;
+        transition: none;
+    }
+    .sz-chess-gone {
+        display: none;
+    }
+    .sz-chess-fallen {
+        transform: translate(14%, 0) rotate(84deg);
+    }
+}

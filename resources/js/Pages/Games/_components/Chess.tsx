@@ -1,315 +1,134 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
-import { Cpu, FlipVertical2, Globe, RotateCcw, Trophy, Undo2, Users } from 'lucide-react';
-import { confirmDialog } from '@/Lib/confirm';
-import { CHESS_LEADERBOARD_PATH } from '@/Domain/chess/api';
-import HeaderButton from './HeaderButton';
-import SoundToggle from './chess/SoundToggle';
-import ResultDialog from './chess/ResultDialog';
-import { moveSound, playChessSound } from '../_lib/chessSounds';
-import Match from './chess/Match';
-import PlayerStrip from './chess/PlayerStrip';
-import { useChessProfile } from './chess/useChessProfile';
-import { BOTS, BotPicker, BotPortrait } from './chess/Bots';
-import OnlineLobby from './chess/OnlineLobby';
-import { HandleLink, actionClass } from './chess/parts';
-import { COLOUR_NAME, describeMove, other, outcomeText, replay, type Colour } from '../_lib/chess';
-import { chooseMove, type Level } from '../_lib/chessAi';
-import { humanMayMove } from '../_lib/computerTurn';
-import ComputerThinking from './ComputerThinking';
-import { useComputerMove } from './useComputerMove';
+import React, { useState } from 'react';
+import { FlipVertical2, Trophy, Undo2 } from 'lucide-react';
+import { castName } from '../_lib/cast';
+import { COLOUR_NAME, type Colour } from '../_lib/chess';
+import { useChessAppearance } from '../_lib/chessAppearance';
+import type { Level } from '../_lib/chessAi';
+import { outcomeFor, type DuelMode } from '../_lib/duelMatch';
+import { useChess, type ChessTable } from '../_lib/useChess';
+import { useFocusRescue } from '../_lib/useFocusRescue';
+import { useReview } from '../_lib/useReview';
+import { useSoundOn } from '../_lib/useSoundOn';
+import { ScorePortal } from './HeaderPortal';
+import ChessEnd from './chess/ChessEnd';
+import ChessPiece from './chess/ChessPiece';
+import ChessStage from './chess/ChessStage';
+import LookFields from './chess/LookFields';
+import DuelPlate from './duel/DuelPlate';
+import RivalTrack from './duel/RivalTrack';
+import BarScore from './table/BarScore';
+import type { Mood } from './table/Face';
+import ModeSwitch from './table/ModeSwitch';
+import TableMenu from './table/TableMenu';
+import './table.css';
+import './table/players.css';
+import './match/match.css';
 
-type Mode = 'friend' | 'computer' | 'online';
+const MODES: { value: DuelMode; label: string }[] = [
+  { value: 'computer', label: 'ضد الحاسوب' },
+  { value: 'friend', label: 'مع صديق' },
+];
 
-export function ChessRules() {
+const LEVELS: { value: Level; label: string }[] = [
+  { value: 'easy', label: 'سهل' },
+  { value: 'medium', label: 'متوسط' },
+  { value: 'hard', label: 'صعب' },
+];
+
+/** The keys beside the moves. */
+function Keys({ table, onResult }: { table: ChessTable; onResult?: () => void }): React.ReactElement {
   return (
     <>
-      <p>
-        لاعبان، الأبيض يبدأ. لكل قطعة حركتها: الملك خانة واحدة في أي اتجاه، والوزير أي عدد من الخانات أفقياً أو
-        عمودياً أو قطرياً، والقلعة أفقياً أو عمودياً، والفيل قطرياً، والحصان على شكل حرف L ويقفز فوق القطع،
-        والبيدق خانة إلى الأمام (أو خانتين من مكانه الأول) ويأكل قطرياً.
-      </p>
-      <p>
-        <span className="font-bold">كش:</span> حين يُهدَّد الملك يجب إنقاذه في النقلة التالية.{' '}
-        <span className="font-bold">كش مات:</span> لا نقلة تنقذ الملك، فيخسر صاحبه.
-      </p>
-      <p className="font-bold">نقلات خاصة</p>
-      <ul className="list-disc space-y-1 ps-5">
-        <li>
-          <span className="font-bold">التبييت:</span> ينتقل الملك خانتين نحو قلعة لم تتحرك، وتقفز القلعة إلى جانبه،
-          بشرط ألا يكون الملك قد تحرك أو في كش، وألا يمر بخانة مهدَّدة.
-        </li>
-        <li>
-          <span className="font-bold">الأخذ بالمرور:</span> إذا تقدّم بيدق خانتين ووقف بجانب بيدق خصم، يمكن للخصم
-          أكله كأنه تقدّم خانة واحدة، في النقلة التالية مباشرة فقط.
-        </li>
-        <li>
-          <span className="font-bold">الترقية:</span> البيدق الذي يبلغ الصف الأخير يصبح وزيراً أو قلعة أو فيلاً أو
-          حصاناً، باختيارك.
-        </li>
-      </ul>
-      <p className="font-bold">التعادل</p>
-      <ul className="list-disc space-y-1 ps-5">
-        <li>الجمود: لا نقلة قانونية لمن عليه الدور وملكه غير مهدَّد.</li>
-        <li>تكرار الوضع نفسه ثلاث مرات، أو خمسون نقلة لكل طرف دون أكل أو تحريك بيدق.</li>
-        <li>نقص القطع: لم يبقَ ما يكفي لكش مات (ملك ضد ملك، أو ملك وحصان أو فيل ضد ملك).</li>
-        <li>أونلاين: بعرض تعادل يقبله الخصم.</li>
-      </ul>
-      <p className="font-bold">طرق اللعب</p>
-      <ul className="list-disc space-y-1 ps-5">
-        <li>
-          <span className="font-bold">مع صديق:</span> على الجهاز نفسه بالتناوب، واقلب الرقعة متى شئت.
-        </li>
-        <li>
-          <span className="font-bold">ضد الحاسوب:</span> بثلاثة مستويات، ويتبادل الطرفان اللون في كل لعبة جديدة.
-        </li>
-        <li>
-          <span className="font-bold">أونلاين:</span> سجّل الدخول واختر اسماً مستعاراً، ثم اختر مباراة خاطفة (5 دقائق
-          + 3 ثوانٍ لكل نقلة) أو سريعة (10 دقائق + 5 ثوانٍ) وسنبحث عن خصم تلقائياً لمدة 60 ثانية.
-          تبدأ الساعة بعد النقلة الأولى لكل طرف، ومن ينفد وقته يخسر، إلا إذا لم يبقَ لخصمه ما يكفي لكش مات
-          فتكون النتيجة تعادلاً. المباريات المكتملة تُحتسب في تصنيف اللاعبين (يبدأ كل لاعب من 1200).
-        </li>
-      </ul>
-      <p className="font-bold">طريقة التحريك</p>
-      <ul className="list-disc space-y-1 ps-5">
-        <li>المس القطعة ثم الخانة، أو اسحبها إلى الخانة. تظهر الخانات المسموحة بعد اختيار القطعة.</li>
-        <li>اسحب بزر الفأرة الأيمن لرسم سهم، أو انقر به لتلوين خانة. كرّر الحركة لإزالة العلامة، أو انقر بالزر الأيسر لمسح الكل. لا يرى خصمك هذه العلامات.</li>
-        <li>بلوحة المفاتيح: الأسهم للتنقل بين الخانات، وEnter أو المسافة للاختيار والتحريك.</li>
-      </ul>
+      {onResult ? (
+        <button type="button" onClick={onResult} className="sz-duel__key">
+          <Trophy className="size-5" aria-hidden="true" />
+          النتيجة
+        </button>
+      ) : (
+        <button type="button" onClick={table.takeBack} disabled={!table.canUndo} className="sz-duel__key" aria-label="تراجع عن آخر نقلة">
+          <Undo2 className="size-5" aria-hidden="true" />
+        </button>
+      )}
+      <button type="button" onClick={table.flip} className="sz-duel__key" aria-label="اقلب الرقعة">
+        <FlipVertical2 className="size-5" aria-hidden="true" />
+      </button>
     </>
   );
 }
 
-function initialMode(pageUrl: string): Mode {
-  const mode = new URLSearchParams(pageUrl.split('?')[1] ?? '').get('mode');
-  return mode === 'online' || mode === 'computer' ? mode : 'friend';
-}
+/** Chess on this device: an inlaid Damascene box between the reader and whoever sits across. */
+export default function Chess(): React.ReactElement {
+  const table = useChess();
+  const { sitting, face, level, outcome, ended, line, record } = table;
+  const { mode, human, tally } = sitting;
+  const [{ pieces }] = useChessAppearance();
+  const review = useReview(table.history.length);
+  /** The game whose result the reader has put aside, to look back over its moves. */
+  const [reviewing, setReviewing] = useState<number | null>(null);
+  const looksBack = reviewing === table.match;
+  const covered = ended && !looksBack;
 
-function syncAddressBar(mode: Mode) {
-  const url = new URL(window.location.href);
-  if (mode === 'friend') url.searchParams.delete('mode');
-  else url.searchParams.set('mode', mode);
-  if (url.toString() !== window.location.href) {
-    window.history.replaceState(window.history.state, '', url.toString());
-  }
-}
-
-export default function ChessGame() {
-  const { url: pageUrl } = usePage();
-  const [mode, setMode] = useState<Mode>(() => initialMode(pageUrl));
-  const [level, setLevel] = useState<Level>('medium');
-  /** The colour the person plays against the computer; swaps every new game. */
-  const [human, setHuman] = useState<Colour>('w');
-  const [moves, setMoves] = useState<string[]>([]);
-  const [flipped, setFlipped] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
-  /** The ply count right after the computer's latest move, so only that move slides in. */
-  const [computerPly, setComputerPly] = useState<number | null>(null);
-
-  const game = useMemo(() => replay(moves), [moves]);
-  const turn = game.chess.turn();
-  const over = game.outcome !== null;
-  const computerTurn = mode === 'computer' && !over && turn !== human;
-  const canMove = humanMayMove({ over, computerTurn });
-  const profile = useChessProfile(mode !== 'online');
-
-  useEffect(() => {
-    syncAddressBar(mode);
-  }, [mode]);
-
-  const describe = useCallback(
-    (next: string[]) => {
-      const result = replay(next);
-      const move = result.history[result.history.length - 1];
-      if (!move) return '';
-      playChessSound(moveSound(move));
-      let text = describeMove(move);
-      if (result.outcome) text += ` ${outcomeText(result.outcome)}`;
-      return text;
-    },
-    [],
-  );
-
-  const play = useCallback(
-    (uci: string) => {
-      if (!canMove) return;
-      const next = [...moves, uci];
-      if (replay(next).illegalAt !== null) return;
-      setMoves(next);
-      setAnnouncement(describe(next));
-    },
-    [canMove, describe, moves],
-  );
-
-  // The computer's turn: a random 500–1500 ms pause (so the person sees their
-  // own move land and then the reply), then its move. A new game, an undo or a
-  // mode or side switch gives a new `moves` array (or ends the turn), which
-  // cancels the pending move; so does leaving the page.
-  useComputerMove(computerTurn ? moves : null, () => {
-    const uci = chooseMove(game.chess.fen(), level);
-    if (!uci) return;
-    const next = [...moves, uci];
-    setMoves(next);
-    setComputerPly(next.length);
-    setAnnouncement(describe(next));
-  });
-
-  const startOver = useCallback(
-    async (nextMode: Mode = mode, ask = true) => {
-      if (ask && moves.length > 0 && !over) {
-        const confirmed = await confirmDialog({
-          title: 'بدء لعبة جديدة؟',
-          description: 'ستضيع اللعبة الحالية.',
-          confirmText: 'لعبة جديدة',
-          cancelText: 'متابعة اللعبة',
-          destructive: true,
-        });
-        if (!confirmed) return;
-      }
-      // Against the computer the colours alternate between games.
-      if (nextMode === 'computer' && mode === 'computer' && moves.length > 0) {
-        setHuman((side) => other(side));
-      } else if (nextMode !== mode) {
-        setHuman('w');
-      }
-      if (nextMode !== mode) setFlipped(false);
-      if (nextMode !== 'online') playChessSound('start');
-      setMode(nextMode);
-      setMoves([]);
-      setComputerPly(null);
-      setAnnouncement(nextMode === 'online' ? '' : 'بدأت لعبة جديدة.');
-    },
-    [mode, moves.length, over],
-  );
-
-  const takeBack = useCallback(() => {
-    if (!moves.length) return;
-    let next = moves.slice(0, -1);
-    // Against the computer, step back to the person's own turn.
-    if (mode === 'computer') {
-      while (next.length && replay(next).chess.turn() !== human) next = next.slice(0, -1);
-    }
-    setMoves(next);
-    playChessSound('undo');
-    setAnnouncement('تراجعتَ عن آخر نقلة.');
-  }, [human, mode, moves]);
-
-  const orientation: Colour = mode === 'computer' ? (flipped ? other(human) : human) : flipped ? 'b' : 'w';
-
-  let status: React.ReactNode;
-  if (game.outcome) {
-    status =
-      mode === 'computer' && game.outcome.winner
-        ? game.outcome.winner === human
-          ? 'كش مات! فزت، أحسنت.'
-          : 'كش مات. فاز الحاسوب هذه المرة.'
-        : outcomeText(game.outcome);
-  } else if (mode === 'computer') {
-    status = computerTurn ? <ComputerThinking /> : game.chess.inCheck() ? 'دورك، وملكك في كش!' : 'دورك';
-  } else {
-    status = `دور ${COLOUR_NAME[turn]}${game.chess.inCheck() ? '، والملك في كش!' : ''}`;
-  }
-
-  const modes = (
-    <div role="group" aria-label="طريقة اللعب" className="chess-modes grid grid-cols-3 bg-card">
-      {([
-        { id: 'friend', label: 'مع صديق', icon: Users },
-        { id: 'computer', label: 'ضد الحاسوب', icon: Cpu },
-        { id: 'online', label: 'أونلاين', icon: Globe },
-      ] as const).map(({ id, label, icon: Icon }) => (
-        <button key={id} type="button" aria-pressed={mode === id} onClick={() => mode !== id && void startOver(id)}
-          className="flex items-center justify-center gap-1.5 py-3 text-xs font-bold sm:text-sm">
-          <Icon className="size-4 shrink-0" aria-hidden />
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-
-  if (mode === 'online') {
-    return (
-      <div className="mx-auto flex max-w-3xl flex-col gap-4">
-        <SoundToggle />
-        {modes}
-        <OnlineLobby />
-      </div>
-    );
-  }
-
-  const playerName = (side: Colour) => {
-    if (side === human && profile) return profile.handle;
-    if (mode === 'computer') return side === human ? 'أنت' : `الحاسوب · ${BOTS[level].label}`;
-    return side === 'w' ? 'اللاعب الأول' : 'اللاعب الثاني';
-  };
+  const friends = mode === 'friend';
+  const result = friends || !outcome ? null : outcomeFor(outcome.winner, human);
+  const mood: Mood = result === 'win' ? 'sad' : result === 'loss' ? 'happy' : 'calm';
+  const nameOf = (side: Colour): string => (friends ? COLOUR_NAME[side] : side === human ? 'أنت' : castName(face));
+  const names = friends ? [COLOUR_NAME.w, COLOUR_NAME.b] : ['أنت', 'الشباب'];
+  const root = useFocusRescue<HTMLDivElement>(['.sz-end__keys', '.sz-chess-board [tabindex="0"]']);
+  useSoundOn(result === 'loss', 'loss');
+  useSoundOn(outcome !== null && outcome.winner === null, 'draw');
 
   return (
-    <Match
-      modes={modes}
-      history={game.history}
-      fen={game.chess.fen()}
-      orientation={orientation}
-      movable={canMove ? turn : null}
-      onMove={play}
-      animateLastMove={mode === 'computer' && computerPly === moves.length}
-      label={mode === 'computer' ? `رقعة الشطرنج: تلعب بـ${COLOUR_NAME[human]}` : 'رقعة الشطرنج'}
-      player={(side, history) => {
-        const bot = mode === 'computer' && side !== human;
-        const account = side === human ? profile : null;
-        const starting = !bot && account === null;
-        return (
-          <PlayerStrip side={side} active={!over && turn === side} history={history}
-            name={account ? <HandleLink player={account} /> : playerName(side)}
-            elo={bot ? BOTS[level].elo : starting ? 1200 : account?.rating}
-            estimate={bot}
-            avatar={bot ? <BotPortrait level={level} /> : undefined}
-            detail={starting ? '· تصنيف مبدئي' : undefined}
-          />
-        );
-      }}
-      actions={
-        <>
-          <HeaderButton icon={Undo2} onClick={takeBack} disabled={!moves.length || (mode === 'computer' && human === 'b' && moves.length === 1)}
-            title="التراجع عن آخر نقلة">تراجع</HeaderButton>
-          <HeaderButton icon={FlipVertical2} onClick={() => setFlipped((f) => !f)} active={flipped} title="قلب الرقعة">
-            قلب الرقعة
-          </HeaderButton>
-          <Link href={CHESS_LEADERBOARD_PATH} aria-label="المتصدرون" title="المتصدرون"
-            className="ms-auto grid size-10 place-items-center rounded-lg text-muted-foreground hover:bg-accent">
-            <Trophy className="size-5" aria-hidden />
-          </Link>
-          <button type="button" onClick={() => void startOver()} className={actionClass('primary', 'chess-new w-full')}>
-            <RotateCcw className="size-5" aria-hidden />
-            {over ? 'العب مجدداً' : 'لعبة جديدة'}
-          </button>
-        </>
-      }
-    >
-      <SoundToggle />
-      {game.outcome && (
-        <ResultDialog
-          winner={game.outcome.winner}
-          me={mode === 'computer' ? human : null}
-          reason={game.outcome.winner ? 'كش مات' : outcomeText(game.outcome)}
-          seats={{ w: { name: playerName('w') }, b: { name: playerName('b') } }}
-          action={
-            <button type="button" onClick={() => void startOver()} className={actionClass('primary', 'chess-new')}>
-              <RotateCcw className="size-5" aria-hidden /> العب مجدداً
-            </button>
-          }
-        />
-      )}
-      {mode === 'computer' && <BotPicker level={level} onChange={setLevel} />}
-      <div className="flex flex-col gap-1 px-4 py-3">
-        <p className="flex items-center gap-2 font-extrabold">
-          <span className="size-2.5 rounded-full bg-primary" aria-hidden />
-          {status}
-        </p>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          {mode === 'friend' ? 'العبا بالتناوب على هذا الجهاز. للعب عن بُعد اختر «أونلاين».'
-            : 'تصنيف الحاسوب تقديري. هذه المباراة لا تغيّر تصنيفك أونلاين.'}
-        </p>
+    <>
+      <div role="status" className="sr-only">
+        {table.announcement}
       </div>
-      <p className="sr-only" aria-live="polite">{announcement}</p>
-    </Match>
+      <TableMenu
+        scores={[
+          { label: names[0], value: tally[0], ours: true },
+          { label: names[1], value: tally[1] },
+        ]}
+        stats={record.stats}
+        onNew={() => void table.startOver()}
+      >
+        <ModeSwitch options={MODES} value={mode} onChange={(next) => void table.startOver(next)} />
+        {!friends && <ModeSwitch label="مستوى الحاسوب" options={LEVELS} value={level} onChange={table.setLevel} />}
+        <LookFields />
+      </TableMenu>
+      <ScorePortal>
+        <div className="sz-bar">
+          <BarScore label={names[0]} value={tally[0]} lamp />
+          {friends ? <span /> : <RivalTrack sitting={sitting} mark={<ChessPiece set={pieces} type="k" colour={human} />} onChoose={table.choose} />}
+          <BarScore label={names[1]} value={tally[1]} />
+        </div>
+      </ScorePortal>
+      <div ref={root} className="sz-duel__table">
+        <ChessStage
+          key={table.match}
+          orientation={table.orientation}
+          history={table.history}
+          review={review}
+          movable={table.canMove ? table.turn : null}
+          onMove={table.move}
+          label={friends ? 'رقعة الشطرنج' : `رقعة الشطرنج: تلعب بـ${COLOUR_NAME[human]}`}
+          inert={covered}
+          plate={(side, place) => {
+            const theirs = !friends && side !== human;
+            return (
+              <DuelPlate
+                side={place}
+                name={nameOf(side)}
+                mark={<ChessPiece set={pieces} type="k" colour={side} />}
+                face={theirs ? face : undefined}
+                mood={mood}
+                turn={!outcome && table.turn === side}
+                says={theirs && !covered ? (line ?? undefined) : undefined}
+              />
+            );
+          }}
+          keys={<Keys table={table} onResult={ended && looksBack ? () => setReviewing(null) : undefined} />}
+        />
+        {ended && <ChessEnd table={table} hidden={looksBack} onReview={() => setReviewing(table.match)} />}
+      </div>
+    </>
   );
 }

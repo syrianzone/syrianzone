@@ -4,7 +4,7 @@ import { arbaaGamePath, arbaaPlayerPath } from '@/Domain/arbaa/api';
 import type { ArbaaGame, ArbaaPlayerRef } from '@/Domain/arbaa/types';
 import { cn } from '@/Lib/utils';
 import { PACE_SHORT, nameOf } from '../../_lib/arbaaOnline';
-import { Disc } from './ArbaaBoard';
+import { Disc } from './Disc';
 import type { Player } from '../../_lib/arbaa';
 
 /**

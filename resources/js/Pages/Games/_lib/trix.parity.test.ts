@@ -7,6 +7,8 @@ import {
   beginDeal,
   chooseContract,
   createGame,
+  doublable,
+  doubleCards,
   finishDeal,
   kingOf,
   legalPlays,
@@ -18,15 +20,15 @@ import {
   type TrixDeal,
   type TrixGame,
 } from './trix';
-import { chooseContractFor, choosePlay, fit } from './trixAi';
+import { chooseContractFor, chooseDoubles, choosePlay, fit } from './trixAi';
 
 /**
  * Online Trix is refereed by the server (app/Support/Cards/Trix.php) and its
  * bots are app/Support/Cards/TrixAi.php; the offline table runs this folder's
  * TypeScript. Both read tests/fixtures/trix-parity.json and must agree on every
  * step of two whole sessions (one each way of scoring): the contract the
- * computer names, the legal cards, its card or pass, the refusals, each deal's
- * points and the final standings. tests/Feature/Cards/TrixParityTest.php is
+ * computer names, the cards it doubles, the legal cards, its card or pass, the
+ * refusals, each deal's points and the final standings. tests/Feature/Cards/TrixParityTest.php is
  * the PHP side.
  *
  * Regenerate the fixture (only when the rules change on purpose) with
@@ -45,12 +47,22 @@ interface Step {
   rejected: { seat: number; action: Move }[];
 }
 
+/** One seat saying what it doubles, before the first card. */
+interface DoublingStep {
+  seat: number;
+  doublable: string[];
+  ai: string[];
+  cards: string[];
+  rejected: { seat: number; cards: string[] }[];
+}
+
 interface DealCase {
   king: number;
   remaining: Contract[];
   hands: string[][];
   ai_contract: Contract;
   contract: Contract;
+  doubling: DoublingStep[];
   steps: Step[];
   points: number[];
 }
@@ -106,6 +118,34 @@ function attempts(deal: TrixDeal, seat: number, random: () => number): Step['rej
   return out.filter((attempt) => refused(deal, attempt.seat, attempt.action));
 }
 
+function doublingRefused(deal: TrixDeal, seat: number, cards: string[]): boolean {
+  try {
+    doubleCards(deal, seat, cards);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+/** Every seat asked says what it doubles: the computer's choice, or one a person might make. */
+function playDoubling(deal: TrixDeal, random: () => number): { deal: TrixDeal; steps: DoublingStep[] } {
+  const steps: DoublingStep[] = [];
+  let next = deal;
+  while (next.phase === 'doubling') {
+    const seat = next.asked[0];
+    const allowed = ids(doublable(next, seat));
+    const ai = chooseDoubles(next, seat);
+    const cards = random() < 0.4 ? allowed.filter(() => random() < 0.5) : ai;
+    const spare = handsOf(next)[seat].find((held) => !allowed.includes(held.id));
+    const unasked = [0, 1, 2, 3].find((other) => next.phase === 'doubling' && !next.asked.includes(other));
+    const rejected = [{ seat, cards: [allowed[0], allowed[0]] }, { seat, cards: [spare!.id] }];
+    if (unasked !== undefined) rejected.push({ seat: unasked, cards: [] });
+    steps.push({ seat, doublable: allowed, ai, cards, rejected: rejected.filter((attempt) => doublingRefused(next, attempt.seat, attempt.cards)) });
+    next = doubleCards(next, seat, cards);
+  }
+  return { deal: next, steps };
+}
+
 function playSession(teams: boolean, random: () => number): SessionCase {
   let game: TrixGame = beginDeal(createGame({ teams }, random), random);
   const firstKing = game.firstKing;
@@ -119,7 +159,8 @@ function playSession(teams: boolean, random: () => number): SessionCase {
     game = chooseContract(game, contract);
 
     const steps: Step[] = [];
-    let deal = game.deal!;
+    const { deal: opened, steps: doubling } = playDoubling(game.deal!, random);
+    let deal = opened;
     while (deal.phase === 'playing') {
       const seat = turnOf(deal);
       const legal = ids(legalPlays(deal, seat));
@@ -130,7 +171,7 @@ function playSession(teams: boolean, random: () => number): SessionCase {
       deal = apply(deal, seat, action);
     }
     game = { ...game, deal };
-    deals.push({ king, remaining, hands, ai_contract: aiContract, contract, steps, points: scoreDeal(deal) });
+    deals.push({ king, remaining, hands, ai_contract: aiContract, contract, doubling, steps, points: scoreDeal(deal) });
     game = finishDeal(game);
     if (!game.complete) game = beginDeal(game, random);
   }
@@ -140,10 +181,11 @@ function playSession(teams: boolean, random: () => number): SessionCase {
 function buildFixture(): Fixture {
   const random = lcg(20261214);
   const sessions = [playSession(false, random), playSession(true, random)];
+  // `+ 0` turns -0, which JSON cannot hold, into 0.
   const fits: Fixture['fits'] = [];
   for (let n = 0; n < 12; n++) {
     const hand = beginDeal(createGame({ teams: false }, random), random).hands![n % 4];
-    fits.push({ hand: ids(hand), fit: Object.fromEntries(CONTRACTS.map((c) => [c, fit(hand, c)])) as Record<Contract, number> });
+    fits.push({ hand: ids(hand), fit: Object.fromEntries(CONTRACTS.map((c) => [c, fit(hand, c) + 0])) as Record<Contract, number> });
   }
   return { sessions, fits };
 }
@@ -168,5 +210,10 @@ describe('trix rules parity fixture', () => {
     expect(steps.some((s) => s.action === null)).toBe(true);
     expect(steps.some((s) => s.rejected.length > 0)).toBe(true);
     expect(steps.some((s) => s.ai !== s.action)).toBe(true);
+    const doubling = deals.flatMap((d) => d.doubling);
+    expect(doubling.some((s) => s.cards.length > 0)).toBe(true);
+    expect(doubling.some((s) => s.cards.length === 0)).toBe(true);
+    expect(doubling.some((s) => s.ai.join() !== s.cards.join())).toBe(true);
+    expect(doubling.every((s) => s.rejected.length > 1)).toBe(true);
   });
 });

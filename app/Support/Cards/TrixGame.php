@@ -7,6 +7,9 @@ namespace App\Support\Cards;
  * computer in TrixAi. The first king holds the 7 of hearts in a throwaway deal,
  * as offline. Options: `teams` (partners opposite) or every player alone.
  *
+ * Doubling is closed: every seat holding a card to double is asked at once, and
+ * neither who they are nor what they doubled shows until the time to say is over.
+ *
  * State: Trix's game (every hand included) plus `last_deal`, the summary of
  * the deal just scored.
  */
@@ -29,7 +32,12 @@ final class TrixGame implements CardGame
         }
         $deal = $state['deal'];
 
-        return $deal !== null && $deal['phase'] === 'playing' ? $deal['turn'] : null;
+        return ($deal['phase'] ?? null) === 'playing' ? $deal['turn'] : null;
+    }
+
+    public function asked(array $state): ?array
+    {
+        return ($state['deal']['phase'] ?? null) === 'doubling' ? $state['deal']['asked'] : null;
     }
 
     public function act(array $state, int $seat, array $action): array
@@ -47,6 +55,8 @@ final class TrixGame implements CardGame
         $deal = match ($action['type']) {
             'play' => Trix::playCard($state['deal'], $seat, (string) ($action['card'] ?? '')),
             'pass' => Trix::pass($state['deal'], $seat),
+            // Play waits for advance(): starting with the last answer would tell how soon it came.
+            'double' => [...Trix::doubleCards($state['deal'], $seat, $action['cards'] ?? []), 'phase' => 'doubling'],
             default => throw new IllegalAction("trix has no {$action['type']} action"),
         };
 
@@ -58,6 +68,9 @@ final class TrixGame implements CardGame
         if ($state['hands'] !== null) {
             return ['type' => 'contract', 'contract' => TrixAi::chooseContract($state['hands'][$seat], $state['remaining'])];
         }
+        if ($state['deal']['phase'] === 'doubling') {
+            return ['type' => 'double', 'cards' => TrixAi::chooseDoubles($state['deal'], $seat)];
+        }
         $card = TrixAi::choosePlay($state['deal'], $seat, $state['teams']);
 
         return $card === null ? ['type' => 'pass'] : ['type' => 'play', 'card' => $card];
@@ -66,6 +79,9 @@ final class TrixGame implements CardGame
     public function advance(array $state): array
     {
         $deal = $state['deal'];
+        if ($deal['phase'] === 'doubling') {
+            return [...$state, 'deal' => [...$deal, 'asked' => [], 'phase' => 'playing']];
+        }
         $last = ['contract' => $deal['contract'], 'king' => Trix::kingOf($state), 'points' => Trix::scoreDeal($deal)];
         $next = Trix::finishDeal($state);
         if (! $next['complete']) {
@@ -82,7 +98,7 @@ final class TrixGame implements CardGame
 
     public function tricksPlayed(array $state): int
     {
-        return count($state['deal']['history'] ?? []);
+        return count($state['deal']['history'] ?? []) + count($this->shownDoubles($state['deal']));
     }
 
     public function units(array $options): array
@@ -106,7 +122,10 @@ final class TrixGame implements CardGame
 
     public function legal(array $state, int $seat): array
     {
-        $none = ['cards' => [], 'bids' => [], 'contracts' => [], 'pass' => false, 'trump' => false];
+        $none = ['cards' => [], 'doubles' => [], 'bids' => [], 'contracts' => [], 'pass' => false, 'trump' => false];
+        if ($this->asked($state) !== null) {
+            return [...$none, 'doubles' => Trix::doublable($state['deal'], $seat)];
+        }
         if ($this->turn($state) !== $seat) {
             return $none;
         }
@@ -119,7 +138,7 @@ final class TrixGame implements CardGame
     }
 
     /**
-     * @return array{teams: bool, kingdom: int, king: int, scores: list<int>, remaining: list<string>, choosing: bool, history: list<array{contract: string, king: int, points: list<int>}>, deal: array{contract: string, phase: string, turn: int, trick: list<array{seat: int, card: string}>, last_trick: array{plays: list<array{seat: int, card: string}>, winner: int}|null, taken: list<int>, laid: array<string, list<int>>, out: list<int>}|null, hand_sizes: list<int>, last_deal: array{contract: string, king: int, points: list<int>}|null}
+     * @return array{teams: bool, kingdom: int, king: int, scores: list<int>, remaining: list<string>, choosing: bool, history: list<array{contract: string, king: int, points: list<int>}>, deal: array{contract: string, phase: string, turn: int, trick: list<array{seat: int, card: string}>, last_trick: array{plays: list<array{seat: int, card: string}>, winner: int}|null, taken: list<int>, doubled: list<array{seat: int, card: string, held: bool}>, laid: array<string, list<int>>, out: list<int>, points: list<int>|null}|null, hand_sizes: list<int>, last_deal: array{contract: string, king: int, points: list<int>}|null}
      */
     public function view(array $state): array
     {
@@ -138,8 +157,14 @@ final class TrixGame implements CardGame
                 'trick' => $deal['trick'] ?? [],
                 'last_trick' => $history === [] ? null : $history[count($history) - 1],
                 'taken' => $taken,
+                'doubled' => array_map(
+                    fn (array $doubled) => [...$doubled, 'held' => in_array($doubled['card'], $deal['hands'][$doubled['seat']], true)],
+                    $this->shownDoubles($deal),
+                ),
                 'laid' => (object) ($deal['laid'] ?? []),
                 'out' => $deal['out'] ?? [],
+                // Tricks are public, so an avoidance deal is scored as it goes; التركس only once it ends.
+                'points' => $deal['contract'] === 'trix' && $deal['phase'] === 'playing' ? null : Trix::scoreDeal($deal),
             ];
         }
         $hands = $state['hands'] ?? ($deal['hands'] ?? [[], [], [], []]);
@@ -156,5 +181,16 @@ final class TrixGame implements CardGame
             'hand_sizes' => array_map('count', $hands),
             'last_deal' => $state['last_deal'],
         ];
+    }
+
+    /**
+     * The doubled cards everyone may see: none until the time to say is over.
+     *
+     * @param  array<string, mixed>|null  $deal
+     * @return list<array{seat: int, card: string}>
+     */
+    private function shownDoubles(?array $deal): array
+    {
+        return ($deal['phase'] ?? null) === 'doubling' ? [] : ($deal['doubled'] ?? []);
     }
 }

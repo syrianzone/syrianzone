@@ -12,8 +12,9 @@ use App\Support\Cards\TrixAi;
 | tests/fixtures/trix-parity.json is written by the TypeScript rules and
 | computer player (resources/js/Pages/Games/_lib/trix.parity.test.ts): two
 | whole sessions, one with every player alone and one in partnerships. Each
-| replays here: the contract the computer names, the legal cards, its card or
-| pass, the refusals, each deal's points and the final standings.
+| replays here: the contract the computer names, the cards it doubles, the
+| legal cards, its card or pass, the refusals, each deal's points and the
+| final standings.
 |
 */
 
@@ -49,6 +50,17 @@ it('replays both sessions to the same options, computer choices, points and stan
 
             $game = Trix::chooseContract($game, $case['contract']);
             $deal = $game['deal'];
+            foreach ($case['doubling'] as $s => $step) {
+                $here = "{$at} doubling {$s}";
+                expect($deal['phase'])->toBe('doubling', $here)
+                    ->and($deal['asked'][0])->toBe($step['seat'], $here)
+                    ->and(Trix::doublable($deal, $step['seat']))->toBe($step['doublable'], $here)
+                    ->and(TrixAi::chooseDoubles($deal, $step['seat']))->toBe($step['ai'], $here);
+                foreach ($step['rejected'] as $attempt) {
+                    expect(fn () => Trix::doubleCards($deal, $attempt['seat'], $attempt['cards']))->toThrow(IllegalAction::class);
+                }
+                $deal = Trix::doubleCards($deal, $step['seat'], $step['cards']);
+            }
             foreach ($case['steps'] as $s => $step) {
                 $here = "{$at} step {$s}";
                 expect($deal['turn'])->toBe($step['seat'], $here)

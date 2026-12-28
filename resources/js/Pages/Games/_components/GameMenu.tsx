@@ -10,6 +10,8 @@ import {
 } from '@/Components/ui/dialog';
 import HeaderButton from './HeaderButton';
 import HeaderPortal from './HeaderPortal';
+import { useGameWorld } from './gameWorld';
+import { cn } from '@/Lib/utils';
 
 interface Props {
   /** What goes behind "الإحصائيات": the live scores and the win/loss record. */
@@ -24,13 +26,14 @@ interface Props {
 // changes a turn (the contract line) and tucks the rest behind these. The
 // content is passed in, since each game scores differently.
 export default function GameMenu({ stats, options }: Props) {
+  const dialog = cn(useGameWorld(), 'max-h-[85dvh] overflow-y-auto text-foreground sm:max-w-md');
   return (
     <HeaderPortal>
       <Dialog>
         <DialogTrigger asChild>
           <HeaderButton icon={BarChart3}>الإحصائيات</HeaderButton>
         </DialogTrigger>
-        <DialogContent dir="rtl" className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
+        <DialogContent dir="rtl" className={dialog}>
           <DialogHeader className="text-start sm:text-start">
             <DialogTitle>الإحصائيات</DialogTitle>
             <DialogDescription className="sr-only">إحصائيات اللعب والنتائج</DialogDescription>
@@ -43,7 +46,7 @@ export default function GameMenu({ stats, options }: Props) {
         <DialogTrigger asChild>
           <HeaderButton icon={Settings2}>خيارات</HeaderButton>
         </DialogTrigger>
-        <DialogContent dir="rtl" className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
+        <DialogContent dir="rtl" className={dialog}>
           <DialogHeader className="text-start sm:text-start">
             <DialogTitle>خيارات</DialogTitle>
             <DialogDescription className="sr-only">خيارات وإعدادات اللعبة</DialogDescription>

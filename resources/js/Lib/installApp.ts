@@ -6,6 +6,7 @@
 // the visitor has spent time on the site, so the written steps are the fallback.
 import { useSyncExternalStore } from 'react';
 import { subscribeAnalyticsLoad, trackEvent, type AnalyticsEventMap } from './analyticsConsent';
+import { gameAppAt, nameAppInHead, type GameApp } from './gameApps';
 import { getLastVisitAt } from './visit';
 
 /** The set of steps that fits the browser. */
@@ -32,7 +33,12 @@ interface BeforeInstallPromptEvent extends Event {
  */
 export const INSTALL_CARD = 'sz-install-card';
 export const NOTIFY_CARD = 'sz-notify-card';
-type CardKey = typeof INSTALL_CARD | typeof NOTIFY_CARD;
+type CardKey = typeof INSTALL_CARD | typeof NOTIFY_CARD | `sz-game-app-${string}`;
+
+/** Every game is an app of its own, so it gets an answer of its own. */
+export function gameAppCard(game: GameApp): CardKey {
+    return `sz-game-app-${game.slug}`;
+}
 
 /** Days a card stays away after the first, second and every later «ليس الآن». */
 const QUIET_DAYS = [14, 30, 90];
@@ -177,9 +183,14 @@ export function finishCard(card: CardKey): void {
     store(card, 'done');
 }
 
+/** The steps for the site itself, or null. In a game the phone would install the game. */
+function siteInstallGuide(): InstallGuide | null {
+    return pageGame === null ? currentInstallGuide() : null;
+}
+
 /** The steps to offer now, or null. */
 export function dueInstallGuide(): InstallGuide | null {
-    return isCardDue(answer(INSTALL_CARD), Date.now()) ? currentInstallGuide() : null;
+    return isCardDue(answer(INSTALL_CARD), Date.now()) ? siteInstallGuide() : null;
 }
 
 /**
@@ -206,7 +217,7 @@ function countFirstOpen(): void {
         return;
     }
     const unsubscribe = subscribeAnalyticsLoad(() => {
-        if (!trackEvent('pwa_install_action', { action: 'first_open', guide: deviceGuide() ?? 'desktop' })) return;
+        if (!trackEvent('pwa_install_action', { action: 'first_open', guide: deviceGuide() ?? 'desktop', game: pageGame?.slug })) return;
         unsubscribe();
         try {
             localStorage.setItem(FIRST_OPEN_KEY, '1');
@@ -236,6 +247,9 @@ export function isReturningVisitor(): boolean {
     return returning;
 }
 
+/** The game whose page is open, when it is an app of its own. */
+let pageGame: GameApp | null = null;
+
 let promptEvent: BeforeInstallPromptEvent | null = null;
 
 function setPromptEvent(event: BeforeInstallPromptEvent | null): void {
@@ -243,9 +257,19 @@ function setPromptEvent(event: BeforeInstallPromptEvent | null): void {
     notifyListeners();
 }
 
+/** The page changed: from here on the phone installs this game, or the site. */
+export function setPageGame(game: GameApp | null): void {
+    if (game === pageGame) return;
+    pageGame = game;
+    nameAppInHead(game);
+    // It would install what the last page was. The browser sends a new one.
+    setPromptEvent(null);
+}
+
 /** Called once from app.tsx, before the first render and before analytics loads: the browser sends these events before any card exists. */
 export function watchInstallPrompt(): void {
     openedByNativeApp();
+    pageGame = gameAppAt(window.location.pathname);
     const lastVisitAt = getLastVisitAt();
     returning = lastVisitAt !== null && Date.now() - lastVisitAt > NEW_VISIT_MS;
     countFirstOpen();
@@ -256,11 +280,12 @@ export function watchInstallPrompt(): void {
         setPromptEvent(event as BeforeInstallPromptEvent);
     });
     window.addEventListener('appinstalled', () => {
-        finishCard(INSTALL_CARD);
+        finishCard(pageGame ? gameAppCard(pageGame) : INSTALL_CARD);
         setPromptEvent(null);
         trackEvent('pwa_install_action', {
             action: 'installed',
             guide: currentInstallGuide() ?? 'desktop',
+            game: pageGame?.slug,
         });
     });
 }
@@ -277,7 +302,7 @@ export function useCanPromptInstall(): boolean {
 /** The steps to offer after «ليس الآن», while the cards stay away, or null. */
 function putOffInstallGuide(): InstallGuide | null {
     const stored = answer(INSTALL_CARD);
-    return stored === 'done' || isCardDue(stored, Date.now()) ? null : currentInstallGuide();
+    return stored === 'done' || isCardDue(stored, Date.now()) ? null : siteInstallGuide();
 }
 
 /** The steps for an offer that is part of a page, or null when it should not show now. */
@@ -289,6 +314,7 @@ export function useInstallOffer(when: 'due' | 'put-off'): InstallGuide | null {
 export async function promptInstall(surface: AnalyticsEventMap['pwa_install_action']['surface']): Promise<boolean> {
     const event = promptEvent;
     if (!event) return false;
+    const game = pageGame?.slug;
     setPromptEvent(null);
     await event.prompt();
     const accepted = (await event.userChoice).outcome === 'accepted';
@@ -296,7 +322,30 @@ export async function promptInstall(surface: AnalyticsEventMap['pwa_install_acti
         action: accepted ? 'prompt_accepted' : 'prompt_dismissed',
         guide: currentInstallGuide() ?? 'android',
         surface,
+        game,
         can_prompt: true,
     });
     return accepted;
+}
+
+/**
+ * The steps that put the open game on the home screen, or null. On Android only
+ * when Chrome's own dialog can open: without it the game, or the whole site, is
+ * usually there already.
+ */
+function gameInstallGuide(): InstallGuide | null {
+    if (pageGame === null) return null;
+    const guide = currentInstallGuide();
+    return guide === 'ios' || (guide === 'android' && promptEvent !== null) ? guide : null;
+}
+
+function dueGameInstallGuide(): InstallGuide | null {
+    return pageGame !== null && isCardDue(answer(gameAppCard(pageGame)), Date.now()) ? gameInstallGuide() : null;
+}
+
+/** The offer of the open game as an app: 'due' is not answered yet, 'always' is a place the visitor opens to look for it. */
+export function useGameInstallOffer(when: 'due' | 'always'): { game: GameApp; guide: InstallGuide } | null {
+    const game = useSyncExternalStore(subscribe, () => pageGame, () => null);
+    const guide = useSyncExternalStore(subscribe, when === 'due' ? dueGameInstallGuide : gameInstallGuide, () => null);
+    return game && guide && { game, guide };
 }

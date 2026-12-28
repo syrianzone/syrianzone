@@ -223,18 +223,16 @@ final class Tarneeb
         $defenders = $declarerTeam === 0 ? 1 : 0;
         $taken = $tricks[$declarerTeam];
         $kaboot = $bid >= self::KABOOT;
+        $paid = fn (int $count): int => $count >= self::HAND ? $count + self::SWEEP_BONUS : $count;
 
         if ($taken >= $bid) {
-            $points[$declarerTeam] = match (true) {
-                $kaboot => self::KABOOT_MADE,
-                $taken >= self::HAND => $taken + self::SWEEP_BONUS,
-                default => $taken,
-            };
+            $points[$declarerTeam] = $kaboot ? self::KABOOT_MADE : $paid($taken);
         } elseif ($kaboot) {
             $points[$declarerTeam] = -self::KABOOT_LOSS;
             $points[$defenders] = self::KABOOT_DEFENCE * $tricks[$defenders];
         } else {
-            $points[$defenders] = $bid;
+            $points[$declarerTeam] = -$bid;
+            $points[$defenders] = $paid($tricks[$defenders]);
         }
 
         return $points;

@@ -6,11 +6,12 @@ import { chessApi } from '@/Domain/chess/api';
 import type { ChessGame, ChessReaction, ChessReactionId, ChessSide } from '@/Domain/chess/types';
 import { apiErrorMessage } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
+import { cn } from '@/Lib/utils';
 import { clockSkew, nameOf } from '../../_lib/chessOnline';
 import { other } from '../../_lib/chess';
 import { REACTIONS, reactionWindow } from '../../_lib/chessReactions';
-import { playChessSound } from '../../_lib/chessSounds';
-import HeaderButton from '../HeaderButton';
+import { playSound } from '../../_lib/gameSounds';
+import { useGameWorld } from '../gameWorld';
 
 const MUTE_KEY = 'sz-chess-hide-reactions';
 
@@ -48,6 +49,7 @@ interface PickerProps {
 }
 
 const Picker = React.memo(function Picker({ code, me, orientation, opponent, serverNow, remaining }: PickerProps) {
+  const world = useGameWorld();
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState(readMute);
   const [expired, setExpired] = useState(false);
@@ -85,7 +87,7 @@ const Picker = React.memo(function Picker({ code, me, orientation, opponent, ser
         if (reaction && reaction.id !== lastId.current && Date.parse(reaction.expires_at) > Date.now() + skew.current) {
           lastId.current = reaction.id;
           setIncoming(reaction);
-          playChessSound('message');
+          playSound('message');
         }
       } catch {
         if (!signal.aborted) setUnavailable(true);
@@ -141,13 +143,12 @@ const Picker = React.memo(function Picker({ code, me, orientation, opponent, ser
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <HeaderButton icon={Smile} title="تفاعلات المباراة">
-            تفاعل
-            {muted && <BellOff className="size-3" aria-label="تفاعلات الخصم مكتومة" />}
-          </HeaderButton>
+          <button type="button" className="sz-duel__key" aria-label={muted ? 'تفاعلات المباراة، تفاعلات الخصم مكتومة' : 'تفاعلات المباراة'}>
+            <Smile className="size-5" aria-hidden />
+          </button>
         </PopoverTrigger>
         <PopoverContent dir="rtl" side="top" sideOffset={8} collisionPadding={10} aria-label="تفاعلات المباراة"
-          className="chess-room w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border-border p-2">
+          className={cn(world, 'w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border-border p-2 text-foreground')}>
           <div className="grid grid-cols-3 gap-1">
             {(Object.keys(REACTIONS) as ChessReactionId[]).map((id) => (
               <button key={id} type="button" disabled={sending || cooldown > 0} onClick={() => void send(id)}
@@ -182,6 +183,7 @@ function Bubble({ reaction, name, orientation, finished, skew }: {
   skew: number;
 }) {
   const [target, setTarget] = useState<Element | null>(null);
+  const world = useGameWorld();
   useEffect(() => {
     const left = Date.parse(reaction.expires_at) - Date.now() - skew;
     if (left <= 0) {
@@ -190,7 +192,7 @@ function Bubble({ reaction, name, orientation, finished, skew }: {
     }
     // The avatar anchors each reaction. At game end, lift the bubble above
     // the result dialog so a quick handshake is visible to both players.
-    setTarget(finished ? document.body : document.querySelector(`[data-chess-side="${reaction.side}"]`));
+    setTarget(finished ? document.body : document.querySelector(`[data-seat="${reaction.side}"]`));
     const timer = window.setTimeout(() => setTarget(null), left);
     return () => window.clearTimeout(timer);
   }, [reaction, orientation, finished, skew]);
@@ -198,8 +200,8 @@ function Bubble({ reaction, name, orientation, finished, skew }: {
   const [emoji, label] = REACTIONS[reaction.reaction];
   return createPortal(
     <div role="status" className={finished
-      ? 'chess-room pointer-events-none fixed inset-x-0 z-[60] mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-1 shadow-xl'
-      : 'pointer-events-none absolute start-0 z-10 grid size-10 place-items-center rounded-xl bg-card shadow-lg ring-2 ring-primary'}
+      ? cn(world, 'pointer-events-none fixed inset-x-0 z-[60] mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-1 text-foreground shadow-xl')
+      : 'sz-duel__reaction'}
       style={finished ? { top: reaction.side === orientation ? '4rem' : '1rem' } : undefined}>
       <span aria-hidden className="text-2xl motion-safe:animate-in motion-safe:zoom-in">{emoji}</span>
       <span className={finished ? 'text-sm font-bold' : 'sr-only'}><bdi>{name}</bdi> · {label}</span>

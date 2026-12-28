@@ -7,6 +7,7 @@ account. On an iPhone, notifications work only after the install.
 | Part | Where |
 |---|---|
 | Manifest, icons and install screenshots | `public/manifest.json`, `public/assets/icon-*`, `public/assets/apple-touch-icon-v3.png`, `public/assets/install/` |
+| The apps of the games | `app` in `resources/data/games.json`, `app/Support/GameApps.php`, `resources/js/Lib/gameApps.ts`, `public/assets/games/apps/`. See "Game apps" |
 | Offline cache | `public/sw.js` |
 | Which steps to show, and when | `resources/js/Lib/installApp.ts` |
 | When a card opens by itself | `resources/js/Components/AppCards.tsx`, in `Components/ConditionalLayout.tsx` |
@@ -72,7 +73,7 @@ The card does not open:
   app puts its package name in the referrer (`ExternalActions.openWeb`), and the
   tab remembers it. Two cases remain: an Android app older than that line, and the few pages the iOS
   app opens in Safari's own sheet, which sends Safari's user agent;
-- on transit and full-viewport pages, or in a game's focus mode;
+- on transit and full-viewport pages, or in a game;
 - on `/notifications`, which shows the same steps itself;
 - while the analytics consent card waits for an answer;
 - after «ليس الآن», for 14 days, then 30, then 90 each time;
@@ -100,13 +101,82 @@ iOS does not report an install. The event `first_open` with the guide `ios`
 counts the first launch instead, once for each device
 (`localStorage['sz-first-open']`).
 
+## Game apps
+
+Each game in `resources/data/games.json` that has an `app` can be installed as an
+app of its own: its name, its icon and its color, and it opens in the game. The
+page of a game, and every page under it, names that app instead of the site in
+three tags of `resources/views/app.blade.php`: the manifest
+(`/games/<game>/manifest.json`), the `apple-touch-icon` and the color of the
+phone's bar. `setPageGame()` in `Lib/installApp.ts` keeps them right when the
+visitor moves between pages, because a phone reads them at the moment of the
+install.
+
+| Place | When |
+|---|---|
+| The end of a match (`GameAppAtEnd`, in all the end panels) | Until «ليس الآن», the install or «أضفتها». Decided as the panel opens, so nothing moves in it. Hidden on a phone too short for it |
+| «خيارات» in every game (`GameAppInMenu`) | Always, for whoever looks for it |
+
+Nothing opens over a table. For this reason the site's own card stays away from
+the games, and the offers of the site (`InstallBand`) say nothing on a page that
+would install a game.
+
+Design decisions:
+
+- **The scope is the game's own path**, not `/`. With one scope for all, the first
+  installed game would take every link to the site, and Chrome would not offer a
+  second one. A page outside the path, such as `/games`, opens inside the game's
+  window with the browser's thin address bar.
+- **On Android the offer needs Chrome's own event.** A browser that does not send
+  it has the game already, has the whole site, or cannot install. Written steps
+  would be wrong for the first two.
+- **Each game has its own answer**, in `localStorage['sz-game-app-<slug>']`, with
+  the same quiet periods.
+- **An iPhone app starts empty.** Safari does not share its storage with the home
+  screen, so the record and the saved match stay in Safari. On Android both share
+  them.
+- **An installed window hides the site's bar and footer** over a game
+  (`display-mode` in `world.css`), so nothing scrolls the table away. The way back
+  to `/games` is in the game's own header.
+
+To add one: give the game `app` with an icon name and the `--world-deep` color of
+its world (`world.test.ts` compares them), and put six files in
+`public/assets/games/apps/`: `<icon>-192.png` and `<icon>-512.png`, the same two as
+`<icon>-maskable-…`, `<icon>-shot-1.jpg` and `<icon>-shot-2.jpg`. An icon fills its
+square without transparency. What matters in a maskable one stays inside a circle of
+two thirds of its width: the standard promises 80%, but an Android home screen showed
+no more. The screenshots are 780x1688, without the site's bar.
+
 ## Install screenshots
 
 Chrome on Android shows up to 5 screenshots, all of one size and no taller than
 2.3 times their width. `tests/Feature/Pwa/ManifestTest.php` checks this. They are
-real pages at 400x860 with a device scale of 2.5, saved as JPEG. Give a new one a
+real pages at 400x860 with a device scale of 2.5, saved as JPEG (a game's are 390x844
+at 2). Give a new one a
 new file name. Do not use `/govapps`: its state emblems would make the dialog
 look like an official app.
+
+## Saved copies
+
+`public/sw.js` keeps the pages and the public answers a visitor opened. Rules:
+
+- **A page load waits four seconds for the network**, then the saved copy opens
+  and the late answer refreshes it for the next visit. Only a page drawn for a
+  guest opens this way (`X-Guest-Page`, set by `PublicHtmlEdgeCache`), so nobody
+  sees the page of an account that has signed out. Without internet, any saved
+  page opens. A page that answers 404 or 410 loses its saved copy.
+- **A saved page says so**, also when a link inside the site opens it. The worker
+  puts the date into the page's data (`props.savedCopyAt`), and
+  `Components/SavedCopyNotice.tsx` prints it with a button to reload.
+- **A saved page about one day checks the day** (`savedOnAnotherDay` in
+  `Lib/savedCopy.ts`): `/muslim/prayer` drops the times it was saved with.
+- **Answers for one day** (`TODAY_API_PATHS`: prayer times, today's events, the
+  recipe of the day) are used only on the day they were saved, in Syria. After
+  that the page shows its own failure message instead of an earlier day.
+- **The weather is never saved.** An old reading looks like the current one.
+- Every other public answer shows the saved copy first and refreshes it.
+
+`resources/js/Components/savedCopy.test.ts` checks these.
 
 ## Icons
 
@@ -240,7 +310,7 @@ changes, the visitor cannot know when, and the site has the data at that time.
 - **Used alone, with nothing to wait for:** `/compass`, `/priorities`,
   `/alignment`, `/shawarma`, `/board`, `/aman/reels`, `/aman/simulator`,
   `/aman/fakenews`, `/aman/checklist`,
-  `/games/solitaire`, `/games/2048`, `/games/officials`, `/games/jisr`, `/muslim/radio`,
+  `/games/solitaire`, `/games/2048`, `/games/microbus`, `/games/tawla`, `/games/kahraba`, `/games/officials`, `/games/jisr`, `/muslim/radio`,
   `/muslim/qibla`.
 - **`/guesswho`:** both players are already in the room.
 - **Outside this site:** answers, Codex, Joory, Jard, news, the president game

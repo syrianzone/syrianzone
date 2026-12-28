@@ -3,6 +3,7 @@ import type { PieceSymbol } from 'chess.js';
 import { cn } from '@/Lib/utils';
 import type { Colour } from '../../_lib/chess';
 import type { ChessAppearance } from '../../_lib/chessAppearance';
+import './chess.css';
 
 // Original silhouettes on a 64-unit grid. A shared baseline and edge weight
 // keep the ranks aligned, including the shorter, narrower pawns.
@@ -140,7 +141,7 @@ const SIMPLE: Record<PieceSymbol, React.ReactNode> = {
 export default function ChessPiece({
   type,
   colour,
-  set = 'modern',
+  set = 'pearl',
   className,
 }: {
   type: PieceSymbol;
@@ -157,6 +158,19 @@ export default function ChessPiece({
       className={cn('sz-chess-piece block h-full w-full', colour === 'w' ? 'sz-chess-piece--w' : 'sz-chess-piece--b', className)}
     >
       {set === 'simple' ? SIMPLE[type] : MODERN[type]}
+    </svg>
+  );
+}
+
+/** The knight in one colour: the game's drawing on the picture of a result. */
+export function KnightMark(): React.ReactElement {
+  return (
+    <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        d="M14 45Q16 38 26 32Q32 28 31 23L24 29L18 30L15 35Q13 37 10 35L6 31Q4 29 6 26L15 14L18 12L17 4Q23 5 27 10Q30 6 37 5L35 10Q49 12 54 28L50 27Q54 34 53 45ZM16.5 19L23 16Q22 23 16.5 19Z"
+      />
+      <path d="M13 49Q11 47 15 47H49Q53 47 51 49L55 54Q56 56 55 59H9Q8 56 9 54Z" />
     </svg>
   );
 }

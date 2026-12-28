@@ -27,6 +27,8 @@ export interface BrandShareFrameProps {
   fixedSquare?: boolean;
   /** Override frame width in CSS pixels. */
   width?: number;
+  /** Colours other than the brand's own two sets: a game's result wears the colours of its table. */
+  colours?: Partial<ShareBrandTokens>;
   /** Optional DOM id used by exportElementAsPng for isolated capture. */
   id?: string;
   /** Optional render-prop or plain ReactNode children. */
@@ -79,10 +81,10 @@ export function ShareFacts({ items, tokens, fontSize = 12.5 }: { items: React.Re
  * All colours are inline hex/rgb so `html2canvas-pro` reproduces them faithfully.
  */
 const BrandShareFrame = forwardRef<HTMLDivElement, BrandShareFrameProps>(function BrandShareFrame(
-  { themeId, moduleLabel, shareUrl, footerLabel, question, format = 'square', fixedSquare = false, width, id, children },
+  { themeId, moduleLabel, shareUrl, footerLabel, question, format = 'square', fixedSquare = false, width, colours, id, children },
   ref,
 ) {
-  const tokens = resolveShareBrandTokens(themeId);
+  const tokens = { ...resolveShareBrandTokens(themeId), ...colours };
   const isStory = format === 'story';
   const isLandscape = format === 'landscape';
   const isFixedSquare = format === 'square' && fixedSquare;

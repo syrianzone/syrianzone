@@ -97,7 +97,14 @@
         if (config('services.google_analytics.id')) {
             $bootConfig['gaId'] = (string) config('services.google_analytics.id');
         }
+
+        // The app a phone installs from this page: a game's own, or the site.
+        // Lib/gameApps.ts keeps the color, the manifest and the icon below in
+        // step with the page during client-side navigation.
+        $gameApp = \App\Support\GameApps::at(request()->path());
     @endphp
+    {{-- First, because a browser takes the first theme-color that applies. --}}
+    <meta name="theme-color" id="sz-app-color" media="{{ $gameApp ? '(display-mode: standalone)' : 'not all' }}" content="{{ $gameApp['color'] ?? $lightThemeColor }}">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="{{ $lightThemeColor }}">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ $darkThemeColor }}">
 
@@ -116,10 +123,10 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/beiruti/Beiruti-VariableFont_wght.woff2">
     @endunless
 
-    <link rel="manifest" href="/manifest.json" />
+    <link rel="manifest" href="{{ $gameApp ? $gameApp['path'].'/manifest.json' : '/manifest.json' }}" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon-v2.svg" />
     <link rel="icon" type="image/png" href="/assets/favicon-v2.png" />
-    <link rel="apple-touch-icon" href="/assets/apple-touch-icon-v3.png" />
+    <link rel="apple-touch-icon" href="{{ $gameApp ? $gameApp['art'].'-192.png' : '/assets/apple-touch-icon-v3.png' }}" data-site="/assets/apple-touch-icon-v3.png" />
 
     <!-- Dynamic boot configuration (non-executable JSON block, exempt from CSP
          script-src) plus static pre-paint script (InlineScripts::BOOT) that

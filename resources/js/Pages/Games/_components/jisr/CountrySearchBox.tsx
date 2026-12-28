@@ -134,7 +134,7 @@ export default function CountrySearchBox({
           onKeyDown={handleKeyDown}
           placeholder={disabled ? disabledPlaceholder : 'اكتب اسم دولة بالعربية أو الإنجليزية…'}
           className={cn(
-            'h-11 w-full rounded-xl border border-border bg-card ps-9 pe-9 text-base font-medium text-foreground shadow-xs outline-none transition-colors placeholder:text-muted-foreground/80 pointer-fine:text-sm',
+            'h-11 w-full text-ellipsis rounded-xl border border-border bg-card ps-9 pe-9 text-base font-medium text-foreground shadow-xs outline-none transition-colors placeholder:text-muted-foreground/80 pointer-fine:text-sm',
             'focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25',
             'disabled:cursor-not-allowed disabled:opacity-60',
           )}
@@ -175,7 +175,8 @@ export default function CountrySearchBox({
                   id={`${listId}-opt-${entity.id}`}
                   role="option"
                   aria-selected={isActive}
-                  onMouseEnter={() => {
+                  // Moving, not entering: the list opens under a resting mouse, and that is not a choice.
+                  onMouseMove={() => {
                     keyboardNavRef.current = false;
                     setActiveIndex(index);
                   }}

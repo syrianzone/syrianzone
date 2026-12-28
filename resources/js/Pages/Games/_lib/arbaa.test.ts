@@ -17,6 +17,7 @@ import {
   winningLine,
   type ArbaaState,
   type Cell,
+  type Level,
 } from './arbaa';
 
 /** Play columns (0-based) from a new game, failing the test on an illegal one. */
@@ -27,6 +28,14 @@ function game(moves: number[]): ArbaaState {
 }
 
 const at = (row: number, col: number) => row * COLS + col;
+
+function seeded(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
 
 // A full board with no four in a row anywhere: columns filled in pairs so the
 // colours alternate in blocks of two down every column and along every row.
@@ -217,4 +226,25 @@ describe('computer opponent', () => {
     }
     expect(state.winner).toBe(1);
   });
+
+  it('makes every level stronger than the one below it', () => {
+    // Every first column, each level taking both sides: 14 games.
+    const points = (stronger: Level, weaker: Level): number => {
+      const random = seeded(1);
+      let won = 0;
+      for (let first = 0; first < COLS; first++) {
+        for (const side of [1, 2]) {
+          let state = replay([first])!;
+          while (!isOver(state)) {
+            const level = state.turn === side ? stronger : weaker;
+            state = play(state, chooseMove(state, level, random))!;
+          }
+          won += state.draw ? 0.5 : Number(state.winner === side);
+        }
+      }
+      return won;
+    };
+    expect(points('medium', 'easy')).toBeGreaterThan(9);
+    expect(points('hard', 'medium')).toBeGreaterThan(9);
+  }, 20_000);
 });

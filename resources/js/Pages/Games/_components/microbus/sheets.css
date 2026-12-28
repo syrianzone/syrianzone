@@ -1,0 +1,598 @@
+/* The screens around a ride, and the album. */
+.sz-bus__sheet {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    justify-items: center;
+    padding: 2.6rem 1rem calc(max(2.4cqh, 0.8rem) + env(safe-area-inset-bottom));
+    overflow: hidden auto;
+    font-weight: 700;
+}
+
+.sz-bus__sheet :focus-visible {
+    outline-color: var(--bus-ink);
+    outline-offset: 4px;
+}
+
+/* ---- The street ------------------------------------------------------------ */
+.sz-bus__sheet--start {
+    grid-template-rows: auto minmax(8rem, 1fr) auto auto;
+    gap: 0.8rem;
+}
+
+.sz-bus__board {
+    display: grid;
+    grid-template-columns: auto 14.5rem auto;
+    align-items: center;
+    border: 4px solid var(--bus-ink);
+    border-radius: 1rem;
+    background: var(--bus-sun);
+    box-shadow: 0 5px 0 var(--bus-ink);
+}
+
+.sz-bus__board button {
+    display: grid;
+    place-items: center;
+    width: 3.1rem;
+    height: 100%;
+    min-height: 3.4rem;
+}
+
+.sz-bus__board button:active {
+    transform: scale(0.85);
+}
+
+.sz-bus__board svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    stroke-width: 4;
+}
+
+.sz-bus__board p {
+    padding-block: 0.1rem 0.4rem;
+    text-align: center;
+}
+
+.sz-bus__board b {
+    display: block;
+    font-size: 1.75rem;
+    line-height: 1.35;
+}
+
+.sz-bus__board .sz-bus__line {
+    display: block;
+    line-height: 1.3;
+}
+
+.sz-bus__board .sz-bus__line i {
+    color: inherit;
+}
+
+.sz-bus__ours {
+    align-self: end;
+    max-width: 92cqw;
+    height: 100%;
+    max-height: 20rem;
+    min-height: 0;
+    aspect-ratio: 320 / 300;
+}
+
+.sz-bus__ours > span {
+    display: block;
+    height: 100%;
+}
+
+.sz-bus__ours svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+}
+
+.sz-bus__ours > span > svg {
+    animation: sz-bus-idle 0.28s ease-in-out infinite alternate;
+}
+
+.sz-bus__hopping {
+    transform-origin: 50% 100%;
+    animation: sz-bus-hop 0.45s var(--world-spring);
+}
+
+@keyframes sz-bus-idle {
+    to {
+        transform: translateY(-2px) rotate(0.25deg);
+    }
+}
+
+@keyframes sz-bus-hop {
+    from {
+        transform: scale(1.08, 0.9);
+    }
+}
+
+.sz-bus__levels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(100%, 21.2rem);
+    overflow: hidden;
+    border: 4px solid var(--bus-ink);
+    border-radius: 1.1rem;
+    background: var(--bus-paper);
+    box-shadow: 0 5px 0 var(--bus-ink);
+}
+
+.sz-bus__levels button {
+    min-height: 2.75rem;
+    padding: 0 0.3rem 0.25rem;
+    font-size: 1.125rem;
+    white-space: nowrap;
+}
+
+.sz-bus__levels button + button {
+    border-inline-start: 3px solid var(--bus-ink);
+}
+
+.sz-bus__levels [aria-pressed='true'] {
+    background: var(--bus-teal);
+    color: #fff;
+}
+
+.sz-bus__levels :focus-visible {
+    outline-offset: -5px;
+}
+
+.sz-bus__foot {
+    display: flex;
+    gap: 0.8rem;
+    align-items: stretch;
+    justify-content: center;
+    width: 100%;
+}
+
+.sz-bus__go,
+.sz-bus__key,
+.sz-bus .sz-end__share {
+    border: 4px solid var(--bus-ink);
+    border-radius: 1.1rem;
+    box-shadow: 0 6px 0 var(--bus-ink);
+}
+
+.sz-bus__go {
+    min-width: 10.5rem;
+    padding: 0.45rem 1.6rem 0.7rem;
+    background: var(--bus-sun);
+    font-size: 1.75rem;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.sz-bus__key,
+.sz-bus .sz-end__share {
+    display: grid;
+    gap: 0;
+    align-content: center;
+    justify-items: center;
+    min-width: 5.6rem;
+    padding: 0.2rem 0.6rem 0.35rem;
+    background: var(--bus-paper);
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25;
+}
+
+.sz-bus__key > svg {
+    width: 2.1rem;
+}
+
+.sz-bus__count {
+    font-variant-numeric: tabular-nums;
+}
+
+:is(.sz-bus__go, .sz-bus__key, .sz-bus .sz-end__share):active {
+    box-shadow: 0 1px 0 var(--bus-ink);
+    transform: translateY(5px);
+}
+
+/* ---- Paper ----------------------------------------------------------------- */
+.sz-bus__paper {
+    display: grid;
+    gap: 0.55rem;
+    align-self: center;
+    justify-items: center;
+    width: min(100%, 25rem);
+    padding: 0.7rem 0.9rem 1.2rem;
+    border: 4px solid var(--bus-ink);
+    border-radius: 1.3rem;
+    background: var(--bus-paper);
+    box-shadow: 0 6px 0 var(--bus-ink);
+}
+
+/* The pictures scroll on a low screen; the way on stays in sight. */
+.sz-bus__sheet--how {
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.sz-bus__sheet--how > .sz-bus__paper {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: min(100%, 27rem);
+    max-height: 100%;
+    animation: sz-bus-drop 0.35s var(--world-spring);
+}
+
+.sz-bus__sheet--how h2 {
+    font-size: 1.6rem;
+    line-height: 1.5;
+}
+
+.sz-bus__sheet--how .sz-bus-how {
+    width: 100%;
+    max-height: 100%;
+    overflow: hidden auto;
+}
+
+/* ---- The end --------------------------------------------------------------- */
+.sz-bus__sheet--end {
+    grid-template-rows: minmax(6rem, 0.6fr) auto auto minmax(0, 0.4fr);
+    gap: 0.6rem;
+}
+
+.sz-bus__away {
+    align-self: end;
+    width: min(11rem, 26cqh);
+    transform-origin: 50% 100%;
+    animation: sz-bus-away 1.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.sz-bus__away svg {
+    display: block;
+    width: 100%;
+}
+
+@keyframes sz-bus-away {
+    from {
+        transform: translateY(60%) scale(2.6);
+    }
+}
+
+.sz-bus__sheet--end > .sz-bus__paper {
+    animation: sz-bus-up 0.5s 0.5s var(--world-spring) backwards;
+}
+
+@keyframes sz-bus-up {
+    from {
+        transform: translateY(120%);
+    }
+}
+
+.sz-bus__huge {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.sz-bus__huge b {
+    font-size: 4.2rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+}
+
+.sz-bus__record {
+    padding: 0.1rem 1rem 0.25rem;
+    border-radius: 0.7rem;
+    background: var(--bus-red);
+    color: #fff;
+    font-size: 1.2rem;
+    transform: rotate(-3deg);
+}
+
+.sz-bus__facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    padding-block: 0.3rem 0.4rem;
+    border-block: 2.5px dashed #1b103540;
+    text-align: center;
+}
+
+.sz-bus__facts > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+}
+
+.sz-bus__facts dt {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.sz-bus__facts dd {
+    font-size: 1.5rem;
+    line-height: 1.3;
+}
+
+.sz-bus__caught {
+    display: flex;
+    gap: 0.3rem;
+    justify-content: center;
+    width: 100%;
+}
+
+.sz-bus__caught li {
+    width: 24%;
+}
+
+.sz-bus__caught svg {
+    display: block;
+    width: 100%;
+}
+
+.sz-bus__sheet--end .sz-bus__levels {
+    box-shadow: none;
+}
+
+.sz-bus__sheet--end .sz-bus__foot {
+    gap: 0.5rem;
+}
+
+.sz-bus__sheet--end .sz-bus__go {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0.5rem;
+    font-size: 1.5rem;
+}
+
+.sz-bus__sheet--end :is(.sz-bus__key, .sz-end__share) {
+    min-width: 4.4rem;
+    padding-inline: 0.35rem;
+}
+
+.sz-bus__sheet--end > .sz-app--end {
+    grid-row: 3;
+}
+
+/* ---- The album -------------------------------------------------------------- */
+.sz-bus-album {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0;
+    height: 46rem;
+    padding: 0;
+    overflow: hidden;
+    border: 4px solid var(--bus-ink);
+    border-radius: 1.3rem;
+    background: #2d4a63;
+    color: var(--bus-ink);
+}
+
+.sz-bus-album.sz-bus-album {
+    max-width: 48rem;
+}
+
+.sz-bus-album__head {
+    display: flex;
+    flex-direction: row;
+    gap: 0.8rem;
+    align-items: baseline;
+    padding: 0.7rem 1rem;
+    border-bottom: 4px solid var(--bus-ink);
+    background: var(--bus-sun);
+}
+
+.sz-bus-album__head > * {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.sz-bus-album__head > .sz-bus__count {
+    font-size: 1.25rem;
+}
+
+.sz-bus-album ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.7rem 0.6rem;
+    align-content: start;
+    padding: 0.9rem 0.8rem 1rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.sz-bus-album li button {
+    display: block;
+    width: 100%;
+    border-radius: 0.8rem;
+}
+
+.sz-bus-album li button:focus-visible {
+    outline: 3px solid var(--bus-sun);
+}
+
+.sz-bus-album li svg {
+    display: block;
+    width: 100%;
+}
+
+.sz-bus-album__unseen svg {
+    opacity: 0.55;
+    filter: grayscale(1) brightness(0.45);
+}
+
+/* ---- Sizes ------------------------------------------------------------------ */
+@container bus (min-width: 48rem) and (min-height: 40rem) {
+    .sz-bus__ours {
+        max-height: 25rem;
+    }
+}
+
+@container bus (max-height: 42rem) {
+    .sz-bus__sheet--how .sz-bus-how li {
+        grid-template-columns: 7.9rem minmax(0, 1fr);
+        padding-block: 0.2rem;
+    }
+
+    .sz-bus__sheet--how .sz-bus-how p {
+        font-size: 0.9375rem;
+        line-height: 1.3;
+    }
+
+    .sz-bus__sheet--how .sz-bus-how__picture {
+        zoom: 0.81;
+    }
+}
+
+@container bus (max-width: 23rem) or (max-height: 34rem) {
+    .sz-bus__sheet--start {
+        gap: 0.65rem;
+    }
+
+    .sz-bus__board {
+        grid-template-columns: auto 12rem auto;
+    }
+
+    .sz-bus__board b {
+        font-size: 1.4rem;
+    }
+
+    .sz-bus__go {
+        min-width: 8.5rem;
+        padding-block: 0.35rem 0.55rem;
+        font-size: 1.5rem;
+    }
+
+    .sz-bus__huge b {
+        font-size: 3rem;
+    }
+
+    .sz-bus__sheet--end {
+        grid-template-rows: minmax(4rem, 1fr) auto;
+    }
+
+    .sz-bus__paper {
+        gap: 0.35rem;
+        padding: 0.3rem 0.7rem 0.8rem;
+    }
+
+    .sz-bus__caught li {
+        width: 19%;
+    }
+
+    .sz-bus__sheet--how h2 {
+        font-size: 1.25rem;
+        line-height: 1.3;
+    }
+
+    .sz-bus__sheet--how .sz-bus-how li {
+        grid-template-columns: 7.2rem minmax(0, 1fr);
+        gap: 0.6rem;
+        padding-block: 0.14rem;
+    }
+
+    .sz-bus__sheet--how .sz-bus-how p {
+        font-size: 0.875rem;
+    }
+
+    .sz-bus__sheet--how .sz-bus-how b {
+        font-size: 1rem;
+    }
+
+    .sz-bus__sheet--how .sz-bus-how__picture {
+        zoom: 0.7;
+    }
+}
+
+/* A phone on its side. */
+@container bus (max-height: 26rem) and (min-width: 35rem) {
+    .sz-bus__sheet--start {
+        grid-template: 1fr auto auto / 1fr 1fr;
+        gap: 0.7rem 1.4rem;
+    }
+
+    .sz-bus__board {
+        align-self: end;
+    }
+
+    .sz-bus__ours {
+        grid-area: 1 / 2 / -1 / 3;
+        align-self: center;
+        max-height: 100%;
+    }
+
+    .sz-bus__sheet--end {
+        grid-template: 1fr auto / minmax(0, 1fr) auto;
+        align-items: center;
+    }
+
+    .sz-bus__away {
+        width: 8.5rem;
+    }
+
+    /* The numbers on one half, what comes next on the other. */
+    .sz-bus__sheet--end > .sz-bus__paper {
+        grid-template: repeat(3, auto) / 1fr 1.3fr;
+        column-gap: 1.2rem;
+        align-items: center;
+        width: 35rem;
+    }
+
+    .sz-bus__sheet--end > .sz-bus__paper > :is(.sz-bus__caught, .sz-bus__levels, .sz-bus__foot) {
+        grid-column: 2;
+    }
+
+    .sz-bus__sheet--end > .sz-bus__paper > :is(.sz-bus__huge, .sz-bus__caught) {
+        grid-row: 1;
+    }
+
+    .sz-bus__sheet--end > .sz-bus__paper > :is(.sz-bus__huge + p, .sz-bus__levels) {
+        grid-row: 2;
+    }
+
+    .sz-bus__sheet--end > .sz-bus__paper > :is(.sz-bus__facts, .sz-bus__foot) {
+        grid-row: 3;
+    }
+
+    .sz-bus__sheet--end > .sz-app--end {
+        grid-area: 2 / 1 / auto / -1;
+    }
+
+    .sz-bus__sheet--how > .sz-bus__paper {
+        position: relative;
+        width: min(100%, 44rem);
+    }
+
+    .sz-bus__sheet--how .sz-bus-how {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 1.2rem;
+    }
+
+    .sz-bus__sheet--how .sz-bus-how li {
+        grid-template-columns: 8.6rem minmax(0, 1fr);
+    }
+
+    .sz-bus__sheet--how .sz-bus-how li:nth-child(2) {
+        border-top: 0;
+    }
+
+    /* Five pictures leave the sixth place free. */
+    .sz-bus__sheet--how .sz-bus__foot {
+        position: absolute;
+        bottom: 1.3rem;
+        inset-inline-end: 0.9rem;
+        width: calc(50% - 1.5rem);
+    }
+}
+
+@container bus (max-height: 26rem) and (min-width: 35rem) and (max-width: 47rem) {
+    .sz-bus__sheet--end {
+        grid-template-columns: 100%;
+        justify-items: center;
+    }
+
+    .sz-bus__away {
+        display: none;
+    }
+
+    .sz-bus__sheet--end > .sz-bus__paper {
+        width: min(100%, 35rem);
+    }
+}

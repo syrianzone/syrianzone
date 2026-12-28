@@ -37,7 +37,7 @@ function GuestPanel() {
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <a href={googleLoginHref(CHESS_LOBBY_PATH)} className={actionClass('primary', 'chess-new flex-1')}>
+        <a href={googleLoginHref(CHESS_LOBBY_PATH)} className={actionClass('primary', 'flex-1')}>
           <LogIn className="size-5" aria-hidden />
           سجّل الدخول للعب أونلاين
         </a>
@@ -50,7 +50,7 @@ function GuestPanel() {
 function Record({ player }: { player: ChessPlayer }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-border bg-card px-4 py-3 text-sm">
-      <p className="min-w-0 flex-1">
+      <p className="flex-1 whitespace-nowrap">
         تلعب باسم <HandleLink player={player} />
       </p>
       <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">

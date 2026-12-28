@@ -88,9 +88,9 @@ export function squareOf(arm: number, position: number): Square | null {
   return [arm, 1, 82 - position];
 }
 
-/** The eight شيرة squares, marked ✕: the fourth square from the end of both outer columns. */
+/** The eight شيرة squares, marked ✕: the third square from the end of both outer columns. */
 export function isSafe(square: Square): boolean {
-  return square[1] !== 1 && square[2] === 4;
+  return square[1] !== 1 && square[2] === 5;
 }
 
 function same(a: Square | null, b: Square | null): boolean {

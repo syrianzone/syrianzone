@@ -1,5 +1,5 @@
 {
-  "version": "c47f9276",
+  "version": "5f4df191",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -129,6 +129,10 @@
       "light": "4879a218",
       "dark": "7f721bde"
     },
+    "kahraba": {
+      "light": "4eff6208",
+      "dark": "40e04f77"
+    },
     "ludo": {
       "light": "dc18c21c",
       "dark": "2c85a7ae"
@@ -136,6 +140,10 @@
     "martyrs": {
       "light": "6c213f64",
       "dark": "789caaa4"
+    },
+    "microbus": {
+      "light": "38b27cfb",
+      "dark": "4f558449"
     },
     "ministries": {
       "light": "98b05cbc",
@@ -224,6 +232,10 @@
     "tarneeb": {
       "light": "e09540d2",
       "dark": "260cde89"
+    },
+    "tawla": {
+      "light": "1461e495",
+      "dark": "3b4add36"
     },
     "telecom_map": {
       "light": "d2f785b5",

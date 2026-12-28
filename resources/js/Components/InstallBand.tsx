@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 import { useInstallOffer } from '@/Lib/installApp';
 import ErrorBoundary from './ErrorBoundary';
-import type { InstallSurface } from './InstallCard';
+import type { BandSurface } from './InstallCard';
 
 const Content = React.lazy(() => import('./InstallCard').then((m) => ({ default: m.InstallBandContent })));
 
@@ -15,7 +15,7 @@ export default function InstallBand({
     when = 'due',
     className,
 }: {
-    surface: Exclude<InstallSurface, 'card'>;
+    surface: BandSurface;
     /** 'put-off' shows it only after «ليس الآن», in a quieter place, so the offer can still be found. */
     when?: 'due' | 'put-off';
     className?: string;

@@ -1212,7 +1212,7 @@ handle is the account's one games handle (§13).
 | `POST /api/v1/cards/{game}/tables/{code}/join` | `api.v1.cards.tables.join` | Session or Bearer | `30/min` | Sit in `seat` (or the first empty one); a seated player moves. The fourth person seated starts the table |
 | `POST /api/v1/cards/{game}/tables/{code}/leave` | `api.v1.cards.tables.leave` | Session or Bearer | `30/min` | Give up a seat before the start (not the creator) |
 | `POST /api/v1/cards/{game}/tables/{code}/start` | `api.v1.cards.tables.start` | Session or Bearer | `30/min` | Deal (the creator only); empty seats become the computer |
-| `POST /api/v1/cards/{game}/tables/{code}/actions` | `api.v1.cards.tables.actions.store` | Session or Bearer | `120/min` | `step` (the steps the client saw) and `type`: `bid` (`value` 7-13), `pass`, `trump` (`suit` S/H/D/C), `play` (`card`, e.g. `H13`), `contract` (`queens`, `diamonds`, `tricks`, `kingOfHearts`, `trix`); for Ludo and Barsis `roll` (the server draws the die or the shells) and `move` (`piece`: seat * 4 + piece; Barsis `index`: which thrown value). `422` for a move the rules refuse; `409` for a stale step, not your turn or a table that is not active |
+| `POST /api/v1/cards/{game}/tables/{code}/actions` | `api.v1.cards.tables.actions.store` | Session or Bearer | `120/min` | `step` (the steps the client saw) and `type`: `bid` (`value` 7-13), `pass`, `trump` (`suit` S/H/D/C), `play` (`card`, e.g. `H13`), `contract` (`queens`, `diamonds`, `tricks`, `kingOfHearts`, `trix`), `double` (`cards`: a list out of `legal.doubles`, empty to double nothing); for Ludo and Barsis `roll` (the server draws the die or the shells) and `move` (`piece`: seat * 4 + piece; Barsis `index`: which thrown value). `422` for a move the rules refuse; `409` for a stale step, not your turn or a table that is not active |
 | `POST /api/v1/cards/{game}/tables/{code}/reclaim` | `api.v1.cards.tables.reclaim` | Session or Bearer | `30/min` | Take the seat back from the computer after running out of time |
 | `POST /api/v1/cards/{game}/tables/{code}/cancel` | `api.v1.cards.tables.cancel` | Session or Bearer | `30/min` | Withdraw a table that has not started (its creator only) |
 | `GET /api/v1/cards/{game}/leaderboard?page=N` | `api.v1.cards.leaderboard` | Public | `60/min` | Rated players of this game, best first, with `meta: { pagination: { current_page, last_page, per_page: 50, total } }` |
@@ -1244,7 +1244,7 @@ handle is the account's one games handle (§13).
   "step": 27,
   "my_seat": 0,
   "hand": ["S1", "S12", "H4"],
-  "legal": { "cards": ["S1", "S12"], "bids": [], "contracts": [], "pass": false, "trump": false, "roll": false, "moves": [] },
+  "legal": { "cards": ["S1", "S12"], "doubles": [], "bids": [], "contracts": [], "pass": false, "trump": false, "roll": false, "moves": [] },
   "state": { "match": {}, "round": {}, "last_round": null },
   "turn": 0,
   "deadline_at": "2026-12-15T10:00:42.250Z",
@@ -1262,6 +1262,11 @@ handle is the account's one games handle (§13).
   minutes; unrated), `expired`, `cancelled`.
 - `deadline_at` is when the player on turn runs out of time; `next_at` is
   when the table acts by itself (a computer's move, a timeout, the next deal).
+- While a Trix deal is in its `doubling` phase, `turn` is `null` and `deadline_at`
+  is when the phase ends, the same for everyone; only the `legal.doubles` of a
+  seat that may double tells it so. Its answer changes neither `version` nor
+  `step`. `state.deal.doubled` (`{seat, card, held}`) stays empty until the phase
+  ends; `held` tells whether the card is still in that hand.
 
 **`CardPlayer`**: `{handle, rating, wins, losses, draws, games, rank}`, as in §13.
 

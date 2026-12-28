@@ -24,16 +24,18 @@ use Illuminate\Support\Collection;
  */
 class CardPresenter
 {
-    private const NO_ACTIONS = ['cards' => [], 'bids' => [], 'contracts' => [], 'pass' => false, 'trump' => false, 'roll' => false, 'moves' => []];
+    private const NO_ACTIONS = ['cards' => [], 'doubles' => [], 'bids' => [], 'contracts' => [], 'pass' => false, 'trump' => false, 'roll' => false, 'moves' => []];
 
     /**
      * One table as `$viewerId` may see it: its own hand and legal actions when
      * it sits there, nobody else's cards. `state` is the game's public view, its
      * shape per game: App\Support\Cards\TarneebGame::view(), TrixGame::view(), or
      * the whole public state of App\Support\Race\Ludo and Barsis. `legal`
-     * carries every key for every game, the unused ones empty.
+     * carries every key for every game, the unused ones empty. While the game
+     * asks several seats at once, `turn` is null and `deadline_at` is the same
+     * for everyone; only `legal` tells a seat that it is asked.
      *
-     * @return array{code: string, game: string, status: string, teams: bool, creator_seat: int|null, seats: list<array{seat: int, player: array{handle: string, rating: int}|null, bot: bool, away: bool}>, rated: bool, result: array{totals: list<int>, winner: int|null}|null, rating_changes: list<int|null>|null, end_reason: string|null, expires_at: string|null, created_at: string, updated_at: string, version: int, step: int, my_seat: int|null, hand: list<string>|null, legal: array{cards: list<string>, bids: list<int>, contracts: list<string>, pass: bool, trump: bool, roll: bool, moves: list<array{piece: int, index: int, from: int, to: int, value?: int}>}|null, state: FreeFormJson|null, turn: int|null, deadline_at: string|null, next_at: string|null, server_now: string}
+     * @return array{code: string, game: string, status: string, teams: bool, creator_seat: int|null, seats: list<array{seat: int, player: array{handle: string, rating: int}|null, bot: bool, away: bool}>, rated: bool, result: array{totals: list<int>, winner: int|null}|null, rating_changes: list<int|null>|null, end_reason: string|null, expires_at: string|null, created_at: string, updated_at: string, version: int, step: int, my_seat: int|null, hand: list<string>|null, legal: array{cards: list<string>, doubles: list<string>, bids: list<int>, contracts: list<string>, pass: bool, trump: bool, roll: bool, moves: list<array{piece: int, index: int, from: int, to: int, value?: int}>}|null, state: FreeFormJson|null, turn: int|null, deadline_at: string|null, next_at: string|null, server_now: string}
      */
     public function table(CardTable $table, ?int $viewerId): array
     {
@@ -42,8 +44,9 @@ class CardPresenter
         $state = $table->state;
         $hasState = $state !== null && $table->status !== CardTable::WAITING && $table->status !== CardTable::CANCELLED;
         $engine = CardTables::engine($table->game);
-        $turn = $hasState && $table->status === CardTable::ACTIVE ? $engine->turn($state) : null;
-        $humanTurn = $turn !== null && ! $table->isBot($turn) && ! $table->isAway($turn);
+        $playing = $hasState && $table->status === CardTable::ACTIVE;
+        $turn = $playing ? $engine->turn($state) : null;
+        $timed = $turn === null ? $playing && $engine->asked($state) !== null : ! $table->isBot($turn) && ! $table->isAway($turn);
 
         return [
             ...$summary,
@@ -53,7 +56,7 @@ class CardPresenter
             'legal' => $hasState && $mySeat !== null ? [...self::NO_ACTIONS, ...$engine->legal($state, $mySeat)] : null,
             'state' => $hasState ? $engine->view($state) : null,
             'turn' => $turn,
-            'deadline_at' => $humanTurn ? $this->stamp($table->due_at_ms) : null,
+            'deadline_at' => $timed ? $this->stamp($table->due_at_ms) : null,
             'next_at' => $table->status === CardTable::ACTIVE ? $this->stamp($table->due_at_ms) : null,
             'server_now' => (string) $this->stamp(now()->getTimestampMs()),
         ];

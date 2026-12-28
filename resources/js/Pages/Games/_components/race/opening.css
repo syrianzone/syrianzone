@@ -1,0 +1,136 @@
+/* How a race board opens, once for each match: the board, then who plays, then
+   the pieces, then the first throw. Everything ends where it already stands, so
+   without these animations nothing is missing. */
+
+.sz-race .sz-place__plate {
+    animation: sz-open-plate 460ms var(--world-spring) calc(420ms + var(--late, 0) * 70ms) backwards;
+}
+
+.sz-place--0,
+.sz-place--1 {
+    --aside: 3.5rem;
+}
+
+.sz-place--2,
+.sz-place--3 {
+    --aside: -3.5rem;
+}
+
+.sz-place--1 {
+    --late: 1;
+}
+
+.sz-place--2 {
+    --late: 2;
+}
+
+.sz-place--3 {
+    --late: 3;
+}
+
+@keyframes sz-open-plate {
+    from {
+        opacity: 0;
+        transform: translateX(var(--aside));
+    }
+}
+
+/* `scale`, because its place is a `translate`. */
+.sz-piece {
+    animation: sz-open-piece 380ms var(--world-spring) calc(720ms + var(--i) * 28ms) backwards;
+}
+
+@keyframes sz-open-piece {
+    from {
+        opacity: 0;
+        scale: 0;
+    }
+}
+
+/* ---- «برسيس»: the kitchen first, and the cloth unrolls from under it ------ */
+.sz-cloth__star {
+    animation: sz-open-star 560ms var(--world-spring) backwards;
+}
+
+@keyframes sz-open-star {
+    from {
+        opacity: 0;
+        transform: scale(0.2) rotate(-135deg);
+    }
+}
+
+/* Past the edge at the end, so the shadow is not cut off and comes back in one frame. */
+.sz-cloth__wool {
+    animation: sz-open-cloth 820ms var(--world-ease) 160ms backwards;
+}
+
+@keyframes sz-open-cloth {
+    from {
+        clip-path: inset(50%);
+    }
+    8% {
+        clip-path: inset(40% 36%);
+    }
+    45% {
+        clip-path: inset(-8% 36%);
+    }
+    to {
+        clip-path: inset(-8%);
+    }
+}
+
+.sz-race__shells {
+    animation-delay: 1050ms;
+}
+
+/* The next throws do not wait for the board. */
+.sz-race--thrown .sz-race__shells {
+    animation-delay: 0ms;
+}
+
+/* ---- «لودو»: the lamp is lit, and the window colours a corner at a time --- */
+.sz-glass {
+    animation: sz-open-glass 520ms var(--world-ease) backwards;
+}
+
+@keyframes sz-open-glass {
+    from {
+        opacity: 0;
+        transform: scale(0.86);
+    }
+}
+
+.sz-race__light {
+    animation: sz-open-light 1100ms ease-out 260ms backwards;
+}
+
+@keyframes sz-open-light {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
+.sz-glass__corner {
+    animation: sz-open-corner 640ms ease-out calc(180ms + var(--late, 0) * 110ms) backwards;
+}
+
+@keyframes sz-open-corner {
+    from {
+        filter: brightness(0.18);
+    }
+    45% {
+        filter: brightness(1.35);
+    }
+}
+
+.sz-die {
+    animation: sz-open-die 460ms var(--world-spring) 1000ms backwards;
+}
+
+@keyframes sz-open-die {
+    from {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) rotate(-160deg) scale(0.2);
+    }
+}

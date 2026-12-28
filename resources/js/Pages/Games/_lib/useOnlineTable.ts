@@ -52,9 +52,10 @@ export function useOnlineTable(
   const api = useMemo(() => cardsApi(game), [game]);
   const code = table.code;
 
-  const apply = useCallback((next: CardTable) => {
+  const apply = useCallback((next: CardTable, own = false) => {
     const current = tableRef.current;
-    if (!isNewer(current, next)) return;
+    // A doubling is kept secret, so the table keeps its version: only the answer to the player's own write tells it.
+    if (!isNewer(current, next) && !(own && next.version === current.version)) return;
     tableRef.current = next;
     skewRef.current = Date.parse(next.server_now) - Date.now() || 0;
     setTable(next);
@@ -169,7 +170,7 @@ export function useOnlineTable(
   const act = async (run: () => Promise<CardTable>, failure: string, success?: string) => {
     setBusy(true);
     try {
-      apply(await run());
+      apply(await run(), true);
       if (success) notify.success(success);
     } catch (err) {
       notify.error(apiErrorMessage(err, failure));
@@ -181,3 +182,5 @@ export function useOnlineTable(
 
   return { table, api, busy, announcement, syncError, hasHandle, timeLeft, act, refresh };
 }
+
+export type OnlineTable = ReturnType<typeof useOnlineTable>;

@@ -1,0 +1,395 @@
+/* The chess table: an inlaid Damascene box between two players.
+
+   `--unit` is one square. The box is 8.84 squares wide: the board and a frame
+   of 0.42 on every side (`MosaicFrame`). */
+.sz-duel__stage.sz-chess-table {
+    --row: clamp(3.25rem, 10cqh, 4.75rem);
+    --strip: 2.75rem;
+    --unit: min(6rem, (100cqw - 1rem) / 8.84, (100cqh - 2 * var(--row) - var(--strip) - 1.2rem) / 8.84);
+    --board: calc(var(--unit) * 8.84);
+    grid-template:
+        'far far-taken' var(--row)
+        'board board' minmax(0, 1fr)
+        'near near-taken' var(--row)
+        'foot foot' var(--strip) / auto minmax(0, 1fr);
+    padding: 0.35rem 0.5rem;
+}
+
+/* A plate and the light around it stay inside their row, clear of the moves. */
+@container duel (max-aspect-ratio: 0.999) {
+    .sz-duel__stage.sz-chess-table {
+        --face: calc(var(--row) - 1.1rem);
+    }
+}
+
+/* A king stands on a square of the board. */
+.sz-chess-table .sz-duel__face:has(> .sz-chess-piece),
+.sz-chess-table .sz-duel__mark {
+    padding: 0.2rem;
+    background: hsl(39 52% 80%);
+}
+
+.sz-chess-table .sz-duel__mark {
+    padding: 0.1rem;
+}
+
+.sz-chess-frame {
+    position: relative;
+    width: var(--board);
+    padding: calc(var(--unit) * 0.42);
+    animation: sz-chess-box 520ms var(--world-ease) backwards;
+}
+
+/* How thick the box is, and its shadow on the table. */
+.sz-chess-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--unit) * 0.16);
+    background: hsl(14 52% 11%);
+    box-shadow: 0 calc(var(--unit) * 0.2) calc(var(--unit) * 0.4) hsl(16 60% 4% / 0.55);
+    transform: translateY(calc(var(--unit) * 0.09));
+}
+
+.sz-chess-frame__wood {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sz-chess-frame__names {
+    font: 700 0.29px system-ui, sans-serif;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+@keyframes sz-chess-box {
+    from {
+        opacity: 0;
+        transform: translateY(1.75rem) scale(0.96);
+    }
+}
+
+/* ---- What each player has taken ------------------------------------------- */
+.sz-taken {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    justify-content: end;
+    gap: 0.1rem 0.45rem;
+    min-width: 0;
+    padding-inline-start: 0.6rem;
+    transition: opacity 200ms;
+}
+
+.sz-taken--far {
+    grid-area: far-taken;
+}
+
+.sz-taken--near {
+    grid-area: near-taken;
+}
+
+/* Words take the room beside the name while they are in the air. */
+.sz-duel--says + .sz-taken {
+    opacity: 0;
+}
+
+.sz-taken__kind {
+    display: flex;
+}
+
+.sz-taken__one {
+    width: 1.5rem;
+    animation: sz-tbl-pop 360ms 160ms var(--world-spring) backwards;
+}
+
+.sz-taken__one + .sz-taken__one {
+    margin-inline-start: -0.85rem;
+}
+
+/* A light rim: the dark pieces lie on dark wood. */
+.sz-taken .sz-chess-piece--b {
+    --edge: hsl(var(--world-soft));
+    stroke-width: 3;
+}
+
+.sz-taken__more {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    animation: sz-tbl-pop 360ms var(--world-spring) backwards;
+}
+
+/* ---- The moves, and the keys ---------------------------------------------- */
+.sz-chess-foot {
+    grid-area: foot;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    height: 100%;
+}
+
+.sz-chess-foot > .sz-duel__keys {
+    flex: 1;
+    gap: 0.4rem;
+}
+
+.sz-chess-foot .sz-duel__key {
+    padding-inline: 0.8rem;
+}
+
+.sz-moves {
+    display: flex;
+    align-items: center;
+    flex: 1 1 100%;
+    min-width: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: hsl(var(--world-deep));
+    font-family: system-ui, sans-serif;
+    animation: sz-chess-foot-in 300ms ease both;
+}
+
+@keyframes sz-chess-foot-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.sz-moves__step {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    transition: background-color 150ms, opacity 150ms;
+}
+
+.sz-moves__step:disabled {
+    opacity: 0.35;
+}
+
+.sz-moves__list {
+    display: flex;
+    flex: 1;
+    gap: 0.15rem;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.sz-moves__list > li {
+    display: flex;
+    align-items: center;
+    flex: none;
+}
+
+.sz-moves__number {
+    padding-inline: 0.35rem 0.1rem;
+    color: hsl(var(--world-soft));
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sz-moves__list button {
+    min-width: 2.5rem;
+    height: 2.75rem;
+    padding-inline: 0.4rem;
+    border-radius: 0.6rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.sz-moves__list button[aria-current] {
+    height: 2.1rem;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+@media (hover: hover) {
+    .sz-moves__step:enabled:hover,
+    .sz-moves__list button:not([aria-current]):hover {
+        background: hsl(var(--world-ink) / 0.12);
+    }
+}
+
+/* ---- The board in the result ---------------------------------------------- */
+.sz-miniboard {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    width: min(13rem, 34cqh);
+    border-radius: 0.3rem;
+    overflow: hidden;
+    box-shadow: 0 0 0 0.4rem hsl(14 48% 19%), 0 0 0 0.5rem hsl(38 52% 60%);
+}
+
+.sz-miniboard > span {
+    aspect-ratio: 1;
+    padding: 5%;
+}
+
+.sz-chess-review {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.5rem;
+    font-weight: 700;
+    transition: transform 160ms var(--world-ease);
+}
+
+.sz-chess-review > .sz-miniboard {
+    margin-bottom: 0.7rem;
+}
+
+.sz-chess-review__go {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    text-decoration-thickness: 1px;
+    color: hsl(var(--world-lamp));
+}
+
+.sz-chess-review:active {
+    transform: scale(0.97);
+}
+
+/* Not high enough for the words under the board: they stand beside it. */
+@container duel (min-height: 22rem) and (max-height: 45rem) {
+    .sz-miniboard {
+        width: min(11rem, 93cqh - 17.3rem);
+    }
+
+    .sz-chess-review {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 0.35rem 1.35rem;
+    }
+
+    .sz-chess-review > .sz-miniboard {
+        grid-row: span 2;
+        margin-bottom: 0;
+    }
+
+    .sz-chess-review > span {
+        align-self: end;
+    }
+
+    .sz-chess-review > .sz-chess-review__go {
+        align-self: start;
+    }
+
+    /* Online the title says how it ended. */
+    .sz-chess-review > .sz-miniboard + .sz-chess-review__go {
+        grid-row: span 2;
+        align-self: center;
+    }
+}
+
+/* ---- A wide screen: each player's side, from the top of the box to its foot -- */
+@container duel (min-aspect-ratio: 1/1) {
+    .sz-duel__stage.sz-chess-table {
+        --unit: min(6rem, (100cqw - 23rem) / 8.84, (100cqh - 1.75rem) / 8.84);
+        --edge: calc((100cqh - var(--board)) / 2);
+        grid-template:
+            'near board far' auto
+            'near-taken board far-taken' auto
+            'keys board moves' minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr);
+        row-gap: 0.75rem;
+        align-items: stretch;
+        padding: var(--edge) 1rem;
+    }
+
+    .sz-taken {
+        justify-content: center;
+        min-height: 1.6rem;
+        padding: 0;
+    }
+
+    .sz-chess-foot {
+        display: contents;
+    }
+
+    .sz-chess-foot > .sz-duel__keys {
+        grid-area: keys;
+        align-self: end;
+        justify-content: center;
+        padding-bottom: 0;
+    }
+
+    .sz-moves {
+        grid-area: moves;
+        display: grid;
+        grid-template: 'list list' minmax(0, 1fr) 'back on' auto / 1fr 1fr;
+        justify-self: center;
+        justify-items: center;
+        align-self: stretch;
+        width: min(100%, 15rem);
+        padding: 0.4rem;
+        border-radius: 1.25rem;
+    }
+
+    .sz-moves__list {
+        grid-area: list;
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden auto;
+    }
+
+    .sz-moves__list > li {
+        display: grid;
+        grid-template-columns: 2.25rem 1fr 1fr;
+    }
+
+    .sz-moves__list button,
+    .sz-moves__list button[aria-current] {
+        height: 2.1rem;
+    }
+}
+
+/* A phone on its side: the moves are stepped through, not listed. */
+@container duel (min-aspect-ratio: 1/1) and (max-height: 26rem) {
+    .sz-duel__stage.sz-chess-table {
+        --unit: min(6rem, (100cqw - 19rem) / 8.84, (100cqh - 1rem) / 8.84);
+        row-gap: 0.35rem;
+        padding-inline: 0.5rem;
+    }
+
+    .sz-moves {
+        grid-template: 'back on' auto / auto auto;
+        align-self: end;
+        width: auto;
+        height: auto;
+        padding: 0;
+        border-radius: 999px;
+    }
+
+    .sz-moves__list {
+        display: none;
+    }
+
+    .sz-taken__one {
+        width: 1.25rem;
+    }
+
+    .sz-taken__one + .sz-taken__one {
+        margin-inline-start: -0.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-chess-frame,
+    .sz-taken *,
+    .sz-moves {
+        animation: none;
+        transition: none;
+    }
+}

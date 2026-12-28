@@ -1,620 +1,337 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { Eye, Flag, FlipVertical2, Handshake, LogIn, Search, Share2, UserPlus, X } from 'lucide-react';
+import { Eye, Flag, FlipVertical2, Handshake, LogIn, Share2, Trophy, UserPlus, X } from 'lucide-react';
 
 import MainLayout from '@/Layouts/MainLayout';
 import { CHESS_LEADERBOARD_PATH, CHESS_LOBBY_PATH, chessApi, chessGamePath } from '@/Domain/chess/api';
-import type { ChessGame, ChessSide, ChessStateBroadcast } from '@/Domain/chess/types';
-import { apiErrorMessage, apiErrorStatus } from '@/Lib/api';
+import type { ChessGame, ChessSide } from '@/Domain/chess/types';
 import { googleLoginHref } from '@/Lib/authRedirect';
 import { confirmDialog } from '@/Lib/confirm';
-import { notify } from '@/Lib/notify';
-import { cn } from '@/Lib/utils';
 import { shareOrCopy } from '@/Lib/webShare';
-import { initEcho } from '@/echo';
 import GameShell from '../_components/GameShell';
 import HeaderButton from '../_components/HeaderButton';
-import type { Move } from 'chess.js';
-import { ChessRules } from '../_components/Chess';
+import HeaderPortal from '../_components/HeaderPortal';
+import ChessPiece from '../_components/chess/ChessPiece';
+import ChessRules from '../_components/chess/ChessRules';
+import ChessStage from '../_components/chess/ChessStage';
+import LookMenu from '../_components/chess/LookMenu';
 import MatchReactions from '../_components/chess/MatchReactions';
-import Matchmaking, { announceMatch } from '../_components/chess/Matchmaking';
-import SoundToggle from '../_components/chess/SoundToggle';
-import ResultDialog from '../_components/chess/ResultDialog';
-import { moveSound, playChessSound } from '../_lib/chessSounds';
-import Match from '../_components/chess/Match';
-import PlayerStrip from '../_components/chess/PlayerStrip';
-import { Delta, HandleLink, SideMark, actionClass } from '../_components/chess/parts';
-import { COLOUR_NAME, describeMove, other, replay } from '../_lib/chess';
-import {
-  PACE_LABEL,
-  clockAt,
-  clockSkew,
-  endText,
-  firstMoveLeft,
-  formatClock,
-  formatCountdown,
-  isLive,
-  isNewer,
-  nameOf,
-  playerRef,
-  ratingChangeFor,
-  sideOf,
-  statusText,
-} from '../_lib/chessOnline';
-import './styles.css';
+import Matchmaking from '../_components/chess/Matchmaking';
+import MiniBoard from '../_components/chess/MiniBoard';
+import { HandleLink, Rating, actionClass } from '../_components/chess/parts';
+import DuelPlate from '../_components/duel/DuelPlate';
+import WinBurst from '../_components/table/WinBurst';
+import { COLOUR_NAME, other } from '../_lib/chess';
+import { useChessAppearance } from '../_lib/chessAppearance';
+import { PACE_LABEL, endText, formatClock, formatCountdown, formatDelta, isLive, nameOf, playerRef, ratingChangeFor, statusText } from '../_lib/chessOnline';
+import { LOW_TIME_MS, useChessOnline, type ChessOnline } from '../_lib/useChessOnline';
+import { useReview } from '../_lib/useReview';
+import { useSoundOn } from '../_lib/useSoundOn';
+import '../_components/table.css';
+import '../_components/table/players.css';
+import '../_components/match/match.css';
 
-/** Poll interval without a live socket (or while the tab is hidden), and with one. */
-const POLL_FAST_MS = 2_000;
-const POLL_SLOW_MS = 15_000;
-/** Below this a running clock turns red. */
-const LOW_TIME_MS = 20_000;
+/** The last move and the fallen king are seen this long before the result covers the board. */
+const LOOK_MS = 1_900;
 
-interface EchoLike {
-  channel: (name: string) => { listen: (event: string, callback: (payload: ChessStateBroadcast) => void) => unknown };
-  leave: (name: string) => void;
-  connector?: { pusher?: { connection?: { state?: string } } };
+async function share(game: ChessGame): Promise<void> {
+  const waiting = game.status === 'waiting';
+  const url = new URL(chessGamePath(game.code), window.location.origin).toString();
+  const text = waiting
+    ? `تعال نلعب شطرنج أونلاين على المساحة السورية (${PACE_LABEL[game.pace]}):`
+    : `مباراة شطرنج: ${nameOf(game, 'w')} ضد ${nameOf(game, 'b')}`;
+  await shareOrCopy({ title: 'شطرنج', text, url }, { successMessage: waiting ? 'نُسخ رابط الدعوة' : 'نُسخ رابط المباراة' });
 }
 
-/** True when the shared Echo socket is up, so broadcasts arrive without polling. */
-function socketConnected(): boolean {
-  if (typeof window === 'undefined') return false;
-  const echo = (window as unknown as { Echo?: EchoLike }).Echo;
-  return echo?.connector?.pusher?.connection?.state === 'connected';
+async function resign({ game, act }: ChessOnline): Promise<void> {
+  const early = game.moves.length < 2;
+  const confirmed = await confirmDialog({
+    title: early ? 'إلغاء المباراة؟' : 'الاستسلام؟',
+    description: early
+      ? 'لم يلعب الطرفان بعد، فتنتهي المباراة دون أن تُحتسب في التصنيف.'
+      : 'ستخسر هذه المباراة وتُحتسب الخسارة في تصنيفك.',
+    confirmText: early ? 'إلغاء المباراة' : 'استسلام',
+    cancelText: 'متابعة اللعب',
+    destructive: true,
+  });
+  if (confirmed) await act(() => chessApi.resign(game.code), 'تعذّر الاستسلام.');
 }
 
-/** A link in the header strip, shaped like `HeaderButton`. */
-function HeaderLink({ href, icon: Icon, children }: { href: string; icon: typeof LogIn; children: React.ReactNode }) {
+const draw = ({ game, act }: ChessOnline, action: 'offer' | 'accept' | 'decline'): Promise<void> =>
+  act(
+    () => chessApi.draw(game.code, action),
+    'تعذّر تنفيذ طلب التعادل.',
+    { offer: 'أُرسل عرض التعادل.', accept: undefined, decline: 'رُفض عرض التعادل.' }[action],
+  );
+
+/** The search for an opponent, for whoever started it. */
+function Search({ online }: { online: ChessOnline }): React.ReactElement {
+  const { game, busy, waitingLeft, act } = online;
+  const ended = waitingLeft === 0;
   return (
-    <a
-      href={href}
-      className="flex shrink-0 items-center gap-1.5 rounded-xl border border-input bg-background px-3 py-2 text-xs font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-    >
-      <Icon className="h-4 w-4" aria-hidden />
-      {children}
-    </a>
+    <>
+      <p aria-live="polite" className="text-lg font-extrabold">
+        {ended ? 'انتهى وقت البحث' : 'جارٍ البحث عن خصم…'}
+      </p>
+      {!ended && (
+        <span role="timer" dir="ltr" className="text-3xl font-bold tabular-nums">
+          {formatCountdown(waitingLeft ?? 60_000)}
+        </span>
+      )}
+      {ended ? (
+        <Link href={CHESS_LOBBY_PATH} className={actionClass('primary', 'rounded-full')}>
+          العودة إلى الردهة
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void act(() => chessApi.cancel(game.code), 'تعذّر إيقاف البحث.', 'توقّف البحث.')}
+          disabled={busy}
+          className={actionClass('quiet', 'rounded-full')}
+        >
+          <X className="size-5" aria-hidden />
+          إيقاف البحث
+        </button>
+      )}
+    </>
   );
 }
 
-function PlayerBar({
-  game,
-  side,
-  me,
-  clock,
-  history,
-}: {
-  history: readonly Move[];
-  game: ChessGame;
-  side: ChessSide;
-  me: ChessSide | null;
-  /** Time left (ms), or null on the server's first render. */
-  clock: number | null;
-}) {
-  const ref = playerRef(game, side);
-  const toMove = game.status === 'active' && game.turn === side;
-  const running = toMove && game.clock.running === side;
-  const change = ratingChangeFor(game, side);
-  const shown = clock ?? (side === 'w' ? game.clock.white_ms : game.clock.black_ms);
+/** Over the board until somebody sits down: the search, or how to join it. */
+function Invitation({ online, signedIn }: { online: ChessOnline; signedIn: boolean }): React.ReactElement | null {
+  const { game, me, myHandle, meLoaded, busy, act } = online;
+  if (!meLoaded) return null;
   return (
-    <PlayerStrip side={side} active={toMove} history={history}
-      name={ref ? <HandleLink player={ref} /> : 'بانتظار خصم…'}
-      elo={ref?.rating}
-      detail={
+    <div className="sz-duel__ask">
+      <p className="sz-duel__ask-kind">{`مباراة أونلاين ${PACE_LABEL[game.pace]}`}</p>
+      {me !== null ? (
+        <Search online={online} />
+      ) : !signedIn ? (
         <>
-          {me === side && <span className="font-bold text-primary">أنت</span>}
-          {change !== null && <Delta value={change} />}
-          {game.draw_offer === side && game.status === 'active' && <> · يعرض التعادل</>}
+          <p>سجّل الدخول لتنضم إلى هذه المباراة.</p>
+          <a href={googleLoginHref(chessGamePath(game.code))} className={actionClass('primary', 'rounded-full')}>
+            <LogIn className="size-5" aria-hidden />
+            تسجيل الدخول
+          </a>
         </>
-      }
-      clock={game.pace !== 'daily' || running ? (
-        <span
-          dir="ltr"
-          className={cn(
-            'shrink-0 rounded-md px-3 py-1 font-mono text-lg font-bold tabular-nums sm:text-2xl',
-            running ? 'bg-foreground text-background' : 'bg-muted',
-            running && shown < LOW_TIME_MS && game.pace !== 'daily' && 'sz-chess-clock--low bg-destructive/10',
+      ) : !myHandle ? (
+        <>
+          <p>الانضمام باسم مستعار.</p>
+          <Link href={CHESS_LOBBY_PATH} className={actionClass('primary', 'rounded-full')}>
+            اختيار اسم مستعار
+          </Link>
+        </>
+      ) : (
+        <>
+          <p>
+            <bdi>{nameOf(game, game.creator)}</bdi> بانتظار خصم يلعب بـ{COLOUR_NAME[other(game.creator)]}.
+          </p>
+          <button
+            type="button"
+            onClick={() => void act(() => chessApi.join(game.code), 'تعذّر الانضمام إلى المباراة.')}
+            disabled={busy}
+            className={actionClass('primary', 'rounded-full')}
+          >
+            <UserPlus className="size-5" aria-hidden />
+            انضم إلى المباراة
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The end of an online game, over the board. */
+function Result({ online, orientation, hidden, onReview }: { online: ChessOnline; orientation: ChessSide; hidden: boolean; onReview: () => void }): React.ReactElement {
+  const { game, shown, me, myHandle } = online;
+  const change = me === null ? null : ratingChangeFor(game, me);
+  return (
+    <div className="sz-end__panel" hidden={hidden}>
+      {game.winner !== null && game.winner === me && (
+        <WinBurst marks={(['q', 'n', 'p'] as const).map((type) => <ChessPiece key={type} set="pearl" type={type} colour={me} />)} />
+      )}
+      <div className="sz-tbl__result">
+        <p className="sz-tbl__result-title sz-tbl__result-title--long">{endText(game, me)}</p>
+        <div className="sz-end__score">
+          {game.moves.length > 0 && (
+            <button type="button" onClick={onReview} className="sz-chess-review">
+              <MiniBoard fen={shown.chess.fen()} orientation={orientation} />
+              <span className="sz-chess-review__go">مراجعة النقلات</span>
+            </button>
           )}
-          aria-label={`ساعة ${COLOUR_NAME[side]}: ${formatClock(shown)}`}
-        >
-          {game.pace === 'daily' ? formatCountdown(shown) : formatClock(shown)}
-        </span>
-      ) : null}
+        </div>
+        {change !== null && (
+          <p>
+            تصنيفك <bdi dir="ltr">{formatDelta(change)}</bdi>
+          </p>
+        )}
+        {game.status === 'finished' && !game.rated && game.end_reason !== 'aborted' && <p>مباراة غير محتسبة في التصنيف</p>}
+        <div className="sz-end__keys">
+          {me !== null && myHandle && game.pace !== 'daily' ? (
+            <Matchmaking handle={myHandle} retry={game.pace} />
+          ) : (
+            <Link href={CHESS_LOBBY_PATH} className="sz-tbl__go inline-flex items-center justify-center">
+              مباراة جديدة
+            </Link>
+          )}
+          <Link href={CHESS_LEADERBOARD_PATH} className="sz-end__share">
+            المتصدرون
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** What the reader can do beside the moves: answer a draw, give up, react, or turn the board as a spectator. */
+function Keys({ online, orientation, onFlip, onResult }: { online: ChessOnline; orientation: ChessSide; onFlip: () => void; onResult?: () => void }): React.ReactElement {
+  const { game, me, meLoaded, busy } = online;
+  if (onResult)
+    return (
+      <button type="button" onClick={onResult} className="sz-duel__key">
+        <Trophy className="size-5" aria-hidden />
+        النتيجة
+      </button>
+    );
+  if (me === null)
+    return (
+      <>
+        {meLoaded && game.status === 'active' && (
+          <span className="flex items-center gap-1.5 text-sm font-bold">
+            <Eye className="size-4" aria-hidden />
+            مشاهدة
+          </span>
+        )}
+        <button type="button" onClick={onFlip} className="sz-duel__key" aria-label="اقلب الرقعة">
+          <FlipVertical2 className="size-5" aria-hidden />
+        </button>
+      </>
+    );
+  if (game.status !== 'active') return <MatchReactions game={game} me={me} orientation={orientation} />;
+  if (game.draw_offer === other(me))
+    return (
+      <>
+        <button type="button" onClick={() => void draw(online, 'accept')} disabled={busy} className="sz-duel__key sz-duel__key--lamp">
+          قبول التعادل
+        </button>
+        <button type="button" onClick={() => void draw(online, 'decline')} disabled={busy} className="sz-duel__key">
+          رفض
+        </button>
+      </>
+    );
+  return (
+    <>
+      <MatchReactions game={game} me={me} orientation={orientation} />
+      {game.moves.length >= 2 && (
+        <button type="button" onClick={() => void draw(online, 'offer')} disabled={busy || game.draw_offer === me} className="sz-duel__key" aria-label="عرض التعادل على الخصم">
+          <Handshake className="size-5" aria-hidden />
+        </button>
+      )}
+      <button type="button" onClick={() => void resign(online)} disabled={busy} className="sz-duel__key" aria-label={game.moves.length < 2 ? 'إلغاء المباراة' : 'استسلام'}>
+        {game.moves.length < 2 ? <X className="size-5" aria-hidden /> : <Flag className="size-5" aria-hidden />}
+      </button>
+    </>
+  );
+}
+
+/** One of the two players: who, their rating or what they wait for, and their clock. */
+function Plate({ online, side, place }: { online: ChessOnline; side: ChessSide; place: 'near' | 'far' }): React.ReactElement {
+  const { game, me, clocks, firstMove } = online;
+  const [{ pieces }] = useChessAppearance();
+  const ref = playerRef(game, side);
+  const change = ratingChangeFor(game, side);
+  const turn = game.status === 'active' && game.turn === side;
+  const running = turn && game.clock.running === side;
+  const left = clocks?.[side] ?? (side === 'w' ? game.clock.white_ms : game.clock.black_ms);
+  const daily = game.pace === 'daily';
+  const first = turn && firstMove !== null;
+  return (
+    <DuelPlate
+      side={place}
+      seat={side}
+      name={side === me ? 'أنت' : ref ? <HandleLink player={ref} className="text-inherit" /> : 'بانتظار خصم…'}
+      note={
+        ref &&
+        (game.draw_offer === side && game.status === 'active' ? (
+          'يعرض التعادل'
+        ) : first ? (
+          <>
+            للنقلة الأولى <bdi dir="ltr">{formatCountdown(firstMove)}</bdi>
+          </>
+        ) : (
+          <>
+            <span className="sr-only">التصنيف </span>
+            <Rating value={ref.rating} /> {change !== null && <bdi dir="ltr">{formatDelta(change)}</bdi>}
+          </>
+        ))
+      }
+      mark={<ChessPiece set={pieces} type="k" colour={side} />}
+      turn={turn}
+      clock={daily ? (running ? formatCountdown(left) : null) : formatClock(left)}
+      low={running && !daily && left < LOW_TIME_MS}
     />
   );
 }
 
-export default function Online({ game }: { game: ChessGame }) {
-  // A new search can navigate directly between two games. Never reuse
-  // pending moves, private reactions or the previous game's result in that case.
-  return <OnlineGame key={game.code} game={game} />;
-}
-
-function OnlineGame({ game: initial }: { game: ChessGame }) {
-  const user = usePage<{ auth?: { user: { id: number } | null } }>().props.auth?.user ?? null;
-  const [game, setGame] = useState<ChessGame>(initial);
-  const gameRef = useRef<ChessGame>(initial);
-  /** Server clock minus this device's clock, measured when the shown game arrived. */
-  const skewRef = useRef(0);
-  const [myHandle, setMyHandle] = useState<string | null>(null);
-  const [meLoaded, setMeLoaded] = useState(!user);
-  const myHandleRef = useRef<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [pending, setPending] = useState<string | null>(null);
+function OnlineGame({ game: initial }: { game: ChessGame }): React.ReactElement {
+  const signedIn = !!usePage<{ auth?: { user: { id: number } | null } }>().props.auth?.user;
+  const online = useChessOnline(initial, signedIn);
+  const { game, shown, me, meLoaded, live, playable, announcement, syncError } = online;
   const [flipped, setFlipped] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
-  const [showResult, setShowResult] = useState(false);
-  const [animatePly, setAnimatePly] = useState<number | null>(null);
-  const [syncError, setSyncError] = useState(false);
-  /** Null on the server and the first client render, so the clocks never mismatch on hydration. */
-  const [now, setNow] = useState<number | null>(null);
-  const deadlineRefetched = useRef<string | null>(null);
+  const orientation: ChessSide = me ?? (flipped ? 'b' : 'w');
+  const review = useReview(shown.history.length);
 
-  const code = game.code;
-  const me = sideOf(game, myHandle);
-
-  /** Show `next` when it is newer than what is on screen, and announce what changed. */
-  const apply = useCallback((next: ChessGame) => {
-    const current = gameRef.current;
-    if (current.code !== next.code || !isNewer(current, next)) return;
-    gameRef.current = next;
-    skewRef.current = clockSkew(next, Date.now());
-    setGame(next);
-
-
-    const mine = sideOf(next, myHandleRef.current);
-    const lines: string[] = [];
-    if (current.status === 'waiting' && next.status === 'active') {
-      const opponent = other(next.creator);
-      const joined = `انضم ${nameOf(next, opponent)}، وبدأت المباراة.`;
-      lines.push(joined);
-      announceMatch(next, myHandleRef.current);
-    }
-    if (next.moves.length > current.moves.length) {
-      const result = replay(next.moves);
-      const last = result.history.at(-1);
-      if (last) {
-        playChessSound(moveSound(last));
-        if (last.color !== mine) setAnimatePly(next.moves.length);
-      }
-      for (const move of result.history.slice(current.moves.length)) lines.push(describeMove(move));
-    }
-    if (next.draw_offer && next.draw_offer !== current.draw_offer && mine && next.draw_offer !== mine) {
-      const offer = `يعرض ${nameOf(next, next.draw_offer)} التعادل.`;
-      lines.push(offer);
-      notify.info(offer);
-      playChessSound('message');
-    }
-    if (isLive(current) && !isLive(next)) {
-      lines.push(endText(next, mine));
-      if (next.status === 'finished' && next.end_reason !== 'aborted') setShowResult(true);
-      else if (next.end_reason === 'expired') playChessSound('warning');
-    }
-    if (lines.length) setAnnouncement(lines.join(' '));
-  }, []);
-
-  // A same-game refresh can supply a newer server snapshot.
+  /** The result covers the board at once when the page opens on a finished game. */
+  const [ended, setEnded] = useState(!isLive(initial));
+  const [reviewing, setReviewing] = useState(false);
+  const covered = ended && !reviewing;
   useEffect(() => {
-    skewRef.current = clockSkew(initial, Date.now());
-    apply(initial);
-  }, [apply, initial]);
-
-  const refresh = useCallback(async () => {
-    try {
-      apply(await chessApi.game(gameRef.current.code));
-      setSyncError(false);
-    } catch {
-      // Shown inline as a status line; the next poll retries.
-      setSyncError(true);
-    }
-  }, [apply]);
-
-  // Which side, if any, the signed-in viewer plays.
-  useEffect(() => {
-    if (!user) return;
-    const controller = new AbortController();
-    chessApi
-      .me({ signal: controller.signal })
-      .then((data) => {
-        myHandleRef.current = data.player?.handle ?? null;
-        setMyHandle(myHandleRef.current);
-        setMeLoaded(true);
-      })
-      .catch((err: unknown) => {
-        if (controller.signal.aborted) return;
-        setMeLoaded(true);
-        notify.error(apiErrorMessage(err, 'تعذّر التعرّف على حسابك في اللعبة، فتعرض الصفحة المباراة للمشاهدة.'));
-      });
-    return () => controller.abort();
-  }, [user]);
-
-  // Black sees the board from its own side.
-  useEffect(() => {
-    setFlipped(me === 'b');
-  }, [me]);
-
-  // Realtime: the public channel pushes every new state.
-  useEffect(() => {
-    let active = true;
-    let echo: EchoLike | null = null;
-    const channel = `chess.game.${code}`;
-    initEcho()
-      .then((instance: EchoLike | null) => {
-        if (!active || !instance) return;
-        echo = instance;
-        instance.channel(channel).listen('.chess.state', (payload) => {
-          if (payload?.game) apply(payload.game);
-        });
-      })
-      .catch(() => {
-        // No socket: the poll below keeps the game current.
-      });
-    return () => {
-      active = false;
-      echo?.leave(channel);
-    };
-  }, [apply, code]);
-
-  // Polling fallback: fast without a socket, slow with one; none once the game is over.
-  const live = isLive(game);
-  const waiting = game.status === 'waiting';
-  useEffect(() => {
-    if (!live) return;
-    let timer = 0;
-    let stopped = false;
-    const schedule = () => {
-      // Catch a join between the initial render and socket subscription.
-      const delay = !waiting && (socketConnected() || document.hidden) ? POLL_SLOW_MS : POLL_FAST_MS;
-      timer = window.setTimeout(async () => {
-        await refresh();
-        if (!stopped && isLive(gameRef.current)) schedule();
-      }, delay);
-    };
-    const onVisible = () => {
-      if (document.hidden) return;
-      window.clearTimeout(timer);
-      void refresh().then(() => {
-        if (!stopped && isLive(gameRef.current)) schedule();
-      });
-    };
-    schedule();
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      stopped = true;
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, [code, live, refresh, waiting]);
-
-  // The clocks: ten ticks a second while one runs, so tenths show near the end.
-  const deadline = live ? game.turn_deadline_at : null;
-  useEffect(() => {
-    setNow(Date.now());
-    if (!deadline) return;
-    const timer = window.setInterval(() => setNow(Date.now()), waiting ? 250 : game.pace === 'daily' ? 1000 : 100);
-    return () => window.clearInterval(timer);
-  }, [deadline, game.pace, waiting]);
-
-  const clocks = now === null ? null : clockAt(game, now, skewRef.current);
-  const firstMove = now === null ? null : firstMoveLeft(game, now, skewRef.current);
-  const waitingLeft = now === null || game.status !== 'waiting' || !game.turn_deadline_at ? null : Math.max(0, Date.parse(game.turn_deadline_at) - (now + skewRef.current));
-  const runningLeft = clocks && game.clock.running ? clocks[game.clock.running] : null;
-  const outOfTime = runningLeft === 0 || firstMove === 0 || waitingLeft === 0;
-
-  const lowTime = game.clock.running === me && me !== null && runningLeft !== null && runningLeft < LOW_TIME_MS;
-  useEffect(() => {
-    if (lowTime) playChessSound('warning');
-  }, [lowTime]);
-
-  // The server ends a timed-out game lazily; ask once when a clock runs out.
-  useEffect(() => {
-    if (!outOfTime) return;
-    const key = `${code}:${game.version}`;
-    if (deadlineRefetched.current === key) return;
-    deadlineRefetched.current = key;
-    void refresh();
-  }, [code, game.version, outOfTime, refresh]);
-
-  const position = useMemo(() => replay(game.moves), [game.moves]);
-  /** The position with the move being sent, so the piece lands at once. */
-  const shown = useMemo(() => {
-    if (pending === null) return position;
-    const next = replay([...game.moves, pending]);
-    return next.illegalAt === null ? next : position;
-  }, [game.moves, pending, position]);
-  const myTurn = game.status === 'active' && me !== null && me === game.turn;
-  const playable = myTurn && !busy && !outOfTime;
-
-  const move = async (uci: string) => {
-    if (!playable) return;
-    setBusy(true);
-    setPending(uci);
-    try {
-      apply(await chessApi.move(code, uci, game.moves.length));
-    } catch (err) {
-      notify.error(apiErrorMessage(err, 'تعذّر لعب النقلة.'));
-      if (apiErrorStatus(err) === 409) void refresh();
-    } finally {
-      setPending(null);
-      setBusy(false);
-    }
-  };
-
-  const act = async (run: () => Promise<ChessGame>, failure: string, success?: string) => {
-    setBusy(true);
-    try {
-      apply(await run());
-      if (success) notify.message(success);
-    } catch (err) {
-      notify.error(apiErrorMessage(err, failure));
-      if (apiErrorStatus(err) === 409) void refresh();
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const resign = async () => {
-    const early = game.moves.length < 2;
-    const confirmed = await confirmDialog({
-      title: early ? 'إلغاء المباراة؟' : 'الاستسلام؟',
-      description: early
-        ? 'لم يلعب الطرفان بعد، فتنتهي المباراة دون أن تُحتسب في التصنيف.'
-        : 'ستخسر هذه المباراة وتُحتسب الخسارة في تصنيفك.',
-      confirmText: early ? 'إلغاء المباراة' : 'استسلام',
-      cancelText: 'متابعة اللعب',
-      destructive: true,
-    });
-    if (confirmed) await act(() => chessApi.resign(code), 'تعذّر الاستسلام.');
-  };
-
-  const cancel = async () => {
-    const confirmed = await confirmDialog({
-      title: 'إيقاف البحث؟',
-      description: 'يمكنك البحث مجدداً متى شئت. لن يتغيّر تصنيفك.',
-      confirmText: 'إيقاف البحث',
-      cancelText: 'متابعة البحث',
-      destructive: true,
-    });
-    if (confirmed) await act(() => chessApi.cancel(code), 'تعذّر إلغاء المباراة.', 'أُلغيت المباراة.');
-  };
-
-  const join = () => act(() => chessApi.join(code), 'تعذّر الانضمام إلى المباراة.');
-
-  const draw = (action: 'offer' | 'accept' | 'decline') =>
-    act(
-      () => chessApi.draw(code, action),
-      'تعذّر تنفيذ طلب التعادل.',
-      action === 'offer' ? 'أُرسل عرض التعادل.' : action === 'decline' ? 'رفضتَ عرض التعادل.' : undefined,
-    );
-
-  const share = async () => {
-    const url = new URL(chessGamePath(code), window.location.origin).toString();
-    const text =
-      game.status === 'waiting'
-        ? `تحدَّني في الشطرنج أونلاين على المساحة السورية (${PACE_LABEL[game.pace]}):`
-        : `مباراة شطرنج: ${nameOf(game, 'w')} ضد ${nameOf(game, 'b')}`;
-    await shareOrCopy(
-      { title: 'شطرنج', text, url },
-      { successMessage: game.status === 'waiting' ? 'نُسخ رابط الدعوة' : 'نُسخ رابط المباراة' },
-    );
-  };
-
-  const resultSeat = (side: ChessSide) => ({
-    name: nameOf(game, side),
-    elo: playerRef(game, side)?.rating,
-    delta: ratingChangeFor(game, side),
-  });
-  const playAgain = me && myHandle && game.pace !== 'daily'
-    ? <Matchmaking handle={myHandle} retry={game.pace} />
-    : <Link href={CHESS_LOBBY_PATH} className={actionClass('primary')}>مباراة جديدة</Link>;
-
-  const spectator = meLoaded && me === null;
-  const orientation: ChessSide = flipped ? 'b' : 'w';
-  const offeredToMe = me !== null && game.status === 'active' && game.draw_offer === other(me);
-  const clockOf = (side: ChessSide) => (clocks ? clocks[side] : null);
+    if (live) return;
+    const timer = window.setTimeout(() => setEnded(true), LOOK_MS);
+    return () => window.clearTimeout(timer);
+  }, [live]);
+  useSoundOn(ended && me !== null && game.winner !== null && game.winner !== me, 'loss');
+  useSoundOn(ended && game.status === 'finished' && game.winner === null, 'draw');
 
   return (
     <MainLayout>
-      <GameShell
-        slug="chess"
-        width="default"
-        palette="chess-room"
-        scrollActionsOnMobile
-        rules={<ChessRules />}
-        trail={[{ label: 'مباراة أونلاين' }]}
-        subtitle={`مباراة أونلاين ${PACE_LABEL[game.pace]}`}
-      >
-        <SoundToggle />
-        {showResult && meLoaded && (
-          <ResultDialog
-            winner={game.winner}
-            me={me}
-            reason={endText(game, null)}
-            seats={{ w: resultSeat('w'), b: resultSeat('b') }}
-            action={playAgain}
-          />
-        )}
-        <Match
-          animateLastMove={animatePly === shown.history.length && !pending}
-          history={shown.history}
-          fen={shown.chess.fen()}
-          orientation={orientation}
-          movable={playable ? me : null}
-          onMove={(uci) => void move(uci)}
-          label={myTurn ? `رقعة الشطرنج: دورك، تلعب بـ${COLOUR_NAME[me]}` : 'رقعة الشطرنج'}
-          player={(side, history) => (
-            <PlayerBar game={game} side={side} me={me} clock={clockOf(side)} history={history} />
-          )}
-          actions={
-            <>
-              <MatchReactions game={game} me={me} orientation={orientation} />
-              {me !== null && game.status === 'active' && (
-                <>
-                  <HeaderButton icon={Flag} onClick={() => void resign()} disabled={busy} title="الاستسلام وإنهاء المباراة">
-                    {game.moves.length < 2 ? 'إلغاء' : 'استسلام'}
-                  </HeaderButton>
-                  {game.moves.length >= 2 && game.draw_offer !== me && !offeredToMe && (
-                    <HeaderButton icon={Handshake} onClick={() => void draw('offer')} disabled={busy} title="عرض التعادل على الخصم">
-                      <span>عرض تعادل</span>
-                    </HeaderButton>
-                  )}
-                </>
-              )}
-              <HeaderButton icon={FlipVertical2} onClick={() => setFlipped((f) => !f)} title="قلب الرقعة">
-                <span>قلب</span>
-              </HeaderButton>
-              <HeaderButton
-                icon={Share2}
-                onClick={() => void share()}
-                title={game.status === 'waiting' ? 'نسخ رابط الدعوة أو مشاركته' : 'مشاركة رابط المباراة'}
-              >
-                <span>{game.status === 'waiting' ? 'نسخ رابط الدعوة' : 'مشاركة'}</span>
-              </HeaderButton>
-              {!user && game.status !== 'waiting' && (
-                <HeaderLink href={googleLoginHref(chessGamePath(code))} icon={LogIn}>
-                  تسجيل الدخول
-                </HeaderLink>
-              )}
-            </>
-          }
-        >
-          {/* Whose turn; the result card below says how it ended. */}
-          {live && !(waiting && me === game.creator) && (
-            <div className="flex min-h-14 items-center gap-3 bg-background/40 px-4 py-2">
-              <SideMark side={game.status === 'active' ? game.turn : game.creator} className="h-6 w-6" />
-              <p className="flex-1 text-sm font-bold">
-                {busy && pending !== null
-                  ? 'جارٍ إرسال النقلة…'
-                  : `${statusText(game, me)}${game.status === 'active' && position.chess.inCheck() ? ' — كش!' : ''}`}
-              </p>
-              {firstMove !== null && (
-                <p className="text-xs text-muted-foreground">
-                  للنقلة الأولى{' '}
-                  <span dir="ltr" className="font-mono tabular-nums">
-                    {formatCountdown(firstMove)}
-                  </span>
-                </p>
-              )}
-              {waitingLeft !== null && (
-                <p className="text-xs text-muted-foreground">
-                  ينتهي البحث بعد{' '}
-                  <span dir="ltr" className="font-mono tabular-nums">
-                    {formatCountdown(waitingLeft)}
-                  </span>
-                </p>
-              )}
-            </div>
-          )}
-
-          {offeredToMe && (
-            <div role="status" className="flex flex-wrap items-center gap-2 rounded-2xl border border-primary bg-primary/5 px-4 py-3 text-sm">
-              <Handshake className="h-5 w-5 shrink-0 text-primary" aria-hidden />
-              <p className="min-w-0 flex-1 font-bold">يعرض {nameOf(game, other(me))} التعادل.</p>
-              <button type="button" onClick={() => void draw('accept')} disabled={busy} className={actionClass('primary')}>
-                قبول
-              </button>
-              <button type="button" onClick={() => void draw('decline')} disabled={busy} className={actionClass('quiet')}>
-                رفض
-              </button>
-            </div>
-          )}
-
-          {spectator && game.status !== 'waiting' && (
-            <p className="flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground">
-              <Eye className="h-4 w-4 shrink-0" aria-hidden />
-              تشاهد المباراة، والرقعة للعرض فقط.
-            </p>
-          )}
-
-          {game.status === 'waiting' && me === null && meLoaded && (
-            <div className="rounded-2xl border border-border bg-card p-4 text-sm">
-              {!user ? (
-                <>
-                  <p>سجّل الدخول لتنضم إلى هذه المباراة.</p>
-                  <a href={googleLoginHref(chessGamePath(code))} className={actionClass('primary', 'mt-3')}>
-                    <LogIn className="h-4 w-4" aria-hidden />
-                    سجّل الدخول للعب أونلاين
-                  </a>
-                </>
-              ) : !myHandle ? (
-                <>
-                  <p>اختر اسماً مستعاراً أولاً، ثم عُد إلى هذا الرابط لتنضم.</p>
-                  <Link href={CHESS_LOBBY_PATH} className={actionClass('primary', 'mt-3')}>
-                    اختيار اسم مستعار
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <p>
-                    {nameOf(game, game.creator)} ينتظر خصماً. انضم لتلعب بـ{COLOUR_NAME[other(game.creator)]}.
-                  </p>
-                  <button type="button" onClick={() => void join()} disabled={busy} className={actionClass('primary', 'mt-3')}>
-                    <UserPlus className="h-4 w-4" aria-hidden />
-                    انضم إلى المباراة
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-
-          {me === game.creator && waiting && (
-            <section className="flex flex-col items-center gap-3 p-5 text-center" aria-labelledby="chess-search-title">
-              <div className="relative grid size-16 place-items-center rounded-full bg-primary/10 text-primary">
-                <span aria-hidden className="absolute inset-0 rounded-full border-2 border-primary/30 border-t-primary motion-safe:animate-spin" />
-                <Search className="size-7" aria-hidden />
-              </div>
-              <h2 id="chess-search-title" aria-live="polite" className="text-xl font-extrabold">
-                {waitingLeft === 0 ? 'انتهى وقت البحث' : 'جارٍ البحث عن خصم…'}
-              </h2>
-              <span dir="ltr" role="timer" className="font-mono text-3xl font-bold tabular-nums">
-                {formatCountdown(waitingLeft ?? 60_000)}
-              </span>
-              <p className="text-sm text-muted-foreground">تبدأ المباراة تلقائياً عند العثور على خصم.</p>
-              {waitingLeft === 0 ? (
-                <Link href={CHESS_LOBBY_PATH} className={actionClass('quiet')}>العودة إلى الردهة</Link>
-              ) : (
-                <button type="button" className={actionClass('quiet')} disabled={busy} onClick={() => void cancel()}>
-                  <X className="size-4" aria-hidden /> إيقاف البحث
-                </button>
-              )}
-            </section>
-          )}
-
-          {/* Screen readers hear each move and the result. */}
-          <p className="sr-only" aria-live="polite">
-            {announcement}
+      <GameShell slug="chess" width="default" rules={<ChessRules />} fit world trail={[{ label: 'مباراة أونلاين' }]}>
+        <HeaderPortal>
+          <HeaderButton icon={Share2} onClick={() => void share(game)} title={game.status === 'waiting' ? 'نسخ رابط الدعوة أو مشاركته' : 'مشاركة رابط المباراة'}>
+            {game.status === 'waiting' ? 'رابط الدعوة' : 'مشاركة'}
+          </HeaderButton>
+          <LookMenu />
+        </HeaderPortal>
+        <p className="sr-only" aria-live="polite">
+          {announcement}
+        </p>
+        <div className="sz-duel__table">
+          <ChessStage
+            orientation={orientation}
+            history={shown.history}
+            review={review}
+            movable={playable ? me : null}
+            onMove={(uci) => void online.move(uci)}
+            label={`رقعة الشطرنج: ${statusText(game, me)}${playable ? `، تلعب بـ${COLOUR_NAME[game.turn]}` : ''}`}
+            inert={covered}
+            plate={(side, place) => <Plate online={online} side={side} place={place} />}
+            keys={<Keys online={online} orientation={orientation} onFlip={() => setFlipped((was) => !was)} onResult={ended && reviewing ? () => setReviewing(false) : undefined} />}
+          >
+            {game.status === 'waiting' && <Invitation online={online} signedIn={signedIn} />}
+          </ChessStage>
+          {ended && <Result online={online} orientation={orientation} hidden={reviewing} onReview={() => setReviewing(true)} />}
+        </div>
+        {syncError && (
+          <p role="status" className="shrink-0 pb-3 text-center text-sm font-bold">
+            تعذّر تحديث المباراة، نعيد المحاولة تلقائياً…
           </p>
-
-          {syncError && (
-            <p role="status" className="text-center text-xs text-destructive">
-              تعذّر تحديث المباراة، نعيد المحاولة تلقائياً…
-            </p>
-          )}
-
-          {!live && (
-            <div className="flex gap-3 rounded-2xl border border-border bg-card p-4">
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold">{endText(game, me)}</p>
-                {game.rating_change && (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    تغيّر التصنيف: {nameOf(game, 'w')} <Delta value={game.rating_change.white} />، {nameOf(game, 'b')}{' '}
-                    <Delta value={game.rating_change.black} />
-                  </p>
-                )}
-                {game.status === 'finished' && !game.rated && game.end_reason !== 'aborted' && (
-                  <p className="mt-1 text-xs text-muted-foreground">مباراة غير محتسبة في التصنيف.</p>
-                )}
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {playAgain}
-                  {me && <Link href={CHESS_LOBBY_PATH} className={actionClass('quiet')}>تغيير الوقت</Link>}
-                  <Link href={CHESS_LEADERBOARD_PATH} className={actionClass('quiet')}>
-                    المتصدرون
-                  </Link>
-                </div>
-              </div>
-            </div>
-          )}
-
-        </Match>
+        )}
       </GameShell>
     </MainLayout>
   );
+}
+
+/** /games/chess/play/{code}: one online game, for its two players and whoever watches. A new search can go straight from one game to another, and nothing of the first may stay. */
+export default function Online({ game }: { game: ChessGame }): React.ReactElement {
+  return <OnlineGame key={game.code} game={game} />;
 }

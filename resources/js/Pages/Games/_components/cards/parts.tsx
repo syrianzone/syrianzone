@@ -73,7 +73,7 @@ export function TableRow({ table, note, action }: { table: CardTableSummary; not
           <span className="rounded-md bg-muted px-1.5 py-0.5 font-bold">{table.seats.length === 2 ? 'مقعدان' : `${table.seats.length} مقاعد`}</span>
         )}
         {table.game === 'trix' && (
-          <span className="rounded-md bg-muted px-1.5 py-0.5 font-bold">{table.teams ? 'فريقين' : 'يهودية'}</span>
+          <span className="rounded-md bg-muted px-1.5 py-0.5 font-bold">{table.teams ? 'شراكة' : 'فردي'}</span>
         )}
         {note ?? (table.status === 'waiting' ? <span>{open === 0 ? 'مكتملة' : `${open} مقاعد فارغة`}</span> : table.status === 'active' ? <span>جارية</span> : null)}
       </div>

@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { SectionHeading } from '@/Components/brand/SectionHeading';
+import { SectionCredit } from '@/Components/SectionCredit';
 import { FilterChip } from '@/Components/ui/filter-chip';
 import {
   SHAM_HADITH_GROUPS,
@@ -21,7 +22,8 @@ export default function ShamHadithsPage() {
   return (
     <MainLayout>
       <MuslimShell title="أحاديث الشام" width="narrow">
-        <div className="space-y-5 pb-10">
+        {/* The credit closes the page, so it takes back most of the shell's room below. */}
+        <div className="-mb-10 space-y-5">
           <p className="text-sm leading-7 text-muted-foreground">
             {SHAM_HADITHS.length} حديثاً صحيحاً ذُكر فيها الشام أو دمشق أو غوطتها، ومع كل حديث راويه ومصدره وتخريجه وحكم
             المحدّث عليه.
@@ -79,6 +81,8 @@ export default function ShamHadithsPage() {
             </a>
             . إذا تعدّدت الروايات المتقاربة في المعنى ذُكرت واحدة منها.
           </p>
+
+          <SectionCredit by="mohamadNour" />
         </div>
       </MuslimShell>
     </MainLayout>

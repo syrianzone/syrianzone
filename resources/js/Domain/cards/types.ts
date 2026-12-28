@@ -31,6 +31,8 @@ export interface LudoView {
   phase: 'roll' | 'move' | 'over';
   /** The die waiting to be moved, in the move phase. */
   roll: number | null;
+  /** Sixes rolled in a row by the seat on turn; the third loses the turn. */
+  sixes: number;
   winner: number | null;
   last: LudoEvent | null;
 }
@@ -110,6 +112,8 @@ export interface RaceMove {
 
 export interface CardLegal {
   cards: string[];
+  /** تركس: the cards the viewer may double before the first card is led. */
+  doubles: string[];
   bids: number[];
   contracts: TrixContractId[];
   pass: boolean;
@@ -157,15 +161,19 @@ export interface TrixView {
   history: { contract: TrixContractId; king: number; points: number[] }[];
   deal: {
     contract: TrixContractId;
-    phase: 'playing' | 'complete';
+    phase: 'doubling' | 'playing' | 'complete';
     turn: number;
     trick: CardPlay[];
     last_trick: CardTrick | null;
     /** Tricks taken this deal, per seat. */
     taken: number[];
+    /** The doubled cards, whose they are and whether that seat still holds them; empty until everyone has said. */
+    doubled: (CardPlay & { held: boolean })[];
     /** The التركس layout: the powers laid per suit (ace 14), in play order. */
     laid: Partial<Record<Suit, number[]>>;
     out: number[];
+    /** What the deal has brought each seat so far; null while التركس still runs. */
+    points: number[] | null;
   } | null;
   hand_sizes: number[];
   last_deal: { contract: TrixContractId; king: number; points: number[] } | null;
@@ -233,6 +241,7 @@ export type CardAction =
   | { type: 'trump'; suit: Suit }
   | { type: 'play'; card: string }
   | { type: 'contract'; contract: TrixContractId }
+  | { type: 'double'; cards: string[] }
   | { type: 'roll' }
   | { type: 'move'; piece: number; index?: number };
 

@@ -14,6 +14,8 @@ export const TRACK = 52;
 export const LAST_TRACK = 50;
 export const HOME = 56;
 export const PIECES = 4;
+/** This many sixes in a row lose the turn, the last one unplayed. */
+export const SIXES_LIMIT = 3;
 /** Start squares and the four stars, where nobody is captured. */
 export const SAFE_SQUARES = [0, 8, 13, 21, 26, 34, 39, 47];
 
@@ -48,9 +50,20 @@ export function createGame(players: number): LudoState {
     turn: 0,
     phase: 'roll',
     roll: null,
+    sixes: 0,
     winner: null,
     last: null,
   };
+}
+
+/** How many of a seat's pieces stand on a track square. */
+function standing(state: LudoState, seat: number, square: number): number {
+  return state.pieces[seat].filter((position) => squareOf(colorOf(state.players, seat), position) === square).length;
+}
+
+/** Whether two pieces of one opponent guard a square: nobody else may land there, though everyone may pass. */
+function guarded(state: LudoState, seat: number, square: number): boolean {
+  return !isSafe(square) && state.pieces.some((_, other) => other !== seat && standing(state, other, square) > 1);
 }
 
 /** Where a piece at `from` lands with `roll`, or null when it cannot move. */
@@ -65,16 +78,17 @@ export function legalMoves(state: LudoState): LudoMove[] {
   const moves: LudoMove[] = [];
   state.pieces[state.turn].forEach((from, k) => {
     const to = target(from, state.roll as number);
-    if (to !== null) moves.push({ piece: state.turn * PIECES + k, index: 0, from, to });
+    const square = to === null ? null : squareOf(colorOf(state.players, state.turn), to);
+    if (to !== null && (square === null || !guarded(state, state.turn, square))) moves.push({ piece: state.turn * PIECES + k, index: 0, from, to });
   });
   return moves;
 }
 
 function nextTurn(state: LudoState, again: boolean): LudoState {
-  return { ...state, turn: again ? state.turn : (state.turn + 1) % state.players, phase: 'roll', roll: null };
+  return { ...state, turn: again ? state.turn : (state.turn + 1) % state.players, phase: 'roll', roll: null, sixes: again ? state.sixes : 0 };
 }
 
-/** Roll the die (1..6). With no move open the turn passes, unless it was a six. */
+/** Roll the die (1..6). With no move open the turn passes, unless it was a six; the third six in a row always passes it. */
 export function roll(state: LudoState, value: number): LudoState {
   if (state.phase !== 'roll') throw new Error('not the time to roll');
   if (!Number.isInteger(value) || value < 1 || value > 6) throw new Error('a die shows 1 to 6');
@@ -82,9 +96,16 @@ export function roll(state: LudoState, value: number): LudoState {
     ...state,
     phase: 'move',
     roll: value,
+    sixes: value === 6 ? state.sixes + 1 : 0,
     last: { seat: state.turn, roll: value, piece: null, from: null, to: null, captured: [] },
   };
+  if (rolled.sixes === SIXES_LIMIT) return nextTurn(rolled, false);
   return legalMoves(rolled).length > 0 ? rolled : nextTurn(rolled, value === 6);
+}
+
+/** Whether the last throw was somebody's third six in a row, which passed the turn unplayed. */
+export function lostToSixes({ last, turn }: LudoState): boolean {
+  return last !== null && last.roll === 6 && last.piece === null && last.seat !== turn;
 }
 
 /** Move one piece (seat * 4 + index) of the seat on turn by the die. */
@@ -140,8 +161,8 @@ function threatened(state: LudoState, seat: number, square: number): boolean {
 }
 
 /**
- * The computer's move: finish a piece, capture, leave base, reach safety, and
- * stay out of reach, in that order of weight; further along breaks ties, then
+ * The computer's move: finish a piece, capture, leave base, reach safety (a
+ * safe square or its own piece), and stay out of reach, in that order of weight; further along breaks ties, then
  * the lowest piece. Integer scores, so the PHP port picks the same move.
  */
 export function chooseMove(state: LudoState): LudoMove | null {
@@ -155,14 +176,15 @@ export function chooseMove(state: LudoState): LudoMove | null {
     if (m.to === HOME) bonus += 100;
     if (m.from < 0) bonus += 60;
     if (square !== null && !isSafe(square)) {
-      const captures = state.pieces.some((row, other) => other !== seat && row.some((p) => squareOf(colorOf(state.players, other), p) === square));
+      const captures = state.pieces.some((_, other) => other !== seat && standing(state, other, square) > 0);
       if (captures) bonus += 80;
+      else if (standing(state, seat, square) > 0) bonus += 30;
       else if (threatened(state, seat, square)) bonus -= 40;
     } else {
       bonus += 30;
     }
     const from = squareOf(color, m.from);
-    if (from !== null && !isSafe(from) && threatened(state, seat, from)) bonus += 20;
+    if (from !== null && !isSafe(from) && standing(state, seat, from) === 1 && threatened(state, seat, from)) bonus += 20;
     const score = bonus * 100 + m.to;
     if (score > bestScore) {
       bestScore = score;

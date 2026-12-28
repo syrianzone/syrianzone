@@ -1,0 +1,102 @@
+/* A phone held on its side: names in the corners, the trick in one line, and a
+   hand that dips below the edge, so the cards stay large enough to read. */
+@container (max-height: 22rem) and (min-aspect-ratio: 3/2) {
+    .sz-tbl__stage {
+        --hand-w: 28cqh;
+        --play-w: 24cqh;
+        --fan-w: 15cqh;
+        grid-template-rows: calc(var(--plate) + 0.5rem) minmax(0, 1fr) 0 auto;
+    }
+
+    .sz-tbl__stage .sz-tbl__seat:not(.sz-tbl__seat--s) {
+        top: 0.3rem;
+    }
+
+    .sz-tbl__seat--n .sz-tbl__fan {
+        display: none;
+    }
+
+    .sz-tbl__stage .sz-tbl__seat--w .sz-tbl__fan,
+    .sz-tbl__stage .sz-tbl__seat--e .sz-tbl__fan {
+        top: 50cqh;
+    }
+
+    /* Words beside the name: above it there is only the edge. */
+    .sz-tbl__seat .sz-tbl__says {
+        top: 0.15rem;
+        bottom: auto;
+    }
+
+    .sz-tbl__seat--w .sz-tbl__says {
+        left: calc(100% + 0.7rem);
+    }
+
+    .sz-tbl__seat--e .sz-tbl__says {
+        right: calc(100% + 0.7rem);
+        transform-origin: right;
+    }
+
+    .sz-tbl__seat--w .sz-tbl__says::before {
+        inset: 0.65rem 100% auto auto;
+        border-width: 0.45rem 0.45rem 0.45rem 0;
+        border-color: transparent hsl(var(--world-ink)) transparent transparent;
+    }
+
+    .sz-tbl__seat--e .sz-tbl__says::before {
+        inset: 0.65rem auto auto 100%;
+        border-width: 0.45rem 0 0.45rem 0.45rem;
+        border-color: transparent transparent transparent hsl(var(--world-ink));
+    }
+
+    .sz-tbl__trick {
+        width: calc(var(--play-w) * 4.3);
+        height: calc(var(--card-h) * 1.25);
+    }
+
+    .sz-tbl__slot--n {
+        left: calc(var(--play-w) * 1.1);
+    }
+
+    .sz-tbl__slot--s {
+        left: calc(var(--play-w) * 2.2);
+    }
+
+    .sz-tbl__hand {
+        height: calc(var(--hand-w) * 1.1 + 0.5rem);
+    }
+
+    .sz-tbl__actions:not(.sz-tbl__actions--centre, :has(> .sz-tbl__skip)) {
+        position: absolute;
+        right: calc(var(--fan-w) * 0.75 + 0.8rem);
+        bottom: calc(var(--hand-w) * 1.1 + 1.2rem);
+    }
+
+    .sz-tbl__actions--centre {
+        inset: calc(var(--plate) + 0.6rem) 3rem calc(var(--hand-w) * 1.1 + 0.8rem);
+        gap: 0.4rem;
+    }
+
+    .sz-tbl__stage--bare .sz-tbl__actions--centre {
+        bottom: 0.4rem;
+    }
+
+    .sz-tbl__result {
+        gap: 0.35rem;
+    }
+
+    .sz-tbl__result-title {
+        font-size: 1.625rem;
+    }
+
+    .sz-scores__side {
+        padding-block: 0.2rem;
+    }
+
+    .sz-tbl__suits {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .sz-tbl__suit {
+        width: 34cqh;
+    }
+}

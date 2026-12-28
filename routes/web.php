@@ -267,8 +267,18 @@ Route::get('/games/chess/players/{handle}', [\App\Http\Controllers\ChessPageCont
 Route::get('/games/ludo', function () {
     return Inertia::render('Games/Ludo/Index');
 });
+Route::get('/games/microbus', function () {
+    return Inertia::render('Games/Microbus/Index');
+});
+
+Route::get('/games/kahraba', function () {
+    return Inertia::render('Games/Kahraba/Index');
+});
 Route::get('/games/barsis', function () {
     return Inertia::render('Games/Barsis/Index');
+});
+Route::get('/games/tawla', function () {
+    return Inertia::render('Games/Tawla/Index');
 });
 // «وجوه الدولة»: the pool of faces is read live from the Government CVs
 // tracker, so the page needs a controller rather than a closure.
@@ -284,6 +294,9 @@ foreach (['tarneeb', 'trix', 'ludo', 'barsis'] as $cardGame) {
     Route::get("/games/{$cardGame}/players/{handle}", [\App\Http\Controllers\CardPageController::class, 'player'])
         ->defaults('game', $cardGame)->where('handle', '[^/]{1,40}');
 }
+// The games a phone can install as apps of their own (docs/modules/pwa.md).
+Route::get('/games/{game}/manifest.json', [\App\Http\Controllers\GameAppController::class, 'manifest'])
+    ->withoutMiddleware('web');
 Route::get('/phonebook', [PhonebookController::class, 'index']);
 Route::get('/shawarma', function () {
     return Inertia::render('Shawarma/Index');
@@ -297,8 +310,9 @@ Route::get('/abroad/{slug}', [\App\Http\Controllers\AbroadController::class, 'sh
     ->where('slug', '[a-z0-9-]+');
 // Open jobs from the official pages of Syrian institutions, read daily by jobs:sync.
 Route::get('/jobs', [\App\Http\Controllers\JobsController::class, 'index']);
-// The memorial of the revolution's martyrs: curated records plus the people visitors add.
-Route::get('/martyrs', [\App\Http\Controllers\MartyrsController::class, 'index']);
+// Temporarily disabled while the memorial is under review (data & code preserved):
+// Route::get('/martyrs', [\App\Http\Controllers\MartyrsController::class, 'index']);
+Route::redirect('/martyrs', '/', 302);
 Route::get('/crossings', function () {
     $data = \App\Models\Crossing::publicDataset();
 

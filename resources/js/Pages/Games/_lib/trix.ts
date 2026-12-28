@@ -8,13 +8,19 @@
 // contracts, their scoring, and the kingdom structure.
 //
 // CONVENTIONS. The common rules are used: queens −25, diamonds −10, tricks −15,
-// شيخ الكبة −75, and التركس paying +200/+150/+100/+50 by finish. Nothing is
-// doubled (التدبيل) yet, deals always run their course (no early end), and the
-// direction the kingdoms pass is seat order. Values that a table is likely to
-// change (partnerships) are options.
+// شيخ الكبة −75, and التركس paying +200/+150/+100/+50 by finish. A deal ends as
+// soon as nothing left in it can cost anybody (شيخ الكبة once the king is taken),
+// and the direction the kingdoms pass is seat order. Values that a table is likely
+// to change (partnerships) are options.
+//
+// DOUBLING (التدبيل). In شيخ الكبة and البنات whoever holds the king, or a queen,
+// may double it before the first card. Everyone chooses at once and the doubled
+// cards are shown together. The taker of a doubled card pays twice and its plain
+// value goes to the doubler, or to whoever led the trick when the doubler took it.
+// So a deal always adds up to the same total, doubled or not.
 
 import { createDeck, shuffle, type Card, type Suit } from '@/Domain/games/cards';
-import { createAvoidanceRound, isComplete as avoidanceComplete, legalPlays as avoidanceLegal, playCard as avoidancePlay, type AvoidanceRound } from './cardGames/avoidance';
+import { createAvoidanceRound, legalPlays as avoidanceLegal, playCard as avoidancePlay, type AvoidanceRound } from './cardGames/avoidance';
 import { emptyLayout, lay, legalCards, type ShedLayout } from './cardGames/shedding';
 import { nextSeat, type Seat } from './cardGames/trick';
 
@@ -22,32 +28,41 @@ export const TRIX_PLAYERS = 4;
 const TRIX_HAND = 13;
 /** The layout's pivot: the Jack. */
 const TRIX_PIVOT = 11;
-/** Jack, then up to the ace and down to the two. */
-const TRIX_POSITION = [200, 150, 100, 50];
+/** What the first, second, third and last seat out are paid. */
+export const TRIX_POSITION = [200, 150, 100, 50];
 
 export type Contract = 'queens' | 'diamonds' | 'tricks' | 'kingOfHearts' | 'trix';
 export const CONTRACTS: Contract[] = ['queens', 'diamonds', 'tricks', 'kingOfHearts', 'trix'];
 
-/** The five contracts, with the table's own names. */
-export const CONTRACT_INFO: Record<Contract, { name: string; kind: 'avoid' | 'shed' }> = {
-  queens: { name: 'البنات', kind: 'avoid' },
-  diamonds: { name: 'الديناري', kind: 'avoid' },
-  tricks: { name: 'اللطوش', kind: 'avoid' },
-  kingOfHearts: { name: 'شيخ الكبة', kind: 'avoid' },
-  trix: { name: 'التركس', kind: 'shed' },
+/** The five contracts, with the table's own names, and the points one of its cards (or the first out) brings. */
+export const CONTRACT_INFO: Record<Contract, { name: string; kind: 'avoid' | 'shed'; worth: number }> = {
+  queens: { name: 'البنات', kind: 'avoid', worth: -25 },
+  diamonds: { name: 'الديناري', kind: 'avoid', worth: -10 },
+  tricks: { name: 'اللطوش', kind: 'avoid', worth: -15 },
+  kingOfHearts: { name: 'شيخ الكبة', kind: 'avoid', worth: -75 },
+  trix: { name: 'التركس', kind: 'shed', worth: 200 },
 };
 
 export interface TrixOptions {
-  /** فريقين (partnerships) or يهودية (every player alone). */
+  /** شراكة (the players opposite are partners) or فردي (every player alone). */
   teams: boolean;
 }
 
 export const DEFAULT_TRIX: TrixOptions = { teams: false };
 
+/** A card its holder doubled before the first card of the deal, by id. */
+export interface DoubledCard {
+  seat: Seat;
+  card: string;
+}
+
 interface TrixAvoidDeal {
   contract: 'queens' | 'diamonds' | 'tricks' | 'kingOfHearts';
   round: AvoidanceRound;
-  phase: 'playing' | 'complete';
+  /** Seats holding a card they may double who have not said yet, from the king on. */
+  asked: Seat[];
+  doubled: DoubledCard[];
+  phase: 'doubling' | 'playing' | 'complete';
 }
 
 interface TrixShedDeal {
@@ -74,7 +89,9 @@ function buildDeal(contract: Contract, hands: Card[][], leader: Seat): TrixDeal 
   if (contract === 'trix') {
     return { contract, hands, layout: emptyLayout(), turn: leader, out: [], phase: 'playing' };
   }
-  return { contract, round: createAvoidanceRound(hands, leader), phase: 'playing' };
+  const seats = Array.from({ length: TRIX_PLAYERS }, (_, i) => (leader + i) % TRIX_PLAYERS);
+  const asked = seats.filter((seat) => hands[seat].some((card) => canDouble(card, contract)));
+  return { contract, round: createAvoidanceRound(hands, leader), asked, doubled: [], phase: asked.length > 0 ? 'doubling' : 'playing' };
 }
 
 export function createDeal(contract: Contract, dealer: Seat, random: () => number = Math.random): TrixDeal {
@@ -93,6 +110,41 @@ export function legalPlays(deal: TrixDeal, seat: Seat): Card[] {
   if (deal.round.turn !== seat) return [];
   // In شيخ الكبة a heart may not be led unless hearts are all the seat holds.
   return avoidanceLegal(deal.round, seat, deal.contract === 'kingOfHearts' ? 'H' : undefined);
+}
+
+/** Whether taking this card is what the contract makes you pay for. In اللطوش it is the trick, not a card. */
+export function isPenalty(card: Card, contract: Contract): boolean {
+  if (contract === 'queens') return card.rank === 12;
+  if (contract === 'diamonds') return card.suit === 'D';
+  if (contract === 'kingOfHearts') return card.id === 'H13';
+  return false;
+}
+
+/** Only the king of شيخ الكبة and the queens of البنات are ever doubled. */
+export const canDouble = (card: Card, contract: Contract): boolean =>
+  (contract === 'kingOfHearts' || contract === 'queens') && isPenalty(card, contract);
+
+/** The cards a seat may double now; empty once it has said, and for a seat that holds none. */
+export function doublable(deal: TrixDeal, seat: Seat): Card[] {
+  if (deal.phase !== 'doubling' || !deal.asked.includes(seat)) return [];
+  return deal.round.hands[seat].filter((card) => canDouble(card, deal.contract));
+}
+
+/** A seat says which of its cards it doubles, or none; play begins once every seat asked has said. */
+export function doubleCards(deal: TrixDeal, seat: Seat, cards: string[]): TrixDeal {
+  const allowed = doublable(deal, seat).map((card) => card.id);
+  if (deal.phase !== 'doubling' || allowed.length === 0) throw new Error('nothing to double');
+  if (new Set(cards).size < cards.length || cards.some((id) => !allowed.includes(id))) throw new Error('not a card to double');
+
+  const asked = deal.asked.filter((other) => other !== seat);
+  const doubled = [...deal.doubled, ...cards.map((card) => ({ seat, card }))];
+  return { ...deal, asked, doubled, phase: asked.length > 0 ? 'doubling' : 'playing' };
+}
+
+/** The trick is finished and no hand holds anything that can still cost a point. */
+function isSettled(round: AvoidanceRound, contract: Contract): boolean {
+  if (round.trick.length > 0) return false;
+  return !round.hands.flat().some((card) => contract === 'tricks' || isPenalty(card, contract));
 }
 
 export function playCard(deal: TrixDeal, seat: Seat, card: Card): TrixDeal {
@@ -114,7 +166,7 @@ export function playCard(deal: TrixDeal, seat: Seat, card: Card): TrixDeal {
   }
 
   const round = avoidancePlay(deal.round, seat, card, deal.contract === 'kingOfHearts' ? 'H' : undefined);
-  return { ...deal, round, phase: avoidanceComplete(round) ? 'complete' : 'playing' };
+  return { ...deal, round, phase: isSettled(round, deal.contract) ? 'complete' : 'playing' };
 }
 
 /** The التركس contract's only non-play action, legal only when nothing can be laid. */
@@ -132,7 +184,7 @@ function nextActive(seat: Seat, out: Seat[]): Seat {
   return next;
 }
 
-/** Points per seat for a finished deal. */
+/** Points per seat for a finished deal; in the four avoidance contracts, also what a running one has cost so far. */
 export function scoreDeal(deal: TrixDeal): number[] {
   if (deal.contract === 'trix') {
     const order = [...deal.out];
@@ -149,13 +201,20 @@ export function scoreDeal(deal: TrixDeal): number[] {
 
   const points = [0, 0, 0, 0];
   // `-25 * 0` is `-0`, which reads badly and compares oddly; keep plain zeros.
-  const penalty = (count: number, unit: number) => (count === 0 ? 0 : -unit * count);
+  const { worth } = CONTRACT_INFO[deal.contract];
+  const penalty = (count: number) => (count === 0 ? 0 : worth * count);
   for (let seat = 0; seat < TRIX_PLAYERS; seat++) {
     const cards = deal.round.collected[seat];
-    if (deal.contract === 'queens') points[seat] = penalty(cards.filter((c) => c.rank === 12).length, 25);
-    else if (deal.contract === 'diamonds') points[seat] = penalty(cards.filter((c) => c.suit === 'D').length, 10);
-    else if (deal.contract === 'tricks') points[seat] = penalty(deal.round.history.filter((t) => t.winner === seat).length, 15);
-    else points[seat] = cards.some((c) => c.id === 'H13') ? -75 : 0;
+    if (deal.contract === 'queens') points[seat] = penalty(cards.filter((c) => c.rank === 12).length);
+    else if (deal.contract === 'diamonds') points[seat] = penalty(cards.filter((c) => c.suit === 'D').length);
+    else if (deal.contract === 'tricks') points[seat] = penalty(deal.round.history.filter((t) => t.winner === seat).length);
+    else points[seat] = penalty(cards.filter((c) => c.id === 'H13').length);
+  }
+  for (const { seat, card } of deal.doubled) {
+    const trick = deal.round.history.find(({ plays }) => plays.some((play) => play.card.id === card));
+    if (!trick) continue;
+    points[trick.winner] += worth;
+    points[trick.winner === seat ? trick.plays[0].seat : seat] -= worth;
   }
   return points;
 }

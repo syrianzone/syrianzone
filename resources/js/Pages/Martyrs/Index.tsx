@@ -1,6 +1,8 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { SectionHeading } from '@/Components/brand/SectionHeading';
+import { GlowingVerse } from '@/Components/GlowingVerse';
+import { SectionCredit } from '@/Components/SectionCredit';
 import { PageBody, PageHeader, PageShell } from '@/Components/layout';
 import { Button } from '@/Components/ui/button';
 import { governorateOptions } from '@/Domain/geography/governorates';
@@ -85,12 +87,12 @@ export default function MartyrsIndex({ added }: { added: AddedMartyr[] }) {
                 <div className="martyr-hall grid grid-cols-1 gap-5 md:gap-6">
                     <section aria-labelledby="leaders">
                         <PageShell className="grid gap-7">
-                            <figure className="mx-auto max-w-4xl text-center">
-                                <blockquote className="quran-rasm-uthmani text-2xl leading-loose md:text-4xl md:leading-loose">
-                                    <span aria-hidden="true">﴿</span>وَلَا تَحْسَبَنَّ ٱلَّذِينَ قُتِلُوا۟ فِى سَبِيلِ ٱللَّهِ أَمْوَٰتًۢاۚ بَلْ أَحْيَآءٌ عِندَ رَبِّهِمْ يُرْزَقُونَ<span aria-hidden="true">﴾</span>
-                                </blockquote>
-                                <figcaption className="mt-2 text-sm text-muted-foreground">سورة آل عمران، الآية 169</figcaption>
-                            </figure>
+                            <GlowingVerse
+                                verse="وَلَا تَحْسَبَنَّ ٱلَّذِينَ قُتِلُوا۟ فِى سَبِيلِ ٱللَّهِ أَمْوَٰتًۢاۚ بَلْ أَحْيَآءٌ عِندَ رَبِّهِمْ يُرْزَقُونَ"
+                                source="سورة آل عمران، الآية 169"
+                                className="max-w-4xl"
+                                verseClassName="text-2xl leading-loose md:text-4xl md:leading-loose"
+                            />
                             <SectionHeading
                                 id="leaders"
                                 className="[&_h2]:scroll-mt-24"
@@ -151,20 +153,23 @@ export default function MartyrsIndex({ added }: { added: AddedMartyr[] }) {
                     </ul>
                 </PageShell>
 
-                <PageBody className="grid gap-9 pt-4">
+                <PageBody className="grid gap-9 pt-4 pb-4">
                     <FiguresSection />
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                        جُمعت معظم الأسماء من{' '}
-                        <a href={MEMORIAL_SOURCE.url} target="_blank" rel="noopener noreferrer" className={noteLink}>
-                            {MEMORIAL_SOURCE.name}
-                            <span className="sr-only"> (يُفتح في نافذة جديدة)</span>
-                        </a>{' '}
-                        وقورنت بمصادر أخرى مذكورة عند كل اسم، وحقوق الصور لأصحابها. إن وجدت خطأ، أو كنت من أسرة أحدهم وترغب في تعديل ما كُتب عنه أو إزالته، فأرسل{' '}
-                        <button type="button" onClick={() => suggest(null)} className={noteLink}>
-                            طلب تصحيح أو إزالة
-                        </button>
-                        .
-                    </p>
+                    <div className="grid gap-4">
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                            جُمعت معظم الأسماء من{' '}
+                            <a href={MEMORIAL_SOURCE.url} target="_blank" rel="noopener noreferrer" className={noteLink}>
+                                {MEMORIAL_SOURCE.name}
+                                <span className="sr-only"> (يُفتح في نافذة جديدة)</span>
+                            </a>{' '}
+                            وقورنت بمصادر أخرى مذكورة عند كل اسم، وحقوق الصور لأصحابها. إن وجدت خطأ، أو كنت من أسرة أحدهم وترغب في تعديل ما كُتب عنه أو إزالته، فأرسل{' '}
+                            <button type="button" onClick={() => suggest(null)} className={noteLink}>
+                                طلب تصحيح أو إزالة
+                            </button>
+                            .
+                        </p>
+                        <SectionCredit by="mohamadNour" />
+                    </div>
                 </PageBody>
             </div>
 

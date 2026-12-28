@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Search, Signpost } from 'lucide-react';
+import { SectionCredit } from '@/Components/SectionCredit';
 import { Input } from '@/Components/ui/input';
 import MainLayout from '@/Layouts/MainLayout';
 import { CrossingsTable } from './_components/CrossingsTable';
@@ -226,6 +227,7 @@ export default function CrossingsPage({
                         </a>{' '}
                         (مؤقتاً).
                     </p>
+                    <SectionCredit by="mohamadNour" className="px-4 pb-3 text-start" />
                 </aside>
 
                 <div className="relative h-[45vh] shrink-0 bg-background lg:h-auto lg:min-h-0 lg:flex-1">

@@ -170,6 +170,26 @@ it('plays a partnership barsis game to the end', function () {
         ->and(CardPlayer::query()->where('game', 'barsis')->sum('games'))->toBe(2);
 });
 
+it('lets a player throw again at a table saved before a rule closed their only move', function (string $game, array $stuck) {
+    $a = raceUser('aa1');
+    $code = raceTable($a, $game, ['players' => 2]);
+    $this->actingAs($a, 'sanctum')->postJson("/api/v1/cards/{$game}/tables/{$code}/start")->assertOk();
+    $table = CardTable::query()->where('code', $code)->firstOrFail();
+    $table->state = [...$table->state, 'phase' => 'move', ...$stuck];
+    $table->save();
+    $uri = "/api/v1/cards/{$game}/tables/{$code}";
+
+    $this->getJson($uri)->assertOk()->assertJsonPath('data.legal.moves', [])->assertJsonPath('data.legal.roll', true);
+    $this->postJson("{$uri}/actions", ['step' => 0, 'type' => 'roll'])->assertOk()->assertJsonPath('data.step', 1);
+
+    CardTable::query()->where('code', $code)->update(['state' => json_encode($table->state), 'step' => 0]);
+    $this->travel(CardTables::TURN_MS + 10)->milliseconds();
+    $this->getJson($uri)->assertOk()->assertJsonPath('data.seats.0.away', true);
+})->with([
+    'ludo, two guarding' => ['ludo', ['roll' => 3, 'pieces' => [[1, -1, -1, -1], [30, 30, -1, -1]]]],
+    'barsis, one on a safe square' => ['barsis', ['pool' => [2], 'throws' => [2], 'pieces' => [[70, -1, -1, -1], [38, -1, -1, -1]]]],
+]);
+
 it('serves the game pages and the online table page', function () {
     $a = raceUser('aa1');
     $code = raceTable($a, 'barsis');

@@ -11,6 +11,9 @@ export const ROWS = 6;
 export const CELLS = COLS * ROWS;
 
 export type Player = 1 | 2;
+
+/** What each side plays with, and what it is called when two friends share the device. */
+export const SWEET_NAME: Record<Player, string> = { 1: 'البرازق', 2: 'الغريبة' };
 export type Cell = 0 | Player;
 
 export interface ArbaaState {
@@ -169,12 +172,13 @@ export function decodeMoves(value: string | null | undefined): ArbaaState | null
 // --- Computer opponent ---------------------------------------------------
 //
 // Negamax with alpha-beta pruning over the 7 columns, centre first. Leaves are
-// scored by counting the windows of four that one side can still complete. The
-// search is small enough to run on the main thread between two taps.
+// scored by the windows of four that one side can still complete, and by the
+// row a line of three waits for. The search is small enough to run on the main
+// thread between two taps.
 
 export type Level = 'easy' | 'medium' | 'hard';
 
-const DEPTH: Record<Level, number> = { easy: 2, medium: 4, hard: 6 };
+const DEPTH: Record<Level, number> = { easy: 2, medium: 4, hard: 8 };
 const WIN_SCORE = 1_000_000;
 const CENTRE_ORDER = [3, 2, 4, 1, 5, 0, 6];
 
@@ -194,48 +198,72 @@ const WINDOWS: readonly (readonly number[])[] = (() => {
   return windows;
 })();
 
+/** The windows each cell takes part in: all the search has to look at after a move. */
+const WINDOWS_THROUGH = Array.from({ length: CELLS }, (_, cell) =>
+  WINDOWS.filter((window) => window.includes(cell)),
+);
+
+/**
+ * What a line one disc short is worth. The square it waits for fills late, when
+ * the players are forced into it: the first player gets the odd rows counted
+ * from the bottom, the second the even ones.
+ */
+function waitingThree(empty: number, owner: Player): number {
+  const height = ROWS - Math.floor(empty / COLS);
+  return height % 2 === (owner === 1 ? 1 : 0) ? 20 : 6;
+}
+
+// Four cells add up to a number that says whose they are: 2 or 3 is the first
+// player's alone, 10 or 15 the second's; anything else is mixed or too early.
+const CELL_WEIGHT = [0, 1, 5] as const;
+
 /** How good the board looks for `player`, ignoring whose turn it is. */
 export function evaluate(board: readonly Cell[], player: Player): number {
-  const opponent = other(player);
-  let score = 0;
+  let score = 0; // for the first player
 
   // Discs in the centre column take part in the most lines.
   for (let row = 0; row < ROWS; row++) {
     const cell = board[row * COLS + 3];
-    if (cell === player) score += 3;
-    else if (cell === opponent) score -= 3;
+    if (cell) score += cell === 1 ? 3 : -3;
   }
 
-  for (const window of WINDOWS) {
-    let mine = 0;
-    let theirs = 0;
-    for (const index of window) {
-      if (board[index] === player) mine++;
-      else if (board[index] === opponent) theirs++;
-    }
-    if (mine && theirs) continue;
-    if (mine === 3) score += 5;
-    else if (mine === 2) score += 2;
-    else if (theirs === 3) score -= 6;
-    else if (theirs === 2) score -= 2;
+  for (let i = 0; i < WINDOWS.length; i++) {
+    const window = WINDOWS[i];
+    const sum =
+      CELL_WEIGHT[board[window[0]]] +
+      CELL_WEIGHT[board[window[1]]] +
+      CELL_WEIGHT[board[window[2]]] +
+      CELL_WEIGHT[board[window[3]]];
+    if (sum === 2) score += 2;
+    else if (sum === 10) score -= 2;
+    else if (sum === 3) score += waitingThree(window.find((cell) => board[cell] === 0)!, 1);
+    else if (sum === 15) score -= waitingThree(window.find((cell) => board[cell] === 0)!, 2);
   }
-  return score;
+  return player === 1 ? score : -score;
 }
 
-function negamax(state: ArbaaState, depth: number, alpha: number, beta: number): number {
-  // The side that just moved won: bad for the side to move, worse the sooner.
-  if (state.winner) return -(WIN_SCORE + depth);
-  if (state.draw) return 0;
-  if (depth === 0) return evaluate(state.board, state.turn);
+/**
+ * How well `player`, to move, comes out of the next `depth` moves. Plays and
+ * takes back on the one board it is given, which it leaves as it found it.
+ */
+function negamax(board: Cell[], player: Player, depth: number, alpha: number, beta: number): number {
+  if (!board.includes(0)) return 0;
+  if (depth === 0) return evaluate(board, player);
 
   let best = -Infinity;
   for (const col of CENTRE_ORDER) {
-    const next = play(state, col);
-    if (!next) continue;
-    const score = -negamax(next, depth - 1, -beta, -alpha);
+    const row = landingRow(board, col);
+    if (row === -1) continue;
+    const index = row * COLS + col;
+    board[index] = player;
+    // A win is worth more the sooner it comes.
+    const won = WINDOWS_THROUGH[index].some((window) => window.every((cell) => board[cell] === player));
+    const score = won
+      ? WIN_SCORE + depth
+      : -negamax(board, other(player), depth - 1, -beta, -Math.max(alpha, best));
+    board[index] = 0;
     if (score > best) best = score;
-    if (best > alpha) alpha = best;
-    if (alpha >= beta) break;
+    if (best >= beta) break;
   }
   return best;
 }
@@ -258,13 +286,17 @@ export function chooseMove(state: ArbaaState, level: Level, random: () => number
     return cols[Math.floor(random() * cols.length)];
   }
 
-  const depth = DEPTH[level];
+  const board = state.board.slice();
   let bestScore = -Infinity;
   let best: number[] = [];
   for (const col of CENTRE_ORDER) {
-    const next = play(state, col);
-    if (!next) continue;
-    const score = -negamax(next, depth - 1, -Infinity, Infinity);
+    const row = landingRow(board, col);
+    if (row === -1) continue;
+    const index = row * COLS + col;
+    board[index] = state.turn;
+    // Only a column at least as good as the best so far needs its exact score.
+    const score = -negamax(board, other(state.turn), DEPTH[level] - 1, -Infinity, 1 - bestScore);
+    board[index] = 0;
     if (score > bestScore) {
       bestScore = score;
       best = [col];

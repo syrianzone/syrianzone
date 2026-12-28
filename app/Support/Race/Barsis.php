@@ -103,7 +103,7 @@ final class Barsis
      */
     public static function isSafe(array $square): bool
     {
-        return $square[1] !== 1 && $square[2] === 4;
+        return $square[1] !== 1 && $square[2] === 5;
     }
 
     /**
@@ -240,7 +240,8 @@ final class Barsis
      */
     public static function roll(array $state, array $ups): array
     {
-        if ($state['phase'] !== 'roll') {
+        // A table saved before a rule closed its last move has none left: the player throws again.
+        if ($state['phase'] === 'over' || self::legalMoves($state) !== []) {
             throw new IllegalAction('not the time to throw');
         }
         $count = count($ups);

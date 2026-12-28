@@ -1,0 +1,678 @@
+/* The games page: every game is a window into the place it is played in, with its
+   own pieces in it. Lengths inside a window come from the window (`cqw`, `cqh`),
+   so a scene is the same picture at any size. */
+.sz-hub {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 4.25rem;
+    gap: 0.75rem;
+}
+
+.sz-hub__tile {
+    --sill: 2.75rem;
+    position: relative;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: radial-gradient(110% 80% at 50% 35%, hsl(var(--world-glow)), hsl(var(--world-ground)) 85%);
+    color: hsl(var(--world-ink));
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 260ms var(--world-ease);
+    animation: sz-hub-in 480ms var(--world-ease) backwards;
+}
+
+.sz-hub__tile--tall {
+    grid-row: span 4;
+}
+
+.sz-hub__tile:active {
+    scale: 0.96;
+}
+
+.sz-hub__tile:focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 3px;
+}
+
+/* They come up one after the other, once. */
+@keyframes sz-hub-in {
+    from {
+        opacity: 0;
+        transform: translateY(1.25rem) scale(0.97);
+    }
+}
+
+.sz-hub__tile:nth-child(n + 2) {
+    animation-delay: 50ms;
+}
+
+.sz-hub__tile:nth-child(n + 4) {
+    animation-delay: 100ms;
+}
+
+.sz-hub__tile:nth-child(n + 7) {
+    animation-delay: 150ms;
+}
+
+/* ---- The sill: its name, and what this device remembers about it ------------ */
+.sz-hub__foot {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: var(--sill);
+    padding-inline: 1rem;
+    background: hsl(var(--world-deep));
+}
+
+.sz-hub__title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.sz-hub__online svg,
+.sz-hub__fact svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.sz-hub__online {
+    color: hsl(var(--world-soft));
+}
+
+.sz-hub__fact {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-inline-start: auto;
+    color: hsl(var(--world-lamp));
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.sz-hub__fact--going {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+.sz-hub__fact--going svg {
+    width: 0.8rem;
+    height: 0.8rem;
+    fill: currentColor;
+}
+
+/* ---- The windows ----------------------------------------------------------- */
+.sz-hub__scene {
+    position: absolute;
+    inset: 0 0 var(--sill);
+    overflow: hidden;
+    container-type: size;
+    /* The tile is one link: nothing in the picture takes the finger. */
+    pointer-events: none;
+}
+
+/* `:where`: what the pieces of a game say about themselves still counts. */
+:where(.sz-hub__scene > span, .sz-hub__scene > span > span) {
+    display: block;
+}
+
+:where(.sz-hub__scene) :where(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sz-hub__scene > * {
+    position: absolute;
+    inset: 0;
+}
+
+/* Cards in a hand, held up from behind the sill. */
+.sz-hub__fan {
+    --sz-card-w: 36cqw;
+    --turn: 11.5deg;
+    --sz-card-radius: calc(var(--sz-card-w) * 0.1);
+    inset: auto auto -7cqw 50%;
+}
+
+.sz-hub__fan > span {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--sz-card-w) / -2);
+    width: var(--sz-card-w);
+    rotate: calc(var(--i) * var(--turn));
+    transform-origin: 50% 150%;
+    transition: rotate 420ms var(--world-spring);
+}
+
+.sz-hub__tile--trix .sz-hub__fan {
+    --sz-card-w: 40cqw;
+    --turn: 17deg;
+    bottom: -14cqw;
+}
+
+/* The three who wait at the table: one across, one on each side. */
+.sz-hub__friends {
+    --face: min(34cqw, 26cqh);
+}
+
+.sz-hub__friends > span {
+    position: absolute;
+    top: calc(4cqh + var(--face) * 0.8);
+    left: 6cqw;
+    width: var(--face);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 0.15rem solid hsl(var(--world-ink));
+    border-radius: 50%;
+    transition: translate 420ms var(--world-spring);
+}
+
+.sz-hub__friends > span:nth-child(2) {
+    top: 4cqh;
+    left: calc(50cqw - var(--face) / 2);
+}
+
+.sz-hub__friends > span:nth-child(3) {
+    left: calc(94cqw - var(--face));
+}
+
+/* The cloth of barsis, thrown on the ground, and the shells on it. */
+.sz-hub__cloth {
+    inset: -42cqh -30cqw;
+    rotate: -24deg;
+}
+
+.sz-hub__shells > span {
+    position: absolute;
+    left: calc(16cqw + var(--i) * 17.5cqw);
+    top: calc(38cqh + (var(--i) - 1.5) * (var(--i) - 1.5) * -7cqh);
+    width: 14cqw;
+    aspect-ratio: 40 / 54;
+    rotate: calc(var(--i) * 47deg - 60deg);
+    filter: drop-shadow(0 0.25rem 0.25rem rgb(60 10 20 / 0.5));
+    transition: rotate 480ms var(--world-spring), translate 480ms var(--world-spring);
+}
+
+/* The window of ludo, laid down, and four marbles on it. */
+.sz-hub__glass {
+    inset: 50% auto auto 50%;
+    width: 118cqw;
+    aspect-ratio: 1;
+    transform: translate(-50%, -52%) perspective(60rem) rotateX(46deg) rotateZ(38deg);
+}
+
+.sz-hub__marbles > span {
+    position: absolute;
+    left: calc(12cqw + var(--i) * 21cqw);
+    top: calc(34cqh + (var(--i) - 1.5) * (var(--i) - 1.5) * 5cqh);
+    width: 17cqw;
+    aspect-ratio: 1;
+    filter: drop-shadow(0 0.3rem 0.3rem rgb(2 4 24 / 0.6));
+    transition: translate 420ms var(--world-spring);
+}
+
+/* A marble is round to the last pixel, past the box it is drawn in. */
+.sz-hub__marbles svg {
+    overflow: visible;
+}
+
+/* Sweets on a tray, dropped as they are in the game: four, and three on them. */
+.sz-hub__sweets {
+    --sweet: min(23cqw, 44cqh);
+}
+
+.sz-hub__sweets > span {
+    --at: var(--i);
+    position: absolute;
+    left: calc(50cqw + (var(--at) - 2) * var(--sweet) * 1.04);
+    bottom: 4cqh;
+    width: var(--sweet);
+    aspect-ratio: 1;
+    filter: drop-shadow(0 0.25rem 0.2rem rgb(120 30 50 / 0.35));
+    transition: translate 420ms var(--world-spring);
+}
+
+.sz-hub__sweets > span:nth-child(n + 5) {
+    --at: var(--i) - 4;
+    bottom: calc(4cqh + var(--sweet) * 1.04);
+}
+
+/* A marquetry board seen from a chair, and three who stand on it. */
+.sz-hub__squares {
+    inset: 42% auto auto -60%;
+    width: 220%;
+    height: 92%;
+    transform: perspective(24rem) rotateX(58deg);
+    transform-origin: 50% 40%;
+}
+
+.sz-hub__pieces > span {
+    position: absolute;
+    filter: drop-shadow(0 0.4rem 0.35rem rgb(10 4 0 / 0.55));
+    transition: translate 420ms var(--world-spring);
+}
+
+.sz-hub__pieces > span:nth-child(1) {
+    left: 34cqw;
+    bottom: 21cqh;
+    width: 66cqw;
+    aspect-ratio: 1;
+}
+
+.sz-hub__pieces > span:nth-child(2) {
+    left: 0;
+    bottom: 9cqh;
+    width: 58cqw;
+    aspect-ratio: 1;
+}
+
+.sz-hub__pieces > span:nth-child(3) {
+    left: 56cqw;
+    bottom: 3cqh;
+    width: 38cqw;
+    aspect-ratio: 1;
+}
+
+/* The yard of solitaire: a tree, and a column started in its shade, down behind the sill. */
+.sz-hub__tree {
+    inset: 4cqh auto 4cqh -12cqw;
+    width: 90cqw;
+}
+
+.sz-hub__column {
+    --sz-card-w: 42cqw;
+    --sz-card-radius: calc(var(--sz-card-w) * 0.1);
+    inset: auto 6cqw 0 auto;
+    width: var(--sz-card-w);
+}
+
+.sz-hub__column > span {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(30cqw - var(--i) * 15cqw);
+    rotate: calc(var(--i) * -1.5deg + 4deg);
+    transition: translate 420ms var(--world-spring);
+}
+
+/* The tray of 2048, carried in at an angle. */
+.sz-hub__tray {
+    inset: 7cqh auto auto 9cqw;
+    width: 128cqw;
+    aspect-ratio: 1;
+    rotate: -9deg;
+    filter: drop-shadow(0 0.75rem 1rem rgb(8 12 2 / 0.6));
+    transition: rotate 480ms var(--world-spring);
+}
+
+/* The street of the microbus, as wide as the page: ours in the middle of the painted ones. */
+.sz-hub__tile--microbus {
+    --world-ground: 206 74% 60%;
+    --world-glow: 204 80% 78%;
+    --world-deep: 257 56% 13%;
+    --world-ink: 42 100% 96%;
+    --world-lamp: 45 100% 59%;
+    grid-column: 1 / -1;
+    grid-row: span 3;
+}
+
+.sz-hub__street {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sz-hub__cars {
+    display: flex !important;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 5cqh;
+}
+
+.sz-hub__cars > img {
+    flex: none;
+    height: 60cqh;
+    margin-inline: -1.5cqh;
+    transition: translate 420ms var(--world-spring);
+}
+
+.sz-hub__cars > img:nth-child(3) {
+    z-index: 1;
+    height: 90cqh;
+    animation: sz-hub-drive 1100ms var(--world-ease) 250ms backwards;
+}
+
+/* No room for five: ours and one on each side, whole, a little further down the road. */
+@container (max-aspect-ratio: 36 / 10) {
+    .sz-hub__cars > img {
+        height: min(60cqh, 21.5cqw);
+        margin-block-end: 6cqh;
+    }
+
+    .sz-hub__cars > img:nth-child(3) {
+        height: min(90cqh, 43cqw);
+        margin-block-end: 0;
+    }
+
+    .sz-hub__cars > img:is(:first-child, :last-child) {
+        display: none;
+    }
+}
+
+@keyframes sz-hub-drive {
+    from {
+        translate: 70cqw 0;
+    }
+}
+
+/* The café of the tawla: the two who always sit there, and the box between them. */
+.sz-hub__tile--tawla {
+    grid-column: 1 / -1;
+    grid-row: span 3;
+}
+
+.sz-hub__scene > .sz-cafe * {
+    animation: none;
+}
+
+.sz-hub__elders > span {
+    position: absolute;
+    bottom: -4cqh;
+    left: 3cqw;
+    width: min(31cqw, 66cqh);
+    transition: translate 420ms var(--world-spring);
+}
+
+.sz-hub__elders > span:last-child {
+    right: 3cqw;
+    left: auto;
+}
+
+.sz-hub__box {
+    inset: auto auto 5cqh 50%;
+    width: min(46cqw, 104cqh);
+    aspect-ratio: 640 / 400;
+    translate: -50% 0;
+    filter: drop-shadow(0 0.5rem 0.4rem rgb(30 6 4 / 0.5));
+    transition: scale 420ms var(--world-spring);
+}
+
+.sz-hub__bones > span {
+    position: absolute;
+    bottom: 3cqh;
+    left: calc(50cqw - min(23cqw, 52cqh) - 6cqh);
+    width: 17cqh;
+    aspect-ratio: 1;
+    rotate: -14deg;
+    filter: drop-shadow(0 0.25rem 0.25rem rgb(30 6 4 / 0.6));
+    transition: rotate 480ms var(--world-spring), translate 480ms var(--world-spring);
+}
+
+.sz-hub__bones > span:last-child {
+    right: calc(50cqw - min(23cqw, 52cqh) - 5cqh);
+    bottom: 7cqh;
+    left: auto;
+    rotate: 18deg;
+}
+
+/* A street at night, as wide as the page: the light comes on in all of it. */
+.sz-hub__tile--kahraba {
+    grid-column: 1 / -1;
+    grid-row: span 3;
+}
+
+.sz-hub__power {
+    animation: sz-hub-power 1300ms linear 500ms backwards;
+}
+
+.sz-hub__roofs,
+.sz-hub__home {
+    position: absolute;
+    left: 50%;
+    max-width: none;
+    translate: -50% 0;
+}
+
+.sz-hub__roofs {
+    bottom: 0;
+    width: max(100%, 230cqh);
+}
+
+/* Its door is behind the sill. */
+.sz-hub__home {
+    top: 5cqh;
+    width: min(74cqw, 130cqh);
+}
+
+@keyframes sz-hub-power {
+    0%,
+    14% {
+        filter: brightness(0.3) saturate(0.7);
+    }
+    18% {
+        filter: none;
+    }
+    26%,
+    46% {
+        filter: brightness(0.35) saturate(0.7);
+    }
+    52% {
+        filter: none;
+    }
+}
+
+/* The same, for who comes back to it. */
+@keyframes sz-hub-power-again {
+    0%,
+    30% {
+        filter: brightness(0.3) saturate(0.7);
+    }
+    38% {
+        filter: none;
+    }
+}
+
+/* ---- «دست اليوم» ------------------------------------------------------------ */
+.sz-hub__daily {
+    grid-column: 1 / -1;
+    grid-row: span 3;
+}
+
+.sz-hub__daily .sz-hub__scene {
+    inset: 0;
+}
+
+.sz-hub__orchard {
+    inset: 34cqh 3cqw 3cqh;
+    display: flex;
+    justify-content: space-between;
+}
+
+.sz-hub__orchard > svg {
+    width: 23cqw;
+}
+
+.sz-hub__head {
+    position: absolute;
+    inset-block-start: 0.9rem;
+    inset-inline-start: 1.1rem;
+    display: grid;
+    justify-items: start;
+}
+
+.sz-hub__head .sz-hub__title {
+    font-size: 1.75rem;
+    line-height: 1.1;
+}
+
+.sz-hub__date {
+    min-height: 1.5rem;
+    color: hsl(var(--world-soft));
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.sz-hub__streak {
+    margin-top: 0.35rem;
+    padding: 0.1rem 0.7rem;
+    border-radius: 999px;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-glow));
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.sz-hub__play {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 3.25rem;
+    height: 3.25rem;
+    padding-inline: 0.9rem;
+    border-radius: 999px;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    font-size: 1.125rem;
+}
+
+.sz-hub__play svg {
+    width: 1.4rem;
+    height: 1.4rem;
+}
+
+.sz-hub__play svg:only-child {
+    fill: currentColor;
+    /* It points the way the page is read. */
+    scale: -1 1;
+}
+
+/* The reader's place in the gathering, in the site's own colours. */
+.sz-hub__place {
+    --world-lamp: var(--primary);
+    --world-soft: var(--muted-foreground);
+    --world-ink: var(--foreground);
+}
+
+.sz-hub__place .sz-tea {
+    flex-direction: row;
+    gap: 0.75rem;
+}
+
+.sz-hub__place .sz-tea__glass {
+    width: 1.35rem;
+}
+
+/* ---- With room beside each other -------------------------------------------- */
+@media (width >= 48rem) {
+    .sz-hub__tile {
+        --sill: 3.25rem;
+    }
+
+    .sz-hub {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: clamp(4.25rem, 6.4vw, 6rem);
+        gap: 1rem;
+    }
+
+    .sz-hub__daily {
+        grid-column: span 2;
+        grid-row: span 4;
+    }
+
+    .sz-hub__tile--tawla,
+    .sz-hub__tile--kahraba {
+        grid-column: span 2;
+        grid-row: span 4;
+    }
+
+    /* Under ludo, beside the chess tile that comes before it. */
+    .sz-hub__tile--arbaa {
+        grid-area: 10 / 1 / span 2;
+    }
+
+    .sz-hub__title {
+        font-size: 1.5rem;
+    }
+
+    .sz-hub__head {
+        inset-block-start: 1.4rem;
+        inset-inline-start: 1.6rem;
+    }
+
+    .sz-hub__head .sz-hub__title {
+        font-size: 2.5rem;
+    }
+
+    .sz-hub__date,
+    .sz-hub__streak {
+        font-size: 1rem;
+    }
+
+    .sz-hub__play {
+        inset-block-start: 1.5rem;
+        inset-inline-end: 1.5rem;
+        height: 4rem;
+        min-width: 4rem;
+    }
+}
+
+/* ---- Somebody looks in ------------------------------------------------------- */
+@media (hover: hover) {
+    .sz-hub__tile:hover {
+        scale: 1.02;
+    }
+
+    .sz-hub__tile:hover :is(.sz-hub__fan > span) {
+        rotate: calc(var(--i) * var(--turn) * 1.35);
+    }
+
+    .sz-hub__tile:hover :is(.sz-hub__friends > span:nth-child(odd), .sz-hub__pieces > span:nth-child(2), .sz-hub__marbles > span:nth-child(even), .sz-hub__sweets > span:nth-child(3n + 1), .sz-hub__column > span:nth-child(n + 3)) {
+        translate: 0 -5cqw;
+    }
+
+    .sz-hub__tile:hover .sz-hub__shells > span {
+        translate: 0 calc(var(--i) * -3cqw + 2cqw);
+        rotate: calc(var(--i) * 47deg + 30deg);
+    }
+
+    .sz-hub__tile:hover .sz-hub__elders > span {
+        translate: 0 -4cqh;
+    }
+
+    .sz-hub__tile:hover .sz-hub__bones > span {
+        translate: 0 -9cqh;
+        rotate: 340deg;
+    }
+
+    .sz-hub__tile:hover .sz-hub__cars > img:nth-child(odd) {
+        translate: 0 -6cqh;
+    }
+
+    .sz-hub__tile:hover .sz-hub__tray {
+        rotate: -4deg;
+    }
+
+    .sz-hub__tile:hover .sz-hub__power {
+        animation: sz-hub-power-again 900ms linear;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-hub__tile,
+    .sz-hub__tile * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

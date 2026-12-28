@@ -23,6 +23,7 @@ import { trackEvent } from '@/Lib/analyticsConsent';
 import { copyText } from '@/Lib/copy';
 import { matchesFilterText } from '@/Lib/smartFilterSearch';
 import { toWesternDigits } from '@/Lib/arabic';
+import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import type { PhonebookCategory, PhonebookEntry } from '@/Domain/phonebook/types';
 import { GOVERNORATES } from '@/Domain/geography/governorates';
 import type { SuggestionCategoryOption, SuggestionTargetOption } from '@/Domain/suggestions/types';
@@ -44,6 +45,8 @@ interface PhonebookProps {
     initialData: PhonebookEntry[];
     /** The server's active categories, in display order. */
     categories?: PhonebookCategory[];
+    /** The day (YYYY-MM-DD) all the numbers were last checked against their sources. */
+    verifiedAt?: string | null;
 }
 
 /** `011-222 3334`, `+963 …`, `0912…` and `٠٩١٢…` are the same number to a reader. */
@@ -96,7 +99,7 @@ function formatPhoneCount(count: number): string {
     return `${count} رقماً`;
 }
 
-export default function Index({ initialData, categories: serverCategories = [] }: PhonebookProps) {
+export default function Index({ initialData, categories: serverCategories = [], verifiedAt = null }: PhonebookProps) {
     const page = usePage();
     // Server-resolved capabilities (role implications already applied), not the
     // raw permissions array.
@@ -326,6 +329,12 @@ export default function Index({ initialData, categories: serverCategories = [] }
                 <PageHeader
                     title="دليل الهاتف والواتساب"
                     description="أرقام التواصل والشكاوى والطوارئ للجهات الرسمية والخدمية السورية."
+                    footer={verifiedAt && initialData.length > 0 && (
+                        <p className="text-xs text-muted-foreground">
+                            آخر مراجعة شاملة للأرقام:{' '}
+                            <time dateTime={verifiedAt}>{formatGregorianSyrianShort(verifiedAt)}</time>
+                        </p>
+                    )}
                     divider
                     actions={
                         <>

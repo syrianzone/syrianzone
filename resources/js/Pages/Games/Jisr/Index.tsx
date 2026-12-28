@@ -7,7 +7,7 @@ import './styles.css';
 export default function Index() {
   return (
     <MainLayout>
-      <GameShell slug="jisr" width="default" rules={<JisrRules />} hideFocusToggle scrollActionsOnMobile>
+      <GameShell slug="jisr" width="default" rules={<JisrRules />} hideFocusToggle>
         <JisrGame />
       </GameShell>
     </MainLayout>

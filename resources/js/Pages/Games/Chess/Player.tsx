@@ -11,7 +11,6 @@ import { cn } from '@/Lib/utils';
 import { Delta, HandleLink, Rating, SideMark, actionClass } from '../_components/chess/parts';
 import { COLOUR_NAME, other } from '../_lib/chess';
 import { PACE_SHORT, RESULT_LABEL, playerRef, ratingChangeFor, resultFor, sideOf } from '../_lib/chessOnline';
-import './styles.css';
 
 const RESULT_TONE = {
   win: 'bg-success/10 text-success',
@@ -54,57 +53,55 @@ function RecentGame({ game, handle }: { game: ChessGame; handle: string }) {
 export default function Player({ player, recent }: { player: ChessPlayer; recent: ChessGame[] }) {
   return (
     <MainLayout>
-      <div className="chess-room min-h-dvh bg-background text-foreground">
-        <PageHeader
-          width="narrow"
-          title={<span dir="auto">{player.handle}</span>}
-          subtitle="لاعب شطرنج أونلاين"
-          breadcrumbs={[
-            { label: 'الألعاب', href: '/games' },
-            { label: 'شطرنج', href: '/games/chess' },
-            { label: 'المتصدرون', href: CHESS_LEADERBOARD_PATH },
-            { label: player.handle },
+      <PageHeader
+        width="narrow"
+        title={<span dir="auto">{player.handle}</span>}
+        subtitle="لاعب شطرنج أونلاين"
+        breadcrumbs={[
+          { label: 'الألعاب', href: '/games' },
+          { label: 'شطرنج', href: '/games/chess' },
+          { label: 'المتصدرون', href: CHESS_LEADERBOARD_PATH },
+          { label: player.handle },
+        ]}
+        actions={
+          <Link href={CHESS_LOBBY_PATH} className={actionClass('primary')}>
+            <Gamepad2 className="h-4 w-4" aria-hidden />
+            العب أونلاين
+          </Link>
+        }
+      />
+      <PageShell width="narrow" className="pb-12">
+        <KpiGrid
+          items={[
+            { label: 'التصنيف (Elo)', value: <Rating value={player.rating} /> },
+            { label: 'المرتبة', value: player.rank === null ? '–' : <Rating value={player.rank} /> },
+            {
+              label: 'فوز / خسارة / تعادل',
+              value: (
+                <span dir="ltr" className="tabular-nums">
+                  {player.wins}/{player.losses}/{player.draws}
+                </span>
+              ),
+            },
+            { label: 'المباريات المصنّفة', value: <Rating value={player.games} /> },
           ]}
-          actions={
-            <Link href={CHESS_LOBBY_PATH} className={actionClass('primary')}>
-              <Gamepad2 className="h-4 w-4" aria-hidden />
-              العب أونلاين
-            </Link>
-          }
         />
-        <PageShell width="narrow" className="pb-12">
-          <KpiGrid
-            items={[
-              { label: 'التصنيف (Elo)', value: <Rating value={player.rating} /> },
-              { label: 'المرتبة', value: player.rank === null ? '–' : <Rating value={player.rank} /> },
-              {
-                label: 'فوز / خسارة / تعادل',
-                value: (
-                  <span dir="ltr" className="tabular-nums">
-                    {player.wins}/{player.losses}/{player.draws}
-                  </span>
-                ),
-              },
-              { label: 'المباريات المصنّفة', value: <Rating value={player.games} /> },
-            ]}
-          />
 
-          <section aria-labelledby="chess-recent" className="rounded-2xl border border-border bg-card">
-            <h2 id="chess-recent" className="border-b border-border px-4 py-3 text-sm font-extrabold">
-              آخر المباريات
-            </h2>
-            {recent.length === 0 ? (
-              <EmptyState className="m-4" icon={<Trophy className="h-8 w-8" aria-hidden />} title="لا مباريات منتهية بعد" />
-            ) : (
-              <ul className="divide-y divide-border">
-                {recent.map((game) => (
-                  <RecentGame key={game.code} game={game} handle={player.handle} />
-                ))}
-              </ul>
-            )}
-          </section>
-        </PageShell>
-      </div>
+        <section aria-labelledby="chess-recent" className="rounded-2xl border border-border bg-card">
+          <h2 id="chess-recent" className="border-b border-border px-4 py-3 text-sm font-extrabold">
+            آخر المباريات
+          </h2>
+          {recent.length === 0 ? (
+            <EmptyState className="m-4" icon={<Trophy className="h-8 w-8" aria-hidden />} title="لا مباريات منتهية بعد" />
+          ) : (
+            <ul className="divide-y divide-border">
+              {recent.map((game) => (
+                <RecentGame key={game.code} game={game} handle={player.handle} />
+              ))}
+            </ul>
+          )}
+        </section>
+      </PageShell>
     </MainLayout>
   );
 }

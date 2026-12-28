@@ -104,6 +104,10 @@ job. Nothing is published by itself.
 | Admin | `/admin/jobs` (`JobsAdminController`): suggestions, jobs, sources. Capabilities `jobs.create`, `jobs.edit`, `jobs.toggle`. A synced job accepts only its field, governorate and visibility |
 | Public API | `GET /api/v1/jobs?governorate=&field=&org_type=&employment_type=&q=`; `datasetVersions.jobs` in `GET /api/v1/bootstrap` |
 
+Every filter takes several choices: the places on the map, and the rest in
+dropdowns. Jobs match any choice inside a filter and all the filters together. The number beside a choice is what it would
+show under the other filters (`countsFor` in `useDirectory`).
+
 The map reuses the atlas drawing (`resources/data/atlas-map.json`). It is
 hidden from assistive technology: the place chips under it do the same work
 from the keyboard, and also hold the jobs that are remote, abroad or without a

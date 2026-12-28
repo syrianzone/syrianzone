@@ -24,6 +24,11 @@ final class TarneebGame implements CardGame
         return $this->isOver($state) ? null : $state['round']['turn'];
     }
 
+    public function asked(array $state): ?array
+    {
+        return null;
+    }
+
     public function act(array $state, int $seat, array $action): array
     {
         $round = $state['round'];

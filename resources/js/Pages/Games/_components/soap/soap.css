@@ -1,0 +1,536 @@
+/* «2048» in a soap khan of Aleppo: olive stone in the shade, a lamp, and laurel
+   soap in a wooden tray. `--u` is a hundredth of the tray and everything in it is
+   measured with it, so the tray is one piece at any size. */
+.sz-soap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    isolation: isolate;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* The wall: courses of cut stone, as far as the lamp reaches. */
+.sz-soap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: hsl(var(--world-glow));
+    opacity: 0.55;
+    -webkit-mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='72' fill='none' stroke='%23000' stroke-width='1.500'%3E%3Cpath d='M0 .75H120M0 36.750H120M30 0V36M96 0V36M4 36V72M64 36V72'/%3E%3C/svg%3E") center top / 7.5rem,
+        radial-gradient(110% 85% at 50% 35%, #000 20%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+.sz-soap__yard {
+    --tray: min(100cqw - 1rem, 100cqh - 5.5rem, 40rem);
+    --u: calc(var(--tray) / 100);
+    --slide: 105ms;
+    position: relative;
+    display: grid;
+    grid-template: 'lamp lamp' minmax(0, 1fr) 'tray tray' auto 'shelf undo' minmax(5rem, 1fr) / minmax(0, 1fr) auto;
+    align-items: center;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+}
+
+.sz-soap__yard:active {
+    cursor: grabbing;
+}
+
+/* ---- The khan ------------------------------------------------------------- */
+.sz-soap__arch {
+    position: absolute;
+    top: 0.6rem;
+    left: 50%;
+    z-index: -1;
+    width: min(100cqw + 0.5rem, 46rem);
+    translate: -50% 0;
+}
+
+.sz-soap__arch--shelf,
+.sz-soap__arch--lamp {
+    display: none;
+}
+
+.sz-soap__niche {
+    fill: hsl(var(--world-deep) / 0.62);
+}
+
+.sz-soap__stones {
+    stroke: hsl(var(--world-raised));
+    stroke-width: 11;
+}
+
+.sz-soap__stones--light {
+    stroke: hsl(68 22% 38%);
+    stroke-dasharray: 11.2 11.2;
+}
+
+/* The bench the tray and the shelf stand on, in front of the arch. */
+.sz-soap__yard::after {
+    content: '';
+    grid-row: 3;
+    grid-column: 1 / -1;
+    align-self: stretch;
+    z-index: -1;
+    margin-top: calc(var(--u) * -6);
+    background: linear-gradient(hsl(var(--world-deep)) 1rem, hsl(var(--world-raised)) 3rem, hsl(var(--world-ground)));
+}
+
+.sz-soap__lamp {
+    grid-area: lamp;
+    place-self: stretch center;
+    height: 100%;
+    max-height: 13rem;
+    min-height: 0;
+    padding-block: 1.25rem 0.75rem;
+    overflow: visible;
+    transform-origin: 50% -20rem;
+}
+
+/* ---- The tray ------------------------------------------------------------- */
+.sz-soap__tray {
+    grid-area: tray;
+    justify-self: center;
+    position: relative;
+    width: var(--tray);
+    height: var(--tray);
+    border-radius: calc(var(--u) * 5.5);
+    background:
+        repeating-linear-gradient(94deg, rgb(255 226 170 / 0.055) 0 calc(var(--u) * 0.5), transparent calc(var(--u) * 0.5) calc(var(--u) * 2.3), rgb(30 14 2 / 0.09) calc(var(--u) * 2.3) calc(var(--u) * 3.1)),
+        linear-gradient(170deg, #8a5c34, #66401f 60%, #573517);
+    box-shadow:
+        inset 0 calc(var(--u) * 0.4) 0 rgb(255 226 170 / 0.32),
+        inset 0 calc(var(--u) * -1.1) 0 rgb(30 14 2 / 0.35),
+        0 calc(var(--u) * 2) calc(var(--u) * 5) rgb(8 12 2 / 0.55);
+    animation: sz-soap-set 460ms var(--world-ease) backwards;
+}
+
+@keyframes sz-soap-set {
+    from {
+        opacity: 0;
+        transform: translateY(1.5rem) scale(0.96);
+    }
+}
+
+.sz-soap__cell {
+    position: absolute;
+    top: calc(var(--u) * 3.6);
+    left: calc(var(--u) * 3.6);
+    width: calc(var(--u) * 21.55);
+    height: calc(var(--u) * 21.55);
+    transform: translate(calc(var(--x) * var(--u) * 23.75), calc(var(--y) * var(--u) * 23.75));
+}
+
+.sz-soap__bed {
+    border-radius: calc(var(--u) * 3);
+    background: #3b2410;
+    box-shadow:
+        inset 0 calc(var(--u) * 0.8) calc(var(--u) * 1.4) rgb(14 6 0 / 0.6),
+        0 calc(var(--u) * 0.25) 0 rgb(255 226 170 / 0.16);
+}
+
+.sz-soap__cell--bar {
+    transition: transform var(--slide) cubic-bezier(0.25, 0.8, 0.35, 1);
+    will-change: transform;
+}
+
+/* Over its neighbours while it swells. */
+.sz-soap__cell--made {
+    z-index: 1;
+}
+
+.sz-soap__cell--eaten {
+    animation: sz-soap-into var(--slide) cubic-bezier(0.25, 0.8, 0.35, 1) both;
+}
+
+@keyframes sz-soap-into {
+    to {
+        transform: translate(calc(var(--to-x) * var(--u) * 23.75), calc(var(--to-y) * var(--u) * 23.75));
+    }
+}
+
+/* ---- A bar of soap -------------------------------------------------------- */
+.sz-soap__face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: calc(var(--u) * 3);
+    background:
+        radial-gradient(110% 80% at 28% 8%, rgb(255 255 255 / 0.3), transparent 62%),
+        hsl(var(--soap));
+    box-shadow:
+        inset 0 calc(var(--u) * 0.4) 0 rgb(255 255 255 / 0.38),
+        inset 0 calc(var(--u) * -1.5) 0 rgb(0 0 0 / 0.2),
+        0 calc(var(--u) * 0.8) calc(var(--u) * 1.3) rgb(14 6 0 / 0.5);
+    color: hsl(var(--soap-ink));
+}
+
+.sz-soap__face > * {
+    grid-area: 1 / 1;
+}
+
+/* Pressed in: the light catches the lower edge of every figure. */
+.sz-soap__face > b {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * var(--digit));
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+    text-shadow: 0 calc(var(--u) * 0.28) 0 var(--press);
+}
+
+/* The frame of the stamp. */
+.sz-soap__stamp {
+    place-self: stretch;
+    margin: calc(var(--u) * 1.9) calc(var(--u) * 1.9) calc(var(--u) * 3);
+    border: calc(var(--u) * 0.34) solid currentColor;
+    border-radius: calc(var(--u) * 1.9);
+    opacity: 0.3;
+}
+
+.sz-soap__wreath {
+    width: 92%;
+    margin-bottom: calc(var(--u) * 0.6);
+    opacity: 0.34;
+}
+
+/* The one everybody is after. */
+.sz-soap__face[data-value='2048'] {
+    background:
+        radial-gradient(110% 80% at 28% 8%, rgb(255 255 255 / 0.65), transparent 60%),
+        linear-gradient(160deg, #ffe58a, #f3b41f 60%, #d98f0c);
+    box-shadow:
+        inset 0 calc(var(--u) * 0.4) 0 rgb(255 255 255 / 0.7),
+        inset 0 calc(var(--u) * -1.5) 0 rgb(120 66 0 / 0.35),
+        0 0 calc(var(--u) * 6) calc(var(--u) * 1) rgb(255 200 60 / 0.55);
+}
+
+/* ---- What a bar does ------------------------------------------------------ */
+
+/* Poured in once the slide has landed. */
+.sz-soap__tray .sz-soap__face--poured {
+    animation: sz-soap-pour 190ms cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--slide) backwards;
+}
+
+@keyframes sz-soap-pour {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+}
+
+/* Two bars meet and give a little; the new one swells out of them and settles. */
+.sz-soap__face--met {
+    animation: sz-soap-meet 240ms ease-out var(--slide) both;
+}
+
+@keyframes sz-soap-meet {
+    40%,
+    100% {
+        transform: scale(0.92);
+    }
+}
+
+.sz-soap__face--made {
+    animation: sz-soap-made 260ms linear var(--slide) backwards;
+}
+
+@keyframes sz-soap-made {
+    0% {
+        opacity: 0;
+        transform: scale(0.7);
+        animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
+    }
+    20% {
+        opacity: 1;
+    }
+    45% {
+        transform: scale(1.15);
+        animation-timing-function: ease-in-out;
+    }
+    72% {
+        transform: scale(0.97);
+        animation-timing-function: ease-in-out;
+    }
+}
+
+/* The suds between them. */
+.sz-soap__face--made::after {
+    content: '';
+    position: absolute;
+    inset: -22%;
+    background:
+        radial-gradient(circle at 9% 30%, transparent 2.6%, rgb(255 255 255 / 0.85) 3% 4%, transparent 4.5%),
+        radial-gradient(circle at 24% 7%, transparent 1.6%, rgb(255 255 255 / 0.85) 2% 3%, transparent 3.5%),
+        radial-gradient(circle at 78% 9%, transparent 3.2%, rgb(255 255 255 / 0.85) 3.6% 4.6%, transparent 5%),
+        radial-gradient(circle at 94% 52%, transparent 1.8%, rgb(255 255 255 / 0.85) 2.2% 3.2%, transparent 3.7%),
+        radial-gradient(circle at 82% 90%, transparent 2.6%, rgb(255 255 255 / 0.85) 3% 4%, transparent 4.5%),
+        radial-gradient(circle at 34% 95%, transparent 3%, rgb(255 255 255 / 0.85) 3.4% 4.4%, transparent 4.9%),
+        radial-gradient(circle at 6% 74%, transparent 1.6%, rgb(255 255 255 / 0.85) 2% 3%, transparent 3.5%);
+    pointer-events: none;
+    animation: sz-soap-suds 520ms ease-out var(--slide) both;
+}
+
+@keyframes sz-soap-suds {
+    from {
+        opacity: 1;
+        transform: scale(0.72);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.12) translateY(-5%);
+    }
+}
+
+/* The highest bar so far: laurel leaves fly off it. */
+.sz-soap__leaves {
+    position: absolute;
+    inset: 50%;
+    pointer-events: none;
+}
+
+.sz-soap__leaves > span {
+    position: absolute;
+    width: calc(var(--u) * 6);
+    margin: calc(var(--u) * -3);
+    color: hsl(var(--world-lamp));
+    opacity: 0;
+    rotate: calc(var(--i) * 45deg + 12deg);
+    animation: sz-soap-leaf 900ms cubic-bezier(0.15, 0.7, 0.3, 1) calc(var(--slide) + var(--i) * 12ms) both;
+}
+
+@keyframes sz-soap-leaf {
+    from {
+        opacity: 1;
+        transform: translateY(calc(var(--u) * -4)) scale(0.4);
+    }
+    60% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        transform: translateY(calc(var(--u) * -24)) rotate(70deg);
+    }
+}
+
+/* ---- The shelf ------------------------------------------------------------ */
+.sz-soap__shelf {
+    --bar: min(4.25rem, (100cqw - 7.25rem) / 5);
+    grid-area: shelf;
+    justify-self: start;
+    display: flex;
+    gap: 0.25rem;
+    margin-inline-start: 0.75rem;
+    padding: 0 0.35rem 0.55rem;
+    border-bottom: 0.45rem solid #7c5230;
+    border-radius: 0.2rem;
+    box-shadow: 0 0.5rem 0.6rem -0.25rem rgb(8 12 2 / 0.6);
+}
+
+.sz-soap__kept {
+    /* A bar of the shelf is as wide as one in a tray of 100 `--u`. */
+    --u: calc(var(--bar) / 21.55);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--bar);
+    height: calc(var(--bar) * 0.72);
+    margin-bottom: -0.55rem;
+    border-radius: calc(var(--u) * 3);
+    background: hsl(var(--world-ink) / 0.08);
+    color: hsl(var(--world-soft));
+}
+
+.sz-soap__kept b {
+    font-family: var(--font-display);
+    font-size: max(0.875rem, var(--u) * 6.5);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.sz-soap__kept .sz-soap__wreath {
+    display: none;
+}
+
+.sz-soap__kept .sz-soap__face--poured {
+    animation: sz-soap-kept 620ms var(--world-spring) 300ms backwards;
+}
+
+@keyframes sz-soap-kept {
+    from {
+        opacity: 0;
+        transform: translateY(-2.5rem) rotate(-8deg);
+    }
+}
+
+.sz-soap__undo {
+    grid-area: undo;
+    margin-inline: 0.5rem 0.75rem;
+}
+
+.sz-soap__undo:focus-visible {
+    outline: 3px solid hsl(var(--world-lamp));
+    outline-offset: 2px;
+}
+
+/* The name of the game is a number too, so the score keeps away from it. */
+.sz-world--2048 .sz-bar {
+    max-width: 24rem;
+}
+
+/* What the last move brought, between the two scores. */
+.sz-soap__gain {
+    align-self: center;
+    color: hsl(var(--world-lamp));
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.sz-soap__gain > span {
+    display: inline-block;
+    animation: sz-soap-gain 900ms ease-out both;
+}
+
+@keyframes sz-soap-gain {
+    0% {
+        opacity: 0;
+        transform: translateY(40%) scale(0.8);
+    }
+    18%,
+    60% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-40%);
+    }
+}
+
+/* No room over the tray for more than the foot of a lamp. */
+@container (min-aspect-ratio: 7/10) and (max-aspect-ratio: 1/1) {
+    .sz-soap__arch--middle,
+    .sz-soap__lamp {
+        display: none;
+    }
+}
+
+/* ---- A wide screen: the tray between two arches ---------------------------- */
+@container (min-aspect-ratio: 1/1) {
+    .sz-soap__yard {
+        --tray: min(100cqh - 1.75rem, 100cqw - 17rem, 46rem);
+        --side: calc((100cqw - var(--tray)) / 2);
+        --arch: min(var(--side) - 1rem, 21rem);
+        grid-template: 'shelf tray lamp' minmax(0, 1fr) 'shelf tray undo' auto / minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    .sz-soap__arch--middle,
+    .sz-soap__yard::after {
+        display: none;
+    }
+
+    .sz-soap__arch--shelf,
+    .sz-soap__arch--lamp {
+        display: block;
+        top: 0.9rem;
+        left: calc(var(--side) / 2);
+        width: var(--arch);
+    }
+
+    .sz-soap__arch--lamp {
+        left: calc(100% - var(--side) / 2);
+    }
+
+    /* As soap is stacked to dry: the oldest on top. */
+    .sz-soap__shelf {
+        --bar: min(var(--arch) * 0.46, 15.5cqh, 8rem);
+        flex-direction: column-reverse;
+        align-self: end;
+        justify-self: center;
+        gap: 0.3rem;
+        margin: 0 0 1.5rem;
+        padding: 0 calc(var(--bar) * 0.3) 0.55rem;
+    }
+
+    .sz-soap__kept {
+        margin: 0;
+    }
+
+    .sz-soap__kept:first-of-type {
+        margin-bottom: -0.55rem;
+    }
+
+    .sz-soap__kept:nth-of-type(odd) {
+        translate: calc(var(--bar) * 0.1) 0;
+    }
+
+    .sz-soap__kept:nth-of-type(even) {
+        translate: calc(var(--bar) * -0.1) 0;
+    }
+
+    .sz-soap__lamp {
+        display: block;
+        align-self: start;
+        height: min(60cqh, var(--arch) * 1.35);
+        max-height: none;
+        padding-block: 2.5rem 0;
+    }
+
+    .sz-soap__undo {
+        justify-self: center;
+        margin: 0 0 1.5rem;
+    }
+}
+
+/* ---- A phone on its side --------------------------------------------------- */
+@container (min-aspect-ratio: 3/2) and (max-height: 26rem) {
+    .sz-soap__yard {
+        --tray: calc(100cqh - 1rem);
+    }
+
+    .sz-soap__shelf {
+        --bar: min(var(--arch) * 0.6, 20cqh);
+        gap: 0.2rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .sz-soap__undo {
+        margin-bottom: 0.75rem;
+    }
+}
+
+/* ---- The end -------------------------------------------------------------- */
+.sz-soap__prize {
+    --late: 2;
+    --u: calc(min(9rem, 40cqw, 24cqh) / 21.55);
+    position: relative;
+    width: calc(var(--u) * 21.55);
+    height: calc(var(--u) * 21.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-soap *,
+    .sz-soap *::after,
+    .sz-soap__gain * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    /* These are only ever a movement. */
+    .sz-soap__leaves,
+    .sz-soap__face--made::after {
+        display: none;
+    }
+}

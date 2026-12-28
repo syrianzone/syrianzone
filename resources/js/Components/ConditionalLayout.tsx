@@ -4,10 +4,13 @@ import Navbar from './Navbar'
 import SiteFooter from './SiteFooter'
 import UnblockSyriaNotification from './UnblockSyriaNotification'
 import AppCards from './AppCards'
+import SavedCopyNotice from './SavedCopyNotice'
 import ErrorBoundary from './ErrorBoundary'
 import { FocusModeProvider } from '@/Contexts/FocusModeContext'
+import { gameAppAt } from '@/Lib/gameApps'
+import { setPageGame } from '@/Lib/installApp'
 import { recordVisit } from '@/Lib/visit'
-import { isFullBleed, isNavbarSticky, pathnameOf, routeFamily } from '@/Lib/routes'
+import { isFullBleed, isNavbarSticky, isUnderPath, pathnameOf, routeFamily } from '@/Lib/routes'
 
 const DevRoleSwitcher = import.meta.env.DEV
   ? React.lazy(() => import('./DevRoleSwitcher').then((m) => ({ default: m.DevRoleSwitcher })))
@@ -23,6 +26,8 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
   const focusValue = useMemo(() => ({ focus, setFocus }), [focus, setFocus])
   // Last-visited tracking for the homepage badge (home itself never overwrites).
   useEffect(() => { recordVisit(path); }, [path])
+  // A game with an app of its own is what the phone installs from its page.
+  useEffect(() => { setPageGame(gameAppAt(path)); }, [path])
   // Reset game focus mode whenever the user navigates to another route, since
   // ConditionalLayout stays mounted persistently across Inertia visits.
   useEffect(() => { setFocusState(false); }, [path])
@@ -30,6 +35,8 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
   // the navbar in the flow; the shell only knows its own homepage rule.
   const isHome = path === '/'
   const fullBleed = isFullBleed(path)
+  // A game is played on the whole screen, down to the corners where the popup and the cards open.
+  const playing = path !== '/games' && isUnderPath(path, '/games')
   const sticky = !isHome && !fullBleed && isNavbarSticky(path)
 
   return (
@@ -44,6 +51,7 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
           </a>
         )}
         {!focus && !isHome && <Navbar sticky={sticky} />}
+        <SavedCopyNotice />
         <main
           id="main-content"
           tabIndex={-1}
@@ -57,9 +65,9 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
         </main>
         {!focus && !fullBleed && <SiteFooter variant={isHome ? 'slim' : 'full'} />}
         {/* The popup and the app cards are suppressed on transit and full-bleed interactive apps so they never block controls. */}
-        {routeFamily(path) !== 'transit' && !fullBleed && <UnblockSyriaNotification />}
+        {routeFamily(path) !== 'transit' && !fullBleed && !playing && <UnblockSyriaNotification />}
         {/* /notifications shows the install steps itself. */}
-        <AppCards path={path} allowed={routeFamily(path) !== 'transit' && !fullBleed && !focus && path !== '/notifications'} />
+        <AppCards path={path} allowed={routeFamily(path) !== 'transit' && !fullBleed && !focus && !playing && path !== '/notifications'} />
         {DevRoleSwitcher && (
           <Suspense fallback={null}>
             <DevRoleSwitcher />

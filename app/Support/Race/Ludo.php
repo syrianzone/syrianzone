@@ -13,7 +13,7 @@ use App\Support\Cards\IllegalAction;
  * 52-square track, 51..55 in the home column, 56 home. Colour c starts on
  * track square 13c; two players take opposite colours.
  *
- * @phpstan-type LudoState array{players: int, pieces: list<list<int>>, turn: int, phase: string, roll: int|null, winner: int|null, last: array{seat: int, roll: int, piece: int|null, from: int|null, to: int|null, captured: list<int>}|null}
+ * @phpstan-type LudoState array{players: int, pieces: list<list<int>>, turn: int, phase: string, roll: int|null, sixes: int, winner: int|null, last: array{seat: int, roll: int, piece: int|null, from: int|null, to: int|null, captured: list<int>}|null}
  */
 final class Ludo
 {
@@ -24,6 +24,9 @@ final class Ludo
     public const HOME = 56;
 
     public const PIECES = 4;
+
+    /** This many sixes in a row lose the turn, the last one unplayed. */
+    public const SIXES_LIMIT = 3;
 
     public const SAFE_SQUARES = [0, 8, 13, 21, 26, 34, 39, 47];
 
@@ -53,9 +56,38 @@ final class Ludo
             'turn' => 0,
             'phase' => 'roll',
             'roll' => null,
+            'sixes' => 0,
             'winner' => null,
             'last' => null,
         ];
+    }
+
+    /**
+     * How many of a seat's pieces stand on a track square.
+     *
+     * @param  array<string, mixed>  $state
+     */
+    private static function standing(array $state, int $seat, int $square): int
+    {
+        $color = self::colorOf($state['players'], $seat);
+
+        return count(array_filter($state['pieces'][$seat], fn (int $position) => self::squareOf($color, $position) === $square));
+    }
+
+    /**
+     * The most pieces any one opponent has on a track square. Two guard it:
+     * nobody else may land there, though everyone may pass.
+     *
+     * @param  array<string, mixed>  $state
+     */
+    private static function opponents(array $state, int $seat, int $square): int
+    {
+        $most = 0;
+        for ($other = 0; $other < $state['players']; $other++) {
+            $most = $other === $seat ? $most : max($most, self::standing($state, $other, $square));
+        }
+
+        return $most;
     }
 
     public static function target(int $from, int $roll): ?int
@@ -79,7 +111,9 @@ final class Ludo
         $moves = [];
         foreach ($state['pieces'][$state['turn']] as $k => $from) {
             $to = self::target($from, $state['roll']);
-            if ($to !== null) {
+            $square = $to === null ? null : self::squareOf(self::colorOf($state['players'], $state['turn']), $to);
+            $guarded = $square !== null && ! self::isSafe($square) && self::opponents($state, $state['turn'], $square) > 1;
+            if ($to !== null && ! $guarded) {
                 $moves[] = ['piece' => $state['turn'] * self::PIECES + $k, 'index' => 0, 'from' => $from, 'to' => $to];
             }
         }
@@ -88,12 +122,20 @@ final class Ludo
     }
 
     /**
+     * A table saved before the three-sixes rule has no count yet.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
     private static function nextTurn(array $state, bool $again): array
     {
-        return [...$state, 'turn' => $again ? $state['turn'] : ($state['turn'] + 1) % $state['players'], 'phase' => 'roll', 'roll' => null];
+        return [
+            ...$state,
+            'turn' => $again ? $state['turn'] : ($state['turn'] + 1) % $state['players'],
+            'phase' => 'roll',
+            'roll' => null,
+            'sixes' => $again ? ($state['sixes'] ?? 0) : 0,
+        ];
     }
 
     /**
@@ -104,7 +146,8 @@ final class Ludo
      */
     public static function roll(array $state, int $value): array
     {
-        if ($state['phase'] !== 'roll') {
+        // A table saved before a rule closed its last move has none left: the player throws again.
+        if ($state['phase'] === 'over' || self::legalMoves($state) !== []) {
             throw new IllegalAction('not the time to roll');
         }
         if ($value < 1 || $value > 6) {
@@ -114,8 +157,13 @@ final class Ludo
             ...$state,
             'phase' => 'move',
             'roll' => $value,
+            'sixes' => $value === 6 ? ($state['sixes'] ?? 0) + 1 : 0,
             'last' => ['seat' => $state['turn'], 'roll' => $value, 'piece' => null, 'from' => null, 'to' => null, 'captured' => []],
         ];
+
+        if ($rolled['sixes'] === self::SIXES_LIMIT) {
+            return self::nextTurn($rolled, false);
+        }
 
         return self::legalMoves($rolled) !== [] ? $rolled : self::nextTurn($rolled, $value === 6);
     }
@@ -224,19 +272,10 @@ final class Ludo
                 $bonus += 60;
             }
             if ($square !== null && ! self::isSafe($square)) {
-                $captures = false;
-                foreach ($state['pieces'] as $other => $row) {
-                    if ($other === $seat) {
-                        continue;
-                    }
-                    foreach ($row as $p) {
-                        if (self::squareOf(self::colorOf($state['players'], $other), $p) === $square) {
-                            $captures = true;
-                        }
-                    }
-                }
-                if ($captures) {
+                if (self::opponents($state, $seat, $square) > 0) {
                     $bonus += 80;
+                } elseif (self::standing($state, $seat, $square) > 0) {
+                    $bonus += 30;
                 } elseif (self::threatened($state, $seat, $square)) {
                     $bonus -= 40;
                 }
@@ -244,7 +283,7 @@ final class Ludo
                 $bonus += 30;
             }
             $from = self::squareOf($color, $m['from']);
-            if ($from !== null && ! self::isSafe($from) && self::threatened($state, $seat, $from)) {
+            if ($from !== null && ! self::isSafe($from) && self::standing($state, $seat, $from) === 1 && self::threatened($state, $seat, $from)) {
                 $bonus += 20;
             }
             $score = $bonus * 100 + $m['to'];

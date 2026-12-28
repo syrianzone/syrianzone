@@ -185,8 +185,10 @@ Open promises count down (`left`, `today`), keep counting once late
 (`since`). Closed promises, whatever the verdict, freeze on the verdict date:
 `early` / `ontime` / `late` relative to the deadline, or `took` N days after
 the statement when there was no deadline (`closed` when no verdict date is
-recorded). Arabic number agreement for «يوم» follows the last two digits
-(`dayWord()`).
+recorded). The number always counts days and carries its own unit («30 يوماً», and
+«يومان» without a numeral), because the line under it switches to months and
+years after the first month (`calendarCounterCaption()`). Arabic number agreement for «يوم» follows the
+last two digits (`dayWord()`).
 
 ### `/promises/{number}`
 

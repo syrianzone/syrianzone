@@ -8,13 +8,14 @@ namespace App\Support\Cards;
  * (_lib/cardGames/shedding.ts) folded in. Same conventions: queens -25,
  * diamonds -10, tricks -15, king of hearts -75, and the trix contract paying
  * 200/150/100/50 by finish. Twenty deals: four kingdoms of five contracts.
+ * The king of hearts and the queens may be doubled before the first card.
  * tests/fixtures/trix-parity.json keeps the two sides identical.
  *
  * A deal's layout keeps, per suit, the lowest and highest power laid and the
  * powers in the order they were played, like ShedLayout.
  *
  * @phpstan-type Play array{seat: int, card: string}
- * @phpstan-type Deal array{contract: string, phase: 'playing'|'complete', hands: list<list<string>>, turn: int, leader?: int, trick?: list<Play>, history?: list<array{plays: list<Play>, winner: int}>, collected?: list<list<string>>, runs?: array<string, array{lo: int, hi: int}>, laid?: array<string, list<int>>, out?: list<int>}
+ * @phpstan-type Deal array{contract: string, phase: 'doubling'|'playing'|'complete', hands: list<list<string>>, turn: int, leader?: int, trick?: list<Play>, history?: list<array{plays: list<Play>, winner: int}>, collected?: list<list<string>>, asked?: list<int>, doubled?: list<Play>, runs?: array<string, array{lo: int, hi: int}>, laid?: array<string, list<int>>, out?: list<int>}
  * @phpstan-type Game array{teams: bool, first_king: int, scores: list<int>, kingdom: int, remaining: list<string>, hands: list<list<string>>|null, deal: Deal|null, complete: bool, history: list<array{contract: string, king: int, points: list<int>}>}
  */
 final class Trix
@@ -42,10 +43,68 @@ final class Trix
             return ['contract' => $contract, 'phase' => 'playing', 'hands' => $hands, 'turn' => $leader, 'runs' => [], 'laid' => [], 'out' => []];
         }
 
+        $asked = array_values(array_filter(
+            array_map(fn (int $step) => ($leader + $step) % self::PLAYERS, range(0, self::PLAYERS - 1)),
+            fn (int $seat) => self::doublesIn($hands[$seat], $contract) !== [],
+        ));
+
         return [
-            'contract' => $contract, 'phase' => 'playing', 'hands' => $hands, 'turn' => $leader,
-            'leader' => $leader, 'trick' => [], 'history' => [], 'collected' => [[], [], [], []],
+            'contract' => $contract, 'phase' => $asked === [] ? 'playing' : 'doubling', 'hands' => $hands, 'turn' => $leader,
+            'leader' => $leader, 'trick' => [], 'history' => [], 'collected' => [[], [], [], []], 'asked' => $asked, 'doubled' => [],
         ];
+    }
+
+    /**
+     * The cards of a hand its holder may double: only the king of شيخ الكبة and
+     * the queens of البنات.
+     *
+     * @param  list<string>  $hand
+     * @return list<string>
+     */
+    public static function doublesIn(array $hand, string $contract): array
+    {
+        if (! in_array($contract, ['kingOfHearts', 'queens'], true)) {
+            return [];
+        }
+
+        return array_values(array_filter($hand, fn (string $card) => self::isPenalty($card, $contract)));
+    }
+
+    /**
+     * The cards a seat may double now; empty once it has said, and for a seat that holds none.
+     *
+     * @param  Deal  $deal
+     * @return list<string>
+     */
+    public static function doublable(array $deal, int $seat): array
+    {
+        if ($deal['phase'] !== 'doubling' || ! in_array($seat, $deal['asked'] ?? [], true)) {
+            return [];
+        }
+
+        return self::doublesIn($deal['hands'][$seat], $deal['contract']);
+    }
+
+    /**
+     * A seat says which of its cards it doubles, or none; play begins once every seat asked has said.
+     *
+     * @param  Deal  $deal
+     * @param  list<string>  $cards
+     * @return Deal
+     */
+    public static function doubleCards(array $deal, int $seat, array $cards): array
+    {
+        $allowed = self::doublable($deal, $seat);
+        if ($allowed === []) {
+            throw new IllegalAction('nothing to double');
+        }
+        if (count(array_unique($cards)) < count($cards) || array_diff($cards, $allowed) !== []) {
+            throw new IllegalAction('not a card to double');
+        }
+        $asked = array_values(array_diff($deal['asked'] ?? [], [$seat]));
+        $doubled = [...($deal['doubled'] ?? []), ...array_map(fn (string $card) => ['seat' => $seat, 'card' => $card], $cards)];
+
+        return [...$deal, 'asked' => $asked, 'doubled' => $doubled, 'phase' => $asked === [] ? 'playing' : 'doubling'];
     }
 
     /**
@@ -121,7 +180,7 @@ final class Trix
         $winner = Cards::trickWinner($trick, null)['seat'];
         $collected = $deal['collected'];
         $collected[$winner] = [...$collected[$winner], ...array_column($trick, 'card')];
-        $complete = array_sum(array_map('count', $hands)) === 0;
+        $complete = self::isSettled($hands, $deal['contract']);
 
         return [
             ...$deal,
@@ -181,6 +240,29 @@ final class Trix
                 'tricks' => -15 * count(array_filter($deal['history'], fn (array $t) => $t['winner'] === $seat)),
                 default => in_array('H13', $cards, true) ? -75 : 0,
             };
+        }
+
+        return self::settleDoubles($deal, $points);
+    }
+
+    /**
+     * The taker of a doubled card pays for it twice, and its plain value goes to
+     * whoever doubled it; taken back by its doubler, to whoever led that trick.
+     *
+     * @param  Deal  $deal
+     * @param  list<int>  $points
+     * @return list<int>
+     */
+    private static function settleDoubles(array $deal, array $points): array
+    {
+        $worth = $deal['contract'] === 'queens' ? 25 : 75;
+        foreach ($deal['doubled'] ?? [] as ['seat' => $seat, 'card' => $card]) {
+            foreach ($deal['history'] as ['plays' => $plays, 'winner' => $winner]) {
+                if (in_array($card, array_column($plays, 'card'), true)) {
+                    $points[$winner] -= $worth;
+                    $points[$winner === $seat ? $plays[0]['seat'] : $seat] += $worth;
+                }
+            }
         }
 
         return $points;
@@ -308,7 +390,30 @@ final class Trix
         return ['totals' => $totals, 'winner' => count($leaders) === 1 ? $leaders[0] : null];
     }
 
+    /** Whether taking this card is what the contract makes you pay for. In tricks it is the trick, not a card. */
+    public static function isPenalty(string $card, string $contract): bool
+    {
+        return match ($contract) {
+            'queens' => Cards::rank($card) === 12,
+            'diamonds' => Cards::suit($card) === 'D',
+            'kingOfHearts' => $card === 'H13',
+            default => false,
+        };
+    }
+
     // --- Internals ---------------------------------------------------------
+
+    /**
+     * After a trick: no hand holds anything that can still cost a point.
+     *
+     * @param  list<list<string>>  $hands
+     */
+    private static function isSettled(array $hands, string $contract): bool
+    {
+        $costs = fn (string $card) => $contract === 'tricks' || self::isPenalty($card, $contract);
+
+        return array_filter(array_merge(...$hands), $costs) === [];
+    }
 
     /**
      * A card may open a suit only at the Jack, or extend an open run by one.

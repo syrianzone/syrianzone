@@ -1,10 +1,11 @@
 // «لودو» and «برسيس»: words for what happened on the board, shared by the
 // offline tables and the online page. No React and no browser.
 
-import type { CardTable } from '@/Domain/cards/types';
-import { HOME, type LudoState } from './ludo';
+import type { BarsisEvent, CardTable, LudoEvent } from '@/Domain/cards/types';
+import { formatArabicCount, type ArabicCountForms } from '@/Lib/arabicCount';
+import { HOME, lostToSixes, type LudoState } from './ludo';
 import { KHAL, KITCHEN, THROW_NAMES, THROW_STEPS, hasKhal, type BarsisState } from './barsis';
-import { endText, seatName } from './cardOnline';
+import { awayText, endText, seatName } from './cardOnline';
 
 export type RaceState = LudoState | BarsisState;
 
@@ -22,31 +23,63 @@ export function poolLabel(value: number): string {
   return value === KHAL ? 'خال' : String(value);
 }
 
-/** The last thing that happened, as a sentence; `names` per seat. */
-export function eventText(state: RaceState, names: string[]): string {
-  const last = state.last;
+/** What is left of a throw, each value once: throws of one value are the same choice, and the rules offer the first. */
+export function poolGroups(pool: number[]): { value: number; index: number; count: number }[] {
+  return [...new Set(pool)].map((value) => ({ value, index: pool.indexOf(value), count: pool.filter((other) => other === value).length }));
+}
+
+const TIMES: ArabicCountForms = { one: 'مرة', two: 'مرتين', few: 'مرات', many: 'مرة' };
+
+/** How many times a value was thrown, for a screen reader. */
+export const timesText = (count: number): string => formatArabicCount(count, TIMES);
+
+const STEPS: ArabicCountForms = { one: 'خطوة', two: 'خطوتين', few: 'خطوات', many: 'خطوة' };
+const SQUARES: ArabicCountForms = { one: 'خانة', two: 'خانتين', few: 'خانات', many: 'خانة' };
+const STONES: ArabicCountForms = { one: 'حجراً', two: 'حجرين', few: 'أحجار', many: 'حجراً' };
+const PIECES: ArabicCountForms = { one: 'قطعة', two: 'قطعتين', few: 'قطع', many: 'قطعة' };
+
+/** Whose throw or piece it is; null for the reader. */
+type Who = string | null;
+
+function barsisText(event: BarsisEvent, who: Who): string {
+  if (event.ups) return `${who === null ? 'رميتك' : `رمية ${who}`}: ${event.ups.map(throwLabel).join('، ')}`;
+  const { from = 0, to = 0, captured = [] } = event;
+  const where = to === KITCHEN ? 'دخل المطبخ' : from < 0 ? 'نزل إلى اللوح' : `مشى ${formatArabicCount(to - from, STEPS)}`;
+  return `${who === null ? 'حجرك' : `حجر ${who}`} ${where}${captured.length > 0 ? `، وأكل ${formatArabicCount(captured.length, STONES)}` : ''}`;
+}
+
+function ludoText({ piece, roll, from, to, captured }: LudoEvent, who: Who, after: string): string {
+  if (piece === null) return `${who === null ? 'رميتك' : `رمية ${who}`}: ${roll}${after}`;
+  const where = to === HOME ? 'وصلت إلى النهاية' : from === -1 ? 'خرجت من البيت' : `مشت ${formatArabicCount(roll, SQUARES)}`;
+  return `${who === null ? 'قطعتك' : `قطعة ${who}`} ${where}${captured.length > 0 ? `، وأعادت ${formatArabicCount(captured.length, PIECES)} إلى البيت` : ''}`;
+}
+
+/** The last thing that happened, as a sentence about the pieces, so it reads the same whoever plays; `names` per seat, `me` the reader's. */
+export function eventText(state: RaceState, names: string[], me: number | null = null): string {
+  const { last } = state;
   if (!last) return '';
-  const who = names[last.seat] ?? '';
-  if (isBarsis(state)) {
-    const event = state.last;
-    if (!event) return '';
-    if (event.ups) return `${who} رمى الودع: ${event.ups.map(throwLabel).join('، ')}`;
-    const captured = event.captured?.length ? `، وأكل ${event.captured.length === 1 ? 'حجراً' : `${event.captured.length} أحجار`}` : '';
-    const where = event.to === KITCHEN ? 'إلى المطبخ' : event.from === -1 ? 'إلى اللوح' : `${event.value === KHAL ? 'خطوة الخال' : `${event.value} خطوات`}`;
-    return `${who} حرّك حجراً ${where}${captured}`;
-  }
-  const event = (state as LudoState).last;
-  if (!event) return '';
-  if (event.piece === null) return `${who} رمى ${event.roll}${event.roll === 6 ? '' : ' ولا حركة له'}`;
-  const captured = event.captured.length ? `، وأعاد ${event.captured.length === 1 ? 'قطعة' : `${event.captured.length} قطع`} إلى البيت` : '';
-  const where = event.to === HOME ? 'إلى النهاية' : event.from === -1 ? 'خارج البيت' : `${event.roll} خانات`;
-  return `${who} حرّك قطعة ${where}${captured}`;
+  const who = last.seat === me ? null : (names[last.seat] ?? '');
+  if (isBarsis(state)) return barsisText(last as BarsisEvent, who);
+  const stuck = lostToSixes(state) ? ' للمرة الثالثة على التوالي، فانتقل الدور' : '، ولا حركة';
+  return ludoText(last as LudoEvent, who, state.phase === 'move' ? '' : stuck);
+}
+
+/** The last action of a state that came after another; the same throw twice is told as such, or a screen reader stays silent. */
+function newsText(prev: RaceState | null, next: RaceState, names: string[], me: number | null): string {
+  const again = !!prev?.last && JSON.stringify(prev.last) === JSON.stringify(next.last);
+  return `${again ? 'مرة أخرى، ' : ''}${eventText(next, names, me)}`;
 }
 
 /** How many pieces each seat has brought home. */
 export function homeCounts(state: RaceState): number[] {
   const goal = isBarsis(state) ? KITCHEN : HOME;
   return state.pieces.map((row) => row.filter((p) => p === goal).length);
+}
+
+/** The same for a table on this device: what happened, and the reader's turn. The board plays an only move by itself, so theirs are told too. */
+export function describeRace(prev: RaceState, next: RaceState, names: string[], me = 0): string {
+  const mine = next.phase !== 'over' && next.turn === me && (prev.turn !== me || prev.phase === 'over' || prev.phase !== next.phase);
+  return [newsText(prev, next, names, me), mine && 'دورك'].filter(Boolean).join('، ');
 }
 
 /** Names per seat at an online table: the handle, or the computer. */
@@ -56,18 +89,18 @@ export function tableNames(table: CardTable): string[] {
 
 /**
  * One sentence for the polite live region: what happened since the last
- * version and whose turn it is. The viewer's own actions are not repeated.
+ * version and whose turn it is.
  */
 export function describeRaceChange(prev: CardTable | null, next: CardTable): string {
   if (!prev || prev.code !== next.code) return '';
   const parts: string[] = [];
   if (prev.status === 'waiting' && next.status === 'active') parts.push('بدأت اللعبة');
   const state = next.state as RaceState | null;
-  if (state?.last && next.step !== prev.step && state.last.seat !== next.my_seat) {
-    const text = eventText(state, tableNames(next));
-    if (text) parts.push(text);
+  if (state?.last && next.step !== prev.step) {
+    parts.push(newsText(prev.state as RaceState | null, state, tableNames(next), next.my_seat));
   }
   if (next.status === 'active' && next.turn === next.my_seat && prev.turn !== next.my_seat) parts.push('دورك');
+  parts.push(awayText(prev, next));
   if (prev.status === 'active' && next.status !== 'active') parts.push(endText(next));
-  return parts.join('، ');
+  return parts.filter(Boolean).join('، ');
 }

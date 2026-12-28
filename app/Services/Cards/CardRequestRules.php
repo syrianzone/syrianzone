@@ -61,9 +61,10 @@ final class CardRequestRules
 
     /**
      * One action and the step the client saw. `bid` takes `value`, `trump`
-     * takes `suit`, `play` takes `card`, `contract` takes `contract`, `move`
-     * takes `piece` (seat * 4 + piece) and, in Barsis, `index` (which thrown
-     * value). `roll` takes nothing: the server draws the dice.
+     * takes `suit`, `play` takes `card`, `contract` takes `contract`, `double`
+     * takes `cards` (none to double nothing), `move` takes `piece` (seat * 4 +
+     * piece) and, in Barsis, `index` (which thrown value). `roll` takes
+     * nothing: the server draws the dice.
      *
      * @return array<string, mixed>
      */
@@ -71,11 +72,13 @@ final class CardRequestRules
     {
         return [
             'step' => ['required', 'integer', 'min:0', 'max:100000'],
-            'type' => ['required', 'string', Rule::in(['bid', 'pass', 'trump', 'play', 'contract', 'roll', 'move'])],
+            'type' => ['required', 'string', Rule::in(['bid', 'pass', 'trump', 'play', 'contract', 'double', 'roll', 'move'])],
             'value' => ['required_if:type,bid', 'integer', 'min:7', 'max:13'],
             'suit' => ['required_if:type,trump', 'string', Rule::in(Cards::SUITS)],
             'card' => ['required_if:type,play', 'string', 'regex:'.Cards::CARD_PATTERN],
             'contract' => ['required_if:type,contract', 'string', Rule::in(Trix::CONTRACTS)],
+            'cards' => ['present_if:type,double', 'list', 'max:4'],
+            'cards.*' => ['string', 'regex:'.Cards::CARD_PATTERN],
             'piece' => ['required_if:type,move', 'integer', 'min:0', 'max:15'],
             'index' => ['sometimes', 'integer', 'min:0', 'max:31'],
         ];

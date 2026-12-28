@@ -48,8 +48,14 @@ async function renderOnServer(component: string, props: Record<string, unknown>,
 
     // The body also carries the page props in a `data-page` script; drop it
     // so the assertions look at rendered markup only, not at the raw data.
-    return (rendered as unknown as { body: string }).body.replace(/<script data-page="[^"]*"[^>]*>.*?<\/script>/s, '');
+    const markup = (rendered as unknown as { body: string }).body.replace(/<script data-page="[^"]*"[^>]*>.*?<\/script>/s, '');
+    // A browser closes a <p> before any block inside it, so the page no longer
+    // matches what React sent and is drawn a second time.
+    expect(markup.match(BLOCK_IN_PARAGRAPH)?.[0]).toBeUndefined();
+    return markup;
 }
+
+const BLOCK_IN_PARAGRAPH = /<p[\s>](?:(?!<\/p>).)*?<(?:div|p|ul|ol|dl|table|section|article|form|h[1-6])[\s>]/s;
 
 const entry = (id: string, name: string, number: string) => ({
     id,
@@ -357,11 +363,11 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(html.match(/<main[\s>]/g)).toHaveLength(1);
         expect(html).toContain('شطرنج');
-        expect(html).toContain('دور الأبيض');
         expect(html).toContain('dir="ltr"');
         expect(html.match(/<button[^>]*aria-label="[a-h][1-8]،/g)).toHaveLength(64);
-        expect(html).toContain('data-chess-board="green"');
-        expect(html.match(/data-chess-set="modern"/g)).toHaveLength(34); // 32 pieces and both player markers.
+        expect(html).toContain('data-chess-board="mosaic"');
+        // 32 pieces, one beside each player and one for each opponent of the evening.
+        expect(html.match(/data-chess-set="pearl"/g)?.length).toBeGreaterThanOrEqual(34);
         expect(html).toContain('aria-label="e1، الملك أبيض"');
         expect(html).toContain('aria-label="d8، الوزير أسود"');
         expect(html).toContain('aria-label="e4، فارغة"');
@@ -369,18 +375,12 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(html.indexOf('aria-label="a8،')).toBeLessThan(html.indexOf('aria-label="h1،'));
     });
 
-    it('shows the selected bot, three estimated levels and the provisional guest Elo', async () => {
-        const html = await renderOnServer('Games/Chess/Index', {}, '/games/chess?mode=computer');
-        const text = html.replaceAll('<!-- -->', '');
+    it('seats the first opponent across the chess board, with the reader to move', async () => {
+        const text = (await renderOnServer('Games/Chess/Index', {}, '/games/chess')).replaceAll('<!-- -->', '');
 
-        expect(text).toContain('الحاسوب · متوسط');
-        expect(text).toContain('تصنيف مبدئي');
-        expect(text).toContain('Elo 1200');
-        expect(text).toContain('Elo ≈600');
-        expect(text.match(/Elo ≈1200/g)).toHaveLength(2);
-        expect(text).toContain('Elo ≈1800');
-        expect(text).toContain('تصنيف الحاسوب تقديري');
-        expect(text).toContain('aria-label="النقلة السابقة"');
+        expect(text).toContain('مكدوس');
+        expect(text).toContain('أنت<span class="sr-only">، الدور هنا</span>');
+        expect(text).toContain('aria-label="تراجع عن آخر نقلة"');
     });
 
     it('opens the chess online lobby from ?mode=online, with a sign-in link for guests', async () => {
@@ -401,11 +401,11 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
 
         expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(html.match(/<main[\s>]/g)).toHaveLength(1);
-        expect(html).toContain('مباراة أونلاين خاطفة: 5 دقائق + 3 ثوانٍ');
+        expect(html).toContain('مباراة أونلاين');
         expect(html).toContain('href="/games/chess/players/sami_99"');
         expect(html).toContain(`href="/games/chess/players/${encodeURIComponent('ليلى')}"`);
-        expect(html.replaceAll('<!-- -->', '')).toContain('Elo 1216');
-        expect(html.replaceAll('<!-- -->', '')).toContain('Elo 1250');
+        expect(html).toContain('1216');
+        expect(html).toContain('1250');
         expect(html).toContain('4:47');
         expect(html).toContain('4:55');
         expect(html).toContain('e4');
@@ -481,7 +481,8 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(html.match(/<main[\s>]/g)).toHaveLength(1);
         expect(html).toContain('الأربعة تربح');
-        expect(html).toContain('دور اللاعب الأول');
+        expect(html).toContain('مكدوس');
+        expect(html).toContain('، الدور هنا');
         for (let col = 1; col <= 7; col++) {
             expect(html).toContain(`aria-label="العمود ${col}، 6 خانات فارغة"`);
         }
@@ -538,7 +539,7 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(html).toContain('فاز sami_99 بأربعة متتالية.');
         expect(html).toContain('+16');
         expect(html).toContain('-16');
-        expect(html).toContain('sz-arbaa-win');
+        expect(html).toContain('sz-tin__disc--won');
         expect(html).toContain('aria-label="العمود 1، 2 خانات فارغة"');
     });
 
@@ -1124,6 +1125,9 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanFull).toContain('5,876,543');
         expect(cleanFull).toContain('عدد السكان (تقدير أيلول 2026)');
         expect(cleanFull).toContain('فواز هلال');
+        expect(cleanFull).toContain('21 كانون الأول 2024');
+        expect(cleanFull).toContain('24 تشرين الثاني 2026');
+        expect(cleanFull).not.toMatch(/>[^<]*\d{4}-\d{2}-\d{2}/);
         expect(cleanFull).toContain('05:15');
         expect(cleanFull).toContain('/muslim/ramadan/aleppo');
         expect(cleanFull).toContain('خط الجامعة');
@@ -1788,6 +1792,12 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanCat).toContain('أماكن أثرية وتاريخية في حماة');
         expect(cleanCat).toContain('href="/mishwar/hama"');
         expect(cleanCat).toContain('href="/mishwar/1-place"');
+    });
+
+    it('renders the gallery, not the map, for a shared gallery link', async () => {
+        const pressed = (html: string) => html.match(/aria-pressed="true"[^>]*>.*?<\/svg>([^<]+)/s)?.[1];
+        expect(pressed(await renderOnServer('Places/Index', {}, '/mishwar'))).toBe('خريطة');
+        expect(pressed(await renderOnServer('Places/Index', {}, '/mishwar?view=grid'))).toBe('معرض');
     });
 
     it('renders the wildlife guide and a species page with headings, crawlable links, citations and sources', async () => {

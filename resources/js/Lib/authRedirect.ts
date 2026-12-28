@@ -75,3 +75,14 @@ export function consumeQueryParams<K extends string>(
 
     return result;
 }
+
+const SIGN_IN_ERRORS = new Map([
+    ['auth_failed', 'تعذّر تسجيل الدخول. حاول مجدداً.'],
+    ['account_deleted', 'حُذف هذا الحساب، ولا يمكن الدخول إليه.'],
+    ['banned', 'تم حظر حسابك.'],
+]);
+
+/** What to tell a reader whose sign-in AuthController refused; null for any other `?error=`. */
+export function signInErrorMessage(code: string | null): string | null {
+    return SIGN_IN_ERRORS.get(code ?? '') ?? null;
+}

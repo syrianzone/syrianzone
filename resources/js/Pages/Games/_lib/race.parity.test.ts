@@ -136,6 +136,14 @@ describe('ludo parity fixture', () => {
     expect(steps.some((s) => ((s.state as ludo.LudoState).last?.captured.length ?? 0) > 0)).toBe(true);
     expect(steps.some((s) => s.refused)).toBe(true);
     expect(steps.some((s) => s.action.type === 'roll' && s.action.value === 6 && !s.refused && (s.state as ludo.LudoState).phase === 'roll')).toBe(true);
+    // A third six, and a piece the die would move onto two of an opponent's.
+    expect(steps.some((s) => ludo.lostToSixes(s.state as ludo.LudoState))).toBe(true);
+    expect(
+      steps.some((s) => {
+        const { phase, pieces, turn, roll } = s.state as ludo.LudoState;
+        return phase === 'move' && pieces[turn].filter((from) => ludo.target(from, roll as number) !== null).length > s.legal.length;
+      }),
+    ).toBe(true);
   });
 });
 
@@ -188,6 +196,24 @@ describe('ludo rules', () => {
     const safe: ludo.LudoState = { ...state, pieces: [[5, -1, -1, -1], [47, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]] };
     expect(ludo.move(ludo.roll(safe, 3), 0).pieces[1][0]).toBe(47);
   });
+
+  it('takes the turn away on the third six in a row, before it is played', () => {
+    const start: ludo.LudoState = { ...ludo.createGame(4), pieces: [[4, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]] };
+    const one = ludo.move(ludo.roll(start, 6), 0);
+    const two = ludo.move(ludo.roll(one, 6), 0);
+    expect(two).toMatchObject({ turn: 0, phase: 'roll', sixes: 2 });
+    const three = ludo.roll(two, 6);
+    expect(three).toMatchObject({ turn: 1, phase: 'roll', sixes: 0, pieces: two.pieces, last: { seat: 0, roll: 6, piece: null } });
+    // Another number ends the run.
+    expect(ludo.move(ludo.roll(two, 3), 0)).toMatchObject({ turn: 1, sixes: 0 });
+  });
+
+  it('protects two pieces of one colour on a square: nobody lands on them, everyone may pass', () => {
+    // Colour 1 at 44 stands on track square 5.
+    const paired: ludo.LudoState = { ...ludo.createGame(4), pieces: [[2, -1, -1, -1], [44, 44, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]] };
+    expect(ludo.roll(paired, 3)).toMatchObject({ turn: 1, phase: 'roll', pieces: paired.pieces });
+    expect(ludo.move(ludo.roll(paired, 4), 0).pieces).toEqual([[6, -1, -1, -1], [44, 44, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]]);
+  });
 });
 
 describe('barsis rules', () => {
@@ -221,17 +247,20 @@ describe('barsis rules', () => {
     expect(barsis.squareOf(0, 0)).toEqual(barsis.squareOf(0, 82));
     expect(barsis.squareOf(0, 7)).toEqual(barsis.squareOf(0, 75));
     const all = [0, 1, 2, 3].flatMap((arm) => [0, 1, 2].flatMap((c) => Array.from({ length: 8 }, (_, r) => [arm, c, r] as barsis.Square)));
-    expect(all.filter(barsis.isSafe)).toHaveLength(8);
+    // The ✕ squares: the third from the end of both outer columns of every arm.
+    expect(all.filter(barsis.isSafe).map(([arm, c, r]) => `${arm}/${c}/${r}`)).toEqual([0, 1, 2, 3].flatMap((arm) => [`${arm}/0/5`, `${arm}/2/5`]));
+    // A دست's خال and ten bring a piece straight onto its own arm's ✕.
+    expect(barsis.isSafe(barsis.squareOf(0, barsis.KHAL - 1 + 10) as barsis.Square)).toBe(true);
   });
 
   it('cannot land on an opponent on a شيرة, and captures elsewhere', () => {
     const positionOn = (square: barsis.Square | null) =>
       Array.from({ length: 83 }, (_, p) => p).find((p) => String(barsis.squareOf(2, p)) === String(square)) as number;
-    const shira = barsis.squareOf(0, 11) as barsis.Square; // arm 0, column 2, row 4
+    const shira = barsis.squareOf(0, 10) as barsis.Square; // arm 0, column 2, row 5
     expect(barsis.isSafe(shira)).toBe(true);
-    const blocked: barsis.BarsisState = { ...barsis.createGame(2), pieces: [[8, -1, -1, -1], [positionOn(shira), -1, -1, -1]], phase: 'move', pool: [3] };
+    const blocked: barsis.BarsisState = { ...barsis.createGame(2), pieces: [[8, -1, -1, -1], [positionOn(shira), -1, -1, -1]], phase: 'move', pool: [2] };
     expect(barsis.legalMoves(blocked)).toEqual([]);
-    const open: barsis.BarsisState = { ...blocked, pieces: [[8, -1, -1, -1], [positionOn(barsis.squareOf(0, 10)), -1, -1, -1]], pool: [2] };
+    const open: barsis.BarsisState = { ...blocked, pieces: [[8, -1, -1, -1], [positionOn(barsis.squareOf(0, 11)), -1, -1, -1]], pool: [3] };
     const after = barsis.move(open, 0, 0);
     expect(after.pieces[1][0]).toBe(-1);
     expect(after.last?.captured).toEqual([4]);

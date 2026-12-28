@@ -213,6 +213,24 @@
    "object": "kingdom crown with jewel"
   },
   {
+   "id": "microbus",
+   "group": "interactive",
+   "label": "ورا الشوفير",
+   "object": "microbus from the side"
+  },
+  {
+   "id": "tawla",
+   "group": "interactive",
+   "label": "طاولة الزهر",
+   "object": "open backgammon board"
+  },
+  {
+   "id": "kahraba",
+   "group": "interactive",
+   "label": "إجت الكهربا",
+   "object": "light bulb"
+  },
+  {
    "id": "guesswho",
    "group": "interactive",
    "label": "من هو؟",

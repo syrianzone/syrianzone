@@ -1,5 +1,5 @@
 {
-  "recipe": "6fad166e10767f6d",
+  "recipe": "7db32c768907e5ac",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -35,7 +35,6 @@
     "govapps": "21e4401842",
     "sites": "5783037494",
     "house": "c14b3b716c",
-    "martyrs": "200eb4f357",
     "justice": "9d2f3a96f6",
     "syid": "88d6e1ff7c",
     "syid-logo": "014d67b411",
@@ -64,8 +63,11 @@
     "games-officials": "17aba93d0c",
     "games-ludo": "f0901a265e",
     "games-ludo-leaderboard": "ce0572b86d",
+    "games-microbus": "bedb965727",
+    "games-kahraba": "e27b28ca7c",
     "games-barsis": "7fac8739b2",
     "games-barsis-leaderboard": "6ca791f080",
+    "games-tawla": "309ac4aaf4",
     "games-jisr": "22fce11686",
     "guesswho": "65126351c5",
     "guesswho-invite": "a9d4b1ff72",

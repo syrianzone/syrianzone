@@ -36,7 +36,7 @@ export default function TimeseriesLines({ data, lines, onReady, framed }: { data
                 {framed ? (
                     <>
                         <CartesianGrid vertical={false} stroke={framed.grid} />
-                        <XAxis dataKey="displayDate" minTickGap={40} tickMargin={10} tick={{ fill: framed.text, fontSize: 11 }} axisLine={{ stroke: framed.grid }} tickLine={false} />
+                        <XAxis dataKey="displayDate" minTickGap={40} tickMargin={10} tick={{ fill: framed.text, fontSize: 11, direction: "rtl" }} axisLine={{ stroke: framed.grid }} tickLine={false} />
                         <YAxis width={40} tick={{ fill: framed.text, fontSize: 11 }} axisLine={false} tickLine={false} />
                     </>
                 ) : (
@@ -46,11 +46,12 @@ export default function TimeseriesLines({ data, lines, onReady, framed }: { data
                             dataKey="displayDate"
                             className="text-xs"
                             minTickGap={30}
+                            tick={{ direction: "rtl" }}
                             tickMargin={10}
                         />
                         <YAxis className="text-xs" />
                         <Tooltip
-                            contentStyle={{ backgroundColor: '#020817', borderColor: '#1e293b', borderRadius: '8px' }}
+                            contentStyle={{ backgroundColor: '#020817', borderColor: '#1e293b', borderRadius: '8px', direction: 'rtl' }}
                             itemStyle={{ color: '#f8fafc' }}
                         />
                         <Legend />

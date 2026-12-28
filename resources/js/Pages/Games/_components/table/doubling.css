@@ -1,0 +1,403 @@
+/* تركس: the king and the queens doubled before the first card. Imported by
+   `Doubling.tsx`; the lengths are those of the table (`table.css`). */
+
+/* ---- The seal ----------------------------------------------------------- */
+/* A gold edge, and a gold coin in the corner the picture leaves free. */
+.sz-card--doubled::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: max(2px, calc(var(--sz-card-w) * 0.035)) solid var(--sz-gold);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.sz-card--doubled::after,
+.sz-dbl__card > button::after {
+    --coin: calc(var(--sz-card-w) * 0.36);
+    content: '×2';
+    position: absolute;
+    top: 5%;
+    right: 7%;
+    display: grid;
+    place-items: center;
+    width: var(--coin);
+    height: var(--coin);
+    border-radius: 50%;
+    background: var(--sz-gold);
+    color: #33210a;
+    font-family: var(--font-display);
+    font-size: calc(var(--coin) * 0.54);
+    font-weight: 800;
+    line-height: 1;
+    direction: ltr;
+    pointer-events: none;
+}
+
+/* In a hand only the left strip of a card shows, so the coin goes there, under the index. */
+.sz-tbl__held .sz-card--doubled::after {
+    --coin: calc(var(--sz-card-w) * 0.21);
+    top: 36%;
+    right: auto;
+    left: 3%;
+}
+
+/* Out of the hand, in the middle of the table. It comes back the way it was dealt. */
+.sz-tbl__held--lifted {
+    visibility: hidden;
+    animation: none;
+}
+
+/* ---- To double or not --------------------------------------------------- */
+.sz-dbl {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    /* A wide hand is held in a higher arc than the middle of the table allows for. */
+    margin-bottom: calc(var(--hand-w) * 0.45 - 1.95rem);
+}
+
+.sz-dbl__title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.sz-dbl__title .sz-tbl__clock {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+}
+
+/* One row, as large as the width between the side hands and the height that the
+   words and the keys leave. */
+.sz-dbl__cards {
+    --words: 8.5rem;
+    --sz-card-w: min(
+        (100cqw - var(--fan-w) * 1.5 - 1rem - (var(--n) - 1) * 0.6rem) / var(--n),
+        (100cqh - var(--fan-w) * 0.9 - var(--plate) - var(--hand-w) * 1.88 - 0.9rem - var(--words)) / 1.4286,
+        8rem
+    );
+    display: flex;
+    gap: 0.6rem;
+    direction: ltr;
+}
+
+.sz-dbl__card {
+    position: relative;
+    width: var(--sz-card-w);
+    animation: sz-dbl-lift 460ms var(--world-ease) backwards;
+    animation-delay: calc(var(--i) * 60ms);
+}
+
+@keyframes sz-dbl-lift {
+    from {
+        opacity: 0;
+        transform: translateY(34cqh) scale(0.8);
+    }
+}
+
+.sz-dbl__card .sz-card {
+    box-shadow: 0 0.5rem 1.25rem hsl(var(--world-deep) / 0.55);
+}
+
+.sz-dbl__card > button {
+    cursor: pointer;
+    outline: none;
+    transition: transform 200ms var(--world-spring);
+}
+
+.sz-dbl__card > button:focus-visible {
+    outline: 0.2rem solid hsl(var(--world-lamp));
+    outline-offset: 0.2rem;
+}
+
+.sz-dbl__card > .sz-card--doubled {
+    transform: translateY(-0.35rem);
+}
+
+/* The place of the coin, before it is there. */
+.sz-dbl__card > button:not(.sz-card--doubled)::after {
+    border: 0.12em dashed #6b5a3a;
+    background: none;
+    color: #6b5a3a;
+}
+
+.sz-dbl__card > .sz-card--doubled::after {
+    animation: sz-dbl-seal 340ms cubic-bezier(0.5, 0, 0.75, 1.3) both;
+}
+
+@keyframes sz-dbl-seal {
+    from {
+        opacity: 0;
+        transform: scale(2.4) rotate(-28deg);
+    }
+}
+
+.sz-dbl__stakes {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.sz-dbl__stakes bdi {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    animation: sz-tbl-pop 320ms var(--world-spring) both;
+}
+
+.sz-dbl__keys {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+/* ---- Shown together ------------------------------------------------------ */
+.sz-dbl__cards--shown {
+    --words: 2.5rem;
+}
+
+.sz-dbl__cards--shown .sz-dbl__card {
+    --late: calc(var(--i) * 90ms);
+    animation: sz-dbl-turn 380ms var(--world-ease) var(--late) backwards, sz-dbl-back 320ms ease-in 1680ms forwards;
+}
+
+.sz-dbl__name {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0.5rem auto 0;
+    padding: 0.05rem 0.6rem;
+    border-radius: 999px;
+    overflow: hidden;
+    background: hsl(var(--world-deep));
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sz-dbl__card--n {
+    --to: 0, -34cqh;
+}
+.sz-dbl__card--s {
+    --to: 0, 40cqh;
+}
+.sz-dbl__card--w {
+    --to: -46cqw, 0;
+}
+.sz-dbl__card--e {
+    --to: 46cqw, 0;
+}
+
+@keyframes sz-dbl-turn {
+    from {
+        opacity: 0;
+        transform: perspective(40rem) rotateY(100deg) scale(0.9);
+    }
+}
+
+@keyframes sz-dbl-back {
+    to {
+        opacity: 0;
+        transform: translate(var(--to)) scale(0.3);
+    }
+}
+
+/* ---- Open in another player's hand -------------------------------------- */
+.sz-dbl__open {
+    --mark: calc(var(--fan-w) * 0.5);
+    position: absolute;
+    display: flex;
+    gap: calc(var(--fan-w) * 0.1);
+    direction: ltr;
+    pointer-events: none;
+}
+
+.sz-tbl__seat--n .sz-dbl__open {
+    left: 50%;
+    bottom: calc(100% + var(--fan-w) * 0.2);
+    translate: -50%;
+}
+
+.sz-tbl__seat--s .sz-dbl__open {
+    left: 50%;
+    top: calc(100% + var(--fan-w) * 0.2);
+    translate: -50%;
+}
+
+.sz-tbl__seat--w .sz-dbl__open,
+.sz-tbl__seat--e .sz-dbl__open {
+    top: calc(3.7 * var(--fan-w) / 2 + var(--plate) - 0.65rem);
+    flex-direction: column;
+    translate: 0 -50%;
+}
+
+.sz-tbl__seat--w .sz-dbl__open {
+    left: calc(var(--fan-w) * 0.1 - 0.5rem);
+}
+
+.sz-tbl__seat--e .sz-dbl__open {
+    right: calc(var(--fan-w) * 0.1 - 0.5rem);
+}
+
+.sz-dbl__mark {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    justify-items: center;
+    align-items: center;
+    width: var(--mark);
+    height: calc(var(--mark) * 1.36);
+    border-radius: calc(var(--mark) * 0.18);
+    overflow: hidden;
+    background: #fdfcf9;
+    color: #1f2937;
+    outline: max(1.5px, calc(var(--mark) * 0.07)) solid var(--sz-gold);
+    box-shadow: 0 0.15rem 0.5rem hsl(var(--world-deep) / 0.7);
+    animation: sz-tbl-pop 360ms var(--world-spring) both;
+}
+
+.sz-dbl__mark--red {
+    color: #c02626;
+}
+
+.sz-dbl__mark > svg {
+    width: 56%;
+}
+
+.sz-dbl__mark > span {
+    width: 100%;
+    background: var(--sz-gold);
+    color: #33210a;
+    font-family: var(--font-display);
+    font-size: calc(var(--mark) * 0.48);
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+}
+
+/* ---- In the result ------------------------------------------------------ */
+/* The queens stand two by two where four do not fit in a line. */
+.sz-dbl__settled {
+    --mark: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.1rem;
+    max-width: 22rem;
+}
+
+.sz-dbl__by {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 9rem;
+}
+
+.sz-dbl__by > .sz-dbl__mark {
+    flex: none;
+}
+
+.sz-dbl__by > bdi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Where the words of the player at the top go over their cards, they come first. */
+@container (max-aspect-ratio: 1/1) {
+    .sz-tbl__seat--n:has(> .sz-tbl__says) .sz-dbl__open {
+        opacity: 0;
+    }
+}
+
+/* A short phone: the question and its price on one line, for the sake of the cards. */
+@container (max-height: 30rem) and (max-aspect-ratio: 1/1) {
+    .sz-dbl {
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-content: center;
+        justify-items: center;
+        gap: 0.5rem 0.9rem;
+    }
+
+    .sz-dbl > .sz-dbl__cards {
+        --words: 5.9rem;
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+
+    .sz-dbl__title {
+        font-size: 1.25rem;
+    }
+
+    /* Online the clock is on the same line. */
+    .sz-dbl__title:has(.sz-tbl__clock),
+    .sz-dbl__title:has(.sz-tbl__clock) ~ .sz-dbl__stakes {
+        gap: 0.4rem;
+        font-size: 0.9375rem;
+    }
+
+    .sz-dbl__keys {
+        grid-column: 1 / -1;
+    }
+}
+
+/* A phone on its side: the cards beside the words, and at the top, where no hand
+   is drawn, the open cards stand beside the name. */
+@container (max-height: 22rem) and (min-aspect-ratio: 3/2) {
+    .sz-dbl {
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-items: center;
+        gap: 0.4rem 1.5rem;
+        margin-bottom: 0;
+    }
+
+    .sz-dbl__cards {
+        --words: 0rem;
+        --sz-card-w: min(
+            (100cqw - 21rem - (var(--n) - 1) * 0.6rem) / var(--n),
+            (100cqh - var(--plate) - var(--hand-w) * 1.1 - 3.4rem - var(--words)) / 1.4286
+        );
+    }
+
+    .sz-dbl__cards--shown {
+        --words: 1.4rem;
+    }
+
+    .sz-dbl > .sz-dbl__cards {
+        grid-row: 1 / span 3;
+    }
+
+    .sz-dbl__title {
+        font-size: 1.25rem;
+    }
+
+    .sz-tbl__seat--n .sz-dbl__open {
+        left: calc(100% + 0.6rem);
+        bottom: 50%;
+        translate: 0 50%;
+    }
+
+    .sz-tbl__seat--n:has(> .sz-tbl__says) .sz-dbl__open {
+        opacity: 0;
+    }
+
+    .sz-tbl__stage .sz-tbl__seat--w .sz-dbl__open,
+    .sz-tbl__stage .sz-tbl__seat--e .sz-dbl__open {
+        top: 50cqh;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-dbl__card > .sz-card--doubled::after {
+        animation: none;
+    }
+}

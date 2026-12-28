@@ -235,7 +235,7 @@ export function HandleForm({ onSaved }: { onSaved: (player: ArbaaPlayer) => void
 function Record({ player }: { player: ArbaaPlayer }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-border bg-card px-4 py-3 text-sm">
-      <p className="min-w-0 flex-1">
+      <p className="flex-1 whitespace-nowrap">
         تلعب باسم <HandleLink player={player} />
       </p>
       <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">

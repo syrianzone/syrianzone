@@ -35,12 +35,14 @@ import {
   isDisplayableCity,
   toWesternDigits,
 } from '@/Domain/recipes/formatters';
+import { EMPTY_ROUND, nextRound, seenInRound } from '@/Domain/recipes/suggestionRound';
+import type { SuggestionRound } from '@/Domain/recipes/suggestionRound';
 import type {
   RecipeCity,
   RecipeDetail,
   RecipeDifficulty,
   RecipeIngredientOption,
-  RecipeStats,
+  RecipeRandomizerInput,
   RecipeTag,
 } from '@/Domain/recipes/types';
 import MainLayout from '@/Layouts/MainLayout';
@@ -53,17 +55,11 @@ export interface RecipeRandomizerProps {
   cities: RecipeCity[];
   tags: RecipeTag[];
   difficulties: RecipeDifficulty[];
-  stats: RecipeStats;
 }
 
 const ALL_VALUE = '__all__';
 
-export default function RecipeRandomizer({
-  cities,
-  tags,
-  difficulties,
-  stats,
-}: RecipeRandomizerProps) {
+export default function RecipeRandomizer({ cities, tags, difficulties }: RecipeRandomizerProps) {
   const formId = useId();
   const displayableCities = cities.filter((c) => isDisplayableCity(c));
 
@@ -78,10 +74,9 @@ export default function RecipeRandomizer({
   const [excludeQuery, setExcludeQuery] = useState('');
   const [excludeSuggestions, setExcludeSuggestions] = useState<RecipeIngredientOption[]>([]);
 
-  const [seenIds, setSeenIds] = useState<number[]>([]);
+  const [round, setRound] = useState<SuggestionRound>(EMPTY_ROUND);
   const [picking, setPicking] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
-  const [poolCount, setPoolCount] = useState<number>(stats.recipes_count);
   const [pickedRecipe, setPickedRecipe] = useState<RecipeDetail | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -153,30 +148,26 @@ export default function RecipeRandomizer({
     setExcludeSuggestions([]);
   };
 
-  const pickRecipe = async (resetSeen = false) => {
-    const nextExcludeIds = resetSeen ? [] : seenIds;
+  const pickRecipe = async (restart = false) => {
+    const input: RecipeRandomizerInput = {
+      city: citySlug !== ALL_VALUE ? citySlug : undefined,
+      difficulty: difficulty !== ALL_VALUE ? (difficulty as RecipeDifficulty) : undefined,
+      tag_ids: selectedTagIds.length > 0 ? selectedTagIds : undefined,
+      include_ingredients: includeIngredients.length > 0 ? includeIngredients : undefined,
+      exclude_ingredients: excludeIngredients.length > 0 ? excludeIngredients : undefined,
+    };
+    const preferences = JSON.stringify(input);
+    const seenIds = restart ? [] : seenInRound(round, preferences);
     setPicking(true);
     try {
       const result = await recipesApi.random({
-        city: citySlug !== ALL_VALUE ? citySlug : undefined,
-        difficulty: difficulty !== ALL_VALUE ? (difficulty as RecipeDifficulty) : undefined,
-        tag_ids: selectedTagIds.length > 0 ? selectedTagIds : undefined,
-        include_ingredients: includeIngredients.length > 0 ? includeIngredients : undefined,
-        exclude_ingredients: excludeIngredients.length > 0 ? excludeIngredients : undefined,
-        exclude_recipe_ids: nextExcludeIds.length > 0 ? nextExcludeIds : undefined,
+        ...input,
+        exclude_recipe_ids: seenIds.length > 0 ? seenIds : undefined,
       });
 
       setHasSearched(true);
-      setPoolCount(result.pool_count);
+      setRound(nextRound(preferences, seenIds, result));
       setPickedRecipe(result.recipe);
-
-      if (result.recipe) {
-        setSeenIds((prev) =>
-          resetSeen ? [result.recipe!.id] : Array.from(new Set([...prev, result.recipe!.id])),
-        );
-      } else if (resetSeen) {
-        setSeenIds([]);
-      }
     } catch (err) {
       notify.error(apiErrorMessage(err, 'تعذّر اقتراح وصفة حالياً'));
     } finally {
@@ -190,10 +181,9 @@ export default function RecipeRandomizer({
     setSelectedTagIds([]);
     setIncludeIngredients([]);
     setExcludeIngredients([]);
-    setSeenIds([]);
+    setRound(EMPTY_ROUND);
     setPickedRecipe(null);
     setHasSearched(false);
-    setPoolCount(stats.recipes_count);
   };
 
   const pickedTime = pickedRecipe ? formatTimeNeeded(pickedRecipe.time_needed) : '';
@@ -444,8 +434,7 @@ export default function RecipeRandomizer({
                         محتار شو تطبخ اليوم؟
                       </h2>
                       <p className="max-w-md text-sm text-muted-foreground">
-                        اضغط على «اقترح لي وصفة!» لنختار لك طبقاً سورياً من أصل{' '}
-                        {toWesternDigits(stats.recipes_count)} وصفة متاحة.
+                        اضغط على «اقترح لي وصفة!» لنختار لك طبقاً سورياً.
                       </p>
                     </div>
                     <Button
@@ -472,17 +461,17 @@ export default function RecipeRandomizer({
                       aria-hidden="true"
                     />
                     <h2 className="font-display text-lg font-extrabold text-foreground">
-                      {seenIds.length > 0 && poolCount > 0
+                      {round.matching > 0
                         ? 'شاهدت جميع الوصفات المطابقة!'
                         : 'لا توجد وصفات مطابقة لهذه التفضيلات'}
                     </h2>
                     <p className="max-w-md text-sm text-muted-foreground">
-                      {seenIds.length > 0 && poolCount > 0
-                        ? `يوجد ${toWesternDigits(poolCount)} وصفة مطابقة وقد تم اقتراحها جميعاً في هذه الجلسة.`
+                      {round.matching > 0
+                        ? `عددها ${toWesternDigits(round.matching)}.`
                         : 'جرّب تخفيف بعض القيود أو إزالة المكوّنات المستبعدة.'}
                     </p>
                     <div className="flex flex-wrap gap-2 pt-2">
-                      {seenIds.length > 0 && poolCount > 0 && (
+                      {round.matching > 0 && (
                         <Button type="button" onClick={() => void pickRecipe(true)}>
                           ابدأ جولة اقتراح جديدة
                         </Button>
@@ -514,7 +503,7 @@ export default function RecipeRandomizer({
                     )}
                     <div className="absolute start-3 top-3">
                       <Badge variant="saffron" className="shadow-xs">
-                        من أصل {toWesternDigits(poolCount)} وصفة مطابقة
+                        الوصفة {toWesternDigits(round.seenIds.length)} من {toWesternDigits(round.matching)}
                       </Badge>
                     </div>
                   </div>

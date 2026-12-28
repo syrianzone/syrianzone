@@ -6,6 +6,8 @@
 import { SUIT_NAME_AR, cardName, type Card, type Suit } from '@/Domain/games/cards';
 import type { CardGameSlug, CardTable, CardTableSummary, TarneebView, TrixContractId, TrixView } from '@/Domain/cards/types';
 import { power } from './cardGames/hand';
+import { bothNames, castName, toName } from './cast';
+import { tarneebScore, teamOf } from './tarneeb';
 import { CONTRACT_INFO } from './trix';
 
 export { formatCountdown, isLive, isNewer, RESULT_LABEL } from './arbaaOnline';
@@ -21,7 +23,8 @@ export function cardOf(id: string): Card {
   return { id, suit: id[0] as Suit, rank: Number(id.slice(1)), faceUp: true };
 }
 
-const SUIT_ORDER: Record<Suit, number> = { S: 0, H: 1, D: 2, C: 3 };
+/** Black and red take turns, so two suits never run into each other in the hand. */
+const SUIT_ORDER: Record<Suit, number> = { S: 0, H: 1, C: 2, D: 3 };
 
 /** The hand as the offline tables sort it: by suit, high first in tarneeb and low first in trix. */
 export function sortHand(game: CardGameSlug, ids: string[]): Card[] {
@@ -29,7 +32,10 @@ export function sortHand(game: CardGameSlug, ids: string[]): Card[] {
   return ids.map(cardOf).sort((a, b) => SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit] || dir * (power(a) - power(b)));
 }
 
-/** Where a seat sits on screen around the viewer: 0 bottom (the viewer), 1 left, 2 top, 3 right. */
+/** A turn's length on the server (`CardTables::TURN_MS`), for the line that runs out by a player's name. */
+export const TURN_MS = 30_000;
+
+/** Where a seat sits on screen around the viewer: 0 bottom (the viewer), 1 right, 2 top, 3 left. */
 export function screenPosition(seat: number, mySeat: number | null): number {
   return (seat - (mySeat ?? 0) + 4) % 4;
 }
@@ -48,17 +54,31 @@ export function unitOf(table: Pick<CardTableSummary, 'teams'>, seat: number): nu
   return table.teams ? seat % 2 : seat;
 }
 
-/** A seat's name for copy: the handle, the computer, or an empty seat. */
+/** A seat's name for copy: the handle, the computer player who has it, or an empty seat. */
 export function seatName(table: Pick<CardTableSummary, 'seats' | 'status'>, seat: number): string {
   const entry = table.seats[seat];
   if (entry?.player) return entry.player.handle;
-  return table.status === 'waiting' ? 'مقعد فارغ' : 'الحاسوب';
+  return table.status === 'waiting' ? 'مقعد فارغ' : castName(seat);
 }
 
 /** A unit's name: the two partners' names, or the one player's. */
 export function unitName(table: Pick<CardTableSummary, 'seats' | 'status' | 'teams'>, unit: number): string {
-  return unitsOf(table)[unit].map((seat) => seatName(table, seat)).join(' و ');
+  return unitsOf(table)[unit].map((seat) => seatName(table, seat)).reduce(bothNames);
 }
+
+/** What a holder hears when they are asked. */
+export const doubleQuestion = (cards: readonly Card[]): string => `دبل؟ ${cards.map(cardName).join('، ')}`;
+
+/** What everyone hears once the doubled cards are shown. The viewer's own come without a name. */
+export function doublesText(doubles: readonly { card: Card; name: string | null }[]): string {
+  if (doubles.length === 0) return 'بلا دبل';
+  return doubles.map(({ card, name }) => `${name === null ? 'دبلك' : `دبل ${name}`}: ${cardName(card)}`).join('، ');
+}
+
+/** What the table shows to everyone who is not asked, while the holders say in secret. */
+export const DOUBLING_TEXT = 'التدبيل…';
+
+const isDoubling = (table: CardTable): boolean => isTrix(table) && table.state?.deal?.phase === 'doubling';
 
 /** The status line, worded for the viewer. */
 export function statusText(table: CardTable): string {
@@ -67,13 +87,12 @@ export function statusText(table: CardTable): string {
   }
   if (table.status !== 'active') return endText(table);
   const turn = table.turn;
-  if (turn === null) return 'انتهى الدست، يُوزَّع الورق بعد لحظات…';
+  if (turn === null) return isDoubling(table) ? DOUBLING_TEXT : 'انتهى الدست، يُوزَّع الورق بعد لحظات…';
   if (turn === table.my_seat) {
     if (table.seats[turn].away) return 'دورك، والحاسوب يلعب عنك حتى تعود.';
     return 'دورك';
   }
-  const who = seatName(table, turn);
-  return table.seats[turn].bot || table.seats[turn].away ? `دور ${who}${table.seats[turn].away ? ' (يلعب عنه الحاسوب)' : ''}…` : `دور ${who}، بانتظاره…`;
+  return `دور ${seatName(table, turn)}${table.seats[turn].away ? '، والحاسوب يلعب' : ''}…`;
 }
 
 /** How a finished or cancelled table ended, worded for the viewer. */
@@ -92,9 +111,9 @@ export function endText(table: CardTableSummary & { my_seat?: number | null }): 
   if (result.winner === null) return 'انتهت اللعبة بالتعادل على المركز الأول.';
   if (mine !== null) {
     if (mine === result.winner) return table.teams ? 'فزتم!' : 'فزت!';
-    return table.teams ? 'خسرتم هذه المرة.' : `فاز ${unitName(table, result.winner)}.`;
+    if (table.teams) return 'خسرتم هذه المرة.';
   }
-  return `فاز ${unitName(table, result.winner)}.`;
+  return `الفوز ${toName(unitName(table, result.winner))}.`;
 }
 
 /** The points line of a finished table: each unit and its total. */
@@ -114,6 +133,13 @@ export function isTarneeb(table: CardTable): table is CardTable & { game: 'tarne
   return table.game === 'tarneeb';
 }
 
+/** The two totals as the table shows them: the server adds a finished round only when it deals the next. */
+export function tarneebTotals({ match, round }: TarneebView, over: boolean): number[] {
+  if (!over || round.declarer === null || round.high_bid === null) return match.scores;
+  const brought = tarneebScore(round.high_bid, teamOf(round.declarer), round.tricks);
+  return match.scores.map((score, team) => score + brought[team]);
+}
+
 export function isTrix(table: CardTable): table is CardTable & { game: 'trix'; state: TrixView | null } {
   return table.game === 'trix';
 }
@@ -123,6 +149,14 @@ function trickPlays(table: CardTable): { seat: number; card: string }[] {
   if (!table.state) return [];
   if (isTarneeb(table)) return (table.state as TarneebView).round.trick;
   return (table.state as TrixView).deal?.trick ?? [];
+}
+
+/** What the table shows while the computer plays the reader's seat, and tells once when it takes it. */
+export const AWAY_TEXT = 'الحاسوب يلعب عنك';
+
+export function awayText(prev: CardTable, next: CardTable): string {
+  const { my_seat: me } = next;
+  return me !== null && next.status === 'active' && next.seats[me].away && !prev.seats[me]?.away ? AWAY_TEXT : '';
 }
 
 /**
@@ -143,15 +177,17 @@ export function describeChange(prev: CardTable | null, next: CardTable): string 
     const actions = after.actions.slice(sameRound ? before.actions.length : 0);
     for (const action of actions) {
       if (action.seat === me) continue;
-      parts.push('pass' in action ? `${seatName(next, action.seat)} مرّر` : `${seatName(next, action.seat)} طلب ${action.value}`);
+      parts.push('pass' in action ? `${seatName(next, action.seat)}: باس` : `طلب ${seatName(next, action.seat)} ${action.value}`);
     }
-    if (after.trump && (!sameRound || before.trump !== after.trump)) parts.push(`الحكم ${SUIT_NAME_AR[after.trump]}`);
+    if (after.trump && (!sameRound || before.trump !== after.trump)) parts.push(`الطرنيب ${SUIT_NAME_AR[after.trump]}`);
   }
   if (isTrix(next) && next.state?.deal) {
+    const { deal } = next.state;
     const before = (prev.state as TrixView | null)?.deal;
-    if (!before || before.contract !== next.state.deal.contract) {
-      parts.push(`الطلب ${CONTRACT_NAME[next.state.deal.contract]}، الملك ${seatName(next, next.state.king)}`);
+    if (!before || before.contract !== deal.contract) {
+      parts.push(`الطلب ${CONTRACT_NAME[deal.contract]}، الملك ${seatName(next, next.state.king)}`);
     }
+    if (isDoubling(prev) && !isDoubling(next)) parts.push(doublesText(deal.doubled.map(({ seat, card }) => ({ card: cardOf(card), name: seat === me ? null : seatName(next, seat) }))));
   }
 
   const prevPlays = trickPlays(prev);
@@ -161,7 +197,10 @@ export function describeChange(prev: CardTable | null, next: CardTable): string 
     if (play.seat !== me) parts.push(`${seatName(next, play.seat)}: ${cardName(cardOf(play.card))}`);
   }
 
+  const mine = next.legal?.doubles ?? [];
+  if (mine.length > 0 && !prev.legal?.doubles.length) parts.push(doubleQuestion(mine.map(cardOf)));
   if (next.status === 'active' && next.turn === me && prev.turn !== me) parts.push('دورك');
+  parts.push(awayText(prev, next));
   if (prev.status === 'active' && next.status !== 'active') parts.push(endText(next));
-  return parts.join('، ');
+  return parts.filter(Boolean).join('، ');
 }

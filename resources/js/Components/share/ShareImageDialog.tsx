@@ -418,7 +418,7 @@ export default function ShareImageDialog({
         {/* Live scaled preview */}
         <div
           ref={previewWrapRef}
-          className="flex w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40 p-3"
+          className="flex w-full min-w-0 items-center justify-center overflow-clip rounded-xl border border-border bg-muted/40 p-3"
         >
           {renderCard ? (
             <div

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card, Suit } from '@/Domain/games/cards';
-import { createAvoidanceRound, isComplete, legalPlays, playCard, tricksWon } from './avoidance';
+import { createAvoidanceRound, legalPlays, playCard, tricksWon } from './avoidance';
 
 const card = (rank: number, suit: Suit): Card => ({ id: `${suit}${rank}`, rank, suit, faceUp: true });
 const board = (hands: Card[][], leader = 0) => createAvoidanceRound(hands, leader);
@@ -36,11 +36,11 @@ describe('avoidance round', () => {
     expect(legalPlays(only, 0, 'H').map((c) => c.id)).toEqual(['H2', 'H5']);
   });
 
-  it('counts tricks and knows when the round is over', () => {
+  it('counts tricks until the hands are empty', () => {
     let round = board([[card(5, 'H')], [card(9, 'H')]], 0);
     round = playCard(round, 0, card(5, 'H'));
     round = playCard(round, 1, card(9, 'H'));
     expect(tricksWon(round)).toEqual([0, 1]);
-    expect(isComplete(round)).toBe(true);
+    expect(round.hands.flat()).toEqual([]);
   });
 });

@@ -23,6 +23,11 @@ final class BarsisGame implements CardGame
         return $this->isOver($state) ? null : $state['turn'];
     }
 
+    public function asked(array $state): ?array
+    {
+        return null;
+    }
+
     public function act(array $state, int $seat, array $action): array
     {
         return match ($action['type']) {
@@ -72,8 +77,9 @@ final class BarsisGame implements CardGame
     public function legal(array $state, int $seat): array
     {
         $mine = ! $this->isOver($state) && $state['turn'] === $seat;
+        $moves = $mine ? Barsis::legalMoves($state) : [];
 
-        return ['roll' => $mine && $state['phase'] === 'roll', 'moves' => $mine ? Barsis::legalMoves($state) : []];
+        return ['roll' => $mine && $moves === [], 'moves' => $moves];
     }
 
     public function view(array $state): array

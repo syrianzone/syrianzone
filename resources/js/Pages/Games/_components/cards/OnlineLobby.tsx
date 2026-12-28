@@ -247,8 +247,8 @@ function CreateTable({ game }: { game: CardGameSlug }) {
             value={teams}
             onChange={setTeams}
             options={[
-              { value: false, label: 'يهودية (كل لاعب لنفسه)' },
-              { value: true, label: 'فريقين' },
+              { value: false, label: 'فردي (كل لاعب لنفسه)' },
+              { value: true, label: 'شراكة' },
             ]}
           />
         )}

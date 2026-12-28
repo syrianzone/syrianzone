@@ -1,295 +1,738 @@
-/* Imported by both table boards (Tarneeb.tsx and Trix.tsx), which render it. */
+/* Imported by every card table (Tarneeb.tsx, Trix.tsx and Cards/Online.tsx). */
 /* ---------------------------------------------------------------------------
-   Game table (tarneeb and trix).
+   Card table.
 
-   The table is an invisible boundary that keeps a deal inside the viewport — the
-   game fills a fixed-height page and nothing scrolls. It is horizontal when the
-   screen is wide and vertical when it is narrow. The centre is a reserved play
-   area a game styles for its own cards; the seats hang on its edges and the
-   player's hand runs along the bottom. The box is also where a table background
-   will be painted later.
+   The table is the page: it fills what the header leaves, nothing scrolls, and
+   the other players' cards reach in from its edges. `.sz-tbl` is a size
+   container and every length inside comes from its width or its height, so the
+   same drawing fits a small phone and a wide screen.
 
-   The cards are the shared `.sz-card` kit; an opponent's hand is a tight stack
-   of backs, and the player's is a face-up fan. The board is `dir="ltr"` (a trick
-   reads clockwise, left to right) while the page is RTL. */
+   The table is `dir="ltr"` (a trick reads clockwise) while the page is RTL. */
 .sz-tbl {
-    --sz-card-radius: 0.5rem;
-    --sz-card-h-ratio: 1.4286;
-    --sz-tbl-card-w: 6rem; /* the player's hand; the seats keep their own size */
-    --sz-tbl-seat-w: 3.2rem;
-    --sz-tbl-step: 0.22rem; /* how much of each held back stays showing */
-    --sz-tbl-run-step: 0.7rem; /* slot spacing down a التركس column */
+    container-type: size;
     position: relative;
     flex: 1 1 auto;
     min-height: 0;
     width: 100%;
-    max-width: 60rem;
-    margin-inline: auto;
     overflow: hidden;
+    /* Where it is known: focus on a card at the edge must not scroll the table. */
+    overflow: clip;
 }
 
-/* The reserved play area — the space a game fills with its own cards, the
-   "space where cards are played" that each contract styles. */
-.sz-tbl__centre {
+.sz-tbl__stage {
+    --hand-w: min(23.5cqw, 19cqh, 9.5rem);
+    /* Two cards one above the other fill the row the hand and the seats leave. */
+    --play-w: min(22.5cqw, 19.6cqh - 2rem, 8rem);
+    --fan-w: min(11.5cqw, 9cqh, 4.6rem);
+    --sz-card-radius: calc(var(--sz-card-w) * 0.1);
+    /* A name plate is a face and a little air. */
+    --face: 2.125rem;
+    --plate: calc(var(--face) + 0.3rem);
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 62%;
-    height: 60%;
+    inset: 0;
+    display: grid;
+    grid-template-rows: calc(var(--fan-w) * 0.9 + var(--plate) + 0.35rem) minmax(0, 1fr) 3.25rem auto;
 }
 
+/* A very short phone: smaller faces. */
+@container (max-height: 29rem) {
+    .sz-tbl__stage {
+        --face: 1.625rem;
+    }
+}
+
+/* The drawing behind the play: the trump, as large as the table takes. */
+.sz-tbl__emblem {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: min(74cqw, 56cqh);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    color: hsl(var(--world-ink) / 0.09);
+    pointer-events: none;
+}
+
+.sz-tbl__emblem > svg {
+    width: 100%;
+    height: 100%;
+    animation: sz-tbl-emblem 620ms var(--world-spring) both;
+}
+
+/* The match is over: its score is read on a clear table. */
+.sz-tbl__stage:has(.sz-end__keys) .sz-tbl__emblem {
+    opacity: 0;
+    transition: opacity 300ms;
+}
+
+@keyframes sz-tbl-emblem {
+    from {
+        opacity: 0;
+        transform: scale(0.35) rotate(-14deg);
+    }
+}
+
+/* ---- The other players -------------------------------------------------- */
 .sz-tbl__seat {
-    --sz-card-w: var(--sz-tbl-seat-w);
     position: absolute;
     z-index: 1;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 0.25rem;
-    border-radius: 0.75rem;
-    border: 1px solid hsl(var(--border) / 0.5);
-    background: hsl(var(--muted) / 0.25);
-    padding: 0.4rem;
 }
 
-.sz-tbl__seat--north {
-    top: 0;
+.sz-tbl__seat--n {
+    top: calc(var(--fan-w) * 0.9);
     left: 50%;
     transform: translateX(-50%);
 }
-.sz-tbl__seat--west {
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-}
-.sz-tbl__seat--east {
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
+
+.sz-tbl__seat--w,
+.sz-tbl__seat--e {
+    top: calc(40% - 3.7 * var(--fan-w) / 2 - var(--plate) + 0.65rem);
 }
 
-.sz-tbl__seat-name {
-    font-size: 11px;
-    font-weight: 800;
-    color: hsl(var(--muted-foreground));
+/* A long name at the side stops before the card that lands opposite. */
+.sz-tbl__seat--w .sz-tbl__plate,
+.sz-tbl__seat--e .sz-tbl__plate {
+    max-width: min(16rem, 50cqw - var(--play-w) / 2 - 1rem);
 }
 
-/* The bid is reserved a line, so a seat does not grow when it appears. */
-.sz-tbl__seat-bid {
-    min-height: 1rem;
-    font-size: 12px;
-    font-weight: 800;
-    color: hsl(var(--primary));
+.sz-tbl__seat--w {
+    left: 0.5rem;
 }
 
-/* An opponent's hand: a stack of backs, oriented to its seat. */
-.sz-tbl__seat-hand {
+.sz-tbl__seat--e {
+    right: 0.5rem;
+}
+
+/* Watching: nobody holds the bottom hand, so it is drawn like the other three. */
+.sz-tbl__seat--s {
+    bottom: calc(var(--fan-w) * 0.9);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.sz-tbl__stage--watch {
+    grid-template-rows: calc(var(--fan-w) * 0.9 + var(--plate) + 0.35rem) minmax(0, 1fr) 3.25rem calc(var(--fan-w) * 0.9 + var(--plate) + 0.35rem);
+}
+
+/* A hand held at the edge: backs turned around a point outside the table. */
+.sz-tbl__fan {
+    --sz-card-w: var(--fan-w);
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.sz-tbl__seat--n .sz-tbl__fan {
+    left: 50%;
+    top: calc(var(--fan-w) * -1.35);
+    transform: rotate(180deg);
+}
+
+.sz-tbl__seat--s .sz-tbl__fan {
+    left: 50%;
+    bottom: calc(var(--fan-w) * -1.35);
+}
+
+.sz-tbl__seat--w .sz-tbl__fan {
+    left: calc(var(--fan-w) * -0.75 - 0.5rem);
+    top: calc(3.7 * var(--fan-w) / 2 + var(--plate) - 0.65rem);
+    transform: rotate(90deg);
+}
+
+.sz-tbl__seat--e .sz-tbl__fan {
+    right: calc(var(--fan-w) * -0.75 - 0.5rem);
+    top: calc(3.7 * var(--fan-w) / 2 + var(--plate) - 0.65rem);
+    transform: rotate(-90deg);
+}
+
+.sz-tbl__fan .sz-card {
+    position: absolute;
+    left: calc(var(--fan-w) / -2);
+    bottom: 0;
+    width: var(--fan-w);
+    transform-origin: 50% calc(100% + var(--fan-w) * 1.9);
+    transform: rotate(calc(var(--o) * min(4.2deg, 46deg / var(--n))));
+    transition: transform 260ms var(--world-ease);
+}
+
+.sz-tbl__plate {
+    position: relative;
     display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: var(--plate);
+    max-width: 42cqw;
+    padding-inline: 0.7rem;
+    border-radius: 999px;
+    background: hsl(var(--world-deep));
+    color: hsl(var(--world-ink));
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 200ms, color 200ms;
 }
 
-.sz-tbl__seat-hand .sz-card {
-    width: var(--sz-tbl-seat-w);
-    flex: 0 0 auto;
+.sz-tbl__plate:has(> .sz-tbl__avatar) {
+    padding-inline-start: 0.15rem;
 }
 
-.sz-tbl__seat-hand--h {
-    flex-direction: row;
+.sz-tbl__plate-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.sz-tbl__seat-hand--h .sz-card + .sz-card {
-    margin-left: calc(var(--sz-tbl-step) - var(--sz-tbl-seat-w));
+.sz-tbl__plate-total {
+    display: block;
+    margin-top: 0.05rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    opacity: 0.85;
 }
 
-.sz-tbl__seat-hand--v {
-    flex-direction: column;
+.sz-tbl__plate-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin-inline-end: -0.35rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    animation: sz-tbl-pop 360ms var(--world-spring) both;
 }
 
-.sz-tbl__seat-hand--v .sz-card + .sz-card {
-    margin-top: calc(var(--sz-tbl-step) - var(--sz-tbl-seat-w) * var(--sz-card-h-ratio));
+.sz-tbl__plate-note--quiet {
+    background: none;
+    color: inherit;
+    opacity: 0.75;
 }
 
-/* The trick: the four played cards in a plus, with the trump in the middle. It
-   sits inside `.sz-tbl__centre`, sized to its own cards. */
-.sz-tbl__trick {
-    --sz-card-w: var(--sz-tbl-seat-w);
+/* Online, the turn's time: a line under the name that runs out. */
+.sz-tbl__fuse {
+    position: absolute;
+    inset-inline: 0.8rem;
+    bottom: 0.15rem;
+    height: 0.16rem;
+    border-radius: 999px;
+    background: currentColor;
+    transform-origin: right;
+    transition: transform 1s linear;
+}
+
+/* Whose turn it is: the plate is lit. */
+.sz-tbl__seat--turn .sz-tbl__plate {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    box-shadow: 0 0 0 0.3rem hsl(var(--world-lamp) / 0.22);
+}
+
+@keyframes sz-tbl-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+}
+
+/* ---- The trick ---------------------------------------------------------- */
+.sz-tbl__centre {
+    position: relative;
+    grid-row: 2;
     display: grid;
-    grid-template-columns: repeat(3, auto);
-    grid-template-rows: repeat(3, auto);
     place-items: center;
+    min-height: 0;
+}
+
+/* Four cards around a point, each leaning a little towards whoever played it. */
+.sz-tbl__trick {
+    --sz-card-w: var(--play-w);
+    --card-h: calc(var(--play-w) * 1.4286);
+    --gap: calc(var(--play-w) * 0.21);
+    position: relative;
+    width: calc(var(--play-w) * 3 + var(--gap) * 2);
+    height: calc(var(--card-h) * 2 + var(--gap) * 0.5);
 }
 
 .sz-tbl__slot {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--sz-tbl-seat-w);
-    min-height: calc(var(--sz-tbl-seat-w) * var(--sz-card-h-ratio));
+    position: absolute;
+    width: var(--play-w);
+    height: var(--card-h);
+    transition: transform 320ms var(--world-ease), opacity 320ms ease-in;
 }
 
 .sz-tbl__slot--n {
-    grid-area: 1 / 2;
+    left: calc(50% - var(--play-w) / 2);
+    top: 0;
+    --lean: -2deg;
+    --from-y: -34cqh;
 }
-.sz-tbl__slot--w {
-    grid-area: 2 / 1;
-}
-.sz-tbl__slot--c {
-    grid-area: 2 / 2;
-}
-.sz-tbl__slot--e {
-    grid-area: 2 / 3;
-}
+
 .sz-tbl__slot--s {
-    grid-area: 3 / 2;
+    left: calc(50% - var(--play-w) / 2);
+    bottom: 0;
+    --lean: 2deg;
 }
 
-/* A played card drops in. */
+.sz-tbl__slot--w {
+    left: 0;
+    top: calc(50% - var(--card-h) / 2);
+    --lean: -5deg;
+    --from-x: -46cqw;
+}
+
+.sz-tbl__slot--e {
+    right: 0;
+    top: calc(50% - var(--card-h) / 2);
+    --lean: 5deg;
+    --from-x: 46cqw;
+}
+
 .sz-tbl__slot .sz-card {
-    animation: sz-tbl-deal 160ms ease-out;
+    rotate: var(--lean);
+    box-shadow: 0 0.5rem 1.25rem hsl(var(--world-deep) / 0.55);
 }
 
-@keyframes sz-tbl-deal {
+/* A card thrown in by another seat. The player's own flies from the hand
+   (`useLanding`), so it has no entrance here. */
+.sz-tbl__slot:not(.sz-tbl__slot--s) .sz-tbl__played {
+    animation: sz-tbl-throw 380ms var(--world-ease) backwards;
+}
+
+@keyframes sz-tbl-throw {
     from {
         opacity: 0;
-        transform: translateY(-0.4rem) scale(0.96);
+        transform: translate(var(--from-x, 0), var(--from-y, 0)) rotate(calc(var(--lean) * 6)) scale(0.55);
+    }
+    35% {
+        opacity: 1;
+    }
+}
+
+/* The card that took it stands out; the other three step back. */
+.sz-tbl__trick--won .sz-tbl__slot:not(.sz-tbl__slot--win) .sz-card {
+    filter: brightness(0.8);
+    transition: filter 200ms;
+}
+
+.sz-tbl__slot--win {
+    z-index: 1;
+}
+
+.sz-tbl__slot--win .sz-card {
+    outline: 0.22rem solid hsl(var(--world-lamp));
+    outline-offset: 0.1rem;
+    animation: sz-tbl-won 420ms var(--world-spring) both;
+}
+
+@keyframes sz-tbl-won {
+    from {
+        transform: scale(1);
     }
     to {
-        opacity: 1;
-        transform: none;
+        transform: scale(1.08);
     }
 }
 
-/* The trick winner, held on the table until the player continues. */
-.sz-tbl__slot--win .sz-card {
-    box-shadow:
-        0 0 0 3px hsl(var(--primary) / 0.6),
-        0 8px 16px hsl(0 0 0 / 0.35);
+/* Taken: all four slide to the seat that won them. */
+.sz-tbl__trick--to-n .sz-tbl__slot {
+    transform: translateY(-40cqh) scale(0.4);
+    opacity: 0;
+}
+.sz-tbl__trick--to-s .sz-tbl__slot {
+    transform: translateY(40cqh) scale(0.4);
+    opacity: 0;
+}
+.sz-tbl__trick--to-w .sz-tbl__slot {
+    transform: translateX(-52cqw) scale(0.4);
+    opacity: 0;
+}
+.sz-tbl__trick--to-e .sz-tbl__slot {
+    transform: translateX(52cqw) scale(0.4);
+    opacity: 0;
 }
 
-.sz-tbl__trump {
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: hsl(var(--primary));
-}
-
-/* The player's hand: a fan along the bottom edge of the table, where each card
-   leaves a readable strip. */
+/* ---- The player's hand -------------------------------------------------- */
 .sz-tbl__hand {
-    --sz-card-w: var(--sz-tbl-card-w);
+    --sz-card-w: var(--hand-w);
+    /* Cards spread as the hand empties, up to a comfortable strip each. */
+    --step: min((100cqw - var(--hand-w) * 1.2 - 1.3rem) / max(var(--n) - 1, 1), var(--hand-w) * 0.56);
+    --tilt: 1.35;
+    position: relative;
+    grid-row: 4;
+    height: calc(var(--hand-w) * 1.4286 + var(--step) * 0.62 + 0.5rem);
+}
+
+/* `--o` counts a card's place from the middle: across by one step, turned by
+   one tilt, and dropped along the circle that tilt describes. */
+.sz-tbl__held {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    justify-content: center;
-    min-height: calc(var(--sz-tbl-card-w) * var(--sz-card-h-ratio));
+    top: 0;
+    left: calc(50% - var(--hand-w) / 2);
+    width: var(--hand-w);
+    transform: translate(calc(var(--o) * var(--step)), calc(var(--o) * var(--o) * var(--step) * var(--tilt) * 0.0087))
+        rotate(calc(var(--o) * var(--tilt) * 1deg));
+    transition: transform 320ms var(--world-ease);
+    animation: sz-tbl-dealt 460ms var(--world-ease) backwards;
+    animation-delay: calc(var(--i) * 34ms);
 }
 
-.sz-tbl__hand .sz-card {
-    width: var(--sz-tbl-card-w);
-    flex: 0 0 auto;
+@keyframes sz-tbl-dealt {
+    from {
+        opacity: 0;
+        translate: 0 -46cqh;
+        scale: 0.45;
+    }
+    40% {
+        opacity: 1;
+    }
 }
 
-.sz-tbl__hand .sz-card + .sz-card {
-    margin-left: calc(var(--sz-tbl-card-w) * -0.52);
+.sz-tbl__held .sz-card {
+    box-shadow: -0.15rem 0.1rem 0.55rem hsl(var(--world-deep) / 0.45);
+    transition: transform 180ms var(--world-ease), filter 180ms, box-shadow 180ms;
 }
 
-/* A card the player may legally play right now. */
+/* When the rules leave some cards out, those step back and the rest come up. */
+.sz-tbl__hand--choosing .sz-card:not(.sz-tbl__playable) {
+    filter: brightness(0.72);
+}
+
+.sz-tbl__hand--choosing .sz-tbl__playable {
+    transform: translateY(-0.5rem);
+}
+
 .sz-tbl__playable {
     cursor: grab;
-    transition: transform 120ms, box-shadow 120ms;
 }
 
 .sz-tbl__playable:active {
     cursor: grabbing;
 }
 
-/* A tapped card, before the second tap plays it (touch): raised and ringed, so
-   the pick reads even though there is no hover on a phone. */
-.sz-tbl__hand .sz-card--picked {
-    transform: translateY(-0.7rem);
-    box-shadow:
-        0 0 0 3px hsl(var(--primary) / 0.55),
-        0 10px 18px hsl(0 0 0 / 0.35);
+/* The first tap on a touch screen picks a card up; the second plays it. */
+.sz-tbl__hand .sz-card--picked,
+.sz-tbl__hand .sz-tbl__playable:focus-visible {
+    transform: translateY(-1.1rem);
+    outline: 0.2rem solid hsl(var(--world-lamp));
+    outline-offset: 0;
 }
 
 @media (hover: hover) {
-    .sz-tbl__playable:hover {
-        transform: translateY(-0.7rem);
-        box-shadow:
-            0 0 0 3px hsl(var(--primary) / 0.5),
-            0 10px 18px hsl(0 0 0 / 0.35);
+    .sz-tbl__hand .sz-tbl__playable:hover {
+        transform: translateY(-1.1rem);
     }
-}
 
-/* The action strip below the board, reserved so the board above never moves. */
-.sz-tbl__actions {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 5.5rem;
-}
-
-.sz-tbl__bid,
-.sz-tbl__suit {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.25rem;
-    height: 2.25rem;
-    padding-inline: 0.5rem;
-    border-radius: 0.75rem;
-    border: 1px solid hsl(var(--input));
-    background: hsl(var(--background));
-    font-size: 0.9rem;
-    font-weight: 800;
-    transition: background-color 120ms, border-color 120ms;
-}
-
-.sz-tbl__suit {
-    font-size: 1.25rem;
-}
-
-.sz-tbl__bid:hover,
-.sz-tbl__suit:hover {
-    background: hsl(var(--accent));
-    border-color: hsl(var(--primary) / 0.5);
+    /* The strip it rose from is still the card, or it would fall back from under the mouse, and rise, and fall. */
+    .sz-tbl__playable:hover > .contents::after {
+        content: '';
+        position: absolute;
+        inset: 100% 0 -1.2rem;
+    }
 }
 
 /* The card following the finger while it is dragged out to play. */
 .sz-tbl__ghost {
+    --sz-card-radius: calc(var(--sz-card-w) * 0.1);
     position: fixed;
     z-index: 60;
     pointer-events: none;
-    filter: drop-shadow(0 8px 14px hsl(0 0 0 / 0.45));
+    filter: drop-shadow(0 1rem 1.4rem hsl(var(--world-deep) / 0.6));
 }
 
-.sz-tbl__ghost .sz-card {
+/* ---- What to do now ----------------------------------------------------- */
+.sz-tbl__actions {
+    z-index: 2;
+    grid-row: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+/* A choice or a result takes the middle of the table instead of the line. */
+.sz-tbl__actions--centre {
+    position: absolute;
+    grid-row: 1 / -1;
+    inset: calc(var(--fan-w) * 0.9 + var(--plate) + 0.65rem) calc(var(--fan-w) * 0.75 + 0.5rem)
+        calc(var(--hand-w) * 1.4286 + 2.2rem);
+    flex-direction: column;
+}
+
+/* No hand is held, between deals and at the end: the middle is the whole table's. */
+.sz-tbl__stage--bare .sz-tbl__actions--centre {
+    bottom: 1rem;
+}
+
+.sz-tbl__go {
+    min-height: 2.75rem;
+    min-width: 8.5rem;
+    padding-inline: 1.75rem;
+    border-radius: 999px;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    font-weight: 700;
+    transition: transform 160ms var(--world-ease), box-shadow 160ms;
+}
+
+.sz-tbl__go:active {
+    transform: scale(0.95);
+}
+
+.sz-tbl__go:disabled,
+.sz-tbl__bid:disabled,
+.sz-tbl__suit:disabled {
+    opacity: 0.45;
+}
+
+/* The time left to act, online. */
+.sz-tbl__clock {
+    font-variant-numeric: tabular-nums;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: hsl(var(--world-deep));
+}
+
+.sz-tbl__clock--late {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+/* After a trick the whole table is the button. */
+.sz-tbl__skip {
+    position: absolute;
+    inset: 0;
+    outline-offset: -0.5rem;
+}
+
+/* The auction: the standing bid as large as it is important, then the keys. */
+.sz-bid__high {
+    font-family: var(--font-display);
+    font-size: min(30cqw, 21cqh);
+    font-weight: 800;
+    line-height: 0.85;
+    animation: sz-tbl-pop 380ms var(--world-spring) both;
+}
+
+/* A short phone keeps the bid clear of the name plates beside it. */
+@container (max-height: 26rem) {
+    .sz-bid__high {
+        font-size: min(22cqw, 15cqh);
+    }
+}
+
+.sz-bid__keys {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 14.5rem;
+}
+
+.sz-tbl__bid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3rem;
+    height: 3rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: 1.1875rem;
+    font-weight: 700;
+    transition: transform 160ms var(--world-ease), background-color 160ms;
+}
+
+.sz-tbl__bid--quiet {
+    background: hsl(var(--world-deep));
+    color: hsl(var(--world-ink));
+    font-size: 1rem;
+    padding-inline: 1.5rem;
+}
+
+.sz-tbl__bid:active,
+.sz-tbl__suit:active {
+    transform: scale(0.92);
+}
+
+@media (hover: hover) {
+    .sz-tbl__bid:hover,
+    .sz-tbl__suit:hover {
+        background: hsl(var(--world-lamp));
+        color: hsl(var(--world-lamp-ink));
+    }
+}
+
+.sz-tbl__suits {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+}
+
+.sz-tbl__suit {
+    display: grid;
+    place-items: center;
+    width: min(26cqw, 17cqh, 7rem);
+    aspect-ratio: 1;
+    border-radius: 22%;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    animation: sz-tbl-pop 380ms var(--world-spring) backwards;
+    transition: transform 160ms var(--world-ease), background-color 160ms;
+}
+
+.sz-tbl__suit > svg {
+    width: 56%;
+}
+
+.sz-tbl__suit--red {
+    color: #c02626;
+}
+
+.sz-tbl__suit:nth-child(2) {
+    animation-delay: 60ms;
+}
+.sz-tbl__suit:nth-child(3) {
+    animation-delay: 120ms;
+}
+.sz-tbl__suit:nth-child(4) {
+    animation-delay: 180ms;
+}
+
+/* The end of a round. */
+.sz-tbl__result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    text-align: center;
+    animation: sz-tbl-pop 420ms var(--world-spring) both;
+}
+
+.sz-tbl__result-title {
+    font-family: var(--font-display);
+    font-size: min(13cqw, 9.5cqh, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    word-spacing: 0.15em;
+}
+
+/* A sentence with names in it instead of two words. */
+.sz-tbl__result-title--long {
+    font-size: min(9cqw, 7cqh, 3.25rem);
+}
+
+/* A round key with a picture for a name: back a step, a hint. */
+.sz-key {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-glow));
+    transition: transform 140ms var(--world-ease), opacity 200ms, box-shadow 160ms;
+}
+
+.sz-key:active:not(:disabled) {
+    transform: scale(0.92);
+}
+
+.sz-key:disabled {
+    opacity: 0.32;
+}
+
+/* A win: the game's own pieces fall down both sides of the table once
+   (`WinBurst`), behind the names, so none of them crosses a word. */
+.sz-burst {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: hsl(var(--world-lamp));
+
+    /* On a phone the words reach further: the pieces fall closer to the edges. */
+    @container (max-width: 26rem) {
+        inset-inline: -1rem;
+    }
+}
+
+.sz-burst__piece {
+    position: absolute;
+    top: -3rem;
+    left: calc(var(--x) * 100%);
+    width: calc(var(--size) * 1.7rem);
+    margin-left: calc(var(--size) * -0.85rem);
+    opacity: 0;
+    animation: sz-burst-fall calc(2.1s + var(--size) * 0.7s) cubic-bezier(0.3, 0.1, 0.7, 1) calc(var(--late) * 1.1s) both;
+}
+
+.sz-burst__piece:nth-child(even) {
+    color: hsl(var(--world-ink));
+}
+
+@keyframes sz-burst-fall {
+    from {
+        opacity: 1;
+        transform: rotate(calc(var(--turn) * 200deg));
+    }
+    80% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        transform: translate(calc(var(--turn) * 1.5rem), 100cqh) rotate(calc(var(--turn) * 1100deg));
+    }
+}
+
+/* ---- The score, in the band above the table (`ScorePortal`) ------------- */
+.sz-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1rem;
     width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
 }
 
-@media (max-width: 640px) {
-    .sz-tbl {
-        --sz-tbl-card-w: 4.2rem; /* the player's hand; the seats keep their own size */
-        --sz-tbl-seat-w: 2.2rem;
-        --sz-tbl-step: 0.18rem;
-        max-width: 100%;
-    }
+.sz-bar__score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 2.75rem;
+}
 
-    /* Narrow screen: the table turns tall, so the play area does too. */
-    .sz-tbl__centre {
-        width: 86%;
-        height: 54%;
-    }
+.sz-bar__label {
+    max-width: min(9rem, 26vw);
+    overflow: hidden;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
-    .sz-tbl__hand .sz-card + .sz-card {
-        margin-left: calc(var(--sz-tbl-card-w) * -0.68);
-    }
+.sz-bar__value {
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    animation: sz-tbl-pop 420ms var(--world-spring) both;
+}
 
-    .sz-tbl__actions {
-        min-height: 4.5rem;
+@media (prefers-reduced-motion: reduce) {
+    .sz-tbl *,
+    .sz-bar * {
+        animation: none !important;
+        transition: none !important;
     }
 }

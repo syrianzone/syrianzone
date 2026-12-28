@@ -12,7 +12,7 @@ describe('chess appearance', () => {
         setItem: (key: string, value: string) => values.set(key, value),
       },
     });
-    expect(readAppearance()).toEqual({ board: 'green', pieces: 'modern' });
+    expect(readAppearance()).toEqual(DEFAULT_APPEARANCE);
     for (const [board] of BOARDS) {
       for (const [pieces] of PIECES) {
         saveAppearance({ board, pieces });
@@ -25,7 +25,7 @@ describe('chess appearance', () => {
     const getItem = vi.fn().mockReturnValueOnce('{').mockReturnValueOnce('{"board":"blue","pieces":"removed"}');
     vi.stubGlobal('window', { localStorage: { getItem } });
     expect(readAppearance()).toEqual(DEFAULT_APPEARANCE);
-    expect(readAppearance()).toEqual({ board: 'blue', pieces: 'modern' });
+    expect(readAppearance()).toEqual({ board: 'blue', pieces: 'pearl' });
   });
 
   it('can play with browser storage blocked', () => {

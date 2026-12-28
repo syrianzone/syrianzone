@@ -118,7 +118,9 @@ export interface AnalyticsEventMap {
         guide?: 'ios' | 'android' | 'in-app' | 'desktop';
         can_prompt?: boolean;
         /** Where the visitor saw the offer. */
-        surface?: 'card' | 'home' | 'govapps' | 'menu';
+        surface?: 'card' | 'home' | 'govapps' | 'menu' | 'game_end' | 'game_menu';
+        /** The game, when it is a game's own app and not the site. */
+        game?: string;
         /** Why the card opened. */
         trigger?: 'return_visit' | 'pages' | 'came_back' | 'time';
     };

@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Bell, Ellipsis, EllipsisVertical, Share, Smartphone, SquarePlus, WifiOff } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { subscribeAnalyticsLoad, trackEvent, type AnalyticsEventMap } from '@/Lib/analyticsConsent';
+import type { GameApp } from '@/Lib/gameApps';
 import {
     finishCard,
+    gameAppCard,
     INSTALL_CARD,
     promptInstall,
     snoozeCard,
@@ -104,13 +106,14 @@ function useImpression(payload: InstallEvent): void {
     }, []);
 }
 
-/** What the install buttons do, the same in the card and inside a page. */
-function useInstall(guide: InstallGuide, surface: InstallSurface) {
+/** What the install buttons do, the same in the card, inside a page and, for the app of a `game`, in the game. */
+export function useInstall(guide: InstallGuide, surface: InstallSurface, game?: GameApp) {
+    const card = game ? gameAppCard(game) : INSTALL_CARD;
     const canPrompt = useCanPromptInstall();
     const [stepsOpen, setStepsOpen] = useState(false);
     const stepsOpenedAt = useRef(0);
     const track = (action: InstallEvent['action']) =>
-        trackEvent('pwa_install_action', { action, guide, surface, can_prompt: canPrompt });
+        trackEvent('pwa_install_action', { action, guide, surface, game: game?.slug, can_prompt: canPrompt });
 
     return {
         canPrompt,
@@ -126,19 +129,19 @@ function useInstall(guide: InstallGuide, surface: InstallSurface) {
             }
             track('prompt_clicked');
             if (!(await promptInstall(surface))) return 'dismissed';
-            finishCard(INSTALL_CARD);
+            finishCard(card);
             return 'accepted';
         },
         /** False for the second tap of a double tap: «أضفتها» takes the place of the first button. */
         confirm: (): boolean => {
             if (Date.now() - stepsOpenedAt.current < 700) return false;
             track('manual_confirmed');
-            finishCard(INSTALL_CARD);
+            finishCard(card);
             return true;
         },
         snooze: () => {
             track('snoozed');
-            snoozeCard(INSTALL_CARD);
+            snoozeCard(card);
         },
     };
 }
@@ -245,7 +248,10 @@ export default function InstallCard({
     );
 }
 
-const PLACES: Record<Exclude<InstallSurface, 'card'>, { title: string; text: string }> = {
+/** The places where the site itself is offered, besides the card. */
+export type BandSurface = Exclude<InstallSurface, 'card' | 'game_end' | 'game_menu'>;
+
+const PLACES: Record<BandSurface, { title: string; text: string }> = {
     home: { title: 'ضع المساحة السورية على شاشتك', text: 'إشعارات الصلاة والوظائف، وصفحاتك بلا إنترنت.' },
     govapps: { title: 'أبقِ هذا الدليل على شاشتك', text: 'تصل إلى التطبيقات الحكومية بلمسة واحدة متى احتجت.' },
     menu: { title: 'أضف الموقع إلى شاشتك', text: 'إشعارات الصلاة والوظائف، وصفحاتك بلا إنترنت.' },
@@ -258,7 +264,7 @@ export function InstallBandContent({
     className,
 }: {
     guide: InstallGuide;
-    surface: Exclude<InstallSurface, 'card'>;
+    surface: BandSurface;
     className?: string;
 }) {
     const install = useInstall(guide, surface);

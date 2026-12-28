@@ -3,6 +3,7 @@ import { AlertTriangle, ExternalLink } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { PageBody, PageHeader } from '@/Components/layout';
+import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import {
     convert,
     parseAmount,
@@ -47,6 +48,12 @@ export default function CurrencyIndex({ currency }: CurrencyPageProps) {
                 <PageHeader
                     title="تحويل الليرة السورية الجديدة والقديمة"
                     description="أداة حساب تحويل العملة السورية بمعيار حذف صفرين (100 قديمة = 1 جديدة)، مع تقسيم الفئات للدفع ومعرض الأوراق النقدية الرسمية."
+                    footer={
+                        <p className="text-xs text-muted-foreground">
+                            آخر تحديث للبيانات:{' '}
+                            <time dateTime={facts.meta.as_of}>{formatGregorianSyrianShort(facts.meta.as_of)}</time>
+                        </p>
+                    }
                     divider
                 />
 

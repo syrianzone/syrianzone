@@ -12015,6 +12015,12 @@
                                                                 "type": "string"
                                                             }
                                                         },
+                                                        "doubles": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
                                                         "bids": {
                                                             "type": "array",
                                                             "items": {
@@ -12068,6 +12074,7 @@
                                                     },
                                                     "required": [
                                                         "cards",
+                                                        "doubles",
                                                         "bids",
                                                         "contracts",
                                                         "pass",
@@ -12421,6 +12428,12 @@
                                                                 "type": "string"
                                                             }
                                                         },
+                                                        "doubles": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
                                                         "bids": {
                                                             "type": "array",
                                                             "items": {
@@ -12474,6 +12487,7 @@
                                                     },
                                                     "required": [
                                                         "cards",
+                                                        "doubles",
                                                         "bids",
                                                         "contracts",
                                                         "pass",
@@ -13701,6 +13715,12 @@
                                                                 "type": "string"
                                                             }
                                                         },
+                                                        "doubles": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
                                                         "bids": {
                                                             "type": "array",
                                                             "items": {
@@ -13754,6 +13774,7 @@
                                                     },
                                                     "required": [
                                                         "cards",
+                                                        "doubles",
                                                         "bids",
                                                         "contracts",
                                                         "pass",
@@ -14134,6 +14155,12 @@
                                                                 "type": "string"
                                                             }
                                                         },
+                                                        "doubles": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
                                                         "bids": {
                                                             "type": "array",
                                                             "items": {
@@ -14187,6 +14214,7 @@
                                                     },
                                                     "required": [
                                                         "cards",
+                                                        "doubles",
                                                         "bids",
                                                         "contracts",
                                                         "pass",
@@ -14564,6 +14592,12 @@
                                                                 "type": "string"
                                                             }
                                                         },
+                                                        "doubles": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
                                                         "bids": {
                                                             "type": "array",
                                                             "items": {
@@ -14617,6 +14651,7 @@
                                                     },
                                                     "required": [
                                                         "cards",
+                                                        "doubles",
                                                         "bids",
                                                         "contracts",
                                                         "pass",
@@ -14812,7 +14847,7 @@
         "/v1/cards/{game}/tables/{code}/actions": {
             "post": {
                 "operationId": "v1.cards.tables.actions.store",
-                "summary": "Bid, pass, name trump or a contract, play a card, roll, or move a piece, with the `step` the client saw",
+                "summary": "Bid, pass, name trump or a contract, double, play a card, roll, or move a piece, with the `step` the client saw",
                 "tags": [
                     "Card"
                 ],
@@ -14854,6 +14889,7 @@
                                             "trump",
                                             "play",
                                             "contract",
+                                            "double",
                                             "roll",
                                             "move"
                                         ]
@@ -14885,6 +14921,13 @@
                                             "kingOfHearts",
                                             "trix"
                                         ]
+                                    },
+                                    "cards": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[SHDC](1[0-3]|[1-9])$"
+                                        }
                                     },
                                     "piece": {
                                         "type": "integer",
@@ -15065,6 +15108,12 @@
                                                                 "type": "string"
                                                             }
                                                         },
+                                                        "doubles": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
                                                         "bids": {
                                                             "type": "array",
                                                             "items": {
@@ -15118,6 +15167,7 @@
                                                     },
                                                     "required": [
                                                         "cards",
+                                                        "doubles",
                                                         "bids",
                                                         "contracts",
                                                         "pass",
@@ -15498,6 +15548,12 @@
                                                                 "type": "string"
                                                             }
                                                         },
+                                                        "doubles": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
                                                         "bids": {
                                                             "type": "array",
                                                             "items": {
@@ -15551,6 +15607,7 @@
                                                     },
                                                     "required": [
                                                         "cards",
+                                                        "doubles",
                                                         "bids",
                                                         "contracts",
                                                         "pass",
@@ -15928,6 +15985,12 @@
                                                                 "type": "string"
                                                             }
                                                         },
+                                                        "doubles": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
                                                         "bids": {
                                                             "type": "array",
                                                             "items": {
@@ -15981,6 +16044,7 @@
                                                     },
                                                     "required": [
                                                         "cards",
+                                                        "doubles",
                                                         "bids",
                                                         "contracts",
                                                         "pass",

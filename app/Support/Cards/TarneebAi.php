@@ -48,19 +48,24 @@ final class TarneebAi
     }
 
     /**
-     * A bid for the seat on turn, or null to pass.
+     * A bid for the seat on turn, or null to pass: the lowest that stands, while the hand is worth it.
+     * A partner's bid is left alone: raising it only makes the same side promise more.
      *
      * @param  Round  $round
      */
     public static function chooseBid(array $round, int $seat): ?int
     {
+        $highSeat = $round['auction']['high_seat'];
+        if ($highSeat !== null && Tarneeb::teamOf($highSeat) === Tarneeb::teamOf($seat)) {
+            return null;
+        }
+
         $allowed = Tarneeb::legalBids($round);
         if ($allowed === []) {
             return null;
         }
-        $value = min(Tarneeb::MAX_BID, self::bestTrump($round['hands'][$seat])['tricks']);
 
-        return $value >= $allowed[0] ? $value : null;
+        return self::bestTrump($round['hands'][$seat])['tricks'] >= $allowed[0] ? $allowed[0] : null;
     }
 
     /**

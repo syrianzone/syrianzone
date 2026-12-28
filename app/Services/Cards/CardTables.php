@@ -39,8 +39,10 @@ use Throwable;
  * ends unrated.
  *
  * The table acts by itself at `due_at_ms`: a computer's action (BOT_MS after
- * the turn began, plus TRICK_HOLD_MS after a finished trick so people see it),
- * a timed-out turn, or the next deal (ROUND_HOLD_MS after one ends). Like the
+ * the turn began, plus TRICK_HOLD_MS after a finished trick or a doubling so
+ * people see it), a timed-out turn, the next deal (ROUND_HOLD_MS after one
+ * ends), or the end of a question to several seats (DOUBLING_MS after it was
+ * asked, whoever holds what; silence is no answer, not an absence). Like the
  * chess clocks this is settled lazily, whenever a table is read or written,
  * step by step in table time, and `cards:sweep` settles the tables nobody
  * looks at. Clients fetch the table when it is due.
@@ -64,6 +66,8 @@ class CardTables
     public const BOT_MS = 900;
 
     public const TRICK_HOLD_MS = 1_600;
+
+    public const DOUBLING_MS = 12_000;
 
     public const ROUND_HOLD_MS = 6_000;
 
@@ -425,11 +429,11 @@ class CardTables
     }
 
     /**
-     * Bid, pass, name trump or a contract, play a card, roll, or move a piece.
+     * Bid, pass, name trump or a contract, double, play a card, roll, or move a piece.
      * `$step` is the number of steps the client saw. A player the computer
      * stood in for takes the seat back by acting.
      *
-     * @param  array{type: string, value?: int, suit?: string, card?: string, contract?: string, piece?: int, index?: int}  $action
+     * @param  array{type: string, value?: int, suit?: string, card?: string, contract?: string, cards?: list<string>, piece?: int, index?: int}  $action
      *
      * @throws CardActionException<403> banned, notParticipant
      * @throws CardActionException<404> notFound
@@ -449,13 +453,21 @@ class CardTables
                 throw CardActionException::stale($table->step);
             }
             $engine = self::engine($table->game);
-            if ($engine->turn($table->state) !== $seat) {
+            $asked = $engine->asked($table->state);
+            if ($asked === null ? $engine->turn($table->state) !== $seat : ! in_array($seat, $asked, true)) {
                 throw CardActionException::notYourTurn();
             }
             try {
                 $next = $engine->act($table->state, $seat, $action);
             } catch (IllegalAction) {
                 throw CardActionException::illegalMove();
+            }
+            if ($asked !== null) {
+                // Kept without a new version, step or updated_at: each would tell the table that a holder has said.
+                $table->state = $next;
+                CardTable::withoutTimestamps(fn () => $table->save());
+
+                return false;
             }
             $this->markBack($table, $seat);
             $this->apply($table, $engine, $next, $this->nowMs());
@@ -484,7 +496,10 @@ class CardTables
                 return false;
             }
             $this->markBack($table, $seat);
-            $this->schedule($table, self::engine($table->game), $this->nowMs(), false);
+            $engine = self::engine($table->game);
+            if ($engine->asked($table->state) === null) {
+                $this->schedule($table, $engine, $this->nowMs(), false);
+            }
 
             return true;
         });
@@ -618,6 +633,11 @@ class CardTables
         $seat = $engine->turn($state);
 
         if ($seat === null) {
+            foreach ($engine->asked($state) ?? [] as $other) {
+                if ($table->isBot($other) || $table->isAway($other)) {
+                    $state = $engine->act($state, $other, $engine->bot($state, $other));
+                }
+            }
             $this->apply($table, $engine, $engine->advance($state), $at);
 
             return;
@@ -666,6 +686,7 @@ class CardTables
     {
         $seat = $engine->turn($table->state);
         $due = match (true) {
+            $engine->asked($table->state) !== null => $at + self::DOUBLING_MS,
             $seat === null => $at + self::ROUND_HOLD_MS,
             ! $table->isBot($seat) && ! $table->isAway($seat) => $at + self::TURN_MS,
             $this->everyoneAway($table) => $this->lastAway($table) + self::ABANDON_MS,

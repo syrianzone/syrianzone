@@ -1,16 +1,22 @@
 import React from 'react';
 
-import MainLayout from '@/Layouts/MainLayout';
-import GameShell from '../_components/GameShell';
-import Arbaa, { ArbaaRules } from '../_components/Arbaa';
-import './styles.css';
+import Arbaa from '../_components/Arbaa';
+import GamePage from '../_components/GamePage';
+import ArbaaRules from '../_components/arbaa/ArbaaRules';
+import OnlineLobby from '../_components/arbaa/OnlineLobby';
 
-export default function Index() {
+export default function Index(): React.ReactElement {
   return (
-    <MainLayout>
-      <GameShell slug="arbaa" width="narrow" rules={<ArbaaRules />}>
-        <Arbaa />
-      </GameShell>
-    </MainLayout>
+    <GamePage
+      slug="arbaa"
+      rules={<ArbaaRules />}
+      lobby={
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+          <OnlineLobby />
+        </div>
+      }
+    >
+      <Arbaa />
+    </GamePage>
   );
 }

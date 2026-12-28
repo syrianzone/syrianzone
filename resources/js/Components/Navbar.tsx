@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
   Grip,
+  Search,
   X,
   ChevronDown,
   Bus,
@@ -710,6 +711,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
   // The buttons the navbar carries for one page's own dialog. The page owns the
   // dialog; the shell only knows which route shows which trigger.
   const setBookmarksOpen = useAppShell((s) => s.setBookmarksOpen);
+  const setSearchOpen = useAppShell((s) => s.setSearchOpen);
   const openPageDialog = useAppShell((s) => s.openPageDialog);
   const quranFocus = useAppShell((s) => s.quranFocus);
   const pageActions = [
@@ -930,6 +932,16 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
             </SheetContent>
           </Sheet>
           )}
+          {/* Beside the menu: the other end of the row is full on a phone. */}
+          <Button
+            aria-label="بحث سريع في المنصة"
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 sm:h-10 sm:w-10"
+            onClick={() => setSearchOpen(true)}
+          >
+            <Search className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
+          </Button>
         </div>
 
         {/* Logo */}

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 const FOCUSABLE = 'button:not([disabled])';
 
 function isGone(el: HTMLElement): boolean {
-  return !el.isConnected || (el as HTMLButtonElement).disabled === true;
+  return !el.isConnected || (el as HTMLButtonElement).disabled === true || el.closest('[inert]') !== null;
 }
 
 /**
@@ -19,7 +19,9 @@ function isGone(el: HTMLElement): boolean {
  * inside a `[data-focus-group]`, its index there. After each render, if that
  * element is gone (or disabled) and nothing else has focus, it moves focus to
  * the same group at the nearest index, else to the first enabled button in the
- * fallback selectors, in order. Focus a user put elsewhere is never taken.
+ * fallback selectors, in order. With none, focus waits on the table's
+ * `[data-focus-rest]`, if it has one, and goes on from there. Focus a user put
+ * elsewhere is never taken.
  */
 export function useFocusRescue<T extends HTMLElement>(fallbacks: string[]) {
   const root = useRef<T | null>(null);
@@ -43,9 +45,13 @@ export function useFocusRescue<T extends HTMLElement>(fallbacks: string[]) {
   useEffect(() => {
     const node = root.current;
     const prev = last.current;
-    if (!node || !prev || !isGone(prev.el)) return;
+    if (!node || !prev) return;
     const active = document.activeElement;
-    if (active && active !== document.body && node.ownerDocument.contains(active)) return;
+    const rest = node.querySelector<HTMLElement>('[data-focus-rest]');
+    const waiting = rest !== null && active === rest;
+    if (!waiting && !isGone(prev.el)) return;
+    // A button that was just disabled still has the focus in this render, and drops it in the next.
+    if (!waiting && active && active !== prev.el && active !== document.body && node.ownerDocument.contains(active)) return;
 
     let target: HTMLElement | null = null;
     if (prev.group) {
@@ -59,6 +65,8 @@ export function useFocusRescue<T extends HTMLElement>(fallbacks: string[]) {
     }
     if (target) {
       target.focus();
+    } else if (rest) {
+      if (!waiting) rest.focus({ preventScroll: true });
     } else {
       // Nothing to land on yet (an AI seat is thinking): forget it, so the
       // next render does not jump focus long after the player moved on.

@@ -1,21 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Chess, type PieceSymbol, type Square } from 'chess.js';
+import { Chess, type Move, type PieceSymbol, type Square } from 'chess.js';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { cn } from '@/Lib/utils';
 import {
   COLOUR_NAME,
   FILES,
+  INITIAL_FEN,
   PIECE_NAME,
   PROMOTION_PIECES,
   isPromotion,
   kingSquare,
   movesFrom,
+  other,
   type Colour,
   type PromotionPiece,
 } from '../../_lib/chess';
-import { DEFAULT_APPEARANCE, readAppearance, saveAppearance } from '../../_lib/chessAppearance';
+import { useChessAppearance } from '../../_lib/chessAppearance';
+import { capturedStands, slidesOf } from '../../_lib/chessSlides';
+import { useGameWorld } from '../gameWorld';
 import Annotations, { toggleMark, type Mark } from './Annotations';
-import AppearancePicker from './AppearancePicker';
 import ChessPiece from './ChessPiece';
 
 interface Props {
@@ -27,9 +30,9 @@ interface Props {
   movable: Colour | null;
   /** Called with a legal move in UCI (`e2e4`, `e7e8q`). */
   onMove: (uci: string) => void;
-  /** The last move's squares, highlighted. */
-  lastMove?: { from: string; to: string } | null;
-  /** Slide the last move's piece in from its start square (the computer's reply). */
+  /** The move that led here: its squares are highlighted. */
+  lastMove?: Move | null;
+  /** The last move slides in from its start square, unless the reader dragged it there. */
   animateLastMove?: boolean;
   label: string;
   className?: string;
@@ -49,23 +52,14 @@ interface Drag {
 
 const DRAG_THRESHOLD_PX = 5;
 
+/** How long the pieces of a new game take to stand up. */
+const SETTING_MS = 1_100;
+
 /** The squares in drawing order: top-left to bottom-right, for the side at the bottom. */
 function squaresFor(orientation: Colour): Square[] {
   const ranks = orientation === 'w' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
   const files = orientation === 'w' ? [...FILES] : [...FILES].reverse();
   return ranks.flatMap((rank) => files.map((file) => `${file}${rank}` as Square));
-}
-
-/**
- * How far the piece on `to` starts from, in squares on screen (x right, y
- * down), for the slide-in of the last move.
- */
-export function slideOffset(from: string, to: string, orientation: Colour): { x: number; y: number } {
-  const sign = orientation === 'w' ? 1 : -1;
-  return {
-    x: sign * (from.charCodeAt(0) - to.charCodeAt(0)),
-    y: sign * (Number(to[1]) - Number(from[1])),
-  };
 }
 
 function isDark(square: Square): boolean {
@@ -94,9 +88,8 @@ export default function ChessBoard({
   label,
   className,
 }: Props) {
-  // The server and first client render agree, then restore this device's choices.
-  const [appearance, setAppearance] = useState(DEFAULT_APPEARANCE);
-  useEffect(() => setAppearance(readAppearance()), []);
+  const [appearance] = useChessAppearance();
+  const world = useGameWorld();
 
   const chess = useMemo(() => new Chess(fen), [fen]);
   const [selected, setSelected] = useState<Square | null>(null);
@@ -105,8 +98,16 @@ export default function ChessBoard({
   const [drawing, setDrawing] = useState<(Mark & { pointerId: number }) | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
+  /** The move the reader has just dragged into place: it is already there. */
+  const [dropped, setDropped] = useState<string | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const squareRefs = useRef(new Map<Square, HTMLButtonElement>());
+
+  const [setting, setSetting] = useState(fen === INITIAL_FEN);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSetting(false), SETTING_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Annotations are private to the displayed position, even during review.
   useEffect(() => {
@@ -122,7 +123,8 @@ export default function ChessBoard({
   }, [fen, movable]);
 
   const squares = useMemo(() => squaresFor(orientation), [orientation]);
-  const slide = animateLastMove && lastMove ? slideOffset(lastMove.from, lastMove.to, orientation) : null;
+  const moving = animateLastMove && lastMove && dropped !== `${lastMove.from}${lastMove.to}` ? lastMove : null;
+  const slides = moving ? slidesOf(moving, orientation) : null;
   const targets = useMemo(() => {
     const map = new Map<Square, boolean>();
     if (!selected || !movable) return map;
@@ -130,14 +132,16 @@ export default function ChessBoard({
     return map;
   }, [chess, movable, selected]);
   const checked = chess.inCheck() ? kingSquare(chess, chess.turn()) : null;
+  const mated = checked !== null && chess.isCheckmate();
 
   const own = (square: Square) => {
     const piece = chess.get(square);
     return Boolean(movable && piece && piece.color === movable && chess.turn() === movable);
   };
 
-  const play = (from: Square, to: Square) => {
+  const play = (from: Square, to: Square, byHand = false) => {
     setSelected(null);
+    setDropped(byHand ? `${from}${to}` : null);
     if (isPromotion(chess, from, to)) {
       setPromotion({ from, to });
       return;
@@ -221,7 +225,7 @@ export default function ChessBoard({
       return;
     }
     const to = squareAt(event.clientX, event.clientY);
-    if (to && to !== drag.from && targets.has(to)) play(drag.from, to);
+    if (to && to !== drag.from && targets.has(to)) play(drag.from, to, true);
   };
 
   const onKeyDown = (event: React.KeyboardEvent, square: Square) => {
@@ -253,17 +257,9 @@ export default function ChessBoard({
 
   const dragging = drag?.x !== null && drag?.x !== undefined ? drag : null;
   const draggedPiece = dragging ? chess.get(dragging.from) : null;
-  const bottomRow = squares.slice(56);
 
   return (
-    <div className={cn('sz-chess w-full', className)} dir="ltr">
-      <AppearancePicker
-        value={appearance}
-        onChange={(next) => {
-          setAppearance(next);
-          saveAppearance(next);
-        }}
-      />
+    <div className={cn('w-full', className)} dir="ltr">
       <div
         data-chess-board={appearance.board}
         ref={boardRef}
@@ -276,12 +272,14 @@ export default function ChessBoard({
         className={cn(
           'sz-chess-board relative grid aspect-square w-full select-none grid-cols-8 overflow-hidden rounded-sm',
           movable && 'touch-none',
+          drag && 'sz-dragging',
         )}
       >
         {squares.map((square, index) => {
           const piece = chess.get(square);
           const target = targets.get(square);
           const isFocus = focus === square;
+          const slide = slides?.get(square);
           return (
             <button
               key={square}
@@ -306,37 +304,38 @@ export default function ChessBoard({
                 lastMove && (lastMove.from === square || lastMove.to === square) && 'sz-chess-sq--last',
                 selected === square && 'sz-chess-sq--selected',
                 checked === square && 'sz-chess-sq--check',
-                slide && lastMove?.to === square && 'z-[5]',
-                own(square) && 'cursor-grab',
-                target !== undefined && 'cursor-pointer',
+                slide && 'z-[5]',
+                target !== undefined ? 'cursor-pointer' : own(square) ? 'cursor-grab' : 'cursor-default',
               )}
             >
-              {index % 8 === 0 && (
-                <span aria-hidden className="sz-chess-coord absolute start-px top-px font-bold leading-none">
-                  {square[1]}
-                </span>
-              )}
-              {bottomRow.includes(square) && (
-                <span aria-hidden className="sz-chess-coord absolute bottom-px end-px font-bold leading-none">
-                  {square[0]}
+              {moving?.captured && moving.to === square && capturedStands(moving) && (
+                <span key={`gone-${fen}`} className="sz-chess-man sz-chess-gone">
+                  <ChessPiece set={appearance.pieces} type={moving.captured} colour={other(moving.color)} />
                 </span>
               )}
               {piece && (
                 <span
-                  // Re-keyed per move, so the slide plays once for each new reply.
-                  key={slide && lastMove?.to === square ? `slide-${fen}` : 'still'}
+                  // Re-keyed per move, so the slide plays once for each.
+                  key={slide ? `slide-${fen}` : 'still'}
                   className={cn(
-                    'pointer-events-none absolute inset-[6%] block',
-                    slide && lastMove?.to === square && 'sz-chess-slide',
+                    'sz-chess-man',
+                    setting && 'sz-chess-setting',
+                    slide && 'sz-chess-slide',
                     dragging?.from === square && 'opacity-30',
                   )}
                   style={
-                    slide && lastMove?.to === square
-                      ? ({ '--sz-chess-slide-x': slide.x, '--sz-chess-slide-y': slide.y } as React.CSSProperties)
-                      : undefined
+                    {
+                      ...(setting && { '--i': Math.min(index % 8, 7 - (index % 8)) + (index >> 3 === 0 || index >> 3 === 7 ? 0 : 3) }),
+                      ...(slide && { '--sz-chess-slide-x': slide.x, '--sz-chess-slide-y': slide.y }),
+                    } as React.CSSProperties
                   }
                 >
-                  <ChessPiece set={appearance.pieces} type={piece.type} colour={piece.color} />
+                  <ChessPiece
+                    set={appearance.pieces}
+                    type={piece.type}
+                    colour={piece.color}
+                    className={mated && checked === square ? 'sz-chess-fallen' : undefined}
+                  />
                 </span>
               )}
               {target !== undefined && (
@@ -362,10 +361,10 @@ export default function ChessBoard({
       </div>
 
       <Dialog open={promotion !== null} onOpenChange={(open) => !open && setPromotion(null)}>
-        <DialogContent dir="rtl" className="chess-room sm:max-w-sm">
+        <DialogContent dir="rtl" className={cn(world, 'text-foreground sm:max-w-sm')}>
           <DialogHeader className="text-start sm:text-start">
             <DialogTitle>ترقية البيدق</DialogTitle>
-            <DialogDescription>اختر القطعة التي يصبح عليها البيدق.</DialogDescription>
+            <DialogDescription className="sr-only">القطعة التي يصبحها البيدق</DialogDescription>
           </DialogHeader>
           <div data-chess-board={appearance.board} className="grid grid-cols-4 gap-2">
             {PROMOTION_PIECES.map((type: PromotionPiece) => (

@@ -1,0 +1,447 @@
+/* «لودو»: a window of coloured glass at night, and one die. */
+.sz-race--ludo .sz-race__stage {
+    --row: 4.25rem;
+    --die: 3.25rem;
+    --bw: min(100cqw - 0.75rem, 100cqh - 2 * var(--row) - 0.5rem);
+    --bh: var(--bw);
+    --bx: calc((100cqw - var(--bw)) / 2);
+    --by: calc((100cqh - var(--bh)) / 2);
+}
+
+.sz-race--ludo .sz-board {
+    --piece: 5.9cqw;
+    --piece-h: var(--piece);
+    --foot: 0.5;
+}
+
+/* The light it throws on the floor. */
+.sz-race__light {
+    position: absolute;
+    left: calc(var(--bx) - var(--bw) * 0.12);
+    top: calc(var(--by) - var(--bw) * 0.12);
+    width: calc(var(--bw) * 1.24);
+    height: calc(var(--bw) * 1.24);
+    border-radius: 50%;
+    background: conic-gradient(from 45deg, #f0a722, #2f74e6, #d62841, #17a268, #f0a722);
+    opacity: 0.42;
+    filter: blur(2.5rem);
+}
+
+.sz-glass {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0.75rem 1.25rem rgb(2 4 24 / 0.6));
+}
+
+.sz-glass__lead {
+    fill: #0b1030;
+}
+
+.sz-glass__pane {
+    fill: #dfe7fb;
+}
+
+.sz-glass__star {
+    fill: #7d8fc6;
+}
+
+.sz-glass__star--start {
+    fill: #fff;
+}
+
+.sz-glass__middle {
+    stroke: #0b1030;
+    stroke-width: 0.1;
+    stroke-linejoin: round;
+}
+
+/* The corners: each a pane cut into a star, brighter towards its middle. */
+.sz-glass__corner {
+    filter: brightness(0.76);
+    transition: filter 320ms;
+}
+
+.sz-glass__corner--lit {
+    filter: brightness(1.05) saturate(1.15);
+}
+
+.sz-glass__cut {
+    fill: rgb(255 255 255 / 0.12);
+    stroke: #0b1030;
+    stroke-width: 0.09;
+    stroke-linejoin: round;
+}
+
+.sz-glass__cut--bright {
+    fill: rgb(255 255 255 / 0.14);
+}
+
+.sz-glass__rondel {
+    fill: #0b1030;
+    fill-opacity: 0.42;
+    stroke: rgb(255 255 255 / 0.55);
+    stroke-width: 0.07;
+}
+
+.sz-race--ludo .sz-piece::before {
+    left: 6%;
+    right: -10%;
+    top: 24%;
+    height: 90%;
+    background: rgb(4 8 32 / 0.4);
+}
+
+.sz-race--ludo .sz-piece--ready::before {
+    inset: -14%;
+    height: auto;
+    background: hsl(0 0% 100% / 0.4);
+}
+
+/* ---- The players, above and below the window ------------------------------ */
+.sz-race--ludo .sz-place {
+    justify-content: center;
+    width: calc(50cqw - var(--die) - 1.4rem);
+    height: var(--row);
+}
+
+.sz-race--ludo .sz-place--0,
+.sz-race--ludo .sz-place--1 {
+    right: 0.4rem;
+}
+
+.sz-race--ludo .sz-place--2,
+.sz-race--ludo .sz-place--3 {
+    left: 0.4rem;
+}
+
+.sz-race--ludo .sz-place--1,
+.sz-race--ludo .sz-place--2 {
+    top: calc(var(--by) - var(--row) - 0.15rem);
+}
+
+.sz-race--ludo .sz-place--0,
+.sz-race--ludo .sz-place--3 {
+    top: calc(var(--by) + var(--bh) + 0.15rem);
+}
+
+/* ---- The die: it goes to whoever is on turn, and the reader taps it ------- */
+.sz-die {
+    --dx: calc(50cqw + 0.6rem);
+    --up: calc(var(--by) - (var(--row) + var(--die)) / 2);
+    --down: calc(var(--by) + var(--bh) + (var(--row) - var(--die)) / 2);
+    --dy: var(--down);
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: var(--die);
+    height: var(--die);
+    border-radius: 30%;
+    transform: translate(var(--dx), var(--dy));
+    transition: transform 420ms var(--world-ease);
+}
+
+.sz-die--1 {
+    --dy: var(--up);
+}
+
+.sz-die--2 {
+    --dx: calc(50cqw - 0.6rem - var(--die));
+    --dy: var(--up);
+}
+
+.sz-die--3 {
+    --dx: calc(50cqw - 0.6rem - var(--die));
+}
+
+/* A tap on it while it rolls is a tap on the board: show it all at once. */
+.sz-die:disabled {
+    pointer-events: none;
+}
+
+.sz-die--ready::before {
+    content: '';
+    position: absolute;
+    inset: -0.3rem;
+    border-radius: 34%;
+    background: hsl(var(--world-lamp) / 0.35);
+    box-shadow: 0 0 0 0.16rem hsl(var(--world-lamp));
+    animation: sz-die-ready 640ms ease-in-out infinite alternate;
+}
+
+@keyframes sz-die-ready {
+    from {
+        transform: scale(0.94);
+        opacity: 0.6;
+    }
+}
+
+.sz-die--ready .sz-cube {
+    animation: sz-die-nudge 1280ms ease-in-out infinite;
+}
+
+@media (hover: hover) {
+    .sz-die--ready:hover .sz-cube {
+        scale: 1.12;
+    }
+}
+
+.sz-die--ready:active .sz-cube {
+    scale: 0.86;
+}
+
+@keyframes sz-die-nudge {
+    0%,
+    60%,
+    100% {
+        rotate: 0deg;
+    }
+    70% {
+        rotate: -9deg;
+    }
+    85% {
+        rotate: 9deg;
+    }
+}
+
+.sz-cube {
+    display: block;
+    width: 100%;
+    height: 100%;
+    perspective: calc(var(--die) * 5);
+    transition: scale 160ms var(--world-ease);
+}
+
+.sz-cube__body {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: scale(0.82) rotateX(-14deg) rotateY(16deg) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 680ms cubic-bezier(0.18, 0.75, 0.3, 1);
+}
+
+.sz-cube__face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    place-items: center;
+    padding: 12%;
+    border-radius: 18%;
+    background: #fff8ea;
+    box-shadow: inset 0 0 0 0.06rem #d9c6a0, inset 0 0 0.5rem #ecd9b4;
+    backface-visibility: hidden;
+}
+
+.sz-cube__face--1 {
+    transform: translateZ(calc(var(--die) / 2));
+}
+.sz-cube__face--2 {
+    transform: rotateY(90deg) translateZ(calc(var(--die) / 2));
+}
+.sz-cube__face--3 {
+    transform: rotateX(90deg) translateZ(calc(var(--die) / 2));
+}
+.sz-cube__face--4 {
+    transform: rotateX(-90deg) translateZ(calc(var(--die) / 2));
+}
+.sz-cube__face--5 {
+    transform: rotateY(-90deg) translateZ(calc(var(--die) / 2));
+}
+.sz-cube__face--6 {
+    transform: rotateY(180deg) translateZ(calc(var(--die) / 2));
+}
+
+.sz-cube__pip {
+    width: 74%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #1a1f45;
+}
+
+/* One and six in red, as on the dice sold with the board. */
+.sz-cube__face--1 .sz-cube__pip {
+    width: 100%;
+    background: #c81e3a;
+}
+
+/* ---- A phone: the words take the place of the name ----------------------- */
+/* Between the face and the die, which moves over when it lies on that side. */
+@container race not (min-aspect-ratio: 6/5) {
+    .sz-race--ludo .sz-place:has(> .sz-place__says) .sz-place__plate {
+        padding: 0.2rem;
+    }
+
+    .sz-race--ludo .sz-place:has(> .sz-place__says) .sz-place__words {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .sz-race--ludo .sz-place .sz-place__says {
+        --beside: 3.6rem;
+        inset: auto;
+        top: 50%;
+        max-width: calc(50cqw - var(--beside) - 0.3rem);
+        padding: 0.35rem 0.7rem;
+        font-size: 0.875rem;
+        line-height: 1.25;
+        translate: 0 -50%;
+    }
+
+    .sz-race--ludo .sz-place--1 .sz-place__says {
+        right: var(--beside);
+    }
+
+    .sz-race--ludo .sz-place--2 .sz-place__says,
+    .sz-race--ludo .sz-place--3 .sz-place__says {
+        left: var(--beside);
+    }
+
+    .sz-race--ludo .sz-place .sz-place__says::before {
+        inset: auto;
+        top: calc(50% - 0.4rem);
+        border: 0.4rem solid transparent;
+    }
+
+    .sz-race--ludo .sz-place--1 .sz-place__says::before {
+        left: 100%;
+        border-left-color: hsl(var(--world-ink));
+        border-right-width: 0;
+    }
+
+    .sz-race--ludo .sz-place--2 .sz-place__says::before,
+    .sz-race--ludo .sz-place--3 .sz-place__says::before {
+        right: 100%;
+        border-right-color: hsl(var(--world-ink));
+        border-left-width: 0;
+    }
+
+    .sz-place--1:has(> .sz-place__says) ~ .sz-die--1 {
+        --dx: calc(50cqw - 0.6rem - var(--die));
+    }
+
+    .sz-place--2:has(> .sz-place__says) ~ .sz-die--2,
+    .sz-place--3:has(> .sz-place__says) ~ .sz-die--3 {
+        --dx: calc(50cqw + 0.6rem);
+    }
+}
+
+/* ---- A narrow phone: a whole name still fits beside the die --------------- */
+@container race (max-width: 24rem) {
+    .sz-race--ludo .sz-race__stage {
+        --die: 2.75rem;
+    }
+
+    .sz-race--ludo .sz-place__plate {
+        gap: 0.3rem;
+        font-size: 0.8125rem;
+    }
+
+    .sz-race--ludo .sz-place--0 .sz-place__plate,
+    .sz-race--ludo .sz-place--1 .sz-place__plate {
+        padding-left: 0.5rem;
+    }
+
+    .sz-race--ludo .sz-place--2 .sz-place__plate,
+    .sz-race--ludo .sz-place--3 .sz-place__plate {
+        padding-right: 0.5rem;
+    }
+
+    .sz-race--ludo .sz-place {
+        --face: 2.1rem;
+    }
+
+    .sz-race--ludo .sz-place__homes {
+        gap: 0.2rem;
+    }
+
+    .sz-race--ludo .sz-place__home {
+        width: 0.5rem;
+        height: 0.5rem;
+    }
+}
+
+/* On a phone set to enlarge pages the name takes the whole plate; the pieces that
+   are home still show in the middle of the board. */
+@container race (max-width: 17rem) {
+    .sz-race--ludo .sz-race__stage {
+        --die: 2.5rem;
+    }
+
+    .sz-race--ludo .sz-place {
+        --face: 1.8rem;
+        width: calc(50cqw - var(--die) - 0.6rem);
+    }
+
+    .sz-race .sz-place__homes {
+        display: none;
+    }
+}
+
+/* ---- A wide screen: the players in columns beside the window ------------- */
+@container race (min-aspect-ratio: 6/5) {
+    .sz-race--ludo .sz-race__stage {
+        --row: 3.5rem;
+        --die: min(4.75rem, 20cqh);
+        --col: min(12rem, (100cqw - var(--bw)) / 2 - 2rem);
+        /* A name and the die fit on each side, however near to a square the screen is. */
+        --bw: min(100cqh - 1.25rem, 100cqw - 20rem);
+    }
+
+    .sz-race--ludo .sz-place {
+        width: var(--col);
+    }
+
+    .sz-race--ludo .sz-place--0,
+    .sz-race--ludo .sz-place--1 {
+        right: calc(var(--bx) - var(--col) - 1.25rem);
+        align-items: flex-start;
+    }
+
+    .sz-race--ludo .sz-place--2,
+    .sz-race--ludo .sz-place--3 {
+        left: calc(var(--bx) - var(--col) - 1.25rem);
+        align-items: flex-end;
+    }
+
+    .sz-race--ludo .sz-place--1,
+    .sz-race--ludo .sz-place--2 {
+        top: calc(var(--by) + 0.25rem);
+    }
+
+    .sz-race--ludo .sz-place--0,
+    .sz-race--ludo .sz-place--3 {
+        top: calc(var(--by) + var(--bh) - var(--row) - 0.25rem);
+    }
+
+    .sz-die {
+        --dx: calc(var(--bx) + var(--bw) + 1.75rem);
+        --up: calc(var(--by) + var(--row) + 1.25rem);
+        --down: calc(var(--by) + var(--bh) - var(--row) - var(--die) - 1.25rem);
+    }
+
+    .sz-die--2,
+    .sz-die--3 {
+        --dx: calc(var(--bx) - 1.75rem - var(--die));
+    }
+
+    /* A line is between the name and the die. */
+    .sz-place--1:has(> .sz-place__says) ~ .sz-die--1,
+    .sz-place--2:has(> .sz-place__says) ~ .sz-die--2 {
+        --up: calc(var(--by) + var(--row) + 3.4rem);
+    }
+
+    .sz-place--3:has(> .sz-place__says) ~ .sz-die--3 {
+        --down: calc(var(--by) + var(--bh) - var(--row) - var(--die) - 3.4rem);
+    }
+}
+
+@container race (min-width: 64rem) and (min-height: 40rem) and (min-aspect-ratio: 6/5) {
+    .sz-race--ludo .sz-race__stage {
+        --row: 4.75rem;
+    }
+}

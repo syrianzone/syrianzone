@@ -1,630 +1,125 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Hash, Lightbulb, RefreshCw, Undo2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ChevronsUp, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
-import { SUIT_LABEL, type Card, type Suit } from '@/Domain/games/cards';
-import {
-  autoMove,
-  availableMoves,
-  applyMove,
-  canDraw,
-  canMove,
-  createDeal,
-  drawStock,
-  isWon,
-  liftable,
-  type Deal,
-  type Destination,
-  type Move,
-  type Source,
-} from '../_lib/solitaire';
-import { readRecord, recordResult } from '../_lib/scores';
-import { readLargeCards, writeLargeCards } from '../_lib/cardDisplay';
-import PlayingCard from '@/Domain/games/PlayingCard';
-import { useCardDrag } from '../_lib/useCardDrag';
-import HeaderButton from './HeaderButton';
-import HeaderPortal from './HeaderPortal';
+import { DialogClose } from '@/Components/ui/dialog';
+import { SUITS } from '@/Domain/games/cards';
+import { confirmDialog } from '@/Lib/confirm';
+import { clock } from '../_lib/clock';
+import { daysText } from '../_lib/daily';
+import type { Deal } from '../_lib/solitaire';
+import { playSound } from '../_lib/gameSounds';
+import { useFocusRescue } from '../_lib/useFocusRescue';
+import { useSolitaire, type DealKind } from '../_lib/useSolitaire';
+import { ScorePortal } from './HeaderPortal';
+import OrangeTree from './solitaire/OrangeTree';
+import SolitaireBoard from './solitaire/SolitaireBoard';
+import SolitaireEnd from './solitaire/SolitaireEnd';
+import BarScore from './table/BarScore';
+import ModeSwitch from './table/ModeSwitch';
+import TableMenu from './table/TableMenu';
+import './table.css';
+import './match/match.css';
+import './solitaire/solitaire.css';
 
-type Selection = { from: Source; ids: string[] };
+const KINDS: { value: DealKind; label: string }[] = [
+  { value: 'any', label: 'أي دست' },
+  { value: 'today', label: 'دست اليوم' },
+];
 
-/** Foundation slots show their suit even when empty, in this order. */
-const FOUNDATION_SUITS: Suit[] = ['S', 'H', 'D', 'C'];
+/** What the server draws, and the page before its first deal. */
+const BARE: Deal = { stock: [], waste: [], foundations: [[], [], [], []], tableau: [[], [], [], [], [], [], []] };
 
-/** Switch-based so TypeScript narrows both operands, which `&&` chains do not. */
-const sameSource = (a: Source, b: Source): boolean => {
-  if (a.kind !== b.kind) return false;
-  switch (a.kind) {
-    case 'waste':
-      return true;
-    case 'foundation':
-      return b.kind === 'foundation' && a.index === b.index;
-    case 'tableau':
-      return b.kind === 'tableau' && a.column === b.column && a.cardIndex === b.cardIndex;
-  }
-};
+/** Until the last card of a deal has landed. */
+const DEALING_MS = 1_500;
 
-const clock = (seconds: number) => {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-
-const EMPTY: Deal = {
-  stock: [],
-  waste: [],
-  foundations: [[], [], [], []],
-  tableau: [[], [], [], [], [], [], []],
-};
-
-/**
- * Klondike. The rules live in `_lib/solitaire`; this file owns the clock, the
- * selection, the undo stack and the two ways of moving a card — drag on a
- * pointer, tap-then-tap everywhere else, since native HTML5 drag never fires
- * on touch. Every `Deal` is treated as immutable: each move returns a new one,
- * which is what makes the undo stack a plain array.
- */
-export default function Solitaire() {
-  // Seeded in an effect: the server has no shuffle to match, and a random deal
-  // rendered during SSR could never hydrate.
-  const [deal, setDeal] = useState<Deal>(EMPTY);
-  const [ready, setReady] = useState(false);
-  const [history, setHistory] = useState<Deal[]>([]);
-  const [moves, setMoves] = useState(0);
-  const [selected, setSelected] = useState<Selection | null>(null);
-  /** The move the last hint pointed at: its source is ringed, its destination dashed. */
-  const [hint, setHint] = useState<Move | null>(null);
-  const [dragFrom, setDragFrom] = useState<Source | null>(null);
-  const [over, setOver] = useState<string | null>(null);
-  const [best, setBest] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [won, setWon] = useState(false);
-  const [newBest, setNewBest] = useState(false);
-  /** Draw every card as one big rank instead of pips (shared with the games). */
-  const [large, setLarge] = useState(false);
-
-  // The board as handlers read it, so two moves in the same tick cannot race
-  // on a stale copy from the render closure.
-  const board = useRef(deal);
-  board.current = deal;
-
-  const newGame = useCallback(() => {
-    const fresh = createDeal();
-    board.current = fresh;
-    setDeal(fresh);
-    setHistory([]);
-    setMoves(0);
-    setSelected(null);
-    setHint(null);
-    setElapsed(0);
-    setWon(false);
-    setNewBest(false);
-  }, []);
-
-  const toggleLarge = () =>
-    setLarge((value) => {
-      writeLargeCards(!value);
-      return !value;
-    });
-
+/** Klondike in the yard of a house in Damascus: every suit is a bitter orange tree, and every card home is an orange on it. */
+export default function Solitaire(): React.ReactElement {
+  const table = useSolitaire();
+  const { deal, match, kind, seconds, moves, best, won, settled, hint } = table;
+  const board = deal ?? BARE;
+  const root = useFocusRescue<HTMLDivElement>(['.sz-end__keys', '.sz-solo__pack']);
   useEffect(() => {
-    const fresh = createDeal();
-    board.current = fresh;
-    setDeal(fresh);
-    setReady(true);
-    setBest(readRecord('solitare'));
-    setLarge(readLargeCards());
-  }, []);
-
+    if (match > 0) playSound('open');
+  }, [match]);
+  /** The last deal that is all on the table. */
+  const [dealt, setDealt] = useState(0);
   useEffect(() => {
-    if (!ready || won) return;
-    const t = window.setInterval(() => setElapsed((s) => s + 1), 1000);
-    return () => window.clearInterval(t);
-  }, [ready, won]);
+    const timer = window.setTimeout(() => setDealt(match), DEALING_MS);
+    return () => window.clearTimeout(timer);
+  }, [match]);
 
-  useEffect(() => {
-    if (!won) return;
-    const result = recordResult('solitare', elapsed, 'lower');
-    setBest(result.record);
-    setNewBest(result.improved);
-  }, [won, elapsed]);
-
-  const commit = useCallback((next: Deal) => {
-    setHistory((h) => [...h.slice(-99), board.current]);
-    board.current = next;
-    setDeal(next);
-    setSelected(null);
-    setHint(null);
-  }, []);
-
-  const tryMove = useCallback(
-    (from: Source, to: Destination) => {
-      const current = board.current;
-      if (!canMove(current, from, to)) return false;
-      const next = applyMove(current, from, to);
-      if (next === current) return false;
-      setMoves((m) => m + 1);
-      commit(next);
-      if (isWon(next)) setWon(true);
-      return true;
-    },
-    [commit],
-  );
-
-  const undo = useCallback(() => {
-    setHistory((h) => {
-      if (h.length === 0) return h;
-      const previous = h[h.length - 1];
-      board.current = previous;
-      setDeal(previous);
-      setMoves((m) => Math.max(0, m - 1));
-      setSelected(null);
-      setHint(null);
-      setWon(false);
-      setNewBest(false);
-      return h.slice(0, -1);
-    });
-  }, []);
-
-  const turnStock = useCallback(() => {
-    if (!canDraw(board.current)) return;
-    setMoves((m) => m + 1);
-    commit(drawStock(board.current));
-  }, [commit]);
-
-  const sendToFoundation = useCallback(
-    (from: Source) => {
-      for (let index = 0; index < 4; index++) {
-        if (tryMove(from, { kind: 'foundation', index })) return true;
-      }
-      return false;
-    },
-    [tryMove],
-  );
-
-  const toggle = useCallback((from: Source) => {
-    const run = liftable(board.current, from);
-    if (!run) return;
-    if (selected && sameSource(selected.from, from)) {
-      setSelected(null);
-      return;
-    }
-    setSelected({ from, ids: run.map((c) => c.id) });
-  }, [selected]);
-
-  const onFoundation = useCallback(
-    (index: number) => {
-      if (selected) tryMove(selected.from, { kind: 'foundation', index });
-      else toggle({ kind: 'foundation', index });
-    },
-    [selected, toggle, tryMove],
-  );
-
-  const onTableauColumn = useCallback(
-    (column: number) => {
-      if (selected) tryMove(selected.from, { kind: 'tableau', column });
-    },
-    [selected, tryMove],
-  );
-
-  /**
-   * Tapping a face-up tableau card. With something selected elsewhere it is the
-   * drop target (so tap-tap can place onto an occupied column, not just an
-   * empty one); otherwise, or when the move is illegal, it becomes the new
-   * selection.
-   */
-  const onTableauCard = useCallback(
-    (column: number, from: Source) => {
-      if (selected && !sameSource(selected.from, from)) {
-        if (tryMove(selected.from, { kind: 'tableau', column })) return;
-      }
-      toggle(from);
-    },
-    [selected, tryMove, toggle],
-  );
-
-  /** Resolve a drop key (`stock` | `waste` | `f3` | `t2`) to a move. */
-  const applyDrop = useCallback(
-    (key: string, from: Source) => {
-      if (key === 'stock') turnStock();
-      else if (key.startsWith('f')) tryMove(from, { kind: 'foundation', index: Number(key.slice(1)) });
-      else if (key.startsWith('t')) tryMove(from, { kind: 'tableau', column: Number(key.slice(1)) });
-      // 'waste' accepts nothing — Klondike never moves a card back into it.
-    },
-    [tryMove, turnStock],
-  );
-
-  /**
-   * Pointer-based drag, used for mouse, touch and pen alike (native HTML5 drag
-   * never fires on touch). A move only starts after an 8px threshold so a tap
-   * still falls through to the click-to-select handler; a drag swallows the
-   * click the browser fires on release so it does not also toggle a selection.
-   */
-  const { drag, ghostRef, startDrag } = useCardDrag<{ from: Source; run: Card[] }>({
-    onDragStart: ({ from }) => setDragFrom(from),
-    onOver: (element) => setOver(element?.closest('[data-drop]')?.getAttribute('data-drop') ?? null),
-    onDragEnd: () => {
-      setDragFrom(null);
-      setOver(null);
-    },
-    onDrop: (element, { from }) => {
-      const key = element?.closest('[data-drop]')?.getAttribute('data-drop') ?? null;
-      if (key) applyDrop(key, from);
-    },
-  });
-
-  const beginDrag = (from: Source, e: React.PointerEvent) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const run = liftable(board.current, from);
-    if (!run || run.length === 0) return;
-    startDrag(e, { from, run });
+  const leave = async (title: string, confirmText: string, go: () => void): Promise<void> => {
+    const sure = !table.canUndo || (await confirmDialog({ title, description: 'ستضيع النقلات الحالية.', confirmText, cancelText: 'متابعة اللعبة', destructive: true }));
+    if (sure) go();
   };
+  const said = hint === 'none' ? 'ما في نقلة واضحة' : kind === 'today' && ['دست اليوم', daysText(table.days)].filter(Boolean).join('، ');
 
-  const showHint = useCallback(() => {
-    const candidates = availableMoves(board.current);
-    if (candidates.length === 0) {
-      setHint(null);
-      return;
-    }
-    // Anything that reaches a foundation is the useful thing to point at.
-    const pick = candidates.find((m) => m.to.kind === 'foundation') ?? candidates[0];
-    setHint(pick);
-    setSelected({ from: pick.from, ids: liftable(board.current, pick.from)!.map((c) => c.id) });
-  }, []);
-
-  const finish = useCallback(() => {
-    const current = board.current;
-    const next = autoMove(current);
-    if (next === current) return;
-    const sent = next.foundations.reduce((n, p) => n + p.length, 0) - current.foundations.reduce((n, p) => n + p.length, 0);
-    setMoves((m) => m + sent);
-    commit(next);
-    if (isWon(next)) setWon(true);
-  }, [commit]);
-
-  // One scan of the deal per change, not two per render (a drag re-renders).
-  const available = useMemo(() => availableMoves(deal), [deal]);
-  const stuck = ready && !won && !canDraw(deal) && available.length === 0;
-  const canFinish = available.some((m) => m.to.kind === 'foundation');
-
-  if (!ready) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">جاري التوزيع…</div>;
-  }
-
-  /**
-   * Drop-target plumbing shared by every pile. The key doubles as the
-   * `data-drop` value the pointer drag hit-tests against, and drives the hover
-   * tint while the pointer is over this pile.
-   */
-  const dropProps = (key: string) => ({
-    dropKey: key,
-    isOver: over === key,
-  });
-
-  return (
-    <div className="select-none">
-      {/* The action buttons portal into the shell header, beside القوانين; the
-          glanceable readouts stay here. */}
-      <HeaderPortal>
-        <HeaderButton icon={Undo2} onClick={undo} disabled={history.length === 0} title="تراجع">
-          تراجع
-        </HeaderButton>
-        <HeaderButton icon={Lightbulb} onClick={showHint} title="تلميح">
-          تلميح
-        </HeaderButton>
-        <HeaderButton icon={Hash} active={large} onClick={toggleLarge} title="إظهار الأرقام أو الأنماط">
-          أرقام
-        </HeaderButton>
-        <HeaderButton icon={RefreshCw} onClick={newGame} title="لعبة جديدة">
-          جديد
-        </HeaderButton>
-      </HeaderPortal>
-
-      <div className="mb-4 flex items-stretch gap-2">
-        <Stat label="الوقت" value={clock(elapsed)} />
-        <Stat label="الحركات" value={moves} />
-        <Stat label="أفضل وقت" value={best ? clock(best) : '—'} tone="primary" />
-      </div>
-
-      {/* Always mounted, so screen readers hear the game end the moment it does. */}
-      <div role="status" className="sr-only">
-        {won
-          ? `أكملت اللعبة في ${clock(elapsed)} بـ ${moves} حركة`
-          : stuck
-            ? 'لا توجد حركات ممكنة. ابدأ لعبة جديدة.'
-            : ''}
-      </div>
-
-      {stuck && (
-        <p className="mb-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs font-bold text-destructive">
-          لا توجد حركات ممكنة. ابدأ لعبة جديدة.
-        </p>
-      )}
-
-      {/* A deal is read left to right, so the board is LTR even though the page is RTL. */}
-      <div dir="ltr" className="sz-sol">
-        {/* Stock, waste, then the four foundations, each in one of the same
-            seven tracks the tableau uses, so the foundations sit directly above
-            the columns they will be fed from. */}
-        <div className="sz-sol-row mb-3">
-          <Pile {...dropProps('stock')} className="sz-sol-slot" label="المخزون">
-            <button
-              type="button"
-              onClick={turnStock}
-              disabled={!canDraw(deal)}
-              aria-label="اسحب من المخزون"
-              className="sz-sol-blank sz-sol-blank--hit"
-            >
-              {deal.stock.length > 0 ? (
-                <span className="sz-card sz-card--back">
-                  <span className="sz-card__count">{deal.stock.length}</span>
-                </span>
-              ) : (
-                <span className="sz-sol-glyph">{deal.waste.length > 0 ? '\u21bb' : ''}</span>
-              )}
-            </button>
-          </Pile>
-
-          {/* Waste. A source only — Klondike has no move back into it. */}
-          <Pile {...dropProps('waste')} className="sz-sol-slot" label="البطاقات المسحوبة">
-            {deal.waste.length === 0 ? (
-              <div className="sz-sol-blank" />
-            ) : (
-              <div className="sz-sol-waste">
-                {deal.waste.slice(-3).map((card, i, shown) => (
-                  <PlayingCard
-                    key={card.id}
-                    card={card}
-                    large={large}
-                    // Draw-one: only the top card of the waste can move, so the
-                    // ones peeking out from under it are decoration, not targets.
-                    interactive={i === shown.length - 1}
-                    picked={selected?.from.kind === 'waste'}
-                    hinted={hint?.from.kind === 'waste'}
-                    onClick={() => toggle({ kind: 'waste' })}
-                    onDoubleClick={() => sendToFoundation({ kind: 'waste' })}
-                    onPointerDown={(e) => beginDrag({ kind: 'waste' }, e)}
-                  />
-                ))}
-              </div>
-            )}
-          </Pile>
-
-          {/* The gap that separates the stock and waste from the foundations, so
-              the four collected-card groups line up over the rightmost columns
-              the way a real deal is read. */}
-          <div aria-hidden="true" />
-
-          {deal.foundations.map((pile, index) => {
-            const isHintTarget = hint?.to.kind === 'foundation' && hint.to.index === index;
-            return (
-              <Pile
-                key={`f${index}`}
-                {...dropProps(`f${index}`)}
-                className="sz-sol-slot"
-                label={`الأساس ${index + 1}`}
-                onPileClick={() => onFoundation(index)}
-              >
-                {pile.length === 0 ? (
-                  <button
-                    type="button"
-                    aria-label={`الأساس ${index + 1} (${SUIT_LABEL[FOUNDATION_SUITS[index]]})`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onFoundation(index);
-                    }}
-                    className={`sz-sol-blank ${isHintTarget ? 'sz-sol-target' : ''}`}
-                  >
-                    <span className="sz-sol-glyph" aria-hidden="true">{SUIT_LABEL[FOUNDATION_SUITS[index]]}</span>
-                  </button>
-                ) : (
-                  <PlayingCard
-                    card={pile[pile.length - 1]}
-                    large={large}
-                    interactive
-                    picked={selected?.from.kind === 'foundation' && selected.from.index === index}
-                    hinted={hint?.from.kind === 'foundation' && hint.from.index === index}
-                    className={isHintTarget ? 'sz-sol-target' : ''}
-                    onClick={() => onFoundation(index)}
-                    onDoubleClick={() => sendToFoundation({ kind: 'foundation', index })}
-                    onPointerDown={(e) => beginDrag({ kind: 'foundation', index }, e)}
-                  />
-                )}
-              </Pile>
-            );
-          })}
-        </div>
-
-        {/* Seven tableau columns, each a hidden stack cascading into a face-up
-            run, with a dock below it. The run is pulled up over the last hidden
-            card (`sz-sol-fan--tucked`) so a column reads as one cascade. */}
-        <div className="sz-sol-row">
-          {deal.tableau.map((column, colIndex) => {
-            const isLegalHere =
-              over === `t${colIndex}` &&
-              dragFrom !== null &&
-              canMove(board.current, dragFrom, { kind: 'tableau', column: colIndex });
-            const firstUp = column.findIndex((card) => card.faceUp);
-            const hidden = firstUp === -1 ? column : column.slice(0, firstUp);
-            const up = firstUp === -1 ? [] : column.slice(firstUp);
-            const isHintTarget = hint?.to.kind === 'tableau' && hint.to.column === colIndex;
-
-            return (
-              <Pile
-                key={`t${colIndex}`}
-                {...dropProps(`t${colIndex}`)}
-                className="sz-sol-pile--tableau"
-                label={`العمود ${colIndex + 1}`}
-                onPileClick={() => onTableauColumn(colIndex)}
-              >
-                <div className="sz-sol-stack">
-                  {hidden.map((card) => (
-                    <div key={card.id} className="sz-card sz-card--back" aria-hidden="true" />
-                  ))}
-                </div>
-
-                {up.length === 0 ? (
-                  column.length === 0 && (
-                    <button
-                      type="button"
-                      aria-label={`العمود ${colIndex + 1} (فارغ)`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onTableauColumn(colIndex);
-                      }}
-                      className={`sz-sol-blank sz-sol-blank--fan ${
-                        isLegalHere ? 'sz-sol-blank--drop' : ''
-                      } ${isHintTarget ? 'sz-sol-target' : ''}`}
-                    />
-                  )
-                ) : (
-                  <div className={`sz-sol-fan ${hidden.length > 0 ? 'sz-sol-fan--tucked' : ''}`}>
-                    {up.map((card, i) => {
-                      const from: Source = {
-                        kind: 'tableau',
-                        column: colIndex,
-                        cardIndex: firstUp + i,
-                      };
-                      const movable = liftable(board.current, from) !== null;
-                      const hinted =
-                        hint?.from.kind === 'tableau' && hint.from.column === colIndex
-                          ? (liftable(board.current, hint.from)?.some((c) => c.id === card.id) ?? false)
-                          : false;
-                      // A dragged card lands on the column's last face-up card,
-                      // so that is the one to light up — highlighting the whole
-                      // pile reads as if the hidden cards were the target.
-                      const receivesDrop = isLegalHere && i === up.length - 1;
-                      const receivesHint = isHintTarget && i === up.length - 1;
-                      return (
-                        <PlayingCard
-                          key={card.id}
-                          card={card}
-                          large={large}
-                          dropTarget={receivesDrop}
-                          interactive={movable}
-                          picked={selected?.ids.includes(card.id) ?? false}
-                          hinted={hinted}
-                          className={receivesHint ? 'sz-sol-target' : ''}
-                          onClick={() => movable && onTableauCard(colIndex, from)}
-                          onDoubleClick={() => movable && sendToFoundation(from)}
-                          onPointerDown={(e) => movable && beginDrag(from, e)}
-                        />
-                      );
-                    })}
-                  </div>
-                )}
-
-                <div
-                  className={`sz-sol-dock ${up.length === 0 ? 'sz-sol-dock--plain' : ''}`}
-                  aria-hidden="true"
-                />
-              </Pile>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* The run under the pointer, following it until release. It lives outside
-          the board so `position: fixed` stays viewport-relative (the board's
-          `container-type` would otherwise become its containing block), and it
-          carries the board's card length inline so the corner text is sized. */}
-      {drag && (
-        <div
-          ref={ghostRef}
-          className="sz-sol-ghost"
-          style={
-            {
-              left: drag.x,
-              top: drag.y,
-              width: drag.w,
-              '--sz-card-w': `${drag.w}px`,
-              '--sz-card-h-ratio': 1.4286,
-              '--sz-sol-face-step': `${drag.w * 1.4286 * 0.29}px`,
-            } as React.CSSProperties
-          }
-        >
-          {drag.payload.run.map((card) => (
-            <PlayingCard key={card.id} card={card} large={large} decorative />
-          ))}
-        </div>
-      )}
-
-      {won ? (
-        <div className="mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4 text-center">
-          <p className="text-lg font-black text-primary">أكملت اللعبة!</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            الوقت {clock(elapsed)} · {moves} حركة
-            {newBest ? ' · أفضل وقت جديد!' : best ? ` · أفضل وقت ${clock(best)}` : ''}
-          </p>
-          <Button onClick={newGame} className="mt-3">لعبة جديدة</Button>
-        </div>
-      ) : (
-        canFinish && (
-          <div className="mt-3 text-center">
-            <Button variant="ghost" size="sm" onClick={finish} className="text-xs text-muted-foreground">
-              اصعد ما يمكن صعوده
-            </Button>
-          </div>
-        )
-      )}
-    </div>
-  );
-}
-
-interface PileProps {
-  dropKey: string;
-  label: string;
-  className?: string;
-  children?: React.ReactNode;
-  isOver: boolean;
-  onPileClick?: () => void;
-}
-
-/** A slot a card can land on. Pointer drags hit-test its `data-drop` key. */
-function Pile({ dropKey, label, className = '', children, isOver, onPileClick }: PileProps) {
-  return (
-    <div
-      data-drop={dropKey}
-      // Only a neutral hover tint here. A legal drop is shown on the card that
-      // would receive it, so tinting the whole pile would paint over the hidden
-      // cards and read as if they were the target.
-      className={`sz-sol-pile ${isOver ? 'sz-sol-pile--over' : ''} ${className}`}
-      onClick={onPileClick}
-    >
-      <span className="sr-only">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function Stat({ label, value, tone }: { label: string; value: React.ReactNode; tone?: 'primary' }) {
-  return (
-    <div className="flex min-w-0 flex-1 flex-col items-center justify-center rounded-xl border border-border/60 bg-card/60 px-2 py-2">
-      <span className="text-[11px] font-bold text-muted-foreground">{label}</span>
-      <span
-        dir="ltr"
-        className={`font-mono text-base font-black tabular-nums ${
-          tone === 'primary' ? 'text-primary' : 'text-foreground'
-        }`}
-      >
-        {value}
-      </span>
-    </div>
-  );
-}
-
-export function SolitaireRules() {
   return (
     <>
-      <ul className="list-disc space-y-1 ps-5">
-        <li>الهدف: رتّب الأوراق على الأساسات الأربعة من الآس حتى الملك، كل لون على حدة.</li>
-        <li>
-          يُوزَّع السبعة أعمدة بأوراق متتالية 1 إلى 7، وآخر ورقة في كل عمود مكشوفة والباقي مقلوب.
-        </li>
-        <li>اضغط المخزون لسحب ورقة واحدة إلى البساط، وعند نفاد المخزون يُعاد البساط إليه.</li>
-        <li>في الأعمدة تُبنى الأوراق تنازليًا 13 إلى 1 بالألوان المتناوبة، والملك وحده يبدأ عمودًا فارغًا.</li>
-        <li>يمكنك تحريك سلسلة كاملة مرتّبة مكشوفة، وتُقلب الورقة المقلوبة التي تنكشف تحتها.</li>
-        <li>في الأساسات تُبنى الأوراق تصاعديًا 1 إلى 13 في اللون نفسه.</li>
-        <li>تفوز عندما تكتمل الأساسات الأربعة، وأفضل وقتك يُحفظ على جهازك.</li>
-        <li>التحكّم: انقر ورقة لتحديدها ثم انقر الوجهة، أو اسحبها؛ وعلى الجوال المس أو اسحب.</li>
-      </ul>
+      <div role="status" className="sr-only">
+        {table.announcement}
+      </div>
+      <TableMenu
+        scores={[
+          { label: 'الوقت', value: clock(seconds), ours: true },
+          { label: 'الحركات', value: moves },
+          ...(best ? [{ label: 'أفضل وقت', value: clock(best) }] : []),
+        ]}
+        newLabel={kind === 'today' ? 'دست تاني' : 'دست جديد'}
+        onNew={() => (kind === 'today' ? table.start('any') : void leave('بدء دست جديد؟', 'دست جديد', table.fresh))}
+      >
+        <ModeSwitch label="الدست" options={KINDS} value={kind} onChange={table.start} />
+        <DialogClose asChild>
+          <Button variant="outline" onClick={() => void leave('البدء من الأول؟', 'من الأول', table.again)} disabled={!table.canUndo && !won} className="h-12 rounded-full text-base font-bold">
+            <RotateCcw className="size-5" />
+            نفس الدست من الأول
+          </Button>
+        </DialogClose>
+      </TableMenu>
+      <ScorePortal>
+        <div className="sz-bar">
+          <BarScore label="الوقت" value={clock(seconds)} still lamp />
+          <p className="sz-solo__kind">{said}</p>
+          <BarScore label="الحركات" value={moves} still />
+        </div>
+      </ScorePortal>
+      <div ref={root} dir="ltr" className="sz-solo">
+        <div key={match} className={`sz-solo__yard ${deal && dealt !== match ? 'sz-solo__yard--dealing' : ''}`} inert={won}>
+          <SolitaireBoard table={table} deal={board} />
+          <div className="sz-solo__foot">
+            <button type="button" onClick={table.undo} disabled={!table.canUndo} className="sz-key sz-solo__key sz-solo__key--undo" aria-label="تراجع">
+              <Undo2 className="size-6" aria-hidden="true" />
+            </button>
+            {SUITS.map((suit, index) => (
+              <OrangeTree key={suit} suit={suit} count={board.foundations[index].length} className={`sz-solo__tree sz-solo__tree--${index + 1}`} />
+            ))}
+            {settled ? (
+              <button type="button" onClick={table.send} disabled={table.sending} className="sz-key sz-solo__key sz-solo__key--hint sz-solo__key--send" aria-label="طلّع الباقي">
+                <ChevronsUp className="size-6" aria-hidden="true" />
+              </button>
+            ) : (
+              <button type="button" onClick={table.showHint} disabled={won} className="sz-key sz-solo__key sz-solo__key--hint" aria-label="تلميح">
+                <Lightbulb className="size-6" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+        {won && <SolitaireEnd table={table} />}
+      </div>
     </>
+  );
+}
+
+export function SolitaireRules(): React.ReactElement {
+  return (
+    <ul className="list-disc space-y-1.5 ps-5">
+      <li>الهدف: كل نوع لحاله من الآس (A) للملك (K). كل ورقة بتوصل بتطلع برتقالة على شجرتها.</li>
+      <li>بالأعمدة الورق نازل: ورقة أصغر بواحد وبلون تاني، أحمر على أسود أو أسود على أحمر.</li>
+      <li>العمود الفاضي بياخد ملك بس.</li>
+      <li>المخزون بيعطي ورقة كل مرة، وبس يخلص بينقلب من جديد.</li>
+      <li>لمسة على ورقة بتوديها لمكانها، ولمسة تانية بتجرّب مكان غيره. والسحب بيحطها بالمكان المطلوب.</li>
+      <li>كل دست هون إله حل.</li>
+      <li>دست اليوم واحد لكل الناس، وبيتغير كل يوم.</li>
+    </ul>
   );
 }

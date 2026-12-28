@@ -1,0 +1,475 @@
+/* «برسيس»: a cloth that fills the screen, and the shells thrown on it. */
+
+/* After dark the black pieces stand on a dark garden: the light catches their edge. */
+[data-scheme='dark'] .sz-world--barsis {
+    --sz-ebony-edge: #c4a798;
+}
+
+.sz-race--barsis .sz-race__stage {
+    --keys: 4.5rem;
+    --bw: calc(100cqw - 0.75rem);
+    /* A piece at the far end stands taller than its square. */
+    --head: 1.6cqh;
+    --bh: min(100cqh - var(--keys) - var(--head) - 0.75rem, 134cqw);
+    --bx: calc((100cqw - var(--bw)) / 2);
+    --by: calc((100cqh - var(--keys) - var(--bh) + var(--head)) / 2 + 0.25rem);
+}
+
+.sz-race--barsis .sz-board {
+    --piece: min(6.5cqw, 5.4cqh);
+    --piece-h: calc(var(--piece) * 1.5);
+    --foot: 0.82;
+}
+
+.sz-cloth {
+    position: absolute;
+    inset: 0;
+}
+
+.sz-cloth__wool {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0.5rem 0.75rem rgb(60 20 20 / 0.35));
+}
+
+.sz-cloth__base {
+    fill: #8d1c3a;
+}
+
+.sz-cloth__square {
+    fill: #b2385a;
+}
+
+.sz-cloth__square--dark {
+    fill: #a22e4f;
+}
+
+.sz-cloth__safe {
+    fill: #f7ecd6;
+}
+
+.sz-cloth__knot {
+    fill: none;
+    stroke: #f0c56b;
+    stroke-width: 1.5px;
+    stroke-dasharray: 3 2;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.8;
+}
+
+.sz-cloth__stitch {
+    fill: none;
+    stroke: #8d1c3a;
+    stroke-width: 2.5px;
+    stroke-dasharray: 3.5px 1.8px;
+    vector-effect: non-scaling-stroke;
+}
+
+.sz-cloth__edge {
+    fill: none;
+    stroke: #f0c56b;
+    stroke-width: 2px;
+    stroke-dasharray: 6 4;
+    vector-effect: non-scaling-stroke;
+}
+
+.sz-cloth__fringe {
+    stroke: #f0c56b;
+    stroke-width: 2px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+/* The kitchen, where every piece starts out from and has to come back to. */
+.sz-cloth__star {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(23cqw, 20cqh);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    fill: #1d7f79;
+    stroke: #f0c56b;
+    stroke-width: 0.3;
+}
+
+.sz-cloth__thread {
+    fill: none;
+    stroke-width: 0.45;
+    stroke-dasharray: 0.9 0.6;
+}
+
+/* ---- The players, in the corners the cross leaves ------------------------ */
+.sz-race--barsis .sz-place {
+    width: calc(var(--bw) * 0.355);
+}
+
+.sz-race--barsis .sz-place--0,
+.sz-race--barsis .sz-place--1 {
+    right: calc(var(--bx) + 0.15rem);
+}
+
+.sz-race--barsis .sz-place--2,
+.sz-race--barsis .sz-place--3 {
+    left: calc(var(--bx) + 0.15rem);
+}
+
+.sz-race--barsis .sz-place--1,
+.sz-race--barsis .sz-place--2 {
+    top: calc(var(--by) + 0.25rem);
+}
+
+.sz-race--barsis .sz-place--0,
+.sz-race--barsis .sz-place--3 {
+    top: calc(var(--by) + var(--bh) * 0.62);
+}
+
+/* Everyone speaks under their name, no wider than the corner beside the cloth. */
+.sz-race--barsis .sz-place .sz-place__says {
+    top: calc(100% + 0.35rem);
+    bottom: auto;
+    max-width: 100%;
+    padding: 0.35rem 0.6rem;
+    font-size: clamp(0.75rem, 3.6cqw, 0.9375rem);
+    line-height: 1.25;
+}
+
+/* There is one line's room under a name: the words have it first. */
+.sz-race--barsis .sz-place:has(> .sz-place__says) .sz-place__values {
+    position: absolute;
+    opacity: 0;
+}
+
+.sz-race--barsis .sz-place .sz-place__says::before {
+    top: auto;
+    bottom: 100%;
+    border: 0.45rem solid transparent;
+    border-top-width: 0;
+    border-bottom-color: hsl(var(--world-ink));
+}
+
+/* The smallest phones: a whole name fits beside the cloth. */
+@container race (max-width: 22rem) {
+    .sz-race--barsis .sz-place__plate {
+        gap: 0.3rem;
+        padding-inline: 0.2rem;
+    }
+
+    .sz-race--barsis .sz-place__words {
+        padding-inline: 0.25rem;
+    }
+}
+
+/* A short phone: under a smaller face the words still end above the pieces. */
+@container race (max-height: 27rem) and (max-aspect-ratio: 1/1) {
+    .sz-race--barsis .sz-place {
+        --face: 2.1rem;
+    }
+
+    .sz-race--barsis .sz-place .sz-place__says {
+        padding-block: 0.25rem;
+    }
+}
+
+/* ---- What to do now ------------------------------------------------------- */
+.sz-race__keys {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    height: var(--keys);
+    font-weight: 700;
+}
+
+.sz-race__shells {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    min-width: 11rem;
+    font-size: 1.25rem;
+    animation: sz-tbl-pop 360ms var(--world-spring) both;
+}
+
+.sz-race__shells > svg {
+    width: 1.5rem;
+}
+
+/* A thrown value to play: the picked one is next. */
+.sz-value {
+    position: relative;
+    min-width: 3rem;
+    height: 3rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    background: hsl(var(--world-raised));
+    box-shadow: inset 0 0 0 0.12rem hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp));
+    font-size: 1.1875rem;
+    font-weight: 800;
+    animation: sz-tbl-pop 360ms var(--world-spring) both;
+    transition: background-color 160ms, color 160ms, scale 160ms var(--world-ease);
+}
+
+/* A long run of throws still takes one row. */
+.sz-race__keys:has(> :nth-child(5)) {
+    gap: 0.3rem;
+}
+
+.sz-race__keys:has(> :nth-child(5)) > .sz-value {
+    min-width: 2.75rem;
+    padding-inline: 0.5rem;
+}
+
+/* How many of a value are left, on its corner: beside it, «25» and «×3» read as one number. */
+.sz-value > small,
+.sz-place__values small {
+    position: absolute;
+    top: -0.45em;
+    left: -0.6em;
+    padding: 0.1em 0.45em;
+    border-radius: 999px;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-raised));
+    font-size: 0.7em;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.sz-place__values small {
+    top: -0.8em;
+    left: -1em;
+    padding: 0 0.35em;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+.sz-value--picked {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    scale: 1.1;
+}
+
+.sz-value:active:not(:disabled) {
+    scale: 0.94;
+}
+
+.sz-value:disabled {
+    opacity: 0.45;
+}
+
+/* ---- The shells ---------------------------------------------------------- */
+.sz-shells {
+    --shell: min(11cqw, 9cqh);
+    position: absolute;
+    /* On the wide middle of the cloth: the places and their words are above and under it. */
+    inset: 0 0 40%;
+    z-index: 3;
+    display: grid;
+    place-items: end center;
+    pointer-events: none;
+}
+
+.sz-throw {
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--shell) * 0.15);
+    animation: sz-throw 1450ms both;
+}
+
+@keyframes sz-throw {
+    0%,
+    100% {
+        opacity: 0;
+    }
+    8%,
+    93% {
+        opacity: 1;
+    }
+}
+
+.sz-throw__shells {
+    position: relative;
+    width: calc(var(--shell) * 5);
+    height: calc(var(--shell) * 3.3);
+}
+
+.sz-shell {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--shell);
+    margin: calc(var(--shell) * -0.675) 0 0 calc(var(--shell) / -2);
+    transform: translate(calc(var(--x) * var(--shell)), calc(var(--y) * var(--shell))) rotate(var(--lies));
+    animation: sz-shell 640ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--late) backwards;
+    perspective: calc(var(--shell) * 6);
+}
+
+@keyframes sz-shell {
+    from {
+        transform: translate(calc(var(--shell) * 2.5), calc(var(--shell) * 6)) rotate(-420deg);
+    }
+}
+
+.sz-shell__turn {
+    display: grid;
+    transform-style: preserve-3d;
+    animation: sz-shell-turn 640ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--late) backwards;
+}
+
+/* Each lies on the cloth, not in the air. */
+.sz-shell::before {
+    content: '';
+    position: absolute;
+    inset: 12% -6% -10% 8%;
+    border-radius: 50%;
+    background: rgb(40 5 16 / 0.45);
+}
+
+.sz-shell__turn--open {
+    transform: rotateY(180deg);
+}
+
+@keyframes sz-shell-turn {
+    from {
+        transform: rotateY(-1080deg);
+    }
+}
+
+.sz-shell__turn > svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    backface-visibility: hidden;
+}
+
+.sz-shell__turn > svg:last-child {
+    transform: rotateY(180deg);
+}
+
+.sz-throw__name {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.3em 0.75em 0.35em;
+    border-radius: 999px;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-lamp-ink));
+    font-family: var(--font-display);
+    font-size: min(7cqw, 7cqh);
+    font-weight: 800;
+    line-height: 1;
+    animation: sz-tbl-pop 340ms var(--world-spring) 600ms both;
+}
+
+.sz-throw__name > span {
+    color: #f0c56b;
+    font-size: 0.62em;
+}
+
+[data-scheme='dark'] .sz-throw__name > span {
+    color: #8d1c3a;
+}
+
+/* A small phone: the name stays clear of what the partner says. */
+@container race (max-width: 24rem) and (max-aspect-ratio: 1/1) {
+    .sz-shells {
+        --shell: min(9.5cqw, 9cqh);
+    }
+
+    .sz-throw__name {
+        font-size: 4.6cqw;
+    }
+}
+
+/* ---- A wide screen: the reader's own corner holds the keys --------------- */
+@container race (min-aspect-ratio: 1/1) {
+    .sz-race--barsis .sz-race__stage {
+        /* A piece on the far edge stands taller than its square. */
+        --by: 4.5cqh;
+        --bh: calc(95.5cqh - 0.5rem);
+        --bw: min(100cqw - 1.5rem, (95.5cqh - 0.5rem) * 1.55);
+    }
+
+    .sz-race__keys {
+        inset: calc(var(--by) + var(--bh) * 0.7) calc(var(--bx) + 0.15rem) auto auto;
+        width: calc(var(--bw) * 0.34);
+        height: calc(var(--bh) * 0.18);
+        justify-content: flex-end;
+    }
+
+    /* The lit place says it here. */
+    .sz-race__keys > p {
+        display: none;
+    }
+}
+
+/* A phone on its side: beside the cloth, where the room is. */
+@container race (min-aspect-ratio: 2/1) and (max-height: 24rem) {
+    .sz-race__keys {
+        inset: 0 0.75rem 0 calc(var(--bx) + var(--bw) + 1rem);
+        width: auto;
+        height: auto;
+        align-content: center;
+        justify-content: center;
+    }
+
+    .sz-race__shells {
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+        padding: 0.6rem 0.75rem;
+    }
+
+    /* Six, one under the other. */
+    .sz-race__keys > .sz-value {
+        height: min(3rem, 14.5cqh);
+    }
+
+    /* So do the throws and the words. */
+    .sz-race--barsis .sz-place__values,
+    .sz-race--barsis .sz-place .sz-place__says {
+        position: absolute;
+        top: 0.45rem;
+        width: max-content;
+        max-width: calc(var(--bx) - 2rem);
+    }
+
+    .sz-race--barsis .sz-place--0 .sz-place__values,
+    .sz-race--barsis .sz-place--1 .sz-place__values,
+    .sz-race--barsis .sz-place--1 .sz-place__says {
+        left: calc(100% + 0.9rem);
+    }
+
+    .sz-race--barsis .sz-place--2 .sz-place__values,
+    .sz-race--barsis .sz-place--3 .sz-place__values,
+    .sz-race--barsis .sz-place--2 .sz-place__says,
+    .sz-race--barsis .sz-place--3 .sz-place__says {
+        right: calc(100% + 0.9rem);
+    }
+
+    .sz-race--barsis .sz-place .sz-place__says::before {
+        inset: auto;
+        top: 0.4rem;
+        border: 0.45rem solid transparent;
+    }
+
+    .sz-race--barsis .sz-place--1 .sz-place__says::before {
+        right: 100%;
+        border-right-color: hsl(var(--world-ink));
+        border-left-width: 0;
+    }
+
+    .sz-race--barsis .sz-place--2 .sz-place__says::before,
+    .sz-race--barsis .sz-place--3 .sz-place__says::before {
+        left: 100%;
+        border-left-color: hsl(var(--world-ink));
+        border-right-width: 0;
+    }
+}

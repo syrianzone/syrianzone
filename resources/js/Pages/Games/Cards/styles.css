@@ -1,8 +1,0 @@
-/* Imported by Online.tsx; the rest of the table is _components/table.css. */
-/* A spectator has no hand to hold: the seat at the bottom is drawn like the
-   other three, on the bottom edge. */
-.sz-tbl__seat--south {
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-}

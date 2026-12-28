@@ -63,6 +63,30 @@ describe('directory search and facets', () => {
         expect(html).toContain('c,d');
     });
 
+    it('counts a facet under the query and the other facets, leaving out its own choice', () => {
+        const { state } = render({
+            items: ROWS,
+            facets: [TYPE_FACET, PLATFORM_FACET],
+            initialFilters: { type: ['person'], platform: ['android'] },
+        });
+
+        expect([...state.countsFor('type')]).toEqual([['person', 1], ['org', 1]]);
+        expect([...state.countsFor('platform')]).toEqual([['android', 1], ['apple', 1]]);
+        expect(state.countsFor('nothing').size).toBe(0);
+    });
+
+    it('leaves out of a count what the query leaves out', () => {
+        const { state } = render({ items: ROWS, facets: [TYPE_FACET], searchText: (row) => row.name, initialQuery: 'أحمد' });
+
+        expect([...state.countsFor('type')]).toEqual([['person', 2]]);
+    });
+
+    it('counts an item once for a value it holds twice', () => {
+        const { state } = render({ items: [{ ...ROWS[0], platforms: ['android', 'android'] }], facets: [PLATFORM_FACET] });
+
+        expect([...state.countsFor('platform')]).toEqual([['android', 1]]);
+    });
+
     it('ands facets together and ors the values inside one', () => {
         const { html } = render({
             items: ROWS,

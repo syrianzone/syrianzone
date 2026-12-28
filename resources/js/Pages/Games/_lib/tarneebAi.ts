@@ -9,7 +9,7 @@
 import { SUITS, type Card, type Suit } from '@/Domain/games/cards';
 import { groupBySuit, lowest, power, topSequence } from './cardGames/hand';
 import { beats, trickWinner, type Seat } from './cardGames/trick';
-import { TARNEEB_HAND, TARNEEB_PLAYERS, legalBids, legalPlays, type TarneebRound } from './tarneeb';
+import { TARNEEB_HAND, TARNEEB_PLAYERS, legalBids, legalPlays, teamOf, type TarneebRound } from './tarneeb';
 
 /**
  * The tricks a hand can plausibly take with `trump`: every trump counts (long
@@ -46,13 +46,16 @@ function byLength(hand: Card[], suit: Suit): number {
   return hand.filter((card) => card.suit === suit).length;
 }
 
-/** A bid for the seat on turn, or null to pass. */
+/**
+ * A bid for the seat on turn, or null to pass: the lowest that stands, while the hand is worth it.
+ * A partner's bid is left alone: raising it only makes the same side promise more.
+ */
 export function chooseBid(round: TarneebRound, seat: Seat): number | null {
+  const { highSeat } = round.auction;
+  if (highSeat !== null && teamOf(highSeat) === teamOf(seat)) return null;
   const allowed = legalBids(round);
   if (allowed.length === 0) return null;
-  const { tricks } = bestTrump(round.hands[seat]);
-  const value = Math.min(round.options.maxBid, tricks);
-  return value >= allowed[0] ? value : null;
+  return bestTrump(round.hands[seat]).tricks >= allowed[0] ? allowed[0] : null;
 }
 
 export function chooseTrump(round: TarneebRound, seat: Seat): Suit {

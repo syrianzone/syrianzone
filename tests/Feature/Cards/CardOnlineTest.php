@@ -8,7 +8,9 @@ use App\Models\CardTable;
 use App\Models\User;
 use App\Services\Cards\CardTables;
 use App\Support\Cards\Cards;
+use App\Support\Cards\TrixGame;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 
 /*
@@ -335,6 +337,150 @@ describe('pages', function () {
         $this->get('/games/trix/play/zzzzzzzz')->assertNotFound();
         $this->get("/games/tarneeb/play/{$code}")->assertNotFound();
         $this->get('/games/trix/players/nobody')->assertNotFound();
+    });
+});
+
+it('shows the points of a trix deal as it goes, and those of the trix contract only once it ends', function () {
+    $engine = new TrixGame;
+    $opened = $engine->start([]);
+    $named = fn (string $contract): array => $engine->act($opened, $engine->turn($opened), ['type' => 'contract', 'contract' => $contract]);
+
+    $state = $named('tricks');
+    expect($engine->view($state)['deal']['points'])->toBe([0, 0, 0, 0]);
+    while ($engine->tricksPlayed($state) < 2) {
+        $seat = $engine->turn($state);
+        $state = $engine->act($state, $seat, $engine->bot($state, $seat));
+    }
+    $view = $engine->view($state)['deal'];
+    expect($view['points'])->toBe(array_map(fn (int $taken) => -15 * $taken, $view['taken']))
+        ->and(array_sum($view['points']))->toBe(-30)
+        ->and($engine->view($named('trix'))['deal']['points'])->toBeNull();
+});
+
+describe('doubling in trix', function () {
+    /** A trix table: `aa1` in seat 0 is the king, `bb2` sits in 1 and the computer in 2 and 3; `$holder` holds every heart. */
+    function doublingTable(string $contract, int $holder = 1): array
+    {
+        [$a, $b] = [cardUser('aa1'), cardUser('bb2')];
+        $code = cardTable($a, 'trix');
+        test()->actingAs($b, 'sanctum')->postJson("/api/v1/cards/trix/tables/{$code}/join", ['seat' => 1])->assertOk();
+        test()->actingAs($a, 'sanctum')->postJson("/api/v1/cards/trix/tables/{$code}/start")->assertOk();
+        $table = cardRow($code);
+        $hands = array_chunk(Cards::deck(), 13);
+        [$hands[1], $hands[$holder]] = [$hands[$holder], $hands[1]];
+        $table->state = [...$table->state, 'first_king' => 0, 'hands' => $hands];
+        $table->save();
+        test()->actingAs($a, 'sanctum')->postJson("/api/v1/cards/trix/tables/{$code}/actions", ['step' => 0, 'type' => 'contract', 'contract' => $contract])->assertOk();
+
+        return [$code, $a, $b];
+    }
+
+    it('asks only the holder, and shows nobody else that anyone was asked or has said', function () {
+        [$code, $a, $b] = doublingTable('kingOfHearts');
+        $uri = "/api/v1/cards/trix/tables/{$code}";
+        $seen = function (?User $viewer) use ($uri): array {
+            app('auth')->forgetGuards();
+            $viewer === null ?: $this->actingAs($viewer, 'sanctum');
+
+            return Arr::except($this->getJson($uri)->assertOk()->json('data'), 'server_now');
+        };
+
+        $king = $seen($a);
+        $watcher = $seen(null);
+        expect($king['turn'])->toBeNull()->and($king['state']['deal']['phase'])->toBe('doubling')->and($king['legal']['doubles'])->toBe([])
+            ->and(cardIdsIn(json_encode($king)))->toEqualCanonicalizing($king['hand']);
+        $this->actingAs($a, 'sanctum')->postJson("{$uri}/actions", ['step' => 1, 'type' => 'double', 'cards' => []])
+            ->assertStatus(409)->assertJsonPath('message', CardActionException::notYourTurn()->getMessage());
+
+        $holder = $seen($b);
+        expect($holder['legal']['doubles'])->toBe(['H13'])->and($holder['legal']['cards'])->toBe([])
+            ->and($holder['deadline_at'])->not->toBeNull()
+            ->and(Arr::except($holder, ['my_seat', 'hand', 'legal']))->toBe(Arr::except($watcher, ['my_seat', 'hand', 'legal']));
+
+        $this->travel(5)->seconds();
+        $say = fn (array $body) => $this->actingAs($b, 'sanctum')->postJson("{$uri}/actions", ['step' => 1, 'type' => 'double', ...$body]);
+        $say([])->assertStatus(422)->assertJsonValidationErrors('cards');
+        $say(['cards' => ['H99']])->assertStatus(422)->assertJsonValidationErrors('cards.0');
+        $say(['cards' => ['H12']])->assertStatus(422)->assertJsonPath('message', CardActionException::illegalMove()->getMessage());
+        $say(['cards' => ['H13', 'H13']])->assertStatus(422);
+        Event::fake([CardTableUpdated::class]);
+        $say(['cards' => ['H13']])->assertOk()->assertJsonPath('data.legal.doubles', []);
+        $say(['cards' => []])->assertStatus(409);
+        Event::assertNotDispatched(CardTableUpdated::class);
+        expect($seen($a))->toBe($king)->and($seen(null))->toBe($watcher);
+
+        $this->travel(CardTables::DOUBLING_MS)->milliseconds();
+        $shown = $seen(null);
+        expect($shown['state']['deal']['phase'])->toBe('playing')->and($shown['turn'])->toBe(0)
+            ->and($shown['state']['deal']['doubled'])->toBe([['seat' => 1, 'card' => 'H13', 'held' => true]]);
+    });
+
+    it('gives the same time to say whoever holds the card, and does not call a silent holder away', function (int $holder) {
+        $this->freezeTime();
+        [$code] = doublingTable('kingOfHearts', $holder);
+        $row = cardRow($code);
+        expect($row->due_at_ms - now()->getTimestampMs())->toBe(CardTables::DOUBLING_MS)->and($row->step)->toBe(1);
+
+        app('auth')->forgetGuards();
+        $this->travel(CardTables::DOUBLING_MS)->milliseconds();
+        $table = $this->getJson("/api/v1/cards/trix/tables/{$code}")->assertJsonPath('data.state.deal.phase', 'playing')->assertJsonPath('data.step', 2);
+        expect(array_column($table->json('data.seats'), 'away'))->toBe([false, false, false, false]);
+    })->with(['the king' => 0, 'another player' => 1, 'the computer' => 2]);
+
+    it('keeps the window as it was when a player comes back during it', function () {
+        [$code, , $b] = doublingTable('kingOfHearts');
+        $table = cardRow($code);
+        $table->away = [null, now()->getTimestampMs(), null, null];
+        $table->save();
+        $this->travel(5)->seconds();
+        $this->actingAs($b, 'sanctum')->postJson("/api/v1/cards/trix/tables/{$code}/reclaim")->assertOk()->assertJsonPath('data.legal.doubles', ['H13']);
+        expect(cardRow($code)->due_at_ms)->toBe($table->due_at_ms);
+    });
+
+    it('asks every holder at once, and keeps the doubled cards on show before a computer leads', function () {
+        $engine = new TrixGame;
+        $state = $engine->act([...$engine->start([]), 'first_king' => 2, 'hands' => array_chunk(Cards::deck(), 13)], 2, ['type' => 'contract', 'contract' => 'queens']);
+        expect($engine->asked($state))->toBe([2, 3, 0, 1]);
+
+        foreach ([3, 1, 0, 2] as $seat) {
+            $state = $engine->act($state, $seat, ['type' => 'double', 'cards' => $seat === 3 ? ['C12'] : []]);
+            expect($engine->turn($state))->toBeNull()->and($engine->legal($state, $seat)['doubles'])->toBe([])
+                ->and($engine->tricksPlayed($state))->toBe(0)->and($engine->view($state)['deal']['doubled'])->toBe([]);
+        }
+        expect($engine->asked($state))->toBe([]);
+        $state = $engine->advance($state);
+        expect($engine->turn($state))->toBe(2)->and($engine->asked($state))->toBeNull()
+            ->and($engine->tricksPlayed($state))->toBe(1)->and($engine->view($state)['deal']['doubled'])->toBe([['seat' => 3, 'card' => 'C12', 'held' => true]]);
+
+        $led = $engine->act($state, 2, ['type' => 'play', 'card' => 'D1']);
+        expect($engine->view($led)['deal']['doubled'][0]['held'])->toBeTrue();
+        $thrown = $engine->act($led, 3, ['type' => 'play', 'card' => 'C12']);
+        expect($engine->view($thrown)['deal']['doubled'])->toBe([['seat' => 3, 'card' => 'C12', 'held' => false]]);
+    });
+
+    it('lets the computer say for its own seats and for one that is away, and nobody for a player who said nothing', function () {
+        [$code] = doublingTable('queens');
+        $table = cardRow($code);
+        $table->away = [null, now()->getTimestampMs(), null, null];
+        $table->save();
+
+        app('auth')->forgetGuards();
+        $this->travel(CardTables::DOUBLING_MS)->milliseconds();
+        $doubled = $this->getJson("/api/v1/cards/trix/tables/{$code}")->assertJsonPath('data.state.deal.phase', 'playing')->json('data.state.deal.doubled');
+        expect(array_column($doubled, 'card'))->toBe(['H12', 'D12', 'C12']);
+    });
+
+    it('finishes a deal that was already open before cards could be doubled', function () {
+        $engine = new TrixGame;
+        $state = $engine->act([...$engine->start([]), 'first_king' => 0], 0, ['type' => 'contract', 'contract' => 'queens']);
+        unset($state['deal']['asked'], $state['deal']['doubled']);
+        $state['deal']['phase'] = 'playing';
+
+        while (($seat = $engine->turn($state)) !== null) {
+            $state = $engine->act($state, $seat, $engine->bot($state, $seat));
+        }
+        $deal = $engine->view($state)['deal'];
+        expect($deal['phase'])->toBe('complete')->and($deal['doubled'])->toBe([])->and(array_sum($deal['points']))->toBe(-100);
     });
 });
 

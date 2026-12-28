@@ -1,0 +1,513 @@
+/* What only تركس puts on the card table (`table.css`): the contracts, the four
+   lanes and the points of a deal. Imported by Trix.tsx and Cards/Online.tsx. */
+
+/* ---- The king and five contracts, in the band --------------------------- */
+/* The scores beside it grow during a match, so the row measures the room they
+   leave: the name of the contract stands whenever five circles of 1.25rem and the
+   longest name fit, and the circles take what is left. */
+.sz-bar__contracts {
+    container: sz-band / inline-size;
+    display: flex;
+    align-items: center;
+    align-self: center;
+    justify-content: center;
+}
+
+.sz-bar__contracts > * {
+    --chip: min(1.75rem, (100cqw - 1.25rem) / 6);
+}
+
+.sz-bar__contracts > * + * {
+    margin-inline-start: 0.25rem;
+}
+
+.sz-bar__contracts > .sz-king {
+    --face: var(--chip);
+}
+
+.sz-bar__contract {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: var(--chip);
+    height: var(--chip);
+    border-radius: 999px;
+    background: hsl(var(--world-ink) / 0.13);
+    transition: background-color 260ms, opacity 260ms;
+}
+
+.sz-bar__contract > svg {
+    width: calc(var(--chip) * 0.57);
+    height: calc(var(--chip) * 0.57);
+    flex-shrink: 0;
+}
+
+.sz-bar__contract--spent {
+    opacity: 0.28;
+}
+
+.sz-bar__contract--now {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    animation: sz-tbl-pop 420ms var(--world-spring) both;
+}
+
+.sz-bar__contract-name {
+    display: none;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@container sz-band (min-width: 13.25rem) {
+    .sz-bar__contracts > * {
+        --chip: min(1.75rem, (100cqw - 7rem) / 5);
+    }
+
+    .sz-bar__contract--now {
+        padding-inline: 0.4rem;
+    }
+
+    .sz-bar__contract-name {
+        display: inline;
+    }
+}
+
+@container sz-band (min-width: 23rem) {
+    .sz-bar__contracts > * {
+        --chip: 2.25rem;
+    }
+
+    .sz-bar__contracts > * + * {
+        margin-inline-start: 0.5rem;
+    }
+
+    .sz-bar__contract--now {
+        padding-inline: 0.7rem;
+    }
+
+    .sz-bar__contract-name {
+        font-size: 0.9375rem;
+    }
+}
+
+@media (max-width: 429px), (min-width: 560px) and (max-width: 767px) and (max-height: 479px) {
+    .sz-bar:has(> .sz-bar__contracts) {
+        gap: 0.6rem;
+    }
+
+    .sz-bar:has(> .sz-bar__contracts) .sz-bar__value {
+        font-size: 1.625rem;
+    }
+}
+
+@media (max-width: 359px) {
+    .sz-bar:has(> .sz-bar__contracts) .sz-bar__value {
+        font-size: 1.5rem;
+    }
+}
+
+/* ---- The kingdom -------------------------------------------------------- */
+/* A face with the crown on it: in the band, and large when a kingdom begins. */
+.sz-king {
+    --face: 1.75rem;
+    position: relative;
+    flex: none;
+    display: inline-grid;
+}
+
+.sz-king__face {
+    display: grid;
+    place-items: center;
+    width: var(--face);
+    height: var(--face);
+    border-radius: 50%;
+    overflow: hidden;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: calc(var(--face) * 0.5);
+    font-weight: 800;
+}
+
+/* The reader has no face at the table. */
+.sz-you {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    font-family: var(--font-display);
+    font-size: calc(var(--face) * 0.36);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.sz-king__crown {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - var(--face) * 0.2);
+    width: calc(var(--face) * 0.56);
+    translate: -50%;
+    color: var(--sz-gold);
+}
+
+.sz-king > .sz-king__face {
+    box-shadow: 0 0 0 max(0.1rem, var(--face) * 0.035) var(--sz-gold);
+}
+
+.sz-crowning {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.sz-crowning__king {
+    --face: min(27cqw, 17cqh, 8rem);
+    margin-top: calc(var(--face) * 0.4);
+    animation: sz-crown-face 520ms var(--world-spring) both;
+}
+
+.sz-crowning .sz-king__crown {
+    animation: sz-crown-down 560ms 420ms cubic-bezier(0.5, 0, 0.75, 1.2) both;
+}
+
+.sz-crowning__words {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sz-crowning__name {
+    font-family: var(--font-display);
+    font-size: min(8cqw, 5.4cqh, 2.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+/* Who had the kingdom, who has it, and who waits. */
+.sz-crowning__order {
+    --face: 2rem;
+    display: flex;
+    gap: 0.6rem;
+}
+
+.sz-crowning__had {
+    opacity: 0.35;
+}
+
+.sz-crowning__now {
+    box-shadow: 0 0 0 0.15rem hsl(var(--world-deep)), 0 0 0 0.3rem var(--sz-gold);
+}
+
+@keyframes sz-crown-face {
+    from {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+}
+
+@keyframes sz-crown-down {
+    from {
+        opacity: 0;
+        transform: translateY(-140%) rotate(-16deg);
+    }
+}
+
+/* ---- With whom ---------------------------------------------------------- */
+.sz-ways {
+    display: grid;
+    grid-auto-flow: row;
+    gap: 1rem;
+    width: min(100%, 21rem);
+}
+
+.sz-ways__key {
+    --face: min(11cqw, max(2.5rem, 9cqh), 3.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1.1rem 1rem 0.9rem;
+    border-radius: 1.4rem;
+    background: hsl(var(--world-deep) / 0.6);
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.2;
+    animation: sz-tbl-pop 380ms var(--world-spring) backwards;
+    transition: transform 160ms var(--world-ease), background-color 160ms;
+}
+
+.sz-ways__key:nth-child(2) {
+    animation-delay: 80ms;
+}
+
+.sz-ways__sides {
+    display: flex;
+    gap: min(3cqw, 0.75rem);
+}
+
+.sz-ways__side {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: hsl(var(--world-ink) / 0.14);
+}
+
+.sz-ways__side:first-child {
+    box-shadow: 0 0 0 0.15rem hsl(var(--world-lamp));
+}
+
+.sz-ways__key:active {
+    transform: scale(0.97);
+}
+
+@media (hover: hover) {
+    .sz-ways__key:hover {
+        background: hsl(var(--world-deep));
+    }
+}
+
+/* Wide or short: side by side, and a new king beside their name. */
+@container (min-aspect-ratio: 1/1) {
+    .sz-ways {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        width: min(100%, 46rem);
+    }
+}
+
+@container (max-height: 22rem) and (min-aspect-ratio: 3/2) {
+    .sz-crowning {
+        flex-direction: row;
+        gap: 1.25rem;
+    }
+
+    .sz-crowning__king {
+        --face: 24cqh;
+    }
+
+    .sz-crowning__name {
+        font-size: 1.5rem;
+    }
+}
+
+/* ---- Naming a contract -------------------------------------------------- */
+.sz-pick {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: calc(3 * var(--key) + 1rem);
+    --key: min(22cqw, 17cqh, 8rem);
+}
+
+.sz-pick__key {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    width: var(--key);
+    height: calc(var(--key) * 0.98);
+    border-radius: 18%;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: min(0.9375rem, calc(var(--key) * 0.16));
+    font-weight: 700;
+    line-height: 1.2;
+    animation: sz-tbl-pop 380ms var(--world-spring) backwards;
+    transition: transform 160ms var(--world-ease), background-color 160ms;
+}
+
+.sz-pick__key:nth-child(2) {
+    animation-delay: 50ms;
+}
+.sz-pick__key:nth-child(3) {
+    animation-delay: 100ms;
+}
+.sz-pick__key:nth-child(4) {
+    animation-delay: 150ms;
+}
+.sz-pick__key:nth-child(5) {
+    animation-delay: 200ms;
+}
+
+.sz-pick__mark {
+    width: 34%;
+    color: hsl(var(--world-glow));
+}
+
+.sz-pick__worth {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+}
+
+.sz-pick__key:disabled {
+    background: hsl(var(--world-ink) / 0.1);
+    color: hsl(var(--world-ink) / 0.4);
+}
+
+.sz-pick__key:disabled .sz-pick__mark {
+    color: inherit;
+}
+
+.sz-pick__key:active {
+    transform: scale(0.94);
+}
+
+@media (hover: hover) {
+    .sz-pick__key:enabled:hover {
+        background: hsl(var(--world-lamp));
+        color: hsl(var(--world-lamp-ink));
+    }
+}
+
+/* ---- The التركس contract: four lanes from the ace to the two ------------- */
+/* The lanes stand between the two side hands on a tall table and lie across it
+   on a wide or a very short one. */
+.sz-lanes {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+    width: min(100cqw - var(--fan-w) * 1.5 - 1.75rem, 34rem);
+    height: calc(100% - 0.5rem);
+}
+
+.sz-lane {
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(13, minmax(0, 1fr));
+    gap: 0.15rem;
+    padding: 0.2rem;
+    border-radius: 0.7rem;
+    background: hsl(var(--world-deep) / 0.42);
+}
+
+.sz-lane__suit {
+    position: absolute;
+    inset: 0;
+    width: min(70%, 5rem);
+    margin: auto;
+    color: hsl(var(--world-ink) / 0.09);
+}
+
+.sz-lane__place {
+    position: relative;
+    grid-row: var(--place);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border-radius: 0.4rem;
+    font-size: min(4.4cqw, 2.3cqh, 1.25rem);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.sz-lane__pip {
+    width: 0.8em;
+}
+
+.sz-lane__place--laid {
+    background: #fdfcf9;
+    animation: sz-lane-laid 420ms var(--world-spring) both;
+}
+
+@keyframes sz-lane-laid {
+    from {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+/* The last card down in its lane keeps a ring until the next one. */
+.sz-lane__place--last {
+    box-shadow: 0 0 0 0.13rem hsl(var(--world-soft) / 0.75);
+}
+
+.sz-lane__place--open {
+    border: 1.5px dashed hsl(var(--world-ink) / 0.34);
+    color: hsl(var(--world-soft));
+}
+
+/* You hold this one: tap its place, or the card. */
+.sz-lane__place--mine {
+    border: 1.5px solid hsl(var(--world-lamp));
+    background: hsl(var(--world-lamp) / 0.2);
+    color: hsl(var(--world-lamp));
+    cursor: pointer;
+}
+
+@container (min-aspect-ratio: 1/1) or (max-height: 36rem) {
+    .sz-lanes {
+        grid-auto-flow: row;
+        grid-auto-columns: auto;
+        grid-auto-rows: minmax(0, 1fr);
+        width: min(100cqw - var(--fan-w) * 1.5 - 12rem, 56rem);
+    }
+
+    .sz-lane {
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-columns: repeat(13, minmax(0, 1fr));
+    }
+
+    .sz-lane__place {
+        grid-row: 1;
+        grid-column: calc(14 - var(--place));
+        flex-direction: column;
+        gap: 0.1rem;
+        font-size: min(3.6cqw, 4cqh, 1.5rem);
+    }
+
+    .sz-lane__suit {
+        width: auto;
+        height: 72%;
+    }
+}
+
+/* A phone on its side: the five contracts in one line, and the lanes leave room for باس. */
+@container (max-height: 22rem) and (min-aspect-ratio: 3/2) {
+    .sz-pick {
+        --key: 32cqh;
+        max-width: none;
+    }
+
+    .sz-tbl__centre:has(> .sz-lanes) {
+        padding-right: 9rem;
+    }
+
+    .sz-lanes {
+        width: calc(100cqw - 17rem);
+    }
+}
+
+/* A short phone: the lanes need the whole width, so the side hands go. */
+@container (max-height: 36rem) and (max-aspect-ratio: 1/1) {
+    .sz-lanes {
+        width: calc(100cqw - 0.75rem);
+    }
+
+    .sz-tbl__stage--open .sz-tbl__seat--w .sz-tbl__fan,
+    .sz-tbl__stage--open .sz-tbl__seat--e .sz-tbl__fan {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-pick *,
+    .sz-ways *,
+    .sz-crowning,
+    .sz-crowning *,
+    .sz-lanes * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

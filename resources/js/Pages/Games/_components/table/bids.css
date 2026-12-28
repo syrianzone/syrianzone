@@ -1,0 +1,360 @@
+/* طرنيب 41: the reader's bid, and everybody's around their faces. */
+.sz-keys {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    animation: sz-tbl-pop 380ms var(--world-spring) both;
+}
+
+.sz-keys__title {
+    font-family: var(--font-display);
+    font-size: min(7.5cqw, 5.5cqh, 2.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.sz-keys__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+/* The bids that count twice sit together, five in a row, under their sign. */
+.sz-keys__row--double {
+    position: relative;
+    max-width: 18.25rem;
+    margin-top: 0.7rem;
+    padding: 0.95rem 0.6rem 0.6rem;
+    border-radius: 1.9rem;
+    background: hsl(var(--world-deep) / 0.6);
+}
+
+.sz-keys__double {
+    position: absolute;
+    top: -0.75rem;
+    left: 50%;
+    padding: 0.05rem 0.75rem;
+    border-radius: 999px;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    font-size: 1rem;
+    line-height: 1.4;
+    transform: translateX(-50%);
+    direction: ltr;
+}
+
+/* A very short phone: the numbers alone, and smaller. */
+@container (max-height: 29rem) {
+    .sz-keys {
+        gap: 0.35rem;
+    }
+
+    .sz-keys__title {
+        position: absolute;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .sz-keys__row {
+        gap: 0.25rem;
+    }
+
+    .sz-keys__row--double {
+        max-width: 15.5rem;
+        margin-top: 0.5rem;
+        padding: 0.7rem 0.35rem 0.35rem;
+    }
+
+    .sz-keys__double {
+        top: -0.6rem;
+        padding-inline: 0.6rem;
+        font-size: 0.8125rem;
+    }
+
+    .sz-keys .sz-tbl__bid {
+        min-width: 2.75rem;
+        height: 2.75rem;
+        padding-inline: 0.5rem;
+    }
+}
+
+/* A phone on its side: one line. */
+@container (max-height: 22rem) and (min-aspect-ratio: 3/2) {
+    .sz-keys {
+        flex-direction: row;
+        gap: 0.75rem;
+    }
+
+    .sz-keys__row--double {
+        flex-wrap: nowrap;
+        max-width: none;
+        margin-top: 0;
+    }
+}
+
+/* The bid as a ring of steps, one for each trick. */
+.sz-ring {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(0.15rem - 0.25rem);
+    width: calc(var(--face) + 0.5rem);
+    height: calc(var(--face) + 0.5rem);
+    transform: translateY(-50%);
+    overflow: visible;
+    pointer-events: none;
+    color: hsl(var(--world-lamp));
+}
+
+.sz-ring circle {
+    transform: rotate(-90deg);
+    transform-origin: center;
+}
+
+.sz-ring__bid {
+    color: hsl(var(--world-soft));
+}
+
+.sz-ring__taken {
+    animation: sz-ring-lit 420ms var(--world-spring);
+}
+
+@keyframes sz-ring-lit {
+    from {
+        stroke-width: 7;
+    }
+}
+
+/* Home: the ring closes and shines. */
+.sz-ring--made {
+    filter: drop-shadow(0 0 0.35rem hsl(var(--world-lamp) / 0.9));
+}
+
+.sz-tbl__seat--turn .sz-ring {
+    color: hsl(var(--world-lamp-ink));
+}
+
+.sz-tbl__plate:has(> .sz-ring) .sz-tbl__avatar {
+    margin-inline-end: 0.25rem;
+}
+
+/* The ring takes the place of the partner's own. */
+.sz-tbl__plate:has(> .sz-ring) .sz-tbl__avatar--ours {
+    box-shadow: none;
+}
+
+/* The dealer's last card comes to the middle, turns over and goes back; the trump
+   comes out of it and spreads into the drawing on the cloth. `FlipCard.tsx`
+   keeps the same times for the sounds and for the first bid. */
+.sz-flip {
+    --sz-card-w: min(34cqw, 26cqh, 9rem);
+    --from-x: 0cqw;
+    --from-y: 0cqh;
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 40%;
+    width: var(--sz-card-w);
+    aspect-ratio: 0.7;
+    translate: -50% -50%;
+    perspective: 60rem;
+    pointer-events: none;
+}
+
+.sz-flip--n {
+    --from-y: -38cqh;
+}
+
+.sz-flip--s {
+    --from-y: 44cqh;
+}
+
+.sz-flip--w {
+    --from-x: -50cqw;
+}
+
+.sz-flip--e {
+    --from-x: 50cqw;
+}
+
+.sz-flip__card {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: sz-flip-card 1.45s 0.25s both;
+}
+
+.sz-flip__card > .sz-card {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    /* On the two sides, not on the card: a fading parent would flatten it and lose its back. */
+    animation: sz-flip-seen 1.45s 0.25s both;
+}
+
+.sz-flip__card > .sz-card--back {
+    transform: rotateY(180deg);
+}
+
+@keyframes sz-flip-card {
+    from {
+        transform: translate(var(--from-x), var(--from-y)) rotateY(180deg) scale(0.45);
+        animation-timing-function: var(--world-ease);
+    }
+    22% {
+        transform: rotateY(180deg);
+        animation-timing-function: ease-in-out;
+    }
+    42%,
+    78% {
+        transform: rotateY(0deg);
+        animation-timing-function: ease-in;
+    }
+    to {
+        transform: translate(var(--from-x), var(--from-y)) scale(0.45);
+    }
+}
+
+@keyframes sz-flip-seen {
+    from,
+    to {
+        opacity: 0;
+    }
+    8%,
+    78% {
+        opacity: 1;
+    }
+}
+
+.sz-flip__trump {
+    position: absolute;
+    left: 78%;
+    top: 76%;
+    width: 58%;
+    box-shadow: 0 0.4rem 1.2rem hsl(var(--world-deep) / 0.5);
+    translate: -50% -50%;
+    animation: sz-flip-trump 0.95s 0.83s both;
+}
+
+.sz-trump {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+.sz-trump--red {
+    color: #b01f1f;
+}
+
+.sz-trump > svg {
+    width: 62%;
+}
+
+/* In the band the disc has a place of its own beside the score, empty until the card has turned. */
+.sz-bar.sz-bar--bids {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+}
+
+/* The road to 41 under a score. Partners share a colour: they win together. */
+.sz-to41 {
+    display: block;
+    width: 2rem;
+    height: 0.2rem;
+    margin: 0.1rem 0 0 auto;
+    overflow: hidden;
+    border-radius: 999px;
+    background: hsl(var(--world-ink) / 0.25);
+}
+
+.sz-to41 > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: hsl(var(--world-ink));
+    transform-origin: right;
+    transition: transform 0.7s ease-out;
+}
+
+.sz-bar .sz-to41 > span,
+.sz-tbl__avatar--ours ~ .sz-tbl__plate-name .sz-to41 > span {
+    background: hsl(var(--world-lamp));
+}
+
+/* In the band it hangs under the number, which stays level with the others. */
+.sz-bar__value:has(> .sz-to41) {
+    position: relative;
+    animation: none;
+}
+
+.sz-bar .sz-to41-score {
+    display: inline-block;
+    animation: sz-tbl-pop 420ms var(--world-spring) both;
+}
+
+.sz-bar .sz-to41 {
+    position: absolute;
+    top: calc(100% - 0.1rem);
+    left: calc(50% - 1.375rem);
+    width: 2.75rem;
+    height: 0.25rem;
+}
+
+.sz-tbl__plate-name:has(.sz-to41) {
+    line-height: 1.15;
+    text-align: right;
+}
+
+/* On a lit plate. */
+.sz-tbl__seat--turn .sz-to41 {
+    background: hsl(var(--world-lamp-ink) / 0.25);
+}
+
+.sz-tbl__seat--turn .sz-tbl__plate .sz-to41 > span {
+    background: hsl(var(--world-lamp-ink));
+}
+
+.sz-bar__trump {
+    display: block;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 0.1rem hsl(var(--world-ink) / 0.25);
+}
+
+@media (max-width: 429px) {
+    .sz-bar.sz-bar--bids {
+        gap: 0.6rem;
+    }
+}
+
+@keyframes sz-flip-trump {
+    from {
+        opacity: 0;
+        transform: scale(0.2);
+        animation-timing-function: var(--world-spring);
+    }
+    32%,
+    72% {
+        opacity: 1;
+        transform: none;
+        animation-timing-function: ease-in;
+    }
+    to {
+        opacity: 0;
+        transform: translate(-48%, -46%) scale(2.6);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-keys,
+    .sz-flip__card,
+    .sz-flip__card > .sz-card,
+    .sz-flip__trump,
+    .sz-ring__taken {
+        animation: none;
+    }
+}

@@ -660,7 +660,7 @@ export default function GovWebIndex({
                                                                     {site.canonical_host}
                                                                 </span>
                                                                 {site.is_gov_sy && (
-                                                                    <Badge variant="saffron">
+                                                                    <Badge variant="saffron" dir="ltr">
                                                                         .gov.sy
                                                                     </Badge>
                                                                 )}

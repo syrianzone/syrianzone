@@ -1,0 +1,542 @@
+/* «سوليتير» in the yard of a house in Damascus: blue tiles, morning light and
+   four bitter orange trees. Everything is measured from the yard itself, so the
+   cards take the room there is and nothing scrolls. */
+.sz-solo {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    isolation: isolate;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* The floor of the yard: stars and crosses, as the light falls on them. */
+.sz-solo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: hsl(var(--world-raised));
+    opacity: 0.7;
+    -webkit-mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M36 9l7.900 7.900h11.200v11.200L63 36l-7.900 7.900v11.200H43.900L36 63l-7.900-7.900H16.900V43.900L9 36l7.900-7.900V16.900h11.200zM36 0v9M36 63v9M0 36h9M63 36h9'/%3E%3C/svg%3E")
+            center / 4.5rem,
+        radial-gradient(120% 90% at 50% 40%, #000 35%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+[data-scheme='dark'] .sz-solo::before {
+    background: hsl(var(--world-soft));
+    opacity: 0.16;
+}
+
+.sz-solo__yard {
+    --pad: 0.5rem;
+    --gap: 0.25rem;
+    --foot: min(6.5rem, 18cqh);
+    --row: 0.75rem;
+    --sz-card-w: min((100cqw - 2 * var(--pad) - 6 * var(--gap)) / 7, 15cqh);
+    --sz-card-radius: calc(var(--sz-card-w) * 0.12);
+    --card-h: calc(var(--sz-card-w) * 1.4286);
+    /* What the seven columns may take, from the top of their first card. */
+    --well: calc(100cqh - var(--pad) - var(--card-h) - var(--row) - var(--foot) - 0.5rem);
+    display: grid;
+    grid-template: minmax(0, 1fr) var(--foot) / minmax(0, 1fr);
+    height: 100%;
+}
+
+.sz-solo__cards {
+    display: grid;
+    grid-template: 'pack homes' var(--card-h) 'columns columns' minmax(0, 1fr) / calc(3 * var(--sz-card-w) + 2 * var(--gap)) 1fr;
+    gap: var(--row) var(--gap);
+    width: calc(7 * var(--sz-card-w) + 6 * var(--gap));
+    margin-inline: auto;
+    padding-top: var(--pad);
+}
+
+.sz-solo .sz-card,
+.sz-solo__held .sz-card {
+    flex: none;
+    width: var(--sz-card-w);
+    border-radius: var(--sz-card-radius);
+}
+
+/* ---- A card in this yard -------------------------------------------------- */
+
+/* A covered card shows its top edge and nothing else, so that says it all: the
+   rank at one end, the suit at the other, and one picture under them. */
+:is(.sz-solo, .sz-solo__held) .sz-card .sz-card__corner {
+    top: calc(var(--sz-card-w) * 0.05);
+    left: 0;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    padding-inline: calc(var(--sz-card-w) * 0.09);
+    font-family: var(--font-display);
+    font-size: min(calc(var(--sz-card-w) * 0.38), calc(var(--step, 100rem) * 0.88));
+    letter-spacing: -0.04em;
+}
+
+:is(.sz-solo, .sz-solo__held) .sz-card .sz-card__corner-suit {
+    width: 0.78em;
+    height: 0.78em;
+}
+
+:is(.sz-solo, .sz-solo__held) .sz-card .sz-card__picture {
+    right: 21%;
+    bottom: 7%;
+    width: 58%;
+}
+
+/* A blue tile with a white border. */
+.sz-solo .sz-solo__cards .sz-card--back {
+    border: calc(var(--sz-card-w) * 0.045 + 1px) solid #f8fbfc;
+    background: linear-gradient(150deg, #2f86b5, #14557c 70%);
+    box-shadow:
+        0 0 0 1px rgb(12 50 80 / 0.35),
+        0 1px 3px rgb(8 40 66 / 0.4);
+}
+
+.sz-solo .sz-solo__cards .sz-card--back::after {
+    inset: 20%;
+    background-color: #dff1f8;
+}
+
+/* ---- The top row ---------------------------------------------------------- */
+.sz-solo__pack {
+    grid-area: pack;
+    display: flex;
+    gap: var(--gap);
+}
+
+.sz-solo__stock {
+    position: relative;
+    display: block;
+    border-radius: var(--sz-card-radius);
+    transition: transform 140ms var(--world-ease);
+}
+
+@media (hover: hover) {
+    .sz-solo__stock:hover:not(:disabled) {
+        transform: scale(1.05);
+    }
+}
+
+.sz-solo__stock:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+/* As thick as what is left in it. */
+.sz-solo .sz-solo__stock > .sz-card--back {
+    box-shadow:
+        0 0 0 1px rgb(12 50 80 / 0.35),
+        0 calc(var(--thick) * 1px + 1px) 0 #eef6f9,
+        0 calc(var(--thick) * 1px + 2px) 0 rgb(12 50 80 / 0.35),
+        0 calc(var(--thick) * 1px + 5px) 7px rgb(8 40 66 / 0.35);
+}
+
+/* An empty place, set into the floor. */
+.sz-solo__slot {
+    display: grid;
+    place-items: center;
+    width: var(--sz-card-w);
+    height: var(--card-h);
+    border-radius: var(--sz-card-radius);
+    background: hsl(var(--world-ink) / 0.09);
+    box-shadow: inset 0 2px 4px hsl(var(--world-ink) / 0.16);
+    color: hsl(var(--world-soft));
+}
+
+.sz-solo__slot > svg {
+    width: 46%;
+    height: auto;
+    opacity: 0.55;
+}
+
+.sz-solo__stock .sz-solo__slot > svg {
+    opacity: 1;
+}
+
+/* The last three drawn, side by side in the room of two cards. */
+.sz-solo__waste {
+    display: flex;
+    flex: 1;
+}
+
+.sz-solo__waste > .sz-card + .sz-card {
+    margin-left: calc((var(--sz-card-w) - var(--gap)) / -2);
+}
+
+.sz-solo__homes {
+    grid-area: homes;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--gap);
+}
+
+.sz-solo__home {
+    position: relative;
+    display: grid;
+    width: var(--sz-card-w);
+    border-radius: var(--sz-card-radius);
+}
+
+.sz-solo__home > * {
+    grid-area: 1 / 1;
+}
+
+/* ---- The seven columns ---------------------------------------------------- */
+.sz-solo__columns {
+    grid-area: columns;
+    display: flex;
+    gap: var(--gap);
+}
+
+/* How far each card stands under the one before it: a comfortable step, or less
+   when the column is long, so its last card is always on the screen. */
+.sz-solo__column {
+    --hid: min(calc(var(--card-h) * 0.15), calc((var(--well) - var(--card-h)) * 0.04));
+    --step: min(calc(var(--card-h) * 0.4), calc((var(--well) - var(--card-h) - var(--down) * var(--hid)) / max(var(--up) - 1, 1)));
+    display: flex;
+    flex-direction: column;
+    width: var(--sz-card-w);
+    border-radius: var(--sz-card-radius);
+}
+
+.sz-solo__column > .sz-card--back + .sz-card {
+    margin-top: calc(var(--hid) - var(--card-h));
+}
+
+.sz-solo__column > .sz-card--face + .sz-card {
+    margin-top: calc(var(--step) - var(--card-h));
+}
+
+/* The last card of a column has all its face: the edge need not shrink. */
+.sz-solo .sz-solo__column > .sz-card:last-child .sz-card__corner {
+    font-size: calc(var(--sz-card-w) * 0.38);
+}
+
+/* ---- What a card does ----------------------------------------------------- */
+.sz-solo .sz-card--face {
+    transition: filter 140ms, box-shadow 140ms;
+}
+
+@media (hover: hover) {
+    .sz-solo .sz-card--face:not([aria-hidden]):hover {
+        filter: brightness(1.04);
+        box-shadow: 0 3px 9px rgb(8 40 66 / 0.4);
+    }
+}
+
+.sz-solo .sz-card--face:focus-visible,
+.sz-solo__stock:focus-visible,
+.sz-solo__key:focus-visible {
+    outline: 3px solid hsl(var(--world-lamp));
+    outline-offset: 2px;
+    z-index: 2;
+}
+
+/* In a column it is the card to put it on, or the empty place. */
+.sz-solo .sz-card--hinted,
+.sz-solo__target:not(.sz-solo__column),
+.sz-solo .sz-solo__column.sz-solo__target > :last-child {
+    animation: sz-solo-show 900ms ease-in-out 3 both;
+}
+
+@keyframes sz-solo-show {
+    0%,
+    100% {
+        box-shadow: 0 0 0 2px hsl(var(--world-lamp) / 0.95);
+    }
+    50% {
+        box-shadow: 0 0 0 5px hsl(var(--world-lamp) / 0.55);
+    }
+}
+
+/* It has nowhere to go. */
+.sz-solo__stuck {
+    animation: sz-solo-stuck 320ms ease;
+}
+
+@keyframes sz-solo-stuck {
+    20%,
+    60% {
+        transform: translateX(-5%);
+    }
+    40%,
+    80% {
+        transform: translateX(5%);
+    }
+}
+
+.sz-solo__lifted {
+    visibility: hidden;
+}
+
+/* Under the finger, and over everything. */
+.sz-solo__held {
+    --step: calc(var(--sz-card-w) * 0.45);
+    --sz-card-radius: calc(var(--sz-card-w) * 0.12);
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 14px rgb(8 40 66 / 0.45));
+}
+
+.sz-solo__held > .sz-card {
+    scale: 1.05;
+}
+
+.sz-solo__held > .sz-card + .sz-card {
+    margin-top: calc(var(--step) - var(--sz-card-w) * 1.4286);
+}
+
+/* A new deal: each card flies out of the stock to its column, one row after the other. */
+.sz-solo__yard--dealing .sz-solo__column > .sz-card {
+    animation: sz-solo-deal 380ms var(--world-ease) calc((var(--row-at) * 7 + var(--col)) * 21ms) backwards;
+}
+
+.sz-solo__column > :nth-child(1) {
+    --row-at: 0;
+}
+.sz-solo__column > :nth-child(2) {
+    --row-at: 1;
+}
+.sz-solo__column > :nth-child(3) {
+    --row-at: 2;
+}
+.sz-solo__column > :nth-child(4) {
+    --row-at: 3;
+}
+.sz-solo__column > :nth-child(5) {
+    --row-at: 4;
+}
+.sz-solo__column > :nth-child(6) {
+    --row-at: 5;
+}
+.sz-solo__column > :nth-child(n + 7) {
+    --row-at: 6;
+}
+
+@keyframes sz-solo-deal {
+    from {
+        opacity: 0;
+        transform: translate(calc(var(--col) * -1 * (var(--sz-card-w) + var(--gap))), calc((var(--card-h) + var(--row)) * -1)) rotate(-14deg);
+    }
+}
+
+/* ---- The trees, and the two keys ------------------------------------------ */
+.sz-solo__foot {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding: 0 0.75rem 0.55rem;
+}
+
+/* A course of dark and light stone, as in the walls around the yard. */
+.sz-solo__foot::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.4rem;
+    background: repeating-linear-gradient(90deg, #f3ead7 0 2.25rem, #40566a 2.25rem 4.5rem);
+}
+
+/* Nothing is left to work out: the rest can go home by itself. */
+.sz-solo__key--send {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    animation: sz-solo-send 1.5s ease-in-out infinite;
+}
+
+@keyframes sz-solo-send {
+    50% {
+        box-shadow: 0 0 0 0.45rem hsl(var(--world-lamp) / 0.24);
+    }
+}
+
+.sz-solo__kind {
+    align-self: center;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.sz-tree {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 100%;
+    overflow: visible;
+}
+
+/* A sapling at first; grown when its suit is home. */
+.sz-tree__crown {
+    transform: scale(calc(0.8 + 0.2 * var(--grown)));
+    transform-origin: 50px 82px;
+    transition: transform 400ms var(--world-ease);
+}
+
+.sz-tree__shaken {
+    transform-origin: 50px 104px;
+    animation: sz-tree-shake 520ms ease-out;
+}
+
+@keyframes sz-tree-shake {
+    20% {
+        transform: rotate(-3.5deg);
+    }
+    50% {
+        transform: rotate(2.4deg);
+    }
+    78% {
+        transform: rotate(-1.2deg);
+    }
+}
+
+.sz-tree__new {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: sz-tbl-pop 460ms var(--world-spring) backwards;
+}
+
+/* ---- A wide screen: the trees stand around the cards ---------------------- */
+@container (min-aspect-ratio: 5/4) {
+    .sz-solo__yard {
+        --gap: calc(var(--sz-card-w) * 0.12);
+        --foot: 0px;
+        --sz-card-w: min(15.5cqh, 8cqw, 8.5rem);
+        --tree: min(27cqh, (100cqw - 8 * var(--sz-card-w)) * 0.36);
+        grid-template: 'a cards c' 1fr 'b cards d' 1fr 'u cards h' auto / 1fr auto 1fr;
+    }
+
+    .sz-solo__cards {
+        grid-area: cards;
+    }
+
+    .sz-solo__foot {
+        display: contents;
+    }
+
+    .sz-solo__tree {
+        place-self: end center;
+        height: var(--tree);
+    }
+
+    .sz-solo__tree--1 {
+        grid-area: a;
+    }
+    .sz-solo__tree--2 {
+        grid-area: b;
+    }
+    .sz-solo__tree--3 {
+        grid-area: c;
+    }
+    .sz-solo__tree--4 {
+        grid-area: d;
+    }
+
+    .sz-solo__key {
+        place-self: center;
+        margin-block: 1rem;
+    }
+
+    .sz-solo__key--undo {
+        grid-area: u;
+    }
+
+    .sz-solo__key--hint {
+        grid-area: h;
+    }
+}
+
+/* ---- A phone on its side: the columns take all of the height --------------- */
+@container (min-aspect-ratio: 3/2) and (max-height: 26rem) {
+    .sz-solo__yard {
+        --sz-card-w: min(17cqh, 7.5cqw);
+        --well: calc(100cqh - 2 * var(--pad));
+        grid-template: 'cards' minmax(0, 1fr) / auto;
+        justify-content: center;
+    }
+
+    .sz-solo__cards {
+        grid-template: 'pack columns homes' minmax(0, 1fr) / auto auto auto;
+        gap: calc(var(--gap) * 3);
+        width: auto;
+    }
+
+    .sz-solo__pack {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .sz-solo__waste {
+        flex: none;
+        width: calc(2 * var(--sz-card-w) + var(--gap));
+    }
+
+    .sz-solo__homes {
+        flex-wrap: wrap;
+        align-content: flex-start;
+        justify-content: flex-start;
+        width: calc(2 * var(--sz-card-w) + var(--gap));
+    }
+
+    .sz-solo__tree {
+        display: none;
+    }
+
+    /* Under the pack and under the homes. */
+    .sz-solo__key {
+        grid-area: cards;
+        margin: 0 calc((2 * var(--sz-card-w) + var(--gap) - 3.25rem) / 2) 0.5rem;
+    }
+
+    .sz-solo__key--undo {
+        place-self: end start;
+    }
+
+    .sz-solo__key--hint {
+        place-self: end;
+    }
+}
+
+/* ---- The end -------------------------------------------------------------- */
+.sz-solo__orchard {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(0.25rem, 2cqw, 1rem);
+}
+
+.sz-solo__orchard > .sz-tree {
+    width: min(21cqw, 17cqh);
+    height: auto;
+}
+
+.sz-solo__orchard {
+    --late: 2;
+}
+
+@container (max-height: 24rem) and (min-aspect-ratio: 3/2) {
+    .sz-solo__orchard {
+        grid-row: 1 / span 4;
+        grid-column: 2;
+    }
+
+    .sz-solo__orchard > .sz-tree {
+        width: min(9cqw, 17cqh);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-solo *,
+    .sz-solo__held * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

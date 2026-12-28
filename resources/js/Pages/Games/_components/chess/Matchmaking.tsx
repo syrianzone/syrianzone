@@ -7,7 +7,7 @@ import { apiErrorMessage } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
 import { nameOf, sideOf } from '../../_lib/chessOnline';
 import { other } from '../../_lib/chess';
-import { playChessSound } from '../../_lib/chessSounds';
+import { playSound } from '../../_lib/gameSounds';
 import { actionClass } from './parts';
 
 type Pace = Exclude<ChessPace, 'daily'>;
@@ -19,7 +19,7 @@ export const PACES = [
 
 export function announceMatch(game: ChessGame, handle: string | null) {
   const side = sideOf(game, handle);
-  playChessSound('joined');
+  playSound('joined');
   if (side) notify.message(`بدأت المباراة ضد ${nameOf(game, other(side))}. ${game.turn === side ? 'دورك!' : 'خصمك يبدأ.'}`);
 }
 
@@ -36,7 +36,7 @@ export default function Matchmaking({ handle, retry }: { handle: string; retry?:
           // A rival can take the seat between the POST and the page visit.
           const game = props.game as ChessGame;
           if (game?.status === 'active') announceMatch(game, handle);
-          else if (game?.status === 'waiting') playChessSound('start');
+          else if (game?.status === 'waiting') playSound('named');
         },
         onFinish: () => setBusy(null),
       });
@@ -48,7 +48,7 @@ export default function Matchmaking({ handle, retry }: { handle: string; retry?:
 
   if (retry) {
     return (
-      <button type="button" className={actionClass('primary', 'chess-new')} disabled={busy !== null}
+      <button type="button" className="sz-tbl__go inline-flex items-center justify-center gap-2" disabled={busy !== null}
         onClick={() => void search(retry)}>
         <Search className="size-4" aria-hidden />
         {busy ? 'جارٍ البحث…' : 'البحث عن خصم جديد'}
@@ -64,7 +64,7 @@ export default function Matchmaking({ handle, retry }: { handle: string; retry?:
       <div className="mt-4 grid grid-cols-2 gap-3">
         {PACES.map(({ pace, label, hint, icon: Icon }) => (
           <button key={pace} type="button" disabled={busy !== null} onClick={() => void search(pace)}
-            className={actionClass('primary', 'chess-new flex-col py-4')}>
+            className={actionClass('primary', 'flex-col py-4')}>
             {busy === pace ? <LoaderCircle className="size-7 motion-safe:animate-spin" aria-hidden /> : <Icon className="size-7" aria-hidden />}
             {busy === pace ? 'جارٍ البحث…' : label}
             <span className="text-xs font-semibold">{hint}</span>

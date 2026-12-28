@@ -11,6 +11,14 @@ namespace App\Support\Cards;
  */
 final class TrixAi
 {
+    /** What the thirteen cards of an ordinary hand add up to. */
+    private const ORDINARY_HAND = 104;
+
+    /** Small cards of its suit behind a card before doubling it, and with another suit nearly empty. */
+    private const SAFE_BEHIND = 3;
+
+    private const ENOUGH_WITH_A_SHORT_SUIT = 2;
+
     /**
      * The card to play, or null when the only move is to pass (trix contract).
      *
@@ -26,7 +34,7 @@ final class TrixAi
             return self::shedPlay($deal, $legal);
         }
         if ($deal['trick'] === []) {
-            $safe = array_values(array_filter($legal, fn (string $card) => ! self::isPenalty($card, $deal['contract'])));
+            $safe = array_values(array_filter($legal, fn (string $card) => ! Trix::isPenalty($card, $deal['contract'])));
 
             return Cards::lowest($safe !== [] ? $safe : $legal);
         }
@@ -38,7 +46,7 @@ final class TrixAi
             if ($teams && $current['seat'] === ($seat + 2) % Trix::PLAYERS) {
                 return Cards::lowest($legal);
             }
-            $penalties = array_values(array_filter($legal, fn (string $card) => self::isPenalty($card, $deal['contract'])));
+            $penalties = array_values(array_filter($legal, fn (string $card) => Trix::isPenalty($card, $deal['contract'])));
 
             return Cards::highest($penalties !== [] ? $penalties : $legal);
         }
@@ -52,35 +60,80 @@ final class TrixAi
     }
 
     /**
-     * The contract the kingdom holder names for its hand.
+     * The cards the computer doubles.
+     *
+     * @param  Deal  $deal
+     * @return list<string>
+     */
+    public static function chooseDoubles(array $deal, int $seat): array
+    {
+        $hand = $deal['hands'][$seat];
+
+        return array_values(array_filter(Trix::doublable($deal, $seat), fn (string $card) => self::worthDoubling($hand, $card)));
+    }
+
+    /**
+     * Whether a card in this hand is likely to end with somebody else, so
+     * doubling it pays. `_lib/trixAi.ts` says where the numbers come from.
+     *
+     * @param  list<string>  $hand
+     */
+    private static function worthDoubling(array $hand, string $card): bool
+    {
+        $suits = Cards::bySuit($hand);
+        $suit = Cards::suit($card);
+        $behind = count(array_filter($suits[$suit], fn (string $other) => Cards::power($other) < Cards::power($card)));
+        $shortest = min(array_map('count', array_diff_key($suits, [$suit => true])));
+
+        return $behind >= self::SAFE_BEHIND || ($behind >= self::ENOUGH_WITH_A_SHORT_SUIT && $shortest <= 1);
+    }
+
+    /**
+     * The twos and threes, the last cards to go down in التركس.
+     *
+     * @param  list<string>  $hand
+     */
+    private static function smallCards(array $hand): int
+    {
+        return count(array_filter($hand, fn (string $card) => Cards::power($card) <= 3));
+    }
+
+    /**
+     * The contract the kingdom holder names for its hand. With all five still to
+     * name, التركس waits unless the hand has no small card at all: on points alone
+     * it would open one kingdom in three.
      *
      * @param  list<string>  $hand
      * @param  list<string>  $remaining
      */
     public static function chooseContract(array $hand, array $remaining): string
     {
-        $sorted = $remaining;
+        $waits = count($remaining) === count(Trix::CONTRACTS) && self::smallCards($hand) > 0;
+        $sorted = array_values($waits ? array_diff($remaining, ['trix']) : $remaining);
         usort($sorted, fn (string $a, string $b) => self::fit($hand, $b) <=> self::fit($hand, $a));
 
         return $sorted[0];
     }
 
     /**
-     * How well a hand suits a contract.
+     * The points a hand is likely to bring its king over an ordinary hand under
+     * the same contract. `_lib/trixAi.ts` has the same numbers and says where
+     * they come from.
      *
      * @param  list<string>  $hand
      */
     public static function fit(array $hand, string $contract): float
     {
-        $groups = Cards::bySuit($hand);
-        $rankSum = array_sum(array_map(Cards::power(...), $hand));
+        $above = array_sum(array_map(Cards::power(...), $hand)) - self::ORDINARY_HAND;
+        $count = fn (callable $is): int => count(array_filter($hand, $is));
+        $doubled = count(array_filter(Trix::doublesIn($hand, $contract), fn (string $card) => self::worthDoubling($hand, $card)));
 
         return match ($contract) {
-            'queens' => -25 * count(array_filter($hand, fn (string $c) => Cards::rank($c) === 12)) - $rankSum / 20,
-            'diamonds' => -10 * count($groups['D']) - $rankSum / 20,
-            'kingOfHearts' => (in_array('H13', $hand, true) ? -75 : 0) - count($groups['H']) * 2,
-            'tricks' => -$rankSum / 4,
-            default => 10 * array_sum(array_map(self::longestRun(...), $groups)) - $rankSum / 40,
+            'queens' => -1.3 * $above - 9 * ($count(fn (string $c) => Cards::rank($c) === 12) - 1) + 34 * ($doubled - 0.5),
+            'diamonds' => -1.35 * $above + 5 * ($count(fn (string $c) => Cards::suit($c) === 'D') - 3.25),
+            'tricks' => -2 * $above,
+            'kingOfHearts' => -1.1 * $above + (in_array('H13', $hand, true) ? 8 + 88 * $doubled : -19),
+            default => 32 * (2 - self::smallCards($hand)),
         };
     }
 
@@ -95,36 +148,5 @@ final class TrixAi
             ?: (Cards::power($b) - Cards::power($a)));
 
         return $legal[0];
-    }
-
-    private static function isPenalty(string $card, string $contract): bool
-    {
-        return match ($contract) {
-            'queens' => Cards::rank($card) === 12,
-            'diamonds' => Cards::suit($card) === 'D',
-            'kingOfHearts' => $card === 'H13',
-            default => false,
-        };
-    }
-
-    /**
-     * The longest run of consecutive ranks in one suit.
-     *
-     * @param  list<string>  $cards
-     */
-    private static function longestRun(array $cards): int
-    {
-        $powers = array_values(array_unique(array_map(Cards::power(...), $cards)));
-        sort($powers);
-        $best = 0;
-        $run = 0;
-        $previous = -2;
-        foreach ($powers as $power) {
-            $run = $power === $previous + 1 ? $run + 1 : 1;
-            $previous = $power;
-            $best = max($best, $run);
-        }
-
-        return $best;
     }
 }

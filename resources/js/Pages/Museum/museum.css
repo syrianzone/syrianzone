@@ -1,0 +1,1017 @@
+/* `/museum`: a walk through eleven halls, then their time line. Light and dark follow the site's theme. */
+@font-face {
+    font-family: 'Amiri';
+    src: url('/fonts/amiri/amiri-bold.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+}
+
+.museum,
+.museum-view {
+    --site-display-font: 'Amiri';
+    --site-display-word-spacing: 0;
+    --gold: #80500a;
+    --thread: #b98b45;
+    --ink: #2a1a0c;
+    --paper: 247 241 230;
+    /* What a wall in shadow and a wall in light add to its colour. */
+    --deep: rgb(82 50 18 / 0.3);
+    --dusk: rgb(82 50 18 / 0.1);
+    --lamp: 255 250 236;
+    --background: 39 52% 94%;
+    --foreground: 28 56% 13%;
+    --muted-foreground: 29 34% 31%;
+    --border: 33 45% 40% / 0.26;
+    --primary: 36 86% 27%;
+    --primary-foreground: 39 52% 96%;
+    --accent: 37 42% 86%;
+    --ring: 36 86% 27%;
+    /* The theme works its colour names out at the root: set again here, they follow the museum's own. */
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-muted-foreground: hsl(var(--muted-foreground));
+    --color-border: hsl(var(--border));
+    --color-input: hsl(var(--border));
+    --color-primary: hsl(var(--primary));
+    --color-primary-foreground: hsl(var(--primary-foreground));
+    --color-accent: hsl(var(--accent));
+    --color-accent-foreground: hsl(var(--foreground));
+    --color-ring: hsl(var(--ring));
+}
+
+[data-scheme='dark'] :is(.museum, .museum-view) {
+    --gold: #e2b661;
+    --thread: #e2b661;
+    --ink: #fbf1dc;
+    --paper: 12 9 7;
+    --deep: rgb(0 0 0 / 0.6);
+    --dusk: rgb(0 0 0 / 0.42);
+    --lamp: 255 226 172;
+    --background: 28 24% 7%;
+    --foreground: 38 48% 88%;
+    --muted-foreground: 37 22% 68%;
+    --border: 40 60% 70% / 0.16;
+    --primary: 40 69% 63%;
+    --primary-foreground: 28 24% 7%;
+    --accent: 32 26% 15%;
+    --ring: 40 69% 63%;
+}
+
+.museum {
+    background: rgb(var(--paper));
+    color: hsl(var(--foreground));
+}
+
+.museum :is(h1, h2, h3),
+.museum-view h2 {
+    color: var(--ink);
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.museum a:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+}
+
+.museum-years {
+    color: var(--gold);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.museum-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--thread);
+    border-radius: 99px;
+    padding: 0.4rem 1.25rem;
+    color: var(--ink);
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.museum-button svg {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.museum-button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+}
+
+.museum-button-solid {
+    border-color: transparent;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    font-weight: 700;
+}
+
+/* ——— the line of years ——— */
+.museum-line {
+    position: sticky;
+    top: var(--sz-navbar-h, 4rem);
+    z-index: 5;
+}
+
+.museum-line ol {
+    display: flex;
+}
+
+.museum-line a {
+    position: relative;
+    display: block;
+    color: hsl(var(--muted-foreground));
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.museum-line b {
+    display: block;
+    font-size: 0.85rem;
+}
+
+.museum-line span {
+    display: block;
+    font-size: 0.78rem;
+}
+
+.museum-line a:is(:hover, [aria-current]) {
+    color: var(--ink);
+}
+
+.museum-line a[aria-current] b {
+    color: var(--gold);
+}
+
+@media (width < 64rem) {
+    .museum-line {
+        border-block: 1px solid color-mix(in srgb, var(--thread) 40%, transparent);
+        background: rgb(var(--paper));
+    }
+
+    .museum-line ol {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    .museum-line a {
+        padding: 0.5rem 0.95rem 0.6rem;
+        text-align: center;
+    }
+
+    .museum-line a[aria-current] {
+        box-shadow: inset 0 -3px var(--gold);
+    }
+}
+
+@media (width >= 64rem) {
+    .museum-line {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 13rem;
+        background: linear-gradient(to left, rgb(var(--paper) / 0.94) 35%, rgb(var(--paper) / 0.72) 75%, transparent);
+    }
+
+    .museum-line ol {
+        flex-direction: column;
+        justify-content: space-evenly;
+        position: sticky;
+        top: calc(var(--sz-navbar-h, 4rem) + 1rem);
+        height: calc(100svh - var(--sz-navbar-h, 4rem) - 4.4rem);
+        margin-inline-start: 2.4rem;
+        border-inline-start: 2px solid color-mix(in srgb, var(--thread) 60%, transparent);
+    }
+
+    .museum-line a {
+        padding-inline-start: 1.25rem;
+    }
+
+    .museum-line a::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: -7px;
+        top: 0.25rem;
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--thread);
+        border-radius: 50%;
+        background: rgb(var(--paper));
+    }
+
+    .museum-line a[aria-current]::before {
+        background: var(--thread);
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--thread) 24%, transparent), 0 0 22px var(--thread);
+    }
+}
+
+/* ——— an era ——— */
+.museum-era {
+    scroll-margin-top: calc(var(--sz-navbar-h, 4rem) + 3.6rem);
+}
+
+/* Each era's wall, by day and by night. */
+[data-era='beginnings'] { --day: #e6c3a8; --dark: #3a281b; }
+[data-era='mari'] { --day: #ecd6ae; --dark: #3b2a1a; }
+[data-era='ugarit'] { --day: #bdd8d5; --dark: #1f3036; }
+[data-era='aram'] { --day: #d0d1d0; --dark: #2a2b2f; }
+[data-era='palmyra'] { --day: #efd2b0; --dark: #44331f; }
+[data-era='rome'] { --day: #e3bfb9; --dark: #35232b; }
+[data-era='umayyad'] { --day: #cfdab6; --dark: #25301f; }
+[data-era='abbasid'] { --day: #d5cbe0; --dark: #2c2438; }
+[data-era='ayyubid'] { --day: #b6dbd4; --dark: #1c3233; }
+[data-era='mamluk'] { --day: #ecca94; --dark: #3a2311; }
+[data-era='ottoman'] { --day: #bccfe5; --dark: #1c2a3e; }
+
+.museum [data-era],
+.museum-view [data-era] {
+    --wall: var(--day);
+}
+
+[data-scheme='dark'] :is(.museum, .museum-view) [data-era] {
+    --wall: var(--dark);
+}
+
+.museum-place {
+    position: relative;
+    overflow: hidden;
+}
+
+.museum-place > img {
+    width: 100%;
+    height: clamp(17rem, 44svh, 26rem);
+    object-fit: cover;
+}
+
+.museum-place::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    height: clamp(17rem, 44svh, 26rem);
+    background: linear-gradient(to top, rgb(var(--paper)) 2%, transparent 38%);
+}
+
+.museum-words {
+    position: relative;
+    z-index: 1;
+    margin-top: -1.6rem;
+    padding: 0 1.25rem;
+}
+
+.museum-words h2 {
+    margin-block: 0.1rem 0.4rem;
+    font-size: clamp(2.7rem, 6vw, 5.4rem);
+    line-height: 1.35;
+}
+
+.museum-words > p:last-child {
+    font-size: 1.06rem;
+    line-height: 1.95;
+}
+
+.museum-credit {
+    position: relative;
+    z-index: 1;
+    padding: 0.9rem 1.25rem 1.1rem;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.75rem;
+}
+
+.museum-credit a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--thread) 50%, transparent);
+    text-underline-offset: 4px;
+}
+
+.museum-band {
+    height: 2.4rem;
+    border-block: 2px solid #a9803a;
+    background-position: 50% 50%;
+    background-size: auto 100%;
+}
+
+@media (width >= 64rem) {
+    .museum-era {
+        scroll-margin-top: var(--sz-navbar-h, 4rem);
+    }
+
+    .museum-place {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: clamp(34rem, calc(100svh - var(--sz-navbar-h, 4rem) - 3.2rem), 60rem);
+    }
+
+    .museum-place > img {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 78%;
+        height: 100%;
+    }
+
+    .museum-place::after {
+        height: auto;
+        background:
+            linear-gradient(to left, rgb(var(--paper)) 22%, rgb(var(--paper) / 0.93) 34%, rgb(var(--paper) / 0.72) 46%, rgb(var(--paper) / 0.25) 58%, transparent 68%),
+            linear-gradient(to top, rgb(var(--paper)), transparent 22%);
+    }
+
+    .museum-words {
+        width: 42rem;
+        max-width: 54%;
+        margin-top: 0;
+        padding-inline: 14.5rem 0;
+    }
+
+    .museum-words h2 {
+        margin-inline-end: -12rem;
+    }
+
+    .museum-credit {
+        position: absolute;
+        inset: auto auto 0 0;
+        padding: 0 1.6rem 1rem;
+        text-shadow: 0 0 6px rgb(var(--paper)), 0 0 12px rgb(var(--paper)), 0 0 3px rgb(var(--paper));
+        color: hsl(var(--foreground));
+    }
+
+    .museum-band {
+        height: 3.2rem;
+    }
+}
+
+/* ——— the wall and what is on it ——— */
+.museum-room {
+    display: grid;
+    gap: 3.2rem;
+    padding: 3.2rem 1.25rem 4rem;
+    background:
+        linear-gradient(to bottom, var(--dusk), transparent 9rem, transparent calc(100% - 14rem), rgb(var(--paper))),
+        var(--plaster),
+        var(--wall);
+}
+
+.museum-exhibit {
+    --high: 23rem;
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1.3rem;
+    min-width: 0;
+    scroll-margin-top: 9rem;
+}
+
+.museum-scene {
+    position: relative;
+    display: grid;
+    height: var(--high);
+    place-items: center;
+}
+
+.museum-scene > img {
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* A niche in the wall: dark sides, a lamp above, a lit floor. */
+.museum-exhibit[data-rest='stand'] .museum-scene,
+.museum-exhibit[data-rest='lamp'] .museum-scene {
+    border-radius: 3px;
+    background:
+        radial-gradient(44% 7% at 50% 91.5%, rgb(var(--lamp) / 0.36), transparent),
+        linear-gradient(to bottom, transparent 85%, var(--deep) 85.3%, transparent),
+        linear-gradient(to right, var(--deep), transparent 16%, transparent 84%, var(--deep)),
+        radial-gradient(62% 66% at 50% 0, rgb(var(--lamp) / 0.5), rgb(var(--lamp) / 0.14) 55%, transparent 80%),
+        linear-gradient(var(--dusk), var(--dusk)),
+        var(--wall);
+    box-shadow: inset 0 0.8rem 1.6rem var(--deep), 0 0 0 1px var(--deep), 0 2px 0 1px rgb(var(--lamp) / 0.2);
+}
+
+.museum-exhibit[data-rest='stand'] .museum-scene > img {
+    padding: 1.4rem 0.6rem 0;
+    object-position: 50% 100%;
+}
+
+.museum-exhibit[data-rest='lamp'] .museum-scene {
+    background:
+        radial-gradient(46% 42% at 50% 56%, rgb(255 196 108 / 0.5), transparent),
+        linear-gradient(to right, transparent calc(50% - 0.5px), rgb(214 170 96 / 0.7) calc(50% - 0.5px), rgb(214 170 96 / 0.7) calc(50% + 0.5px), transparent calc(50% + 0.5px)) 0 0 / 100% 24% no-repeat,
+        linear-gradient(to right, var(--deep), transparent 16%, transparent 84%, var(--deep)),
+        linear-gradient(var(--dusk), var(--dusk)),
+        var(--wall);
+}
+
+.museum-exhibit[data-rest='lamp'] .museum-scene > img {
+    height: 64%;
+    margin-top: 10%;
+}
+
+/* On the wall, under its own light. */
+.museum-exhibit[data-rest='hang'] .museum-scene {
+    background: radial-gradient(52% 58% at 50% 46%, rgb(var(--lamp) / 0.4), transparent);
+}
+
+/* In a dark wooden frame with a thread of gold. */
+.museum-exhibit[data-rest='frame'] .museum-scene > img {
+    justify-self: start;
+    width: min(100%, calc((var(--high) - 1.4rem) * var(--ratio)));
+    height: auto;
+    aspect-ratio: var(--ratio);
+    box-shadow: 0 0 0 1px #000, 0 0 0 9px #251910, 0 0 0 10px #8a6734, 0 24px 32px 4px var(--deep);
+}
+
+.museum-tag {
+    border-inline-start: 2px solid var(--thread);
+    padding-inline-start: 1rem;
+}
+
+.museum-tag h3 {
+    font-size: 1.75rem;
+    line-height: 1.5;
+}
+
+.museum-tag h3 button {
+    font: inherit;
+    text-align: start;
+}
+
+/* The whole piece opens it. */
+.museum-tag h3 button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+}
+
+.museum-tag h3 button:focus-visible {
+    outline: none;
+}
+
+.museum-tag h3 button:focus-visible::after {
+    outline: 2px solid var(--gold);
+    outline-offset: 8px;
+}
+
+.museum-tag > p:not(.museum-years) {
+    max-width: 34rem;
+    margin-block: 0.3rem 0.9rem;
+    line-height: 1.9;
+}
+
+@media (hover: hover) {
+    .museum-exhibit:hover h3 {
+        color: var(--gold);
+    }
+
+    .museum-exhibit:hover .museum-button {
+        background: hsl(var(--primary));
+        color: hsl(var(--primary-foreground));
+    }
+}
+
+@media (width < 48rem) {
+    .museum-room {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.8rem 1.25rem;
+    }
+
+    .museum-exhibit:not([data-pair]) {
+        grid-column: span 2;
+    }
+
+    .museum-exhibit[data-pair][data-rest] {
+        --high: 15rem;
+    }
+
+    .museum-exhibit[data-pair] .museum-tag {
+        padding-inline-start: 0.7rem;
+    }
+
+    .museum-exhibit[data-pair] h3 {
+        font-size: 1.3rem;
+    }
+
+    .museum-exhibit:not([data-pair])[data-rest='hang'],
+    .museum-exhibit:not([data-pair])[data-rest='frame'] {
+        --high: min(24rem, calc((100vw - 2.5rem) / var(--ratio) + 1.4rem));
+    }
+}
+
+@media (width >= 48rem) {
+    .museum-room {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 4.2rem 2.6rem;
+        padding: 4.5rem 2rem 6rem;
+    }
+
+    .museum-exhibit { --high: clamp(20rem, 30vw, 30rem); }
+    .museum-exhibit[data-span='4'], .museum-exhibit[data-span='8'] { --high: clamp(19rem, 27vw, 27rem); }
+    .museum-exhibit[data-span='12'] { --high: clamp(15rem, 23vw, 24rem); }
+
+    .museum-exhibit[data-span='4'] { grid-column: span 4; }
+    .museum-exhibit[data-span='5'] { grid-column: span 5; }
+    .museum-exhibit[data-span='6'] { grid-column: span 6; }
+    .museum-exhibit[data-span='7'] { grid-column: span 7; }
+    .museum-exhibit[data-span='8'] { grid-column: span 8; }
+    .museum-exhibit[data-span='12'] { grid-column: span 12; }
+
+    .museum-exhibit[data-lead] {
+        grid-template-columns: 1.25fr 1fr;
+        align-content: stretch;
+        gap: 2rem;
+    }
+
+    .museum-exhibit[data-lead][data-span='12'] {
+        grid-template-columns: 1.7fr 1fr;
+    }
+
+    .museum-exhibit[data-lead] .museum-tag {
+        align-self: center;
+    }
+
+    .museum-exhibit[data-lead] h3 {
+        font-size: clamp(1.9rem, 2.5vw, 2.5rem);
+    }
+}
+
+@media (width >= 64rem) {
+    .museum-room {
+        padding-inline: 14.5rem clamp(2rem, 5vw, 6rem);
+    }
+}
+
+/* ——— a piece up close ——— */
+.museum-closeup {
+    background:
+        radial-gradient(60% 55% at 50% 42%, rgb(var(--lamp) / 0.4), transparent),
+        linear-gradient(var(--dusk), var(--dusk)),
+        var(--wall);
+}
+
+/* ——— the walk through the halls ——— */
+.museum-walk {
+    position: relative;
+    height: clamp(34rem, calc(100svh - var(--sz-navbar-h, 4rem)), 75rem);
+    overflow: hidden;
+    background: rgb(var(--paper));
+}
+
+.museum-walk > * {
+    position: absolute;
+}
+
+.museum-poster {
+    inset: 0;
+    background: var(--front-light) 50% 50% / cover;
+}
+
+[data-scheme='dark'] .museum-poster {
+    background-image: var(--front-dark);
+}
+
+@media (orientation: portrait) {
+    .museum-poster {
+        background-image: var(--front-light-tall);
+    }
+
+    [data-scheme='dark'] .museum-poster {
+        background-image: var(--front-dark-tall);
+    }
+}
+
+.museum-halls {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    transition: opacity 0.35s;
+}
+
+.museum-walk:not([data-phase='loading'], [data-phase='failed'], [data-between]) .museum-halls {
+    opacity: 1;
+}
+
+.museum-walk[data-phase='inside'] .museum-poster {
+    visibility: hidden;
+}
+
+.museum-halls:active {
+    cursor: grabbing;
+}
+
+.museum-halls[data-over='piece'],
+.museum-walk[data-phase='front'] .museum-halls {
+    cursor: pointer;
+}
+
+.museum-walk[data-story] .museum-halls {
+    cursor: grab;
+    touch-action: none;
+}
+
+/* Words are read on a veil of the page's own colour. */
+.museum-shade {
+    inset: 0;
+    background: linear-gradient(to top, rgb(var(--paper) / 0.95), rgb(var(--paper) / 0.84) 34%, transparent 58%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s;
+}
+
+.museum-shade[data-on] {
+    opacity: 1;
+}
+
+.museum-start {
+    inset: auto 1.25rem clamp(1.5rem, 6svh, 4rem);
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    text-align: center;
+}
+
+.museum-start > p {
+    border-radius: 99px;
+    background: rgb(var(--paper) / 0.82);
+    padding: 0.35rem 1.3rem;
+    color: var(--ink);
+    font-size: clamp(1rem, 1.4vw, 1.2rem);
+}
+
+.museum-start > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.museum-start .museum-button {
+    min-height: 3rem;
+    padding-inline: 1.7rem;
+    background-color: rgb(var(--paper) / 0.86);
+    font-size: 1.05rem;
+}
+
+.museum-start .museum-button-solid {
+    background-color: hsl(var(--primary));
+}
+
+.museum-caption {
+    inset: auto 1.25rem 7.6rem;
+    display: grid;
+    justify-items: start;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(1rem);
+    transition: opacity 0.4s, transform 0.4s;
+}
+
+.museum-caption[data-on] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.8s, transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.museum-caption[data-on] .museum-button {
+    pointer-events: auto;
+}
+
+.museum-caption:not([data-on]) .museum-button:not(:focus) {
+    visibility: hidden;
+}
+
+.museum-caption h2 {
+    font-size: 2.35rem;
+    line-height: 1.45;
+}
+
+.museum-caption > p:not(.museum-years) {
+    max-width: 40rem;
+    color: hsl(var(--foreground));
+    font-size: 1.02rem;
+    line-height: 1.85;
+}
+
+.museum-caption .museum-button {
+    min-height: 2.75rem;
+    margin-top: 0.7rem;
+    background: rgb(var(--paper) / 0.8);
+    font-weight: 700;
+}
+
+.museum-caption[data-hall] {
+    justify-items: center;
+    text-align: center;
+}
+
+.museum-caption[data-hall] h2 {
+    font-size: clamp(2.7rem, 4.6vw, 4.6rem);
+    line-height: 1.35;
+}
+
+/* The mark on a piece that can be pressed. */
+.museum-spot {
+    top: -1.375rem;
+    left: -1.375rem;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    opacity: 0;
+    visibility: hidden;
+    cursor: pointer;
+    transition: opacity 0.4s, visibility 0s 0.4s;
+}
+
+.museum-spot[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.6s 0.3s;
+}
+
+.museum-spot svg {
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1px solid var(--thread);
+    border-radius: 50%;
+    background: rgb(var(--paper) / 0.88);
+    padding: 0.4rem;
+    color: var(--gold);
+}
+
+.museum-spot::before {
+    content: '';
+    position: absolute;
+    inset: 0.42rem;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--thread);
+    animation: museum-call 2.6s ease-out infinite;
+}
+
+@keyframes museum-call {
+    from { opacity: 0.8; transform: scale(1); }
+    70%, to { opacity: 0; transform: scale(1.75); }
+}
+
+.museum-bar {
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+    transition: opacity 0.6s, transform 0.6s;
+}
+
+.museum-bar[inert] {
+    opacity: 0;
+    transform: translateY(1rem);
+}
+
+.museum-bar > button {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    border-color: var(--thread);
+    border-radius: 99px;
+    background: rgb(var(--paper) / 0.86);
+}
+
+.museum-bar ol {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    gap: 3px;
+}
+
+.museum-bar li {
+    flex: 1;
+    min-width: 0;
+}
+
+.museum-bar li button {
+    display: grid;
+    width: 100%;
+    min-height: 2.75rem;
+    align-content: center;
+    gap: 0.35rem;
+    cursor: pointer;
+}
+
+.museum-bar li button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.museum-bar li i {
+    display: block;
+    overflow: hidden;
+    height: 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--thread) 34%, rgb(var(--paper) / 0.7));
+}
+
+.museum-bar li b {
+    display: block;
+    height: 100%;
+    background: var(--gold);
+    transform-origin: right;
+    transition: transform 0.8s;
+}
+
+.museum-bar li span:not(.sr-only) {
+    display: none;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.museum-bar li [aria-current] span:not(.sr-only) {
+    color: var(--gold);
+}
+
+.museum-tour {
+    position: relative;
+    overflow: hidden;
+    justify-self: end;
+}
+
+.museum-tour > i {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: right;
+}
+
+/* ——— the story of a piece ——— */
+.museum-story {
+    inset: auto 0 0;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    height: 55%;
+    border-start-start-radius: 1.4rem;
+    border-start-end-radius: 1.4rem;
+    background: hsl(var(--background));
+    box-shadow: 0 -10px 40px rgb(0 0 0 / 0.28);
+    outline: none;
+    transition: transform 0.75s cubic-bezier(0.2, 0.75, 0.2, 1), visibility 0s;
+}
+
+.museum-story[inert] {
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 0.5s ease-in, visibility 0s 0.5s;
+}
+
+.museum-shut {
+    position: absolute;
+    inset-block-start: 0.6rem;
+    inset-inline-end: 0.6rem;
+    z-index: 1;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+}
+
+.museum-pages {
+    display: grid;
+    align-content: start;
+    gap: 0.8rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.2rem 1.25rem 1.5rem;
+    animation: museum-page 0.6s both;
+}
+
+.museum-pages > .museum-years {
+    margin-bottom: -0.8rem;
+}
+
+.museum-pages h2 {
+    padding-inline-end: 2.5rem;
+    font-size: 2.1rem;
+    line-height: 1.5;
+}
+
+@keyframes museum-page {
+    from { opacity: 0; transform: translateY(0.8rem); }
+}
+
+.museum-turn {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid hsl(var(--border));
+    padding: 0.4rem 0.75rem calc(0.4rem + env(safe-area-inset-bottom));
+}
+
+.museum-turn > button {
+    min-height: 2.75rem;
+}
+
+.museum-tools {
+    inset: auto 0 55%;
+    height: 3.6rem;
+}
+
+@media (width >= 48rem) and (orientation: landscape) {
+    .museum-shade[data-side] {
+        background: linear-gradient(to left, rgb(var(--paper) / 0.93), rgb(var(--paper) / 0.74) 24%, transparent 46%), linear-gradient(to top, rgb(var(--paper) / 0.86), rgb(var(--paper) / 0.6) 12%, transparent 26%);
+    }
+
+    .museum-caption:not([data-hall]) {
+        inset: 0 auto 6rem auto;
+        inset-inline-start: clamp(1.5rem, 5vw, 5.5rem);
+        width: min(25rem, 32vw);
+        align-content: center;
+    }
+
+    .museum-caption:not([data-hall]) h2 {
+        font-size: clamp(2.2rem, 3.7vw, 3.7rem);
+    }
+
+    .museum-caption:not([data-hall]) > p:not(.museum-years) {
+        font-size: clamp(1.02rem, 1.25vw, 1.22rem);
+        line-height: 1.95;
+    }
+
+    .museum-caption[data-hall] {
+        bottom: 5.6rem;
+    }
+
+    .museum-caption[data-hall] > p:not(.museum-years) {
+        max-width: 60rem;
+    }
+
+    .museum-bar {
+        gap: 0.9rem;
+        padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+        padding-bottom: 1.2rem;
+    }
+
+    .museum-bar ol {
+        grid-column: 2;
+        max-width: 62rem;
+        width: 100%;
+        gap: 5px;
+        justify-self: center;
+    }
+
+    .museum-bar li button {
+        padding-top: 0.6rem;
+    }
+
+    .museum-bar li span:not(.sr-only) {
+        display: block;
+    }
+
+    .museum-story {
+        inset: 1rem auto 1rem auto;
+        inset-inline-start: 1rem;
+        width: min(28rem, 36vw);
+        height: auto;
+        border-radius: 1.2rem;
+        box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+    }
+
+    .museum-story[inert] {
+        transform: translateX(110%);
+    }
+
+    .museum-pages {
+        padding: 1.6rem 1.75rem;
+    }
+
+    .museum-pages h2 {
+        font-size: 2.5rem;
+    }
+
+    .museum-tools {
+        inset: auto min(29rem, 37vw) 0.6rem 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .museum-spot::before,
+    .museum-pages {
+        animation: none;
+    }
+
+    .museum-story,
+    .museum-story[inert],
+    .museum-caption,
+    .museum-bar {
+        transition: none;
+    }
+}

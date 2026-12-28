@@ -1,0 +1,48 @@
+{
+  "pieces": {
+    "eye-idol": {"flat": true},
+    "ugarit-patera": {"flat": true},
+    "window-ivory": {"cut": "white", "flat": true},
+    "zakkur": {"lift": 1.25},
+    "zenobia": {"cut": "white", "flat": true},
+    "mariamin": {"crop": [0, 0.02, 1, 0.93]},
+    "barada": {"lift": 1.15},
+    "umayyad-dinar": {"flat": true},
+    "barberini": {"lift": 1.25},
+    "ebla-tablet": {"flat": true},
+    "ugarit-hymn": {"edge": 0.5},
+    "namara": {"flat": true, "lift": 1.4},
+    "muhaqqaq": {"crop": [0.026, 0.035, 0.974, 0.965]},
+    "hijazi-leaf": {"crop": [0.1, 0, 0.93, 1]},
+    "bears": {"flat": true, "lift": 1.2},
+    "alphabet": {"flat": true},
+    "tawhid-dinar": {"cut": "white", "flat": true},
+    "astrolabe": {"flat": true},
+    "treasury-dome": {"crop": [0.04, 0, 0.76, 1]},
+    "aqsa-minbar": {"crop": [0.36, 0.17, 0.76, 0.93]},
+    "baybars-mihrab": {"crop": [0.135, 0.02, 0.895, 0.985]},
+    "aleppo-minbar": {"crop": [0, 0, 0.96, 1]},
+    "amajur": {"crop": [0.012, 0, 1, 0.985]}
+  },
+  "places": {
+    "ugarit": {"quality": 55, "dusk": 1.55, "colour": 0.72, "tint": [1.08, 0.97, 0.8]},
+    "abbasid": {"dusk": 1.2, "colour": 1.25, "tint": [1.12, 0.97, 0.78]},
+    "ayyubid": {"clear": [[0.768, 0.045, 0.795, 0.158], [0.79, 0.12, 1, 0.158]]},
+    "umayyad": {"dusk": 1.0, "tint": [1, 1, 1], "colour": 1},
+    "mamluk": {"dusk": 1.05, "tint": [1.02, 0.98, 0.9]},
+    "palmyra": {"dusk": 1.1, "tint": [1.02, 0.98, 0.92]}
+  },
+  "bands": {
+    "beginnings": {"of": "halaf-bowl", "crop": [0.24, 0.41, 0.76, 0.6]},
+    "mari": {"of": "ebla-tablet", "crop": [0.1, 0.43, 0.93, 0.62]},
+    "ugarit": {"of": "ugarit-patera", "ring": [0.5, 0.5, 0.47, 0.48, 0.8, 0.36, -1.02, 0.42]},
+    "aram": {"of": "zakkur", "crop": [0.3, 0.333, 0.735, 0.397], "light": 84},
+    "palmyra": {"of": "palmyra-relief", "crop": [0.07, 0.865, 0.82, 0.94]},
+    "rome": {"of": "mariamin", "quad": [[0.2955, 0.409], [0.46, 0.311], [0.4645, 0.38], [0.298, 0.485]]},
+    "umayyad": {"of": "barada", "crop": [0.36, 0, 1, 0.1]},
+    "abbasid": {"of": "treasury-dome", "quad": [[0.382, 0.6393], [0.564, 0.672], [0.564, 0.746], [0.382, 0.725]]},
+    "ayyubid": {"of": "barberini", "crop": [0.2, 0.475, 0.8, 0.56]},
+    "mamluk": {"of": "baptistere", "crop": [0.33, 0.66, 0.68, 0.87]},
+    "ottoman": {"of": "aleppo-room", "crop": [0.877, 0.02, 0.985, 0.98], "turn": 1}
+  }
+}

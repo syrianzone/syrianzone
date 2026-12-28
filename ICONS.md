@@ -76,6 +76,7 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `answers` | إجابات سوريا | community | Question and answer bubbles |
 | `sites` | دليل المواقع | community | Chain link |
 | `syid` | الهوية البصرية | community | The identity eagle, solid; its three stars are the saffron accent |
+| `museum` | كنوز سوريا | community | Columns of Palmyra under a broken beam, one of them snapped |
 | `codex` | مجتمع كوديكس | community | Discord-style face under three stars |
 
 Two icons trace official artwork instead of being drawn:

@@ -623,6 +623,46 @@
     width: calc(var(--g) * 0.66);
 }
 
+/* The sweets by name, under the step that asks for one: in one row, or four and three on a narrow phone. */
+.sz-sin-how__names {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 0.35rem;
+}
+
+.sz-guide .sz-sin-how__names > li {
+    display: block;
+    width: min-content;
+    padding: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.sz-sin-how__names svg {
+    display: block;
+    width: 2.25rem;
+    margin: 0 auto 0.15rem;
+}
+
+/* The step beside it on a PC starts where it does. */
+.sz-guide li:has(> .sz-sin-how__names) + li {
+    align-content: start;
+}
+
+@media (width < 22rem) {
+    .sz-sin-how__names {
+        justify-content: center;
+    }
+
+    .sz-guide .sz-sin-how__names > li {
+        width: 25%;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sz-sin *,
     .sz-sin *::before,

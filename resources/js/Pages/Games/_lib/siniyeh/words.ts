@@ -6,7 +6,7 @@ import { SHAPES, type Kind } from './tray';
 // whoever sells, in the plural.
 
 /** The seven sweets, in the order of their pictures. */
-export const SWEET_NAMES = ['بقلاوة', 'مبرومة', 'راحة', 'نابلسية', 'حلاوة جبن', 'ملبّس', 'تمر'] as const;
+export const SWEET_NAMES = ['بقلاوة', 'مبرومة', 'راحة', 'نابلسية', 'حلاوة جبن', 'ملبّس', 'شعيبيات'] as const;
 
 export const MODES: readonly { value: Mode; label: string }[] = [
   { value: 'shop', label: 'المحل' },

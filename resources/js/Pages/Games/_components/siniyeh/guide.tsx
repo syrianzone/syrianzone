@@ -1,10 +1,12 @@
 import React from 'react';
 import { cn } from '@/Lib/utils';
 import type { Mode } from '../../_lib/siniyeh/game';
+import { SWEET_NAMES } from '../../_lib/siniyeh/words';
 import { Tapped, type GuideStep } from '../start/GuideSteps';
 import { Box } from './Box';
 import { PieceView, pictureFor } from './PieceView';
 import { Wanted } from './Counter';
+import { Sweet } from './sweets';
 
 /** A corner of the tray: a digit is a sweet, a capital the same sweet in a line that is full. */
 function Corner({ rows, mode }: { rows: readonly string[]; mode: Mode }): React.ReactElement {
@@ -26,11 +28,23 @@ const Arrow = (): React.ReactElement => (
   </svg>
 );
 
+/** Which one is «مبرومة»? */
+const Sweets = (): React.ReactElement => (
+  <ul className="sz-sin-how__names">
+    {SWEET_NAMES.map((name, kind) => (
+      <li key={name}>
+        <Sweet kind={kind} />
+        {name}
+      </li>
+    ))}
+  </ul>
+);
+
 /** How this way is played: the shop has customers, the others do not. */
 export const stepsFor = (mode: Mode): readonly GuideStep[] => [
   {
     title: 'اسحبوا قطعة عالصينية',
-    words: mode === 'today' ? 'تلاتة تلاتة، ونفس القطع لكل الناس' : 'إلكم تلات قطع كل مرة، وما بينلفّوا',
+    words: mode === 'today' ? 'تلاتة تلاتة، ونفس القطع لكل الناس' : 'متل Block Blast: إلكم تلات قطع كل مرة، وما بينلفّوا',
     picture: (
       <>
         <Tapped>
@@ -62,6 +76,7 @@ export const stepsFor = (mode: Mode): readonly GuideStep[] => [
               </span>
             </>
           ),
+          below: <Sweets />,
         },
       ]
     : []),

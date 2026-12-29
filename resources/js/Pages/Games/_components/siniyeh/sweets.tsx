@@ -116,22 +116,19 @@ const MLABBAS = (
   </>
 );
 
-/** «تمر»: two dates, each with an almond in it. */
-const DATES = (
+/** «شعيبيات»: thin leaves of pastry folded to a corner, the cream showing where they open, pistachio on top. */
+const FOLDED = 'M20 1.6c1.9 0 3.2.9 4.2 2.6l14 25.4c1.9 3.4-.3 6.8-4.2 6.8H6c-3.9 0-6.1-3.4-4.2-6.8l14-25.4c1-1.7 2.3-2.6 4.2-2.6z';
+const SHAABIYAT = (
   <>
-    {[10.4, 29.6].map((x) => (
-      <g key={x}>
-        <rect x={x - 9} y="2" width="18" height="37" rx="9" fill="#3a130c" />
-        <rect x={x - 9} y="1" width="18" height="36" rx="9" fill="#8b3520" />
-        <path fill="none" stroke="#c56a45" strokeWidth="2" strokeLinecap="round" d={`M${x - 5.4} 9v15`} />
-        <path fill="#5a1d10" d={`M${x} 5.6c5 6.4 5 20 0 26.6-5-6.6-5-20.2 0-26.6z`} />
-        <path fill="#f7dfb0" d={`M${x} 9c3.6 5 3.6 15 0 20-3.6-5-3.6-15 0-20z`} />
-      </g>
-    ))}
+    <path fill="#6f3a10" d={FOLDED} transform="translate(0 2.4)" />
+    <path fill="#c4701f" d={FOLDED} />
+    <path fill="none" stroke="#f0b259" strokeWidth="2" strokeLinecap="round" d="M16.4 8.6L6.2 27M22.6 7.4l10 18.2M14.6 19.4l-4.4 8M25.6 20l3.6 6.6" />
+    <path fill="#fffaf0" d="M3.4 30.4c3.4-2.6 6.2 1 9.4-.8 3.4-2 5.6 1.2 8.8-.2 3.6-1.6 6 1.4 9 .2 2.2-.8 4-.4 5.8.6 1 2.6-.6 4.4-3 4.4H6.4c-2.6 0-4-1.8-3-4.2z" />
+    <Pistachio d="M17.6 13.6l2.4 1.6M22.4 18.4l-2 2.4M16.6 22.8l2.6 1.2" />
   </>
 );
 
-const SWEETS: readonly React.ReactElement[] = [BAKLAVA, MABROUMA, RAHA, NABULSIYEH, HALAWEH, MLABBAS, DATES];
+const SWEETS: readonly React.ReactElement[] = [BAKLAVA, MABROUMA, RAHA, NABULSIYEH, HALAWEH, MLABBAS, SHAABIYAT];
 
 /** The blocks of the classic game: the same seven colours, with nothing on them. */
 const BLOCKS = [

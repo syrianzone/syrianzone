@@ -8,6 +8,8 @@ export interface GuideStep {
   words: string;
   /** Drawn with the game's own pieces; nothing in it is read out. */
   picture: React.ReactNode;
+  /** Under both, as wide as the step: names that the words use. */
+  below?: React.ReactNode;
 }
 
 /** Touch this. */
@@ -26,7 +28,7 @@ export function Tapped({ children }: { children: React.ReactNode }): React.React
 export default function GuideSteps({ steps }: { steps: readonly GuideStep[] }): React.ReactElement {
   return (
     <ol className="sz-guide sz-steps">
-      {steps.map(({ title, words, picture }) => (
+      {steps.map(({ title, words, picture, below }) => (
         <li key={title}>
           <div className="sz-guide__picture" dir="ltr" aria-hidden="true">
             {picture}
@@ -35,6 +37,7 @@ export default function GuideSteps({ steps }: { steps: readonly GuideStep[] }): 
             <b>{title}</b>
             {words}
           </p>
+          {below}
         </li>
       ))}
     </ol>

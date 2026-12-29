@@ -832,7 +832,8 @@ A game opens with its guide the first time on a device: `start/StartGuide` over
 the table, with a few pictures made of the game's own pieces (`GuideSteps`), the
 three levels of `_lib/levels.ts` and one button. Every step has its
 number in the corner of its picture (`start/steps.css`, also for the three older guides),
-so nothing that matters is drawn at the top right. The same steps are the first thing
+so nothing that matters is drawn at the top right. A step can have names under it
+(`below`), as the sweets have. The same steps are the first thing
 in the rules. `useStart(slug)` reads what the device remembers
 (`sz-games-guide-<slug>`, `sz-games-level-<slug>`) once the page is there. While it
 is `held` nobody plays: pass that on to whatever moves by itself. The level is also

@@ -11,7 +11,7 @@ const CRUMBS: readonly (readonly string[])[] = [
   ['#ff7a35', '#fff8e3', '#8fc245'],
   ['#fffaf0', '#f4e2ba', '#e2557f'],
   ['#8ccbfb', '#ffffff', '#4aa6ee'],
-  ['#c56a45', '#f7dfb0', '#8b3520'],
+  ['#e3983f', '#fffaf0', '#8fc245'],
 ];
 const SUGAR = ['#ffffff', '#fff3d6'];
 const GOLD = ['#ffd35c', '#fff2b8', '#ffb01f'];

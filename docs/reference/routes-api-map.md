@@ -27,8 +27,8 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | GET | `/api/v1/aman/stats` | `api.v1.aman.stats` | AmanController@stats | `throttle:60,1,aman-stats` |
 | POST | `/api/v1/aman/answer` | `api.v1.aman.answer` | AmanController@recordAnswer | `throttle:120,1` |
-| POST | `/api/v1/aman/links/check` | `api.v1.aman.links.check` | AmanLinkController@check | `throttle:30,1,aman-links` |
-| POST | `/api/v1/aman/links/report` | `api.v1.aman.links.report` | AmanLinkController@report | `throttle:5,1,aman-link-reports` |
+| POST | `/api/v1/aman/links/check` | `api.v1.aman.links.check` | AmanLinkController@check | `throttle:aman-links` |
+| POST | `/api/v1/aman/links/report` | `api.v1.aman.links.report` | AmanLinkController@report | `throttle:aman-link-reports` |
 | POST | `/api/v1/aman/result` | `api.v1.aman.result` | AmanController@recordResult | `throttle:30,1` |
 
 ## API: /api/v1/answers

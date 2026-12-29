@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { Eye, Users, MapPin, Activity, Database, Lock, Globe, KeyRound, Compass } from 'lucide-react';
+import { Eye, Users, MapPin, Activity, Database, Lock, Globe, KeyRound, Compass, Camera } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { Separator } from '@/Components/ui/separator';
 import { Label } from '@/Components/ui/label';
@@ -25,7 +25,7 @@ export default function Privacy() {
                 width="narrow"
                 divider
                 title="سياسة الخصوصية"
-                description="آخر تحديث: 23 كانون الأول 2026"
+                description="آخر تحديث: 29 كانون الأول 2026"
             />
 
             <ReaderLayout>
@@ -108,7 +108,7 @@ export default function Privacy() {
                                 </div>
                                 <div className="p-4 bg-card rounded-xl border border-border">
                                     <h3 className="font-bold text-foreground mb-1.5 text-sm">مركز «أمان» للسلامة الرقمية</h3>
-                                    <p className="text-xs">يُحفظ تقدّمك في قوائم الفحص والريلز ومحاكي الاحتيال ووضع القراءة المريح على جهازك وحده في <span dir="ltr">localStorage</span>. ويسجّل المحاكي والريلز واختبار «هل تميّزها؟» عدّادات مجمَّعة مجهولة للإجابات والنتائج دون ربطها بحسابك أو بعنوان IP.</p>
+                                    <p className="text-xs">يُحفظ تقدّمك في قوائم الفحص والريلز ومحاكي الاحتيال ووضع القراءة المريح على جهازك وحده في <span dir="ltr">localStorage</span>. ويسجّل المحاكي والريلز واختبار «هل تميّزها؟» عدّادات مجمَّعة مجهولة للإجابات والنتائج دون ربطها بحسابك أو بعنوان IP. أما «فحص الروابط» (<span dir="ltr">/aman/links</span>) فلا يخزّن الروابط التي تفحصها ولا يفتحها من الخادم ولا يدرجها في سجلات الأخطاء أو المراقبة؛ وإذا اخترت «الإبلاغ عن رابط» طوعاً، نحتفظ بالرابط وملاحظتك الاختيارية في قائمة المراجعة الخاصة دون أي حساب أو عنوان IP، وتُمسح ملاحظتك الخام تلقائياً فور إتمام المراجعة.</p>
                                 </div>
                                 <div className="p-4 bg-card rounded-xl border border-border">
                                     <h3 className="font-bold text-foreground mb-1.5 text-sm">تفضيلات المظهر والتخزين المؤقت</h3>
@@ -178,6 +178,16 @@ export default function Privacy() {
                                     </h3>
                                     <p className="text-xs mt-1">
                                         تطلب صفحة «بوصلة القبلة» (<span dir="ltr">/muslim/qibla</span>) وحدها صلاحية مستشعر اتجاه الجهاز وقراءة واحدة للموقع الجغرافي لحساب زاوية القبلة وتصحيح الانحراف المغناطيسي محلياً في ذاكرة الصفحة، دون إرسال إحداثياتك أو اتجاه هاتفك إلى خوادمنا. وعند فتح الخريطة الاختيارية، تُحمَّل شرائح الخريطة لمنطقة العرض الحالية فقط.
+                                    </p>
+                                </div>
+
+                                <div className="border-s-2 border-primary/50 ps-4">
+                                    <h3 className="font-bold text-foreground text-sm flex items-center gap-1.5">
+                                        <Camera className="w-4 h-4 text-primary" aria-hidden="true" />
+                                        صلاحية الكاميرا في فحص رمز QR
+                                    </h3>
+                                    <p className="text-xs mt-1">
+                                        تسمح صفحة «فحص رمز QR» (<span dir="ltr">/aman/qr</span>) وحدها بصلاحية الكاميرا للنطاق نفسه عبر سياسة <span dir="ltr">Permissions-Policy</span> (<span dir="ltr">camera=(self)</span>)، وتبقى الكاميرا معطّلة في سائر صفحات الموقع، والميكروفون معطّلاً دائماً، مع منع تضمين الصفحة داخل إطارات خارجية. لا تُطلَب الكاميرا إلا عند نقرك الصريح على زر البدء (مع تفضيل الكاميرا الخلفية)، وتُغلق تلقائياً فور قراءة الرمز أو الإيقاف أو إخفاء التبويب أو مغادرة الصفحة. يجري فكّ تشفير الرمز محلياً داخل جهازك دون إرسال أي صور أو لقطات فيديو إلى خوادمنا؛ وتبقى محتويات الرموز غير الويب (كالنصوص وبيانات Wi-Fi) محليةً لا تغادر متصفحك، بينما يُرسَل رابط الويب وحده إلى أداة فحص الروابط المجهولة دون فتحه تلقائياً أو حفظه.
                                     </p>
                                 </div>
 

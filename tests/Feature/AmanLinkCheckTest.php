@@ -5,8 +5,11 @@ use App\Models\CodexProject;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Models\User;
+use App\Support\Security\SentryScrubber;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
+use Sentry\Breadcrumb;
+use Sentry\Event;
 
 function checkAmanUrl(string $url): TestResponse
 {
@@ -163,4 +166,117 @@ it('rejects ambiguous and non-web addresses and distinguishes a lookalike govern
     checkAmanUrl('agency.gov.sy:444/path')->assertUnprocessable();
     checkAmanUrl('agency.gov.sy.elsewhere.example')->assertOk()->assertJsonPath('data.government_namespace', false);
     checkAmanUrl('agency.gov.sy')->assertOk()->assertJsonPath('data.government_namespace', true);
+});
+
+it('converts IDN homograph lookalikes to punycode without matching official hosts and warns across both forms', function () {
+    Http::preventStrayRequests();
+
+    // Cyrillic 'а' (U+0430) in "syrian.zone" and Cyrillic 'о' (U+043E) in ".gov.sy"
+    $spoofedZone = "https://syri\u{0430}n.zone/";
+    $spoofedGov = "https://gabc.g\u{043E}v.sy/";
+
+    $zoneRes = checkAmanUrl($spoofedZone)->assertOk();
+    expect($zoneRes->json('data.host'))->toStartWith('xn--')
+        ->and($zoneRes->json('data.matches'))->toBe([]);
+
+    $govRes = checkAmanUrl($spoofedGov)->assertOk();
+    expect($govRes->json('data.host'))->toContain('xn--')
+        ->and($govRes->json('data.government_namespace'))->toBeFalse()
+        ->and($govRes->json('data.matches'))->toBe([]);
+
+    $this->actingAs(User::factory()->superadmin()->create());
+    $this->postJson('/api/v1/admin/aman-links', [
+        'link_url' => $zoneRes->json('data.host'),
+        'scope' => 'host',
+        'category' => 'phishing',
+        'public_note' => 'نطاق ينتحل المساحة السورية بأحرف متشابهة بصرياً.',
+    ])->assertOk();
+
+    checkAmanUrl($spoofedZone)->assertOk()->assertJsonPath('data.warning.category', 'phishing');
+    checkAmanUrl('https://'.$zoneRes->json('data.host').'/login')->assertOk()->assertJsonPath('data.warning.category', 'phishing');
+});
+
+it('stacks reports by canonical domain, aggregates counts, and resolves all pending host reports in one action', function () {
+    $this->postJson('/api/v1/aman/links/report', ['url' => 'https://fake-bank.example/login', 'note' => 'بلاغ أول'])->assertAccepted();
+    $this->postJson('/api/v1/aman/links/report', ['url' => 'https://fake-bank.example/login', 'note' => 'بلاغ مكرر'])->assertAccepted();
+    $this->postJson('/api/v1/aman/links/report', ['url' => 'https://www.fake-bank.example/otp?step=2', 'note' => 'بلاغ ثانٍ على نفس النطاق'])->assertAccepted();
+
+    $this->actingAs(User::factory()->superadmin()->create());
+    $pending = $this->getJson('/api/v1/admin/aman-links?status=pending')->assertOk();
+    $items = collect($pending->json('data'))->where('host', 'fake-bank.example')->values();
+    expect($items)->toHaveCount(2)
+        ->and($items->first()['host_pending_count'])->toBe(2)
+        ->and($items->firstWhere('target', 'https://fake-bank.example/login')['report_count'])->toBe(2);
+
+    // Promoting one pending URL report to a host warning resolves every pending URL on that host.
+    $firstId = $items->first()['id'];
+    $this->putJson("/api/v1/admin/aman-links/{$firstId}", [
+        'status' => 'published',
+        'scope' => 'host',
+        'category' => 'scam',
+        'public_note' => 'موقع احتيالي ينتحل مصرفاً.',
+    ])->assertOk()->assertJsonPath('data.resolved_count', 2);
+
+    expect(AmanLinkCase::query()->where('host', 'fake-bank.example')->where('status', 'pending')->count())->toBe(0)
+        ->and(AmanLinkCase::query()->where('host', 'fake-bank.example')->whereNotNull('report_note')->count())->toBe(0);
+
+    // Once warned at host level, further anonymous reports on that host are accepted quietly without adding queue noise.
+    $this->postJson('/api/v1/aman/links/report', ['url' => 'https://fake-bank.example/another-path'])->assertAccepted();
+    expect(AmanLinkCase::query()->where('host', 'fake-bank.example')->where('status', 'pending')->count())->toBe(0);
+
+    // Bulk dismissal of a stacked domain clears every pending report and scrubs notes.
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.12'])
+        ->postJson('/api/v1/aman/links/report', ['url' => 'https://benign-site.example/a', 'note' => 'ملاحظة 1'])->assertAccepted();
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.12'])
+        ->postJson('/api/v1/aman/links/report', ['url' => 'https://www.benign-site.example/b', 'note' => 'ملاحظة 2'])->assertAccepted();
+    $benignId = AmanLinkCase::query()->where('host', 'benign-site.example')->where('status', 'pending')->firstOrFail()->id;
+
+    $this->putJson("/api/v1/admin/aman-links/{$benignId}", [
+        'status' => 'dismissed',
+        'apply_to_host' => true,
+    ])->assertOk()->assertJsonPath('data.resolved_count', 2);
+
+    expect(AmanLinkCase::query()->where('host', 'benign-site.example')->where('status', 'pending')->count())->toBe(0)
+        ->and(AmanLinkCase::query()->where('host', 'benign-site.example')->whereNotNull('report_note')->count())->toBe(0);
+});
+
+it('throttles anonymous link reports with per-minute and daily limits', function () {
+    for ($i = 1; $i <= 5; $i++) {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.55'])
+            ->postJson('/api/v1/aman/links/report', ['url' => "https://spam-burst-{$i}.example/"])
+            ->assertAccepted();
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.55'])
+        ->postJson('/api/v1/aman/links/report', ['url' => 'https://spam-burst-6.example/'])
+        ->assertTooManyRequests()
+        ->assertHeader('Retry-After');
+});
+
+it('scrubs submitted link payloads from Sentry events and breadcrumbs on aman link endpoints', function () {
+    $event = Event::createEvent();
+    $event->setRequest([
+        'url' => 'https://syrian.zone/api/v1/aman/links/check?url=https://secret.example/token',
+        'query_string' => 'url=https://secret.example/token',
+        'data' => ['url' => 'https://secret.example/token', 'note' => 'private note'],
+    ]);
+    $event->setExtra(['url' => 'https://secret.example/token', 'safe_key' => 'ok']);
+    $event->setBreadcrumb([
+        new Breadcrumb(
+            Breadcrumb::LEVEL_INFO,
+            Breadcrumb::TYPE_HTTP,
+            'http',
+            'POST /api/v1/aman/links/report',
+            ['url' => '/api/v1/aman/links/report', 'data' => ['url' => 'https://secret.example/token'], 'status_code' => 202],
+        ),
+    ]);
+
+    $scrubbed = SentryScrubber::scrub($event);
+
+    expect($scrubbed->getRequest())->not->toHaveKey('data')
+        ->and($scrubbed->getRequest())->not->toHaveKey('query_string')
+        ->and($scrubbed->getExtra())->not->toHaveKey('url')
+        ->and($scrubbed->getExtra()['safe_key'] ?? null)->toBe('ok')
+        ->and($scrubbed->getBreadcrumbs()[0]->getMetadata())->not->toHaveKey('data')
+        ->and($scrubbed->getBreadcrumbs()[0]->getMetadata()['status_code'] ?? null)->toBe(202);
 });

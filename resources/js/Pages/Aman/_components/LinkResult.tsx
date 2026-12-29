@@ -86,7 +86,7 @@ const toneStyles: Record<VerdictTone, {
     },
 };
 
-function resolveVerdict(result: AmanLinkResult): Verdict {
+export function resolveVerdict(result: AmanLinkResult): Verdict {
     if (result.warning) {
         if (result.warning.category === 'suspicious') {
             return {
@@ -130,7 +130,7 @@ function resolveVerdict(result: AmanLinkResult): Verdict {
             tone: 'success',
             badge: 'مشروع مفتوح المصدر',
             title: 'رابط مدرج في دليل المشاريع',
-            summary: 'هذا الرابط مطابق لمدخل منشور في دليل المشاريع المفتوحة المصدر على المساحة السورية.',
+            summary: 'هذا الرابط مطابق لمدخل منشور في دليل المشاريع المفتوحة المصدر على المساحة السورية، دون أن يعني ذلك فحص كل محتوى الموقع الخارجي أو ضمان أمانه.',
             icon: ShieldCheck,
         };
     }
@@ -139,9 +139,9 @@ function resolveVerdict(result: AmanLinkResult): Verdict {
     if (exact) {
         return {
             tone: 'success',
-            badge: 'موثّق في الأدلة',
+            badge: 'مُدرج في الأدلة',
             title: 'رابط مطابق في أدلة المساحة السورية',
-            summary: 'هذا الرابط مطابق لما هو منشور في أدلة المساحة السورية أدناه، ولم يظهر عليه أي تحذير معروف.',
+            summary: 'هذا الرابط مطابق لما هو منشور في أدلة المساحة السورية أدناه دون تحذير معروف حالياً. إدراجه في دليل رسمي يثبت تطابق العنوان فقط، ولا يعني بالضرورة أن كل محتوى الموقع الخارجي آمن.',
             icon: ShieldCheck,
         };
     }
@@ -151,7 +151,7 @@ function resolveVerdict(result: AmanLinkResult): Verdict {
             tone: 'info',
             badge: 'مطابقة النطاق فقط',
             title: 'النطاق معروف — الصفحة غير مدرجة',
-            summary: 'النطاق الرئيسي مُدرج في أدلتنا، لكن هذه الصفحة الفرعية غير موثّقة بشكل مستقل. راجع الرابط جيداً قبل المتابعة.',
+            summary: 'النطاق الرئيسي مُدرج في أدلتنا، لكن هذه الصفحة الفرعية غير مُدرجة بشكل مستقل، وإدراج النطاق لا يضمن أمان جميع صفحاته أو محتواه. راجع الرابط جيداً قبل المتابعة.',
             icon: result.government_namespace ? Landmark : Globe,
         };
     }
@@ -161,7 +161,7 @@ function resolveVerdict(result: AmanLinkResult): Verdict {
             tone: 'info',
             badge: 'مذكور كمرجع',
             title: 'رابط مذكور كمرجع في إحدى الصفحات',
-            summary: 'ورد هذا الرابط كمصدر أو مرجع داخل إحدى صفحات المساحة السورية، وليس كحساب أو بوابة رسمية معتمدة.',
+            summary: 'ورد هذا الرابط كمصدر أو مرجع داخل إحدى صفحات المساحة السورية، وليس كحساب أو بوابة رسمية معتمدة، ولا يعني ذكره ضمان أمان محتواه.',
             icon: Globe,
         };
     }
@@ -171,7 +171,7 @@ function resolveVerdict(result: AmanLinkResult): Verdict {
             tone: 'info',
             badge: 'نطاق حكومي .gov.sy',
             title: 'نطاق حكومي سوري',
-            summary: 'ينتهي هذا النطاق بـ .gov.sy المخصّص للجهات الحكومية السورية، غير أنه غير مدرج حالياً في أدلتنا.',
+            summary: 'ينتهي هذا النطاق بـ .gov.sy المخصّص للجهات الحكومية السورية، غير أنه غير مدرج حالياً في أدلتنا، وعدم وجود تحذير لا يعني بالضرورة أن كل محتواه آمن.',
             icon: Landmark,
         };
     }
@@ -180,7 +180,7 @@ function resolveVerdict(result: AmanLinkResult): Verdict {
         tone: 'neutral',
         badge: 'غير مدرج في الأدلة',
         title: 'رابط غير معروف في أدلتنا',
-        summary: 'لم نعثر على هذا الرابط في أدلة المساحة السورية، ولم يظهر عليه تحذير معروف حالياً. عدم وجود تحذير لا يعني بالضرورة أنه آمن.',
+        summary: 'لم نعثر على هذا الرابط في أدلة المساحة السورية، ولم يظهر عليه تحذير معروف حالياً. عدم وجود تحذير لا يعني أن الرابط موثوق أو آمن.',
         icon: CircleHelp,
     };
 }
@@ -192,11 +192,16 @@ function formatSourceCount(count: number): string {
     return `${count} مصدراً`;
 }
 
+export function hasPunycodeLabel(host: string): boolean {
+    return host.toLowerCase().split('.').some(label => label.startsWith('xn--'));
+}
+
 export default function LinkResult({ result }: { result: AmanLinkResult }) {
     const verdict = resolveVerdict(result);
     const style = toneStyles[verdict.tone];
     const VerdictIcon = verdict.icon;
     const hasWarning = Boolean(result.warning);
+    const isPunycodeHost = hasPunycodeLabel(result.host);
 
     return (
         <section
@@ -249,11 +254,26 @@ export default function LinkResult({ result }: { result: AmanLinkResult }) {
                     </Alert>
                 )}
 
+                {isPunycodeHost && (
+                    <Alert variant="warning">
+                        <AlertTriangle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+                        <div className="space-y-1">
+                            <AlertTitle>نطاق بأحرف دولية أو غير لاتينية (IDN / Punycode)</AlertTitle>
+                            <AlertDescription className="text-foreground/90">
+                                يحتوي هذا العنوان على أحرف غير لاتينية مُحوَّلة إلى الصيغة التقنية (<bdi dir="ltr" className="font-mono font-semibold">xn--</bdi>). قد يكون نطاقاً عربياً مشروعاً، لكنه يُستخدم أيضاً لانتحال المواقع الرسمية بأحرف متشابهة بصرياً — دقّق في اسم النطاق جيداً قبل فتحه.
+                            </AlertDescription>
+                        </div>
+                    </Alert>
+                )}
+
                 {result.government_namespace && (
                     <div className="flex items-start gap-2.5 rounded-xl border border-info/25 bg-[color-mix(in_oklab,hsl(var(--info))_7%,hsl(var(--card)))] px-3.5 py-2.5 text-sm text-foreground">
                         <Landmark aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info" />
                         <p className="leading-relaxed">
                             ينتهي النطاق بـ <bdi dir="ltr" className="font-mono font-semibold">.gov.sy</bdi>، وهو النطاق الرسمي المخصّص للجهات الحكومية السورية.
+                            {hasWarning
+                                ? ' ومع ذلك، يسري التحذير النشط أعلاه — تجنّب فتح الرابط حتى يزول التحذير.'
+                                : ' انتماؤه لهذا النطاق لا يضمن وحده أمان كل صفحة أو محتوى داخله.'}
                         </p>
                     </div>
                 )}
@@ -261,11 +281,18 @@ export default function LinkResult({ result }: { result: AmanLinkResult }) {
                 {result.matches.length > 0 ? (
                     <div className="space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-sm font-bold text-foreground">أين ورد الرابط في أدلتنا؟</h3>
+                            <h3 className="text-sm font-bold text-foreground">
+                                {hasWarning ? 'ورود سابق في الأدلة (يسري التحذير أعلاه)' : 'أين ورد الرابط في أدلتنا؟'}
+                            </h3>
                             <span className="text-xs font-medium text-muted-foreground tabular-nums">
                                 {formatSourceCount(result.matches.length)}
                             </span>
                         </div>
+                        {hasWarning && (
+                            <p className="text-xs leading-relaxed text-destructive font-medium">
+                                رغم ورود هذا الرابط أو نطاقه في الأدلة أدناه، يتغلب التحذير المنشور أعلاه — تجنّب فتحه أو إدخال أي بيانات فيه.
+                            </p>
+                        )}
                         <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-background/40">
                             {result.matches.map(match => {
                                 const matchLabel = match.match === 'host'
@@ -295,9 +322,11 @@ export default function LinkResult({ result }: { result: AmanLinkResult }) {
                                 );
                             })}
                         </ul>
-                        <p className="text-xs leading-relaxed text-muted-foreground">
-                            توضح هذه المراجع موضع إدراج الرابط في المساحة السورية. تحقّق دائماً من شريط العنوان، فمحتوى أي صفحة خارجية قد يتغير.
-                        </p>
+                        {!hasWarning && (
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                                توضح هذه المراجع موضع إدراج الرابط في المساحة السورية فقط؛ وجود الرابط في دليل رسمي لا يعني بالضرورة أن كل محتوى الموقع الخارجي آمن، فمحتوى أي صفحة قد يتغير أو يتعرّض للاختراق.
+                            </p>
+                        )}
                     </div>
                 ) : !hasWarning ? (
                     <div className="space-y-2 rounded-xl border border-border/80 bg-muted/30 p-3.5 text-xs leading-relaxed text-muted-foreground">

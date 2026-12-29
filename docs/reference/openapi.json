@@ -2758,6 +2758,9 @@
                                                     "scope": {
                                                         "type": "string"
                                                     },
+                                                    "host": {
+                                                        "type": "string"
+                                                    },
                                                     "target": {
                                                         "type": "string"
                                                     },
@@ -2769,6 +2772,12 @@
                                                             "string",
                                                             "null"
                                                         ]
+                                                    },
+                                                    "report_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "host_pending_count": {
+                                                        "type": "integer"
                                                     },
                                                     "report_note": {
                                                         "type": [
@@ -2801,9 +2810,12 @@
                                                 "required": [
                                                     "id",
                                                     "scope",
+                                                    "host",
                                                     "target",
                                                     "status",
                                                     "category",
+                                                    "report_count",
+                                                    "host_pending_count",
                                                     "report_note",
                                                     "public_note",
                                                     "review_reference",
@@ -2940,10 +2952,14 @@
                                             "properties": {
                                                 "id": {
                                                     "type": "integer"
+                                                },
+                                                "resolved_count": {
+                                                    "type": "integer"
                                                 }
                                             },
                                             "required": [
-                                                "id"
+                                                "id",
+                                                "resolved_count"
                                             ]
                                         }
                                     },
@@ -3026,6 +3042,16 @@
                                             "dismissed"
                                         ]
                                     },
+                                    "scope": {
+                                        "type": "string",
+                                        "enum": [
+                                            "url",
+                                            "host"
+                                        ]
+                                    },
+                                    "apply_to_host": {
+                                        "type": "boolean"
+                                    },
                                     "category": {
                                         "type": [
                                             "string",
@@ -3074,10 +3100,14 @@
                                             "properties": {
                                                 "id": {
                                                     "type": "integer"
+                                                },
+                                                "resolved_count": {
+                                                    "type": "integer"
                                                 }
                                             },
                                             "required": [
-                                                "id"
+                                                "id",
+                                                "resolved_count"
                                             ]
                                         }
                                     },

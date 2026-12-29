@@ -7920,9 +7920,12 @@ export interface operations {
                         data: {
                             id: number;
                             scope: string;
+                            host: string;
                             target: string;
                             status: string;
                             category: string | null;
+                            report_count: number;
+                            host_pending_count: number;
                             report_note: string | null;
                             public_note: string | null;
                             review_reference: string | null;
@@ -7985,6 +7988,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: number;
+                            resolved_count: number;
                         };
                     };
                 };
@@ -8024,6 +8028,9 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     status: "published" | "dismissed";
+                    /** @enum {string} */
+                    scope?: "url" | "host";
+                    apply_to_host?: boolean;
                     /** @enum {string|null} */
                     category?: "suspicious" | "phishing" | "scam" | "malware" | null;
                     public_note?: string | null;
@@ -8040,6 +8047,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: number;
+                            resolved_count: number;
                         };
                     };
                 };

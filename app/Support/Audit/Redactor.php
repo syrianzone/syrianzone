@@ -34,6 +34,7 @@ final class Redactor
         'privatekey',
         'credential',
         'linkurl',
+        'reportnote',
         'reviewreference',
     ];
 

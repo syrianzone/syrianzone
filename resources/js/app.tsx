@@ -22,6 +22,14 @@ if (import.meta.env.VITE_SENTRY_DSN) {
             dsn: import.meta.env.VITE_SENTRY_DSN,
             release: import.meta.env.VITE_SENTRY_RELEASE,
             sendDefaultPii: false,
+            beforeBreadcrumb(breadcrumb) {
+                const url = typeof breadcrumb.data?.url === 'string' ? breadcrumb.data.url : '';
+                if (url.includes('/api/v1/aman/links/')) {
+                    const { url: cleanUrl, method, status_code } = breadcrumb.data as Record<string, unknown>;
+                    return { ...breadcrumb, data: { url: cleanUrl, method, status_code } };
+                }
+                return breadcrumb;
+            },
             integrations: [
                 Sentry.browserTracingIntegration(),
             ],

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
     AlertTriangle,
+    ChevronDown,
+    ChevronUp,
     Globe,
+    Layers,
     Link2,
     Loader2,
     Pencil,
@@ -50,7 +53,7 @@ const STATUS_TABS: readonly { id: LinkCaseStatus; label: string; emptyTitle: str
         id: 'pending',
         label: 'بانتظار المراجعة',
         emptyTitle: 'لا توجد بلاغات معلّقة',
-        emptyDescription: 'كل بلاغات الزوار تمت مراجعتها. ستظهر البلاغات الجديدة هنا فور ورودها.',
+        emptyDescription: 'كل بلاغات الزوار تمت مراجعتها. ستظهر البلاغات الجديدة هنا مكدّسة حسب النطاق فور ورودها.',
     },
     {
         id: 'published',
@@ -73,9 +76,25 @@ const SCOPE_LABELS: Record<LinkScope, string> = {
     host: 'نطاق كامل',
 };
 
+interface DomainStack {
+    host: string;
+    items: AmanLinkCase[];
+    totalPending: number;
+    totalReports: number;
+    latestDate: string;
+}
+
 function categoryBadgeVariant(category: WarningCategory | null): 'destructive' | 'warning' | 'secondary' {
     if (!category) return 'secondary';
     return category === 'suspicious' ? 'warning' : 'destructive';
+}
+
+function formatCount(count: number, singular: string, dual: string, plural: string, accusative: string): string {
+    const formatted = count.toLocaleString('ar-SY-u-nu-latn');
+    if (count === 1) return singular;
+    if (count === 2) return dual;
+    if (count >= 3 && count <= 10) return `${formatted} ${plural}`;
+    return `${formatted} ${accusative}`;
 }
 
 export default function AdminAmanLinks() {
@@ -88,12 +107,14 @@ export default function AdminAmanLinks() {
     const [loadError, setLoadError] = useState('');
     const [query, setQuery] = useState('');
     const [saving, setSaving] = useState(false);
+    const [expandedHosts, setExpandedHosts] = useState<Record<string, boolean>>({});
 
     // Add / Review dialog state
     const [editing, setEditing] = useState<AmanLinkCase | null>(null);
+    const [editingHostCount, setEditingHostCount] = useState(1);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [target, setTarget] = useState('');
-    const [scope, setScope] = useState<LinkScope>('url');
+    const [scope, setScope] = useState<LinkScope>('host');
     const [category, setCategory] = useState<WarningCategory>('scam');
     const [publicNote, setPublicNote] = useState('');
     const [reference, setReference] = useState('');
@@ -126,6 +147,7 @@ export default function AdminAmanLinks() {
         setStatus(nextStatus);
         setPage(1);
         setQuery('');
+        setExpandedHosts({});
         reload();
     }
 
@@ -140,7 +162,7 @@ export default function AdminAmanLinks() {
         const needle = query.trim().toLowerCase();
         if (!needle) return cases;
         return cases.filter(item =>
-            [item.target, item.public_note, item.report_note, item.review_reference]
+            [item.host, item.target, item.public_note, item.report_note, item.review_reference]
                 .filter(Boolean)
                 .join(' ')
                 .toLowerCase()
@@ -148,13 +170,37 @@ export default function AdminAmanLinks() {
         );
     }, [cases, query]);
 
+    const pendingStacks = useMemo<DomainStack[]>(() => {
+        if (status !== 'pending') return [];
+        const groups = new Map<string, AmanLinkCase[]>();
+        for (const item of filteredCases) {
+            const key = item.host || item.target;
+            const list = groups.get(key);
+            if (list) {
+                list.push(item);
+            } else {
+                groups.set(key, [item]);
+            }
+        }
+
+        return Array.from(groups.entries()).map(([host, items]) => {
+            const totalPending = Math.max(items.length, ...items.map(item => item.host_pending_count || 0));
+            const totalReports = items.reduce((sum, item) => sum + Math.max(1, item.report_count || 1), 0);
+            const latestDate = (items[0]?.created_at ?? '').slice(0, 10);
+
+            return { host, items, totalPending, totalReports, latestDate };
+        });
+    }, [filteredCases, status]);
+
     const activeTab = STATUS_TABS.find(tab => tab.id === status) ?? STATUS_TABS[0];
     const isFiltered = query.trim() !== '';
 
-    function openDialog(item: AmanLinkCase | null) {
+    function openDialog(item: AmanLinkCase | null, initialScope?: LinkScope, hostPendingCount = 1) {
+        const resolvedScope: LinkScope = initialScope ?? (item ? item.scope : 'host');
         setEditing(item);
+        setEditingHostCount(hostPendingCount);
         setTarget(item?.target ?? '');
-        setScope(item?.scope ?? 'host');
+        setScope(resolvedScope);
         setCategory(item?.category ?? 'scam');
         setPublicNote(item?.public_note ?? '');
         setReference(item?.review_reference ?? '');
@@ -162,18 +208,38 @@ export default function AdminAmanLinks() {
         setDialogOpen(true);
     }
 
+    const canChangeScope = !editing || editing.status === 'pending';
+    const effectiveDialogTarget = editing
+        ? (scope === 'host' && editing.host ? editing.host : editing.target)
+        : target;
+
     async function publish(event: FormEvent) {
         event.preventDefault();
         setSaving(true);
         setFormError('');
         const details = { category, public_note: publicNote.trim(), review_reference: reference.trim() };
         try {
+            let resolvedCount = 1;
             if (editing) {
-                await reviewAmanLink(editing.id, { status: 'published', ...details });
+                const res = await reviewAmanLink(editing.id, {
+                    status: 'published',
+                    scope,
+                    apply_to_host: scope === 'host',
+                    ...details,
+                });
+                resolvedCount = res.data.resolved_count;
             } else {
-                await publishAmanWarning(target.trim(), scope, details);
+                const res = await publishAmanWarning(target.trim(), scope, details);
+                resolvedCount = res.data.resolved_count;
             }
-            notify.success(editing?.status === 'published' ? 'تم تحديث التحذير.' : 'تم نشر التحذير.');
+
+            if (editing?.status === 'published') {
+                notify.success('تم تحديث التحذير.');
+            } else if (scope === 'host' && resolvedCount > 1) {
+                notify.success(`تم نشر تحذير النطاق ومعالجة ${formatCount(resolvedCount, 'بلاغ واحد', 'بلاغين', 'بلاغات', 'بلاغاً')} عليه.`);
+            } else {
+                notify.success('تم نشر التحذير.');
+            }
             setDialogOpen(false);
             setStatus('published');
             setPage(1);
@@ -188,24 +254,37 @@ export default function AdminAmanLinks() {
         }
     }
 
-    async function dismiss(item: AmanLinkCase) {
+    async function dismiss(item: AmanLinkCase, applyToHost = false, hostCount = 1) {
         const withdrawing = item.status === 'published';
+        const bulkHost = !withdrawing && applyToHost && hostCount > 1;
         const accepted = await confirmDialog({
-            title: withdrawing ? 'سحب التحذير؟' : 'استبعاد البلاغ؟',
+            title: withdrawing
+                ? 'سحب التحذير؟'
+                : bulkHost
+                    ? `استبعاد جميع بلاغات النطاق (${hostCount.toLocaleString('ar-SY-u-nu-latn')})؟`
+                    : 'استبعاد البلاغ؟',
             description: withdrawing
                 ? 'سيختفي هذا التحذير من نتائج الفحص العامة، ويمكنك إعادة نشره لاحقاً من قائمة المستبعدة.'
-                : 'سينتقل البلاغ إلى قائمة المستبعدة وتُمسح ملاحظة المبلّغ تلقائياً لحماية الخصوصية.',
-            confirmText: withdrawing ? 'سحب التحذير' : 'استبعاد البلاغ',
+                : bulkHost
+                    ? `ستُستبعد جميع البلاغات المعلّقة على النطاق ${item.host} دفعة واحدة وتُمسح ملاحظات المبلّغين تلقائياً لحماية الخصوصية.`
+                    : 'سينتقل البلاغ إلى قائمة المستبعدة وتُمسح ملاحظة المبلّغ تلقائياً لحماية الخصوصية.',
+            confirmText: withdrawing ? 'سحب التحذير' : bulkHost ? 'استبعاد الكل' : 'استبعاد البلاغ',
             cancelText: 'إلغاء',
             destructive: true,
         });
         if (!accepted) return;
         setSaving(true);
         try {
-            await reviewAmanLink(item.id, { status: 'dismissed' });
-            notify.success(withdrawing ? 'تم سحب التحذير.' : 'تم استبعاد البلاغ.');
+            const res = await reviewAmanLink(item.id, { status: 'dismissed', apply_to_host: bulkHost });
+            if (withdrawing) {
+                notify.success('تم سحب التحذير.');
+            } else if (bulkHost && res.data.resolved_count > 1) {
+                notify.success(`تم استبعاد ${formatCount(res.data.resolved_count, 'بلاغ واحد', 'بلاغين', 'بلاغات', 'بلاغاً')} على النطاق ${item.host}.`);
+            } else {
+                notify.success('تم استبعاد البلاغ.');
+            }
             if (editing?.id === item.id) setDialogOpen(false);
-            if (cases.length === 1 && page > 1) setPage(page - 1);
+            if (cases.length <= (bulkHost ? hostCount : 1) && page > 1) setPage(page - 1);
             reload();
         } catch (cause) {
             notify.error(apiErrorMessage(cause, 'تعذّر حفظ المراجعة.'));
@@ -240,7 +319,7 @@ export default function AdminAmanLinks() {
     return (
         <AdminLayout
             title="بلاغات الروابط وتحذيراتها"
-            subtitle="مراجعة بلاغات الزوار ونشر التحذيرات العامة على الروابط أو النطاقات الاحتيالية والمنتحِلة."
+            subtitle="تتكدّس بلاغات الزوار حسب النطاق ليصبح قرار المراجعة نافذاً على كل البلاغات المرتبطة به دفعة واحدة."
             activeSection="aman_links"
             publicHref="/aman/links"
             publicLabel="صفحة فحص الروابط"
@@ -263,7 +342,7 @@ export default function AdminAmanLinks() {
                         type="button"
                         size="sm"
                         disabled={saving}
-                        onClick={() => openDialog(null)}
+                        onClick={() => openDialog(null, 'host', 1)}
                     >
                         <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />
                         إضافة تحذير
@@ -317,7 +396,9 @@ export default function AdminAmanLinks() {
                         <DirectoryResultCount>
                             {loading
                                 ? 'جارٍ تحميل السجلات…'
-                                : `عرض ${filteredCases.length.toLocaleString('ar-SY-u-nu-latn')} من أصل ${cases.length.toLocaleString('ar-SY-u-nu-latn')} سجل في الصفحة ${page.toLocaleString('ar-SY-u-nu-latn')}`}
+                                : status === 'pending'
+                                    ? `عرض ${formatCount(pendingStacks.length, 'نطاق واحد', 'نطاقين', 'نطاقات', 'نطاقاً')} (${filteredCases.length.toLocaleString('ar-SY-u-nu-latn')} من أصل ${cases.length.toLocaleString('ar-SY-u-nu-latn')} سجل في الصفحة ${page.toLocaleString('ar-SY-u-nu-latn')})`
+                                    : `عرض ${filteredCases.length.toLocaleString('ar-SY-u-nu-latn')} من أصل ${cases.length.toLocaleString('ar-SY-u-nu-latn')} سجل في الصفحة ${page.toLocaleString('ar-SY-u-nu-latn')}`}
                         </DirectoryResultCount>
                         {isFiltered && (
                             <Button type="button" variant="ghost" size="sm" onClick={() => setQuery('')}>
@@ -352,6 +433,152 @@ export default function AdminAmanLinks() {
                             description={isFiltered ? 'جرّب كلمات بحث أخرى أو امسح التصفية.' : activeTab.emptyDescription}
                             directory={isFiltered ? { isFiltered, clear: () => setQuery('') } : undefined}
                         />
+                    ) : status === 'pending' ? (
+                        <ul className="space-y-3" aria-label="البلاغات المعلّقة مكدّسة حسب النطاق">
+                            {pendingStacks.map((stack) => {
+                                const isMulti = stack.totalPending > 1;
+                                const isExpanded = Boolean(expandedHosts[stack.host]);
+                                const visibleItems = isExpanded ? stack.items : stack.items.slice(0, 3);
+                                const hiddenCount = stack.items.length - visibleItems.length;
+                                const primaryItem = stack.items[0];
+
+                                return (
+                                    <li
+                                        key={stack.host}
+                                        className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+                                    >
+                                        {/* Domain stack header */}
+                                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-muted/30 px-4 py-3">
+                                            <div className="min-w-0 space-y-1">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-foreground">
+                                                        <Globe className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                                                        <bdi dir="ltr" className="[overflow-wrap:anywhere]">{stack.host}</bdi>
+                                                    </span>
+                                                    {isMulti && (
+                                                        <Badge variant="warning" className="gap-1">
+                                                            <Layers className="h-3 w-3" aria-hidden="true" />
+                                                            {formatCount(stack.totalPending, 'رابط معلّق', 'رابطان معلّقان', 'روابط معلّقة', 'رابطاً معلّقاً')}
+                                                        </Badge>
+                                                    )}
+                                                    {stack.totalReports > stack.items.length && (
+                                                        <Badge variant="secondary">
+                                                            {formatCount(stack.totalReports, 'بلاغ واحد', 'بلاغان', 'بلاغات', 'بلاغاً')}
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                                <p className="text-xs text-muted-foreground">
+                                                    آخر بلاغ:{' '}
+                                                    <bdi dir="ltr" className="font-mono tabular-nums">{stack.latestDate}</bdi>
+                                                    {isMulti && ' · قرار المراجعة هنا يسري على كل البلاغات المعلّقة لهذا النطاق.'}
+                                                </p>
+                                            </div>
+
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    disabled={saving}
+                                                    onClick={() => openDialog(primaryItem, isMulti ? 'host' : 'url', stack.totalPending)}
+                                                >
+                                                    <ShieldAlert className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                                                    {isMulti ? 'مراجعة النطاق' : 'مراجعة'}
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    disabled={saving}
+                                                    onClick={() => { void dismiss(primaryItem, isMulti, stack.totalPending); }}
+                                                >
+                                                    <ShieldOff className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                                                    {isMulti ? 'استبعاد الكل' : 'استبعاد'}
+                                                </Button>
+                                            </div>
+                                        </div>
+
+                                        {/* Stacked URL rows under this domain */}
+                                        <ul className="divide-y divide-border/70">
+                                            {visibleItems.map((item) => (
+                                                <li
+                                                    key={item.id}
+                                                    className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between"
+                                                >
+                                                    <div className="min-w-0 flex-1 space-y-1">
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <Link2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                                            <bdi dir="ltr" className="break-all text-start font-mono text-xs font-semibold text-foreground">
+                                                                {item.target}
+                                                            </bdi>
+                                                            {item.report_count > 1 && (
+                                                                <Badge variant="outline" className="tabular-nums">
+                                                                    {formatCount(item.report_count, 'بلاغ', 'بلاغان', 'بلاغات', 'بلاغاً')}
+                                                                </Badge>
+                                                            )}
+                                                        </div>
+                                                        {item.report_note && (
+                                                            <p className="ps-5 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">
+                                                                {item.report_note}
+                                                            </p>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="flex shrink-0 items-center justify-end gap-1">
+                                                        {isMulti && (
+                                                            <Button
+                                                                type="button"
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                disabled={saving}
+                                                                onClick={() => openDialog(item, 'url', stack.totalPending)}
+                                                            >
+                                                                <Pencil className="me-1 h-3.5 w-3.5" aria-hidden="true" />
+                                                                هذا الرابط
+                                                            </Button>
+                                                        )}
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            disabled={saving}
+                                                            onClick={() => { void remove(item); }}
+                                                            aria-label={`حذف ${item.target} نهائياً`}
+                                                            title="حذف نهائي"
+                                                            className="text-destructive hover:text-destructive"
+                                                        >
+                                                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                                        </Button>
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ul>
+
+                                        {stack.items.length > 3 && (
+                                            <div className="border-t border-border/70 bg-muted/20 px-4 py-2">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => setExpandedHosts(prev => ({ ...prev, [stack.host]: !prev[stack.host] }))}
+                                                >
+                                                    {isExpanded ? (
+                                                        <>
+                                                            <ChevronUp className="me-1.5 h-4 w-4" aria-hidden="true" />
+                                                            إخفاء الروابط الإضافية
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <ChevronDown className="me-1.5 h-4 w-4" aria-hidden="true" />
+                                                            عرض باقي الروابط (+{hiddenCount.toLocaleString('ar-SY-u-nu-latn')})
+                                                        </>
+                                                    )}
+                                                </Button>
+                                            </div>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     ) : (
                         <ResponsiveTable
                             items={filteredCases}
@@ -424,7 +651,7 @@ export default function AdminAmanLinks() {
                                                     onClick={() => { void dismiss(item); }}
                                                 >
                                                     <ShieldOff className="me-1 h-3.5 w-3.5" aria-hidden="true" />
-                                                    {item.status === 'published' ? 'سحب' : 'استبعاد'}
+                                                    سحب
                                                 </Button>
                                             )}
                                             <Button
@@ -503,7 +730,7 @@ export default function AdminAmanLinks() {
                                                         disabled={saving}
                                                         onClick={() => { void dismiss(item); }}
                                                     >
-                                                        {item.status === 'published' ? 'سحب' : 'استبعاد'}
+                                                        سحب
                                                     </Button>
                                                 )}
                                                 <Button
@@ -567,8 +794,8 @@ export default function AdminAmanLinks() {
                         </DialogTitle>
                         <DialogDescription>
                             {editing
-                                ? 'أضف سبباً واضحاً للزوار لنشر التحذير. ستُمسح ملاحظة المبلّغ الخام تلقائياً بعد الحفظ.'
-                                : 'أدخل الرابط المحدد أو اسم النطاق وحده لتحذير يشمل جميع صفحات الموقع.'}
+                                ? 'يمكنك نشر التحذير على كامل النطاق لمعالجة جميع بلاغاته المعلّقة دفعة واحدة، أو على الرابط المحدد فقط. تُمسح ملاحظة المبلّغ الخام تلقائياً بعد الحفظ.'
+                                : 'أدخل الرابط المحدد أو اسم النطاق وحده لتحذير يشمل جميع صفحات الموقع ويعالج أي بلاغات معلّقة عليه.'}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -578,7 +805,7 @@ export default function AdminAmanLinks() {
                             <Input
                                 id="aman-admin-target"
                                 dir="ltr"
-                                value={target}
+                                value={effectiveDialogTarget}
                                 onChange={event => setTarget(event.target.value)}
                                 readOnly={Boolean(editing) || saving}
                                 required
@@ -593,7 +820,7 @@ export default function AdminAmanLinks() {
                                 <Label htmlFor="aman-admin-scope">نطاق التحذير</Label>
                                 <Select
                                     value={scope}
-                                    disabled={Boolean(editing) || saving}
+                                    disabled={!canChangeScope || saving}
                                     onValueChange={value => setScope(value as LinkScope)}
                                 >
                                     <SelectTrigger id="aman-admin-scope">
@@ -624,6 +851,12 @@ export default function AdminAmanLinks() {
                                 </Select>
                             </div>
                         </div>
+
+                        {editing && scope === 'host' && editingHostCount > 1 && (
+                            <div className="rounded-xl border border-info/30 bg-[color-mix(in_oklab,hsl(var(--info))_8%,hsl(var(--card)))] p-3 text-xs leading-relaxed text-foreground">
+                                سيُنشر تحذير واحد على كامل النطاق <bdi dir="ltr" className="font-mono font-semibold">{editing.host}</bdi> وتُعالج تلقائياً جميع البلاغات المعلّقة عليه ({editingHostCount.toLocaleString('ar-SY-u-nu-latn')}) مع مسح ملاحظات المبلّغين.
+                            </div>
+                        )}
 
                         {editing?.report_note && (
                             <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-relaxed">

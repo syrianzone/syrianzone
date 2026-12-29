@@ -27,9 +27,12 @@ export interface AmanLinkResult {
 export interface AmanLinkCase {
     id: number;
     scope: LinkScope;
+    host: string;
     target: string;
     status: LinkCaseStatus;
     category: WarningCategory | null;
+    report_count: number;
+    host_pending_count: number;
     report_note: string | null;
     public_note: string | null;
     review_reference: string | null;
@@ -54,11 +57,16 @@ export function listAmanLinkCases(status: LinkCaseStatus, page: number, signal: 
 type WarningDetails = { category: WarningCategory; public_note: string; review_reference: string };
 
 export function publishAmanWarning(link_url: string, scope: LinkScope, details: WarningDetails) {
-    return api.post<ApiEnvelope<{ id: number }>>(adminPath, { link_url, scope, ...details });
+    return api.post<ApiEnvelope<{ id: number; resolved_count: number }>>(adminPath, { link_url, scope, ...details });
 }
 
-export function reviewAmanLink(id: number, review: { status: 'published' } & WarningDetails | { status: 'dismissed' }) {
-    return api.put<ApiEnvelope<{ id: number }>>(`${adminPath}/${id}`, review);
+export function reviewAmanLink(
+    id: number,
+    review:
+        | ({ status: 'published'; scope?: LinkScope; apply_to_host?: boolean } & WarningDetails)
+        | { status: 'dismissed'; apply_to_host?: boolean },
+) {
+    return api.put<ApiEnvelope<{ id: number; resolved_count: number }>>(`${adminPath}/${id}`, review);
 }
 
 export function deleteAmanLinkCase(id: number) {

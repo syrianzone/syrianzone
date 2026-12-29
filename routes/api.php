@@ -596,8 +596,8 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::prefix('aman')->group(function () {
-        Route::post('/links/check', [AmanLinkController::class, 'check'])->middleware('throttle:30,1,aman-links')->name('api.v1.aman.links.check');
-        Route::post('/links/report', [AmanLinkController::class, 'report'])->middleware('throttle:5,1,aman-link-reports')->name('api.v1.aman.links.report');
+        Route::post('/links/check', [AmanLinkController::class, 'check'])->middleware('throttle:aman-links')->name('api.v1.aman.links.check');
+        Route::post('/links/report', [AmanLinkController::class, 'report'])->middleware('throttle:aman-link-reports')->name('api.v1.aman.links.report');
         Route::get('/stats', [AmanController::class, 'stats'])->middleware('throttle:60,1,aman-stats')->name('api.v1.aman.stats');
         Route::post('/answer', [AmanController::class, 'recordAnswer'])->middleware('throttle:120,1')->name('api.v1.aman.answer');
         Route::post('/result', [AmanController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.aman.result');

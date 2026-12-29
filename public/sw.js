@@ -259,8 +259,11 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (event.request.headers.get('X-Inertia')) {
-        const qiblaVisit = url.pathname === '/muslim/qibla' || event.request.headers.has('X-Qibla-Document');
-        if (!qiblaVisit && !url.pathname.startsWith('/api/')) {
+        const boundaryVisit = url.pathname === '/muslim/qibla'
+            || event.request.headers.has('X-Qibla-Document')
+            || url.pathname === '/aman/qr'
+            || event.request.headers.has('X-Aman-Qr-Document');
+        if (!boundaryVisit && !url.pathname.startsWith('/api/')) {
             event.respondWith(runtimeNetworkFirst(event.request));
             // Also warm the HTML document (and its section shell) in the background
             // so reloading this visited route offline serves the section rather than `/`.

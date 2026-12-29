@@ -85,5 +85,6 @@
 * **أذكار الصباح والمساء (Morning & Evening Adhkar)**: قاعدة بيانات الأذكار مأخوذة من مشروع [Seen-Arabic/Morning-And-Evening-Adhkar-DB](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) (رخصة MIT)، المستندة إلى كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني.
 * **أحاديث الشام (Hadiths on al-Sham)**: نصوص الأحاديث وأحكام المحدّثين عليها وتخريجها من [الموسوعة الحديثية](https://dorar.net/hadith) في موقع الدرر السنية، ومع كل حديث رابطه فيها.
 * **الانحراف المغناطيسي لبوصلة القبلة (Qibla magnetic declination)**: الحساب المحلي للانحراف المغناطيسي يعتمد على مكتبة `geomagnetism` (رخصة Apache-2.0 في `public/licenses/geomagnetism.txt`) وفق نموذج المجال المغناطيسي العالمي NOAA WMM2025.
+* **فكّ رموز QR في «أمان» (Aman QR scanner)**: يستخدم المتصفح واجهة `BarcodeDetector` الأصلية عند توفرها مع مكتبة `jsQR` احتياطياً لفكّ الرموز محلياً داخل الجهاز (رخصة Apache-2.0 في `public/licenses/jsqr.txt`).
 * **الطقس (Weather)**: البيانات مقدمة من [Open-Meteo](https://open-meteo.com/) و[OpenWeatherMap](https://openweathermap.org/).
 * **تحديد الموقع التقريبي (Geolocation)**: خدمة [ipwho.is](https://ipwho.is/).

@@ -206,6 +206,7 @@ final class AmanLinkModeration
             if ($scope === 'host' && $canonicalHost !== '') {
                 $resolved += $this->resolvePending('host', $canonicalHost, $case->id, self::HOST_RESOLVED_REFERENCE);
             } elseif ($urlKey !== null) {
+                $this->retireEquivalentUrlWarnings($urlKey, $case->id);
                 $resolved += $this->resolvePending('url_match_key', $urlKey, $case->id, self::URL_RESOLVED_REFERENCE);
             }
 
@@ -224,13 +225,14 @@ final class AmanLinkModeration
         [$resultId, $resolvedCount] = $this->privateTransaction('review', function () use ($caseId, $validated): array {
             $case = AmanLinkCase::query()->lockForUpdate()->findOrFail($caseId);
             $wasPending = $case->status === 'pending';
+            $publishing = $validated['status'] === 'published';
             $canonicalHost = $case->host ?: CanonicalHost::extract($case->target, stripWww: true);
             $targetScope = $validated['scope'] ?? $case->scope;
             $applyToHost = (bool) ($validated['apply_to_host'] ?? false);
 
             // Promoting a URL report to a host-wide warning publishes one canonical
             // host warning and resolves every pending report under that domain.
-            if ($validated['status'] === 'published' && $targetScope === 'host' && $case->scope === 'url' && $canonicalHost !== '') {
+            if ($publishing && $targetScope === 'host' && $case->scope === 'url' && $canonicalHost !== '') {
                 $hostCase = AmanLinkCase::query()->updateOrCreate(
                     ['scope' => 'host', 'digest' => hash('sha256', $canonicalHost)],
                     [
@@ -259,6 +261,11 @@ final class AmanLinkModeration
                 return [$hostCase->id, $resolved + (int) $wasPending];
             }
 
+            $urlKey = $case->scope === 'url' ? AmanLink::parse($case->target)?->urlWarningKey() : null;
+            if ($urlKey !== null && ($publishing || $case->status === 'published')) {
+                $this->retireEquivalentUrlWarnings($urlKey, $case->id);
+            }
+
             if ($validated['status'] === 'dismissed' && $applyToHost && $canonicalHost !== '') {
                 if ($case->status !== 'dismissed') {
                     $case->update([
@@ -273,7 +280,6 @@ final class AmanLinkModeration
                 return [$case->id, $resolved + (int) $wasPending];
             }
 
-            $urlKey = $case->scope === 'url' ? AmanLink::parse($case->target)?->urlWarningKey() : null;
             // Scrub raw reporter text once a moderator has reviewed the case.
             $case->update([
                 'host' => $canonicalHost !== '' ? $canonicalHost : $case->host,
@@ -289,7 +295,7 @@ final class AmanLinkModeration
             ]);
 
             $resolved = (int) $wasPending;
-            if ($validated['status'] === 'published') {
+            if ($publishing) {
                 if ($case->scope === 'host' && $canonicalHost !== '') {
                     $resolved += $this->resolvePending('host', $canonicalHost, $case->id, self::HOST_RESOLVED_REFERENCE);
                 } elseif ($urlKey !== null) {
@@ -308,6 +314,16 @@ final class AmanLinkModeration
         $this->privateTransaction('delete', function () use ($caseId): void {
             AmanLinkCase::query()->lockForUpdate()->findOrFail($caseId)->delete();
         });
+    }
+
+    private function retireEquivalentUrlWarnings(string $urlKey, int $exceptId): void
+    {
+        AmanLinkCase::query()
+            ->where('scope', 'url')
+            ->where('url_match_key', $urlKey)
+            ->where('status', 'published')
+            ->where('id', '!=', $exceptId)
+            ->update(['status' => 'dismissed', 'report_note' => null, 'reviewed_at' => now()]);
     }
 
     private function resolvePending(string $column, string $value, int $exceptId, ?string $reference): int

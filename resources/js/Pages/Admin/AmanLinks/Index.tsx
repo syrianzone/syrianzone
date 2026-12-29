@@ -296,7 +296,11 @@ export default function AdminAmanLinks() {
                 notify.success('تم استبعاد البلاغ.');
             }
             if (editing?.id === item.id) setDialogOpen(false);
-            if (cases.length <= (bulkHost ? hostCount : 1) && page > 1) setPage(page - 1);
+            if (bulkHost) {
+                setPage(1);
+            } else if (cases.length === 1 && page > 1) {
+                setPage(page - 1);
+            }
             reload();
         } catch (cause) {
             notify.error(apiErrorMessage(cause, 'تعذّر حفظ المراجعة.'));

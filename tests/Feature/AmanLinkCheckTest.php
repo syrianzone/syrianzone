@@ -297,6 +297,33 @@ it('publishes reported anchors and keeps warnings for hash-routed pages specific
     checkAmanUrl('https://anchor.example/')->assertOk()->assertJsonPath('data.warning', null);
 });
 
+it('retires the equivalent warning when a dismissed URL report is republished', function () {
+    $first = 'https://republish.example/form#start';
+    $second = 'http://republish.example/form#end';
+    $routed = 'https://republish.example/form#/separate';
+    foreach ([$first, $second, $routed] as $url) {
+        $this->postJson('/api/v1/aman/links/report', ['url' => $url])->assertAccepted();
+    }
+
+    $this->actingAs(User::factory()->superadmin()->create());
+    $cases = AmanLinkCase::query()->where('host', 'republish.example')->pluck('id', 'target');
+    $publish = ['status' => 'published', 'category' => 'phishing', 'public_note' => 'تحذير من التصيد.'];
+    $this->putJson("/api/v1/admin/aman-links/{$cases[$first]}", $publish)
+        ->assertOk()->assertJsonPath('data.resolved_count', 2);
+    $this->putJson("/api/v1/admin/aman-links/{$cases[$routed]}", $publish)->assertOk();
+    $this->putJson("/api/v1/admin/aman-links/{$cases[$second]}", [...$publish, 'category' => 'scam'])
+        ->assertOk()->assertJsonPath('data.id', $cases[$second])->assertJsonPath('data.resolved_count', 0);
+
+    expect(AmanLinkCase::query()->findOrFail($cases[$first])->status)->toBe('dismissed');
+    checkAmanUrl($first)->assertOk()->assertJsonPath('data.warning.category', 'scam');
+
+    // An equivalent warning left active by an older release must be withdrawn as well.
+    AmanLinkCase::query()->findOrFail($cases[$first])->update(['status' => 'published']);
+    $this->putJson("/api/v1/admin/aman-links/{$cases[$second]}", ['status' => 'dismissed'])->assertOk();
+    checkAmanUrl($first)->assertOk()->assertJsonPath('data.warning', null);
+    checkAmanUrl($routed)->assertOk()->assertJsonPath('data.warning.category', 'phishing');
+});
+
 it('searches all moderation records and treats SQL wildcard characters literally', function () {
     $service = app(AmanLinkModeration::class);
     $service->queueReport($service->parsePublicLink('https://search.example/older'), 'Case!_%');

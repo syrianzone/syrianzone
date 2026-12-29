@@ -329,6 +329,7 @@ it('gives a job in several places one governorate only when it is in one', funct
     'one governorate twice' => [['حلب', 'الشيخ نجار'], ['governorate' => 'aleppo', 'place' => 'حلب، الشيخ نجار']],
     'towns of an unknown governorate' => [['عفرين', 'منبج'], ['governorate' => null, 'place' => 'عفرين، منبج']],
     'two cities of one country' => [['تركيا، أنقرة', 'تركيا، إسطنبول'], ['governorate' => null, 'country' => 'تركيا', 'place' => 'أنقرة، إسطنبول']],
+    'cities of one country, and Syria' => [['تركيا، أنقرة', 'تركيا، إسطنبول', 'سوريا'], ['governorate' => null, 'place' => 'أنقرة، إسطنبول']],
     'cities of two countries' => [['تركيا، أنقرة', 'لبنان، بيروت'], ['governorate' => null, 'place' => 'أنقرة، بيروت']],
     'remote work' => [['حلب', 'عن بعد'], ['governorate' => null, 'is_remote' => true]],
 ]);

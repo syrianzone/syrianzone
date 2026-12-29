@@ -339,12 +339,15 @@ final class JobSourceReader
             if ($place['is_remote']) {
                 return [];
             }
+            // Syria named alone has no name to show, yet it is not abroad.
+            if (self::clean((string) $text) !== null) {
+                $countries[] = $place['country'];
+            }
             $governorate = $place['governorate'];
             $name = $governorate === null ? $place['place'] : (Facts::governorate($governorate)['name_ar'] ?? null);
             if ($name !== null) {
                 $names[] = $name;
                 $governorates[] = $governorate;
-                $countries[] = $place['country'];
             }
         }
         $names = array_values(array_unique($names));

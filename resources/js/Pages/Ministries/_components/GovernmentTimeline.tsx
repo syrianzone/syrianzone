@@ -5,6 +5,7 @@ import {
     Calendar,
     ChevronDown,
     ChevronLeft,
+    ExternalLink,
     FileText,
     GitBranch,
     Layers,
@@ -23,6 +24,7 @@ import {
 } from '@/Domain/ministries/types';
 import { formatArabicCount } from '@/Lib/arabicCount';
 import { cn } from '@/Lib/utils';
+import { partitionMinistryHolders } from '../_lib/timelineModel';
 
 interface GovernmentTimelineProps {
     eras: GovernmentEra[];
@@ -74,7 +76,8 @@ function findPreviousHolderName(
 ): string | null {
     if (holder.era === 'al_jalali' || !holder.start_date) return null;
 
-    const postLiberation = ministry.holders
+    const { ownHolders } = partitionMinistryHolders(ministry);
+    const postLiberation = ownHolders
         .filter((h) => h.era !== 'al_jalali' && Boolean(h.start_date))
         .sort((a, b) => (a.start_date ?? '').localeCompare(b.start_date ?? ''));
 
@@ -433,41 +436,63 @@ export function GovernmentTimeline({
                                                                         ? ` · ${change.decree}`
                                                                         : ''}
                                                                 </p>
+                                                                {change.summary_ar && (
+                                                                    <p className="pt-0.5 leading-relaxed text-muted-foreground">
+                                                                        {change.summary_ar}
+                                                                    </p>
+                                                                )}
                                                             </div>
 
                                                             {(change.from_ministries.length > 0 ||
-                                                                change.to_ministries.length > 0) && (
-                                                                <div className="flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-2">
-                                                                    {change.from_ministries.map(
-                                                                        (m) => (
-                                                                            <Link
-                                                                                key={`from-${change.id}-${m.slug}`}
-                                                                                href={`/ministries/${m.slug}`}
-                                                                                className="rounded-md bg-background/85 px-2 py-0.5 font-medium text-muted-foreground transition-colors hover:text-primary hover:underline"
-                                                                            >
-                                                                                {m.name_ar}
-                                                                            </Link>
-                                                                        ),
-                                                                    )}
-                                                                    {change.from_ministries.length >
-                                                                        0 &&
-                                                                        change.to_ministries.length >
-                                                                            0 && (
-                                                                            <ArrowLeft
-                                                                                className="h-3 w-3 shrink-0 text-primary"
+                                                                change.to_ministries.length > 0 ||
+                                                                change.source_url) && (
+                                                                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2">
+                                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                                        {change.from_ministries.map(
+                                                                            (m) => (
+                                                                                <Link
+                                                                                    key={`from-${change.id}-${m.slug}`}
+                                                                                    href={`/ministries/${m.slug}`}
+                                                                                    className="rounded-md bg-background/85 px-2 py-0.5 font-medium text-muted-foreground transition-colors hover:text-primary hover:underline"
+                                                                                >
+                                                                                    {m.name_ar}
+                                                                                </Link>
+                                                                            ),
+                                                                        )}
+                                                                        {change.from_ministries
+                                                                            .length > 0 &&
+                                                                            change.to_ministries
+                                                                                .length > 0 && (
+                                                                                <ArrowLeft
+                                                                                    className="h-3 w-3 shrink-0 text-primary"
+                                                                                    aria-hidden="true"
+                                                                                />
+                                                                            )}
+                                                                        {change.to_ministries.map(
+                                                                            (m) => (
+                                                                                <Link
+                                                                                    key={`to-${change.id}-${m.slug}`}
+                                                                                    href={`/ministries/${m.slug}`}
+                                                                                    className="rounded-md bg-primary/10 px-2 py-0.5 font-semibold text-primary hover:underline"
+                                                                                >
+                                                                                    {m.name_ar}
+                                                                                </Link>
+                                                                            ),
+                                                                        )}
+                                                                    </div>
+                                                                    {change.source_url && (
+                                                                        <a
+                                                                            href={change.source_url}
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            className="inline-flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-primary hover:underline"
+                                                                        >
+                                                                            <span>المصدر المرجعي</span>
+                                                                            <ExternalLink
+                                                                                className="h-3 w-3 shrink-0"
                                                                                 aria-hidden="true"
                                                                             />
-                                                                        )}
-                                                                    {change.to_ministries.map(
-                                                                        (m) => (
-                                                                            <Link
-                                                                                key={`to-${change.id}-${m.slug}`}
-                                                                                href={`/ministries/${m.slug}`}
-                                                                                className="rounded-md bg-primary/10 px-2 py-0.5 font-semibold text-primary hover:underline"
-                                                                            >
-                                                                                {m.name_ar}
-                                                                            </Link>
-                                                                        ),
+                                                                        </a>
                                                                     )}
                                                                 </div>
                                                             )}

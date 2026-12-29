@@ -171,11 +171,16 @@ export default function MinistriesShow({
                                                     >
                                                         {formatGovtDate(current.start_date)}
                                                     </time>
-                                                    {formatTenureDurationAr(current.start_date) && (
-                                                        <span className="tabular-nums">
-                                                            · {formatTenureDurationAr(current.start_date)}
-                                                        </span>
-                                                    )}
+                                                    {(() => {
+                                                        const duration = formatTenureDurationAr(
+                                                            current.start_date,
+                                                        );
+                                                        return duration ? (
+                                                            <span className="tabular-nums">
+                                                                · {duration}
+                                                            </span>
+                                                        ) : null;
+                                                    })()}
                                                 </span>
                                             )}
                                             {current.decree && (

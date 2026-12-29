@@ -135,6 +135,15 @@ export function formatSyrianDateTime(value: string | number | Date, digits: Date
   return `${digitsOf(parts.day, digits)} ${SYRIAN_MONTHS_AR[parts.month]} ${digitsOf(parts.year, digits)}، ${digitsOf(time, digits)}`;
 }
 
+/** Current calendar date in Syria (`Asia/Damascus`) formatted as `YYYY-MM-DD`. */
+export function syrianTodayIso(date: Date = new Date()): string {
+  const parts = damascusParts(date);
+  const y = parts.year;
+  const m = String(parts.month + 1).padStart(2, '0');
+  const d = String(parts.day).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 /** e.g. "9:12 مساءً": the time of day a reader is told, in Syria for an instant. */
 export function formatSyrianClock(value: string | number | Date): string {
   const parts = parseParts(value);

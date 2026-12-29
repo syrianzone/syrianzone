@@ -20,7 +20,7 @@ import {
     SelectValue,
 } from '@/Components/ui/select';
 import OfficialAvatar from '@/Domain/govtcvs/OfficialAvatar';
-import { formatGovtDate } from '@/Domain/govtcvs/constants';
+import { formatGovtDate, resolveOfficialPortrait } from '@/Domain/govtcvs/constants';
 import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
 import {
     MINISTRY_STATUS_LABELS,
@@ -2040,26 +2040,30 @@ export function MinistriesFlowCanvas({
                                                                     r={pastR}
                                                                     fill="hsl(var(--card))"
                                                                 />
-                                                                {seg.holder.portrait_url ? (
-                                                                    <image
-                                                                        href={
-                                                                            seg.holder.portrait_url
-                                                                        }
-                                                                        x={-pastR}
-                                                                        y={-pastR}
-                                                                        width={pastR * 2}
-                                                                        height={pastR * 2}
-                                                                        preserveAspectRatio="xMidYMid slice"
-                                                                        clipPath={`url(#${pastClipId})`}
-                                                                        opacity={0.58}
-                                                                    />
-                                                                ) : (
-                                                                    <PortraitSilhouette
-                                                                        r={pastR}
-                                                                        clipPathId={pastClipId}
-                                                                        dim
-                                                                    />
-                                                                )}
+                                                                {(() => {
+                                                                    const pastPortrait =
+                                                                        resolveOfficialPortrait(
+                                                                            seg.holder.portrait_url,
+                                                                        );
+                                                                    return pastPortrait ? (
+                                                                        <image
+                                                                            href={pastPortrait}
+                                                                            x={-pastR}
+                                                                            y={-pastR}
+                                                                            width={pastR * 2}
+                                                                            height={pastR * 2}
+                                                                            preserveAspectRatio="xMidYMid slice"
+                                                                            clipPath={`url(#${pastClipId})`}
+                                                                            opacity={0.58}
+                                                                        />
+                                                                    ) : (
+                                                                        <PortraitSilhouette
+                                                                            r={pastR}
+                                                                            clipPathId={pastClipId}
+                                                                            dim
+                                                                        />
+                                                                    );
+                                                                })()}
                                                                 <circle
                                                                     cx={0}
                                                                     cy={0}
@@ -2109,26 +2113,30 @@ export function MinistriesFlowCanvas({
                                                                 r={nodeR}
                                                                 fill="hsl(var(--card))"
                                                             />
-                                                            {leadSeg.holder.portrait_url ? (
-                                                                <image
-                                                                    href={
-                                                                        leadSeg.holder.portrait_url
-                                                                    }
-                                                                    x={-nodeR}
-                                                                    y={-nodeR}
-                                                                    width={nodeR * 2}
-                                                                    height={nodeR * 2}
-                                                                    preserveAspectRatio="xMidYMid slice"
-                                                                    clipPath={`url(#${leadClipId})`}
-                                                                    opacity={1 - stopMix * 0.44}
-                                                                />
-                                                            ) : (
-                                                                <PortraitSilhouette
-                                                                    r={nodeR}
-                                                                    clipPathId={leadClipId}
-                                                                    dim={stopMix > 0.5}
-                                                                />
-                                                            )}
+                                                            {(() => {
+                                                                const leadPortrait =
+                                                                    resolveOfficialPortrait(
+                                                                        leadSeg.holder.portrait_url,
+                                                                    );
+                                                                return leadPortrait ? (
+                                                                    <image
+                                                                        href={leadPortrait}
+                                                                        x={-nodeR}
+                                                                        y={-nodeR}
+                                                                        width={nodeR * 2}
+                                                                        height={nodeR * 2}
+                                                                        preserveAspectRatio="xMidYMid slice"
+                                                                        clipPath={`url(#${leadClipId})`}
+                                                                        opacity={1 - stopMix * 0.44}
+                                                                    />
+                                                                ) : (
+                                                                    <PortraitSilhouette
+                                                                        r={nodeR}
+                                                                        clipPathId={leadClipId}
+                                                                        dim={stopMix > 0.5}
+                                                                    />
+                                                                );
+                                                            })()}
                                                             <circle
                                                                 cx={0}
                                                                 cy={0}
@@ -2599,11 +2607,11 @@ export function MinistriesFlowCanvas({
                                     handleSeek(1);
                                 }
                             }}
-                            className="relative flex h-11 cursor-pointer select-none items-center touch-none outline-none focus:outline-none sm:h-9"
+                            className="group relative flex h-11 cursor-pointer select-none items-center touch-none focus:outline-none sm:h-9"
                         >
                             <div
                                 aria-hidden="true"
-                                className="relative flex h-2 w-full gap-0.5 overflow-hidden rounded-full sm:h-1.5"
+                                className="relative flex h-2 w-full gap-0.5 overflow-hidden rounded-full transition-shadow group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background sm:h-1.5"
                             >
                                 {chapterLengths.map((length, i) => (
                                     <span
@@ -2617,7 +2625,7 @@ export function MinistriesFlowCanvas({
                             {/* Crisp scrubber indicator: tactile 14px dot on mobile touch, sleek hairline on desktop */}
                             <span
                                 aria-hidden="true"
-                                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 translate-x-1/2 rounded-full border-2 border-background bg-primary shadow-sm sm:h-3.5 sm:w-[2.5px] sm:rounded-[1.5px] sm:border-0 sm:shadow-none"
+                                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 translate-x-1/2 rounded-full border-2 border-background bg-primary shadow-sm transition-[box-shadow,transform] group-focus-visible:scale-110 group-focus-visible:ring-4 group-focus-visible:ring-primary/30 sm:h-3.5 sm:w-[2.5px] sm:rounded-[1.5px] sm:border-0 sm:shadow-none sm:group-focus-visible:scale-y-125 sm:group-focus-visible:ring-4 sm:group-focus-visible:ring-primary/30"
                                 style={{ insetInlineStart: `${(progress * 100).toFixed(2)}%` }}
                             />
                         </div>

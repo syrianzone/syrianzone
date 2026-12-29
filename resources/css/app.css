@@ -2356,10 +2356,13 @@ html[data-font="ibm-plex"] body {
     }
 
     .sz-text-roll-in,
-    .sz-text-roll-out,
     .sz-caption-cross-in,
-    .sz-caption-cross-out,
     .sz-badge-tip-enter {
         animation: none;
+    }
+
+    .sz-text-roll-out,
+    .sz-caption-cross-out {
+        display: none;
     }
 }

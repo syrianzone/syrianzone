@@ -5,7 +5,7 @@ import {
     type MinistrySummary,
 } from '@/Domain/ministries/types';
 import { formatGovtDate } from '@/Domain/govtcvs/constants';
-import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
+import { SYRIAN_MONTHS_AR, syrianTodayIso } from '@/Lib/syrian-date';
 
 export const LIBERATION_DATE = '2024-12-08';
 
@@ -240,12 +240,13 @@ export function formatMonthYearAr(iso: string): string {
     return `${SYRIAN_MONTHS_AR[m - 1] ?? ''} ${y}`.trim();
 }
 
-/** Resolve the latest recorded date across ministries and restructurings, floored at 2026-12-20. */
+/** Resolve the timeline end date across ministries, restructurings, and today's Syrian calendar date. */
 export function resolveTimelineEndDate(
     ministries: readonly MinistrySummary[],
     restructurings: readonly MinistryRestructuring[],
+    referenceIso: string = syrianTodayIso(),
 ): string {
-    let maxIso = '2026-12-20';
+    let maxIso = referenceIso > '2026-12-20' ? referenceIso : '2026-12-20';
     for (const r of restructurings) {
         if (r.date && r.date > maxIso) maxIso = r.date;
     }
@@ -754,10 +755,10 @@ function buildCleanSegments(
     maxDate: string,
 ): TrackSegment[] {
     const rawHolders = ministry.holders.filter((h) => {
-        if (!h.start_date) return false;
+        if (!h.start_date && !h.is_current) return false;
         // Post-liberation timeline begins on Liberation Day (8 Dec 2024); exclude overthrown al_jalali cabinet holdovers
         if (h.era === 'al_jalali') return false;
-        const sig = `${h.name}|${h.start_date}|${h.end_date ?? ''}`;
+        const sig = `${h.name}|${h.start_date ?? ''}|${h.end_date ?? ''}`;
         if (ministry.status === 'current' && historicalSignatures.has(sig)) {
             return false;
         }
@@ -765,15 +766,21 @@ function buildCleanSegments(
         return effectiveEnd > minDate;
     });
 
-    const sorted = [...rawHolders].sort((a, b) =>
-        (a.start_date ?? '').localeCompare(b.start_date ?? ''),
-    );
+    const sorted = [...rawHolders].sort((a, b) => {
+        if (!a.start_date && !b.start_date) return Number(a.is_current) - Number(b.is_current);
+        if (!a.start_date) return a.is_current ? 1 : -1;
+        if (!b.start_date) return b.is_current ? -1 : 1;
+        const cmp = a.start_date.localeCompare(b.start_date);
+        if (cmp !== 0) return cmp;
+        return Number(a.is_current) - Number(b.is_current);
+    });
 
     const segments: TrackSegment[] = [];
     for (let i = 0; i < sorted.length; i++) {
         const h = sorted[i];
-        const rawStart = h.start_date ?? minDate;
-        const clampedStart = rawStart < minDate ? minDate : rawStart;
+        const prevEnd = segments[segments.length - 1]?.endDate;
+        const rawStart = h.start_date ?? prevEnd ?? maxDate;
+        const clampedStart = rawStart < minDate ? minDate : rawStart > maxDate ? maxDate : rawStart;
         const nextStart = sorted[i + 1]?.start_date;
         let rawEnd = h.is_current ? maxDate : (h.end_date ?? nextStart ?? maxDate);
         // Align an abolished office's final track end with its official abolition date (e.g. prime-minister
@@ -824,9 +831,10 @@ export function buildFlowGraph(
     _eras: readonly GovernmentEra[],
     ministries: readonly MinistrySummary[],
     restructurings: readonly MinistryRestructuring[],
+    referenceIso: string = syrianTodayIso(),
 ): FlowGraph {
     const minDate = LIBERATION_DATE;
-    const maxDate = resolveTimelineEndDate(ministries, restructurings);
+    const maxDate = resolveTimelineEndDate(ministries, restructurings, referenceIso);
     const chapters = buildChapters(ministries, maxDate);
     const events = buildEventMoments(ministries, maxDate);
     const monthTicks = buildMonthTicks(minDate, maxDate);
@@ -1164,7 +1172,7 @@ export function snapshotAtTime(graph: FlowGraph, t: number): CabinetSnapshotAtTi
 export function formatTenureDurationAr(
     startDate: string | null | undefined,
     endDate?: string | null,
-    referenceIso = '2026-12-29',
+    referenceIso: string = syrianTodayIso(),
 ): string | null {
     if (!startDate) return null;
     const startMs = parseIsoDate(startDate);
@@ -1231,20 +1239,77 @@ export function ministryOriginBadge(ministry: MinistrySummary): {
 }
 
 export function ministryAppointmentPhase(ministry: MinistrySummary): {
-    key: 'al_bashir' | 'transitional_2025' | 'current_2026';
+    key: 'al_bashir' | 'transitional_2025' | 'current_2026' | 'unknown';
     label: string;
 } {
-    const start = ministry.current_holder?.start_date ?? '';
-    if (start >= '2026-01-01') return { key: 'current_2026', label: 'تعيين 2026' };
-    if (start >= '2025-03-20') return { key: 'transitional_2025', label: 'الانتقالية 2025' };
-    return { key: 'al_bashir', label: 'منذ تسيير الأعمال' };
+    const holder = ministry.current_holder;
+    const start = holder?.start_date;
+    if (start) {
+        if (start >= '2026-01-01') return { key: 'current_2026', label: 'تعيين 2026' };
+        if (start >= '2025-03-20') return { key: 'transitional_2025', label: 'الانتقالية 2025' };
+        return { key: 'al_bashir', label: 'منذ تسيير الأعمال' };
+    }
+    if (holder?.era === 'current_2026') return { key: 'current_2026', label: 'تعيين 2026' };
+    if (holder?.era === 'transitional_2025') return { key: 'transitional_2025', label: 'الانتقالية 2025' };
+    if (holder?.era === 'al_bashir') return { key: 'al_bashir', label: 'منذ تسيير الأعمال' };
+    return { key: 'unknown', label: 'تاريخ غير محدد' };
+}
+
+function normalizeOfficeStem(text: string): string {
+    return normalizeArabicSearch(text)
+        .replace(/^(وزاره|وزير|وزيره)\s+/, '')
+        .trim();
+}
+
+/**
+ * Separate a ministry's own office holders from predecessor-office holders carried over
+ * for historical context (e.g. electricity, oil, and water ministers listed under `energy`).
+ */
+export function partitionMinistryHolders(ministry: MinistrySummary): {
+    ownHolders: MinistryHolder[];
+    predecessorHolders: Map<string, MinistryHolder[]>;
+} {
+    const ownHolders: MinistryHolder[] = [];
+    const predecessorHolders = new Map<string, MinistryHolder[]>();
+
+    const predecessors = ministry.predecessors ?? [];
+    if (predecessors.length === 0) {
+        return { ownHolders: [...ministry.holders], predecessorHolders };
+    }
+
+    const selfStem = normalizeOfficeStem(ministry.name_ar);
+    const predStems = predecessors.map((p) => ({
+        slug: p.slug,
+        stem: normalizeOfficeStem(p.name_ar),
+    }));
+
+    for (const holder of ministry.holders) {
+        const holderStem = normalizeOfficeStem(holder.title);
+        const matchedPred = predStems.find(
+            (p) =>
+                p.stem &&
+                p.stem !== selfStem &&
+                (holderStem === p.stem || holderStem.startsWith(`${p.stem} `)),
+        );
+
+        if (matchedPred) {
+            const list = predecessorHolders.get(matchedPred.slug) ?? [];
+            list.push(holder);
+            predecessorHolders.set(matchedPred.slug, list);
+        } else {
+            ownHolders.push(holder);
+        }
+    }
+
+    return { ownHolders, predecessorHolders };
 }
 
 export function ministryTurnoverBucket(ministry: MinistrySummary): {
     key: 'one' | 'two' | 'three_plus';
     label: string;
 } {
-    const count = ministry.holders.filter((h) => !h.start_date || h.start_date >= LIBERATION_DATE).length;
+    const { ownHolders } = partitionMinistryHolders(ministry);
+    const count = ownHolders.filter((h) => !h.start_date || h.start_date >= LIBERATION_DATE).length;
     if (count >= 3) return { key: 'three_plus', label: '3 وزراء فأكثر' };
     if (count === 2) return { key: 'two', label: 'وزيران' };
     return { key: 'one', label: 'وزير واحد' };

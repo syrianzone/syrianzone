@@ -13,7 +13,11 @@ import {
     filmTToDateIso,
     filterTracks,
     formatTenureDurationAr,
+    ministryAppointmentPhase,
+    ministryTurnoverBucket,
+    partitionMinistryHolders,
     resolveClockReadout,
+    resolveTimelineEndDate,
     smoothConnectorPath,
     snapshotAtTime,
 } from './timelineModel';
@@ -24,6 +28,8 @@ function loadFixture() {
         restructurings: Array<Omit<MinistryRestructuring, 'from_ministries' | 'to_ministries'>>;
         ministries: Array<Record<string, unknown>>;
     };
+
+    const bySlug = Object.fromEntries(raw.ministries.map((m) => [String(m.slug), m]));
 
     const ministries: MinistrySummary[] = raw.ministries.map((m) => {
         const holders = (m.holders as Array<Record<string, unknown>>).map((h) => ({
@@ -57,15 +63,15 @@ function loadFixture() {
             entity_description_ar: null,
             predecessors: ((m.predecessors as string[]) ?? []).map((slug) => ({
                 slug,
-                name_ar: slug,
-                status: 'current',
-                kind: 'ministry',
+                name_ar: String(bySlug[slug]?.name_ar ?? slug),
+                status: (bySlug[slug]?.status as MinistrySummary['status']) ?? 'merged',
+                kind: (bySlug[slug]?.kind as MinistrySummary['kind']) ?? 'ministry',
             })),
             successors: ((m.successors as string[]) ?? []).map((slug) => ({
                 slug,
-                name_ar: slug,
-                status: 'current',
-                kind: 'ministry',
+                name_ar: String(bySlug[slug]?.name_ar ?? slug),
+                status: (bySlug[slug]?.status as MinistrySummary['status']) ?? 'current',
+                kind: (bySlug[slug]?.kind as MinistrySummary['kind']) ?? 'ministry',
             })),
             lineage_summary_ar: (m.lineage_summary_ar as string | null) ?? null,
             jard_url: String(m.jard_url ?? ''),
@@ -179,9 +185,76 @@ describe('Ministries timelineModel', () => {
         expect(sovereignBodies.every((t) => t.ministry.kind === 'sovereign')).toBe(true);
     });
 
-    it('formats Arabic tenure durations with Western digits', () => {
+    it('formats Arabic tenure durations with Western digits and advances with reference date', () => {
         expect(formatTenureDurationAr('2025-03-29', '2026-12-29')).toBe('سنة و9 أشهر');
         expect(formatTenureDurationAr('2024-12-10', '2025-03-29')).toBe('3 أشهر');
+        expect(formatTenureDurationAr('2025-03-29', null, '2027-06-29')).toBe('سنتان و3 أشهر');
+
+        const futureEnd = resolveTimelineEndDate(ministries, restructurings, '2027-05-01');
+        expect(futureEnd).toBe('2027-05-01');
+        const graph = buildFlowGraph(eras, ministries, restructurings, '2027-05-01');
+        expect(graph.maxDate).toBe('2027-05-01');
+        expect(graph.chapters[graph.chapters.length - 1].date).toBe('2027-05-01');
+    });
+
+    it('separates predecessor-office holders from a ministry own succession and turnover count', () => {
+        const energy = ministries.find((m) => m.slug === 'energy')!;
+        const energyPart = partitionMinistryHolders(energy);
+        expect(energyPart.ownHolders.map((h) => h.name)).toEqual(['محمد البشير']);
+        expect(energyPart.predecessorHolders.get('electricity')?.[0]?.name).toBe('عمر شقروق');
+        expect(energyPart.predecessorHolders.get('oil-and-mineral-resources')?.[0]?.name).toBe('غياث دياب');
+        expect(energyPart.predecessorHolders.get('water-resources')?.[0]?.name).toBe('أسامة أبو زيد');
+        expect(ministryTurnoverBucket(energy).key).toBe('one');
+
+        const industry = ministries.find((m) => m.slug === 'industry-and-internal-trade')!;
+        expect(partitionMinistryHolders(industry).ownHolders).toHaveLength(1);
+        expect(ministryTurnoverBucket(industry).key).toBe('one');
+
+        const economy = ministries.find((m) => m.slug === 'economy')!;
+        expect(partitionMinistryHolders(economy).ownHolders).toHaveLength(2);
+        expect(partitionMinistryHolders(economy).predecessorHolders.get('economy-and-industry')?.[0]?.name).toBe(
+            'نضال الشعار',
+        );
+        expect(ministryTurnoverBucket(economy).key).toBe('two');
+
+        const interior = ministries.find((m) => m.slug === 'interior')!;
+        expect(ministryTurnoverBucket(interior).key).toBe('three_plus');
+    });
+
+    it('preserves undated live current holders at t=1 and does not misclassify them as caretaker era', () => {
+        const foreign = ministries.find((m) => m.slug === 'foreign-affairs')!;
+        const undatedHolder = {
+            ...foreign.current_holder!,
+            name: 'وزير حالي بدون تاريخ',
+            start_date: null,
+            end_date: null,
+            is_current: true,
+            era: '',
+        };
+        const mutated: MinistrySummary = {
+            ...foreign,
+            current_holder: undatedHolder,
+            holders: [undatedHolder, ...foreign.holders.map((h) => ({ ...h, is_current: false }))],
+        };
+
+        expect(ministryAppointmentPhase(mutated).key).toBe('unknown');
+        expect(
+            ministryAppointmentPhase({
+                ...mutated,
+                current_holder: { ...undatedHolder, era: 'current_2026' },
+            }).key,
+        ).toBe('current_2026');
+
+        const graph = buildFlowGraph(
+            eras,
+            ministries.map((m) => (m.slug === 'foreign-affairs' ? mutated : m)),
+            restructurings,
+            '2026-12-29',
+        );
+        const present = snapshotAtTime(graph, 1);
+        expect(present.activeTracksBySlug.get('foreign-affairs')?.holder.name).toBe(
+            'وزير حالي بدون تاريخ',
+        );
     });
 
     it('shows exact day only on event beats and month+year only on quiet days', () => {

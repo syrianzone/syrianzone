@@ -1342,8 +1342,9 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanHtml.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(cleanHtml.match(/<main[\s>]/g)).toHaveLength(1);
         expect(cleanHtml).toContain('وزارات سوريا والحكومة السورية');
-        expect(cleanHtml).toContain('التشكيل الوزاري الحالي');
-        expect(cleanHtml).toContain('الخط الزمني للحكومة السورية عبر المراحل الأربع');
+        expect(cleanHtml).toContain('التشكيل الحالي');
+        expect(cleanHtml).toContain('مجلس الوزراء');
+        expect(cleanHtml).toContain('السجل التفصيلي للحكومة السورية عبر المراحل الأربع');
         expect(cleanHtml).toContain('<ol');
         expect(cleanHtml).toContain('<time dateTime="2025-03-29"');
         for (const era of raw.eras) {

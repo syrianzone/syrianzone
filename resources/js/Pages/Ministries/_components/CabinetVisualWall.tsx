@@ -56,6 +56,7 @@ const GROUP_COLOR_VAR: Record<string, string> = {
     al_bashir: 'var(--min-track-merge)',
     transitional_2025: 'var(--min-track-steady)',
     current_2026: 'var(--min-track-split)',
+    unknown: 'var(--min-track-steady)',
     one: 'var(--min-track-steady)',
     two: 'var(--min-track-reshuffle)',
     three_plus: 'var(--min-track-merge)',
@@ -176,6 +177,11 @@ export function CabinetVisualWall({ ministries }: CabinetVisualWallProps) {
     // Sector & restructuring origin lenses scope primarily to the 24 cabinet ministries;
     // appointment phase & turnover apply naturally across all 31 active institutions.
     const lensAppliesToAllTiers = dim === 'phase' || dim === 'turnover';
+
+    const allSearchMatchedCount = useMemo(
+        () => activeEntities.filter((m) => matchesSearchQuery(m, normalized)).length,
+        [activeEntities, normalized],
+    );
 
     const legendPool = useMemo(() => {
         const base = lensAppliesToAllTiers ? activeEntities : cabinetMinistries;
@@ -355,7 +361,7 @@ export function CabinetVisualWall({ ministries }: CabinetVisualWallProps) {
                     >
                         <span>الكل</span>
                         <span className="tabular-nums text-[11px] font-bold text-foreground">
-                            {legendPool.length}
+                            {allSearchMatchedCount}
                         </span>
                     </button>
 

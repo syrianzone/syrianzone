@@ -1,12 +1,16 @@
 import { useId } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, GitBranch } from 'lucide-react';
-import { formatGovtDate, officialInitials } from '@/Domain/govtcvs/constants';
+import {
+    formatGovtDate,
+    officialInitials,
+    resolveOfficialPortrait,
+} from '@/Domain/govtcvs/constants';
 import {
     MINISTRY_STATUS_LABELS,
     type MinistrySummary,
 } from '@/Domain/ministries/types';
-import { smoothConnectorPath } from '../_lib/timelineModel';
+import { partitionMinistryHolders, smoothConnectorPath } from '../_lib/timelineModel';
 
 interface MinistryLineageDiagramProps {
     ministry: MinistrySummary;
@@ -22,9 +26,16 @@ function shortName(name: string): string {
  */
 export function MinistryLineageDiagram({ ministry }: MinistryLineageDiagramProps) {
     const uid = useId().replace(/:/g, '');
-    const chronologicalHolders = [...ministry.holders].sort((a, b) =>
-        (a.start_date ?? '').localeCompare(b.start_date ?? ''),
-    );
+    const { ownHolders, predecessorHolders } = partitionMinistryHolders(ministry);
+    const chronologicalHolders = [...ownHolders].sort((a, b) => {
+        if (!a.start_date && !b.start_date) return Number(a.is_current) - Number(b.is_current);
+        if (!a.start_date) return a.is_current ? 1 : -1;
+        if (!b.start_date) return b.is_current ? -1 : 1;
+        const cmp = a.start_date.localeCompare(b.start_date);
+        if (cmp !== 0) return cmp;
+        if (a.is_current !== b.is_current) return a.is_current ? 1 : -1;
+        return (a.end_date ?? '').localeCompare(b.end_date ?? '');
+    });
 
     const hasPredecessors = ministry.predecessors.length > 0;
     const hasSuccessors = ministry.successors.length > 0;
@@ -36,8 +47,8 @@ export function MinistryLineageDiagram({ ministry }: MinistryLineageDiagramProps
 
     const svgW = 860;
     const svgH = Math.max(
-        152,
-        Math.max(ministry.predecessors.length, ministry.successors.length, 1) * 48 + 48,
+        156,
+        Math.max(ministry.predecessors.length, ministry.successors.length, 1) * 54 + 48,
     );
     const centerY = svgH / 2;
     const railRight = hasPredecessors ? 610 : 790;
@@ -83,6 +94,8 @@ export function MinistryLineageDiagram({ ministry }: MinistryLineageDiagramProps
                         const y1 =
                             ((idx + 0.5) / ministry.predecessors.length) * (svgH - 28) + 14;
                         const d = smoothConnectorPath(695, y1, railRight + 18, centerY);
+                        const predHolder = predecessorHolders.get(pred.slug)?.[0];
+                        const boxH = predHolder ? 40 : 30;
                         return (
                             <g key={`pred-path-${pred.slug}`}>
                                 <path
@@ -102,16 +115,16 @@ export function MinistryLineageDiagram({ ministry }: MinistryLineageDiagramProps
                                 />
                                 <rect
                                     x={698}
-                                    y={y1 - 15}
+                                    y={y1 - boxH / 2}
                                     width={152}
-                                    height={30}
+                                    height={boxH}
                                     rx={8}
                                     fill="hsl(var(--card))"
                                     stroke="hsl(var(--border))"
                                 />
                                 <text
                                     x={774}
-                                    y={y1 + 4}
+                                    y={predHolder ? y1 - 3 : y1 + 4}
                                     textAnchor="middle"
                                     direction="rtl"
                                     fill="hsl(var(--foreground))"
@@ -120,6 +133,19 @@ export function MinistryLineageDiagram({ ministry }: MinistryLineageDiagramProps
                                 >
                                     {shortName(pred.name_ar)}
                                 </text>
+                                {predHolder && (
+                                    <text
+                                        x={774}
+                                        y={y1 + 12}
+                                        textAnchor="middle"
+                                        direction="rtl"
+                                        fill="hsl(var(--muted-foreground))"
+                                        fontSize={9.5}
+                                        fontWeight={600}
+                                    >
+                                        {predHolder.name}
+                                    </text>
+                                )}
                             </g>
                         );
                     })}
@@ -203,6 +229,8 @@ export function MinistryLineageDiagram({ ministry }: MinistryLineageDiagramProps
                             ? 'var(--min-track-merge)'
                             : 'var(--min-track-steady)';
 
+                        const portrait = resolveOfficialPortrait(h.portrait_url);
+
                         return (
                             <g key={`holder-node-${h.name}-${i}`}>
                                 <circle
@@ -213,9 +241,9 @@ export function MinistryLineageDiagram({ ministry }: MinistryLineageDiagramProps
                                     stroke={`hsl(${ringVar})`}
                                     strokeWidth={h.is_current ? 2.6 : 1.8}
                                 />
-                                {h.portrait_url ? (
+                                {portrait ? (
                                     <image
-                                        href={h.portrait_url}
+                                        href={portrait}
                                         x={cx - 16}
                                         y={centerY - 16}
                                         width={32}

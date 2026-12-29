@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from '@/Domain/games/cards';
 import type { Level } from './levels';
-import { beginDeal, chooseContract, createDeal, createGame, isPenalty, legalPlays, pass, playCard, scoreDeal, type Contract, type TrixDeal, type TrixOptions } from './trix';
+import { beginDeal, chooseContract, createDeal, createGame, doublable, doubleCards, isPenalty, legalPlays, pass, playCard, scoreDeal, type Contract, type TrixDeal, type TrixOptions } from './trix';
 import { chooseContractFor, choosePlay, doubleForComputers } from './trixAi';
 import { contractAt, doubleAt, playAt } from './trixLevels';
 import { trickWinner } from './cardGames/trick';
@@ -95,6 +95,20 @@ describe('the three levels of تركس', () => {
     expect(said).toMatchObject({ phase: 'doubling', asked: [deal.asked[0]] });
     expect(doubleAt(() => 'medium', deal, ALONE)).toEqual(doubleForComputers(deal));
     expect(doubleAt(() => 'hard', deal, ALONE, undefined, random).phase).toBe('playing');
+  });
+
+  it('hears nothing of what the reader doubled when it says what it doubles itself', () => {
+    const random = seeded(43);
+    for (let i = 0; i < 24; i++) {
+      const deal = createDeal('complex', i % 4, random);
+      const mine = doublable(deal, 0).map(({ id }) => id);
+      if (mine.length === 0) continue;
+      const others = (cards: string[]) => {
+        const said = doubleAt(() => 'hard', doubleCards(deal, 0, cards), i % 2 ? PAIRS : ALONE, undefined, seeded(i + 1));
+        return said.contract === 'trix' ? [] : said.doubled.filter(({ seat }) => seat !== 0);
+      };
+      expect(others(mine), `deal ${i}`).toEqual(others([]));
+    }
   });
 
   it('names a contract that is left, at every level', () => {

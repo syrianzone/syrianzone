@@ -75,4 +75,7 @@ export function pieceText(shape: number, kind: Kind, mode: Mode, fits: boolean):
   return `${mode === 'classic' ? '' : `${SWEET_NAMES[kind]}، `}${cells(all.length)}، ${cols} بالعرض و${rows} بالطول${fits ? '' : '، ما إلها مطرح'}`;
 }
 
+/** What lies in one cell of the tray. */
+export const cellText = (kind: Kind | null, mode: Mode): string => (kind === null ? 'فاضية' : mode === 'classic' ? 'مليانة' : SWEET_NAMES[kind]);
+
 export const boxesText = (count: number): string => (count === 1 ? 'خط واحد' : count === 2 ? 'خطين' : `${count} خطوط`);

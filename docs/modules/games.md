@@ -1298,7 +1298,8 @@ the game is over. Three ways to play (`Mode` in `_lib/siniyeh/game.ts`):
 - **`shop`**: two customers stand at the counter, each with an order
   (`orders.ts`): so many of one sweet in a line, so many different ones, or two
   lines at once. A line that is what somebody asked for counts double and goes to
-  them. There is no clock and nobody is ever angry. About half of the pieces are of
+  them. A line is one box for one customer, so two
+  at once are not shared (`served`). There is no clock and nobody is ever angry. About half of the pieces are of
   a sweet somebody waits for.
 - **`classic`**: the bare puzzle, with plain blocks and no customers.
 - **`today`**: thirty pieces, the same in the same order for everybody, by the date
@@ -1322,6 +1323,9 @@ the game is over. Three ways to play (`Mode` in `_lib/siniyeh/game.ts`):
   with Enter, the arrows (from one place it fits to the next) and Enter. A finger
   hides what is under it, so the piece hangs above it. The piece under the finger is
   moved without React.
+- **For whoever plays by ear** the tray is also a hidden table (`TrayTable` in
+  `Tray.tsx`): what lies in every cell, by the same rows and columns that a picked
+  piece names.
 - **What moves** answers to one value, `effect`, the result of the last piece: the
   wave through the cells, the jolt and the crumbs (`Flash.tsx`, with one canvas in
   `sparks.ts` that sleeps when nothing flies), the box on its way to the customer

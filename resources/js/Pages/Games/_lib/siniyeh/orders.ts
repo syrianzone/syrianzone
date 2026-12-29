@@ -58,14 +58,22 @@ export function holds(want: Want, line: readonly Kind[]): boolean {
   return false;
 }
 
-/** Who gets what they wait for from these lines: each order with the number of its line. A line is one box, for one customer. */
+/**
+ * Who gets what they wait for from these lines: each order with the number of its line.
+ * A line is one box, for one customer. Two boxes at once are the harder wish, so they are
+ * put aside first, and nobody takes a line another one waits for while there is a different one.
+ */
 export function served(orders: readonly Order[], lines: readonly (readonly Kind[])[]): { order: Order; line: number }[] {
-  const given = new Set<number>();
-  return orders.flatMap((order) => {
-    if (order.want.of === 'boxes') return lines.length >= order.want.count ? [{ order, line: lines.length - 1 }] : [];
-    const line = lines.findIndex((sweets, i) => !given.has(i) && holds(order.want, sweets));
-    if (line < 0) return [];
-    given.add(line);
-    return [{ order, line }];
+  const left = new Set(lines.keys());
+  const forTwo = ({ want }: Order): number => (want.of === 'boxes' ? 0 : 1);
+  return orders.toSorted((a, b) => forTwo(a) - forTwo(b)).flatMap((order) => {
+    const { want } = order;
+    const wantedToo = (line: number): number => (orders.some((other) => other !== order && holds(other.want, lines[line])) ? 1 : 0);
+    const good = [...left].filter((line) => want.of === 'boxes' || holds(want, lines[line])).sort((a, b) => wantedToo(a) - wantedToo(b));
+    const needs = want.of === 'boxes' ? want.count : 1;
+    if (good.length < needs) return [];
+    const taken = good.slice(0, needs);
+    taken.forEach((line) => left.delete(line));
+    return [{ order, line: taken[needs - 1] }];
   });
 }

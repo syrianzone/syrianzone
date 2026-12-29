@@ -145,6 +145,15 @@ describe('the customers', () => {
     expect(served(waiting, [line, line])).toHaveLength(1);
   });
 
+  it('never share a box: two at once go to whoever wants two, and leave the line somebody else waits for', () => {
+    const waiting = [order(1, { of: 'sweet', kind: 1, count: 4 }), order(2, { of: 'boxes', count: 2 })];
+    const [asked, other] = [[1, 1, 1, 1, 2, 2, 2, 2], [3, 3, 3, 3, 3, 3, 3, 3]];
+    expect(served(waiting, [asked, other]).map((one) => one.order.id)).toEqual([2]);
+    const both = served(waiting, [asked, other, other]);
+    expect(both.map((one) => one.order.id).sort()).toEqual([1, 2]);
+    expect(both.find((one) => one.order.id === 1)?.line).toBe(0);
+  });
+
   it('never ask for what is not sold, nor for what the other one waits for', () => {
     const chance = seeded(4);
     for (let i = 0; i < 300; i++) {

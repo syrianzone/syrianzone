@@ -64,7 +64,9 @@ function guessed(deal: TrixDeal, seat: Seat, unseen: Unseen, random: () => numbe
   if (deal.contract === 'trix') return { ...deal, hands };
   // Whoever would have a king or a queen in this guess is the one who is asked.
   const asked = deal.phase === 'doubling' ? [0, 1, 2, 3].filter((other) => hands[other].some((card) => canDouble(card, deal.contract))) : deal.asked;
-  return { ...deal, asked, round: { ...deal.round, hands } };
+  // Everyone says at the same moment, so what a seat has already said is not in the guess.
+  const doubled = deal.phase === 'doubling' ? [] : deal.doubled;
+  return { ...deal, asked, doubled, round: { ...deal.round, hands } };
 }
 
 function thinkPlay(deal: TrixDeal, seat: Seat, options: TrixOptions, random: () => number, playouts: number): Card | null {

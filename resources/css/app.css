@@ -2116,3 +2116,253 @@ html[data-font="ibm-plex"] body {
     outline: 1px solid hsl(var(--nights-ink));
     box-shadow: 0 0 0 2px hsl(var(--nights-bg));
 }
+
+/* ---------------------------------------------------------------------------
+   Syrian Ministries interactive stage (/ministries & /ministries/{slug}):
+   Inherits every surface, ink, border, and primary token from the active
+   Syrian Zone theme (all 14 light & dark themes), adding only light/dark
+   contrast-tuned semantic pathway accents for mergers, splits, and handovers.
+   --------------------------------------------------------------------------- */
+.sz-ministries-stage {
+    --min-track-steady: var(--primary);
+    --min-track-merge: 32 88% 42%;
+    --min-track-split: 204 82% 38%;
+    --min-track-new: 158 68% 33%;
+    --min-track-reshuffle: 266 64% 48%;
+    --min-track-abolished: 348 72% 45%;
+    --min-track-sovereign: 38 80% 40%;
+
+    background-image: radial-gradient(85% 75% at 65% 12%, hsl(var(--primary) / 0.08), transparent 62%);
+}
+
+[data-scheme='dark'] .sz-ministries-stage {
+    --min-track-steady: var(--primary);
+    --min-track-merge: 38 92% 60%;
+    --min-track-split: 198 86% 64%;
+    --min-track-new: 162 60% 56%;
+    --min-track-reshuffle: 274 78% 74%;
+    --min-track-abolished: 346 78% 66%;
+    --min-track-sovereign: 44 86% 62%;
+
+    background-image: radial-gradient(85% 75% at 65% 12%, hsl(var(--primary) / 0.14), transparent 62%);
+}
+
+.sz-flow-transition {
+    transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), stroke-width 220ms ease;
+}
+
+.sz-flow-track:focus {
+    outline: none;
+}
+
+.sz-flow-focus-ring {
+    opacity: 0;
+    transition: opacity 160ms ease;
+}
+
+.sz-flow-track:focus-visible .sz-flow-focus-ring {
+    opacity: 1;
+}
+
+.sz-flow-scrub {
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+}
+
+.sz-flow-scrub:focus,
+.sz-flow-scrub:focus-visible {
+    outline: none;
+}
+
+.sz-flow-scrub::-webkit-slider-thumb {
+    appearance: none;
+    width: 2.5px;
+    height: 14px;
+    border-radius: 1.5px;
+    background: hsl(var(--primary));
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.sz-flow-scrub::-moz-range-thumb {
+    width: 2.5px;
+    height: 14px;
+    border: 0;
+    border-radius: 1.5px;
+    background: hsl(var(--primary));
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.sz-flow-told {
+    transform: scaleX(var(--flow-progress, 0));
+    transform-origin: right;
+}
+
+/* Pure GPU-friendly side edge fades placed on the non-scrolling frame (never uses
+   mask-image on the scroll container, which breaks GPU composited scrolling in Blink). */
+.sz-flow-edge-start {
+    background: linear-gradient(to left, hsl(var(--background)) 0%, transparent 100%);
+}
+
+.sz-flow-edge-end {
+    background: linear-gradient(to right, hsl(var(--background)) 0%, transparent 100%);
+}
+
+/* Hide native clunky scrollbars on the timeline viewport; replaced by a calm 4px floating thumb strictly above the compass bar. */
+.sz-scrollbar-hidden {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sz-scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+}
+
+/* Soft top & bottom dissolves along the viewport edges so scrolled tracks fade gently. */
+.sz-flow-top-fade {
+    background: linear-gradient(
+        to bottom,
+        hsl(var(--background)) 0%,
+        hsl(var(--background) / 0.72) 48%,
+        transparent 100%
+    );
+}
+
+.sz-flow-bottom-fade {
+    background: linear-gradient(
+        to top,
+        hsl(var(--background)) 0%,
+        hsl(var(--background) / 0.72) 48%,
+        transparent 100%
+    );
+}
+
+/* Feathered top-start (top-right in RTL) overlay veil inside the timeline canvas on sm+ screens:
+   on mobile (< 640px) the caption sits cleanly docked above the canvas so zero tracks are covered. */
+@media (width >= 40rem) {
+    .sz-flow-caption-veil {
+        background: radial-gradient(
+            ellipse 100% 100% at 100% 0%,
+            hsl(var(--background)) 0%,
+            hsl(var(--background)) 48%,
+            hsl(var(--background) / 0.9) 62%,
+            hsl(var(--background) / 0.55) 76%,
+            hsl(var(--background) / 0.16) 89%,
+            transparent 99%
+        );
+    }
+}
+
+@keyframes sz-text-roll-in {
+    from {
+        opacity: 0;
+        transform: translateY(34%);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sz-text-roll-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-34%);
+    }
+}
+
+@keyframes sz-caption-cross-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sz-caption-cross-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-3px);
+    }
+}
+
+.sz-smooth-slot {
+    transition:
+        width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-inline-end 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sz-smooth-height {
+    transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sz-text-roll-in {
+    animation: sz-text-roll-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sz-text-roll-out {
+    animation: sz-text-roll-out 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sz-caption-cross-in {
+    animation: sz-caption-cross-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sz-caption-cross-out {
+    animation: sz-caption-cross-out 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sz-badge-tip-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.sz-badge-tip-enter {
+    animation: sz-badge-tip-in 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sz-rolling-digit-track {
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-flow-transition,
+    .sz-smooth-slot,
+    .sz-smooth-height,
+    .sz-rolling-digit-track {
+        transition: none;
+    }
+
+    .sz-text-roll-in,
+    .sz-caption-cross-in,
+    .sz-badge-tip-enter {
+        animation: none;
+    }
+
+    .sz-text-roll-out,
+    .sz-caption-cross-out {
+        display: none;
+    }
+}

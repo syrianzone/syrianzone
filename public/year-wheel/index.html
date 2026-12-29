@@ -32,10 +32,7 @@ header{border-bottom:1px solid hsl(var(--border))}
 header .w{display:flex;align-items:center;gap:10px;min-height:60px}
 header svg{width:auto;height:46px}header a{display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none;font:800 21px Beiruti,sans-serif}
 main.w{padding-block:28px 48px}
-.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px 36px;align-items:start;grid-template-rows:auto auto 1fr}
-.top>.side{grid-column:2;grid-row:2/4}
-.under{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start;margin-top:12px}
-.intro{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px}
+.below{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 20px;align-items:start;margin-top:28px}
 .intro p{color:hsl(var(--muted-foreground));max-width:34em;margin-top:6px}
 button,select,input{font:inherit;color:inherit}
 button{min-height:44px;padding:0 16px;border-radius:calc(var(--radius) - 2px);border:1px solid hsl(var(--input));background:hsl(var(--card));cursor:pointer;font-weight:700;font-size:15px}
@@ -49,10 +46,11 @@ button:disabled{opacity:.5;cursor:default}
 .seg button{border:0;background:none}
 .seg [aria-pressed=true]{background:hsl(var(--card));box-shadow:0 1px 3px hsl(var(--foreground)/.2)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#stage{overflow:auto;overscroll-behavior:contain;border-radius:var(--radius)}
-#stage svg{display:block;width:100%;height:auto;touch-action:pan-y pinch-zoom;cursor:pointer;user-select:none;-webkit-user-select:none}
+#stage{max-width:860px;margin:12px auto 0;overflow:auto;overscroll-behavior:contain;border-radius:var(--radius)}
+#stage svg{display:block;width:calc(var(--z,1)*100%);height:auto;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
 #stage svg:focus-visible{outline-offset:-4px;border-radius:var(--radius)}
-#stage.zoom{max-height:85vh}#stage.zoom svg{width:260%;touch-action:auto}
+#stage.zoom{max-height:85vh}#stage.zoom svg{touch-action:pan-x pan-y;cursor:grab}
+.zm{flex-wrap:nowrap;gap:4px}.zm button{min-width:48px;padding:0 8px}#zIn,#zOut{font-size:24px;line-height:1}#zFit{min-width:64px;font-variant-numeric:tabular-nums}
 .bar{justify-content:center;margin-top:10px}
 .side{display:grid;gap:16px}
 .card{background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);padding:16px}
@@ -89,9 +87,8 @@ section{margin-top:44px}
 #shared{background:hsl(var(--secondary));border-radius:var(--radius);padding:12px 16px;margin-bottom:20px;justify-content:space-between}
 #toast{position:fixed;inset-inline:16px;bottom:20px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:hsl(var(--foreground));color:hsl(var(--background));padding:10px 18px;border-radius:var(--radius);display:flex;gap:12px;align-items:center;z-index:9}
 #toast:empty{display:none}#toast button{background:none;border:1px solid;color:inherit;min-height:36px}
-footer{border-top:1px solid hsl(var(--border));padding-block:20px;font-size:14px;color:hsl(var(--muted-foreground))}
 #paper{display:none}
-@media(max-width:900px){.top>.side{grid-column:auto;grid-row:auto}.under{margin-top:0}.top{grid-template-columns:minmax(0,1fr)}.w{padding-inline:16px}#stage{margin-inline:-10px}main.w{padding-top:20px}}
+@media(max-width:900px){.w{padding-inline:16px}#stage{margin-inline:-10px}main.w{padding-top:20px}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
 @page{size:A4 portrait;margin:0}
 @media print{body{background:#fff}body>:not(#paper){display:none!important}#paper{display:block}#paper svg{display:block;width:100vw;height:99.5vh;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
@@ -102,15 +99,17 @@ footer{border-top:1px solid hsl(var(--border));padding-block:20px;font-size:14px
 <main class="w">
 <div id="shared" class="row" hidden><span>تشاهد دائرة شاركها معك شخص آخر. دائرتك المحفوظة لم تتغير.</span><span class="row"><button class="pri" id="keep" type="button">أضفها إلى دائرتي</button><button id="leave" type="button">عد إلى دائرتي</button></span></div>
 <div class="top">
-<div class="intro"><div><h1>دائرة السنة السورية</h1><p>العطل والمدارس ورمضان والأعياد وفصول السنة بالتاريخين الميلادي والهجري. اضغط أي يوم، أضف مواعيدك، ثم اطبعها أو شاركها.</p></div>
-<div class="seg" role="group" aria-label="الفترة المعروضة"><button type="button" data-view="y">سنة 2027</button><button type="button" data-view="s">العام الدراسي 2026–2027</button></div></div>
+<div class="intro"><div><h1>دائرة السنة السورية</h1><p>العطل والمدارس ورمضان والأعياد وفصول السنة بالتاريخين الميلادي والهجري. اضغط أي يوم، أضف مواعيدك، ثم اطبعها أو شاركها.</p></div></div>
 <div>
 <div id="stage"></div>
-<div class="row bar"><button type="button" id="prev">اليوم السابق</button><button type="button" id="today">اليوم</button><button type="button" id="next">اليوم التالي</button><button type="button" id="zoom" aria-pressed="false">تكبير</button></div>
+<div class="row bar"><button type="button" id="prev">اليوم السابق</button><button type="button" id="today">اليوم</button><button type="button" id="next">اليوم التالي</button><span class="row zm" role="group" aria-label="تكبير الدائرة وتصغيرها"><button type="button" id="zIn" aria-label="تكبير" title="تكبير">+</button><button type="button" id="zFit" title="الحجم الأصلي">100%</button><button type="button" id="zOut" aria-label="تصغير" title="تصغير">−</button></span></div>
+<div class="row bar"><div class="seg" role="group" aria-label="الفترة المعروضة"><button type="button" data-view="y">سنة 2027</button><button type="button" data-view="s">العام الدراسي 2026–2027</button></div></div>
 </div>
+<div class="below">
 <div class="side">
 <div class="card" id="day"><div id="dayText" aria-live="polite"></div><button class="lnk" type="button" id="addHere" style="margin-top:6px;margin-inline-start:-8px">أضف موعداً في هذا اليوم</button></div>
 <div><div class="row keys" id="keys" role="group" aria-label="إظهار الفئات وإخفاؤها"></div></div>
+</div>
 <form class="card" id="form" autocomplete="off">
 <h2 id="formTitle">أضف موعداً شخصياً</h2>
 <div><label for="fName">الاسم</label><input id="fName" maxlength="40" required placeholder="مثال: عيد ميلاد ليلى"></div>
@@ -122,13 +121,12 @@ footer{border-top:1px solid hsl(var(--border));padding-block:20px;font-size:14px
 <fieldset><legend>اللون</legend><div class="sw" id="sw"></div></fieldset>
 <div class="row"><button class="pri" id="save">أضف إلى الدائرة</button><button type="button" id="cancel" hidden>إلغاء التعديل</button></div>
 </form>
-</div>
-<div class="under">
-<div class="card"><label for="fWord">كلمة سنتي</label><input id="fWord" maxlength="24" placeholder="تظهر في وسط الدائرة"></div>
+<div class="side">
 <div class="card" id="share"><h2>اطبع أو شارك</h2>
-<label class="chk"><input type="checkbox" id="withMine" checked>أرفق مواعيدي وكلمة سنتي</label>
+<label class="chk"><input type="checkbox" id="withMine" checked>أرفق مواعيدي الشخصية</label>
 <div class="row"><button class="pri" type="button" id="print">اطبع الدائرة</button><button type="button" id="png">صورة</button><button type="button" id="link">انسخ الرابط</button></div>
 <p class="sm" id="shareNote" style="margin-top:10px">الطباعة على A4 طولي، وتصلح للتكبير إلى A3. مواعيدك محفوظة في متصفحك وحده، ولا تخرج منه إلا إذا أرفقتها عند المشاركة.</p></div>
+</div>
 </div>
 </div>
 <section><h2 id="listTitle">التواريخ بالترتيب</h2><ol id="list"></ol></section>
@@ -142,7 +140,6 @@ footer{border-top:1px solid hsl(var(--border));padding-block:20px;font-size:14px
 <div><h2>المصادر</h2><ul id="src"></ul></div>
 </section>
 </main>
-<footer><div class="w">المظهر والخطوط من المساحة السورية، والبيانات الرسمية عبر أرشيف جرد. فكرة الدائرة مستوحاة من «سكيتش نوتس» <bdi>@_sketchnotes</bdi>.</div></footer>
 <div id="toast" role="status"></div>
 <div id="paper" aria-hidden="true"></div>
 <script>
@@ -212,13 +209,12 @@ const $ = id => document.getElementById(id);
 
 /* ---------- State ---------- */
 const KEY = 'sz-year-wheel';
-const fresh = () => ({v:'y', w:'', off:0, p:[]});
+const fresh = () => ({v:'y', off:0, p:[]});
 // Links and storage are untrusted input: keep only well-formed fields.
 const clean = x => {
   const s = fresh();
   if (!x || typeof x !== 'object') return s;
   if (x.v === 's') s.v = 's';
-  if (typeof x.w === 'string') s.w = x.w.slice(0, 24);
   if ([-1, 0, 1].includes(x.off)) s.off = x.off;
   for (const p of Array.isArray(x.p) ? x.p.slice(0, 150) : []) {
     if (!p || typeof p.n !== 'string' || !p.n.trim() || typeof p.d !== 'string') continue;
@@ -250,11 +246,11 @@ const events = mine => {
 };
 const paint = e => e.c === 'p' ? ['p' + e.k, 'on-p'] : CATS[e.c].slice(1);
 
-/* ---------- The wheel, drawn once for screen and paper. 1000 x 1000, day 1 at the top, clockwise. ---------- */
+/* ---------- The wheel, drawn once for screen and paper. 1000 x 1000 plus 50 above for the start arrow; day 1 at the top, clockwise. ---------- */
 const pt = (r, a) => [(500 + r * Math.sin(a)).toFixed(2), (500 - r * Math.cos(a)).toFixed(2)];
 const arc = (r0, r1, a0, a1) => { const f = a1 - a0 > Math.PI ? 1 : 0; return `M${pt(r1, a0)}A${r1} ${r1} 0 ${f} 1 ${pt(r1, a1)}L${pt(r0, a1)}A${r0} ${r0} 0 ${f} 0 ${pt(r0, a0)}Z`; };
 const deg = a => a * 180 / Math.PI;
-function wheel({ev, paper, word}) {
+function wheel({ev, paper}) {
   const C = paper ? k => `hsl(${PAPER[k]})` : k => `hsl(var(--${k}))`;
   const [a, b] = range(), N = b - a + 1, A = d => (d - a) / N * 2 * Math.PI;
   const P = (r0, r1, d0, d1, f, x = '') => `<path d="${arc(r0, r1, A(d0), A(d1))}" fill="${C(f)}" ${x}/>`;
@@ -298,12 +294,14 @@ function wheel({ev, paper, word}) {
     for (const {e, g} of L) { const [x, y] = pt(r, g), [f, t] = paint(e); o += `<circle cx="${x}" cy="${y}" r="${mr}" fill="${C(f)}" stroke="${C('card')}" stroke-width="1.5"/><text x="${x}" y="${y}" dy=".35em" font-size="${e.no > 99 ? 9 : 12}" font-weight="700" fill="${C(t)}">${e.no}</text>`; }
   }
   o += `<circle cx="500" cy="500" r="494" fill="none" stroke="${C('foreground')}" stroke-width="2.5"/><circle cx="500" cy="500" r="405" fill="none" stroke="${C('border')}"/>`;
+  // Where the year starts, and which way to read it: both outside the ring, above day 1.
+  const [hx, hy] = pt(516, .4), sd = gTxt(a);
+  o += `<path d="M500 3L486 -24H514Z" fill="${C('foreground')}"/><text x="474" y="-8" font-size="21" font-weight="700" text-anchor="start" fill="${C('foreground')}">البداية: ${sd}</text>`
+    + `<path d="M${pt(516, .07)}A516 516 0 0 1 ${pt(516, .385)}" fill="none" stroke="${C('primary')}" stroke-width="5" stroke-linecap="round"/><path transform="translate(${hx} ${hy})rotate(${deg(.4)})" d="M14 0L-8 -12V12Z" fill="${C('primary')}"/><text transform="translate(${pt(534, .225)})rotate(${deg(.225)})" font-size="20" font-weight="700" fill="${C('primary')}">اتجاه القراءة</text>`;
   // Centre
   const h0 = hij(a).y, h1 = hij(b).y, mid = (t, y, z, k, x = '') => `<text x="500" y="${y}" font-size="${z}" fill="${C(k)}" ${x}>${t}</text>`, disp = 'font-family="Beiruti,sans-serif" font-weight="800"';
-  o += mid(VIEWS[S.v].t, paper ? 445 : 392, S.v === 'y' ? 112 : 72, 'foreground', disp) + mid(`${h0} – ${h1} هـ`, paper ? 500 : 436, 32, 'primary', 'font-weight="700"');
+  o += mid(VIEWS[S.v].t, paper ? 505 : 440, S.v === 'y' ? 112 : 72, 'foreground', disp) + mid(`${h0} – ${h1} هـ`, paper ? 562 : 484, 32, 'primary', 'font-weight="700"');
   if (!paper) o += `<g id="cSel"></g>`;
-  const wy = paper ? 575 : 616;
-  o += mid('كلمة سنتي', wy, 22, 'muted-foreground') + (word ? mid(esc(word), wy + 42, Math.min(40, 480 / word.length), 'foreground', disp) : `<path d="M410 ${wy + 38}H590" stroke="${C('muted-foreground')}" stroke-width="3" stroke-dasharray="0 9" stroke-linecap="round"/>`);
   return o;
 }
 const FONT = `font-family="IBM Plex Sans Arabic,Tahoma,sans-serif" text-anchor="middle" direction="rtl"`;
@@ -315,7 +313,7 @@ function poster(mine) {
   let o = `<rect width="${W}" height="${H}" fill="${C('card')}"/>` + T('دائرة السنة السورية', 950, 76, 46, 'foreground', 'start', 'font-family="Beiruti,sans-serif" font-weight="800"');
   const cats = Object.entries(CATS).filter(([k]) => ev.some(e => e.c === k));
   cats.forEach(([k, [n, f]], i) => { const x = 460 - (i % 3) * 145, y = 48 + (i / 3 | 0) * 28; o += `<rect x="${x - 16}" y="${y - 12}" width="16" height="16" rx="4" fill="${C(k === 'p' ? 'p' + (ev.find(e => e.c === 'p').k) : f)}"/>` + T(n, x - 24, y + 2, 15, 'foreground'); });
-  o += `<svg x="70" y="104" width="860" height="860" viewBox="0 0 1000 1000">${wheel({ev, paper:1, word:mine ? S.w : ''})}</svg>`;
+  o += `<svg x="85" y="98" width="830" height="871.5" viewBox="0 -50 1000 1050">${wheel({ev, paper:1})}</svg>`;
   const cols = 4, top = 1000, bot = 1368, max = cols * 14, show = ev.slice(0, ev.length > max ? max - 1 : max), rows = Math.max(6, Math.ceil(show.length / cols)), rh = (bot - top) / rows, z = Math.min(1, rh / 44), cw = 228;
   o += `<path d="M50 982H950" stroke="${C('foreground')}" stroke-width="2"/>`;
   show.forEach((e, i) => {
@@ -337,17 +335,16 @@ function draw() {
   const ev = shown.filter(e => !hidden.has(e.c)), t = now();
   const A = d => (d - a) / (b - a + 1) * 2 * Math.PI;
   const had = svg && document.activeElement === svg;
-  $('stage').innerHTML = `<svg viewBox="0 0 1000 1000" ${FONT} tabindex="0" role="slider" aria-label="اختر يوماً من السنة" aria-valuemin="1" aria-valuemax="${b - a + 1}">${wheel({ev, word:S.w})}${t >= a && t <= b ? `<path d="${arc(405, 494, A(t), A(t + 1))}" fill="none" stroke="hsl(var(--primary))" stroke-width="2.5"/>` : ''}<path id="hand" fill="hsl(var(--foreground)/.14)" stroke="hsl(var(--foreground))" stroke-width="3"/></svg>`;
+  $('stage').innerHTML = `<svg viewBox="0 -50 1000 1050" ${FONT} tabindex="0" role="slider" aria-label="اختر يوماً من السنة" aria-valuemin="1" aria-valuemax="${b - a + 1}">${wheel({ev})}${t >= a && t <= b ? `<path d="${arc(405, 494, A(t), A(t + 1))}" fill="none" stroke="hsl(var(--primary))" stroke-width="2.5"/>` : ''}<path id="hand" fill="hsl(var(--foreground)/.14)" stroke="hsl(var(--foreground))" stroke-width="3"/></svg>`;
   svg = $('stage').firstChild;
   if (had) svg.focus();
   for (const x of document.querySelectorAll('[data-view]')) x.setAttribute('aria-pressed', x.dataset.view === S.v);
   $('keys').innerHTML = Object.entries(CATS).map(([k, [n, f]]) => `<button type="button" data-cat="${k}" aria-pressed="${!hidden.has(k)}"><i class="dot" style="background:hsl(var(--${f}))"></i>${n}</button>`).join('');
   $('listTitle').textContent = S.v === 'y' ? 'تواريخ 2027 بالترتيب' : 'تواريخ العام الدراسي 2026–2027 بالترتيب';
   $('list').innerHTML = ev.map(e => { const [f, c] = paint(e), one = e.s === e.e; return `<li><button type="button" class="go" data-day="${Math.max(a, e.s)}"><span class="n" style="background:hsl(var(--${f}));color:hsl(var(--${c}))">${e.no}</span><span><b>${esc(e.n)}</b><span class="d">${one ? `${WD[wd(e.s)]} ${gTxt(e.s)}` : `من ${WD[wd(e.s)]} ${gTxt(e.s)} إلى ${WD[wd(e.e)]} ${gTxt(e.e)}`}</span><span class="h">${one ? hTxt(e.s, 1) : `${hTxt(e.s)} – ${hTxt(e.e, 1)}`}</span>${e.q ? `<span class="q">${e.q}</span>` : ''}</span></button>${e.c === 'p' && !guest ? `<button type="button" class="lnk" data-edit="${e.i}" aria-label="تعديل ${esc(e.n)}">تعديل</button><button type="button" class="lnk" data-del="${e.i}" aria-label="حذف ${esc(e.n)}">حذف</button>` : ''}</li>`; }).join('');
-  $('form').hidden = $('addHere').hidden = $('fWord').parentNode.hidden = guest;
+  $('form').hidden = $('addHere').hidden = guest;
   $('shared').hidden = !guest;
   $('off').value = S.off; $('off').disabled = guest;
-  if (document.activeElement !== $('fWord')) $('fWord').value = S.w;
   pick(sel);
 }
 function pick(d) {
@@ -355,7 +352,7 @@ function pick(d) {
   sel = Math.min(b, Math.max(a, d));
   $('hand').setAttribute('d', arc(405, 497, A(sel), A(sel + 1)));
   const on = shown.filter(e => !hidden.has(e.c) && e.s <= sel && e.e >= sel), g = `${gTxt(sel)} ${U(sel).getUTCFullYear()}`, h = hTxt(sel, 1) + ' هـ';
-  $('cSel').innerHTML = `<rect x="315" y="456" width="370" height="126" rx="22" fill="hsl(var(--secondary))"/><text x="500" y="498" font-size="32" font-weight="700" fill="hsl(var(--foreground))">${WD[wd(sel)]} ${gTxt(sel)}</text><text x="500" y="533" font-size="27" font-weight="700" fill="hsl(var(--primary))">${hTxt(sel)}</text><text x="500" y="566" font-size="${on[0] ? Math.min(23, 640 / on[0].n.length) : 23}" fill="hsl(var(--foreground))">${on[0] ? esc(on[0].n) + (on.length > 1 ? ` +${on.length - 1}` : '') : 'فصل ' + SN[season(sel)]}</text>`;
+  $('cSel').innerHTML = `<rect x="315" y="504" width="370" height="126" rx="22" fill="hsl(var(--secondary))"/><text x="500" y="546" font-size="32" font-weight="700" fill="hsl(var(--foreground))">${WD[wd(sel)]} ${gTxt(sel)}</text><text x="500" y="581" font-size="27" font-weight="700" fill="hsl(var(--primary))">${hTxt(sel)}</text><text x="500" y="614" font-size="${on[0] ? Math.min(23, 640 / on[0].n.length) : 23}" fill="hsl(var(--foreground))">${on[0] ? esc(on[0].n) + (on.length > 1 ? ` +${on.length - 1}` : '') : 'فصل ' + SN[season(sel)]}</text>`;
   svg.setAttribute('aria-valuenow', sel - a + 1);
   svg.setAttribute('aria-valuetext', `${WD[wd(sel)]} ${g}، ${h}${on.length ? '، ' + on.map(e => e.n).join('، ') : ''}`);
   const k = sel - now(), n = Math.abs(k), days = n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n % 100 >= 3 && n % 100 <= 10 ? `${n} أيام` : `${n} يوماً`;
@@ -372,10 +369,17 @@ function say(t, undo) {
 const commit = () => { const ok = store(); draw(); if (!ok) say('المتصفح يمنع الحفظ. مواعيدك ستضيع عند إغلاق الصفحة.'); return ok; };
 
 /* Pointing at the wheel */
-const dayAt = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 1000 - 500, y = (ev.clientY - r.top) / r.height * 1000 - 500, q = Math.hypot(x, y); if (q < 211 || q > 500) return null; const [a, b] = range(); let g = Math.atan2(x, -y); if (g < 0) g += 2 * Math.PI; return a + Math.min(b - a, Math.floor(g / (2 * Math.PI) * (b - a + 1))); };
-$('stage').addEventListener('click', e => { const d = dayAt(e); if (d !== null) pick(d); });
-$('stage').addEventListener('pointermove', e => { if (!e.buttons || $('stage').classList.contains('zoom') && e.pointerType !== 'mouse') return; const d = dayAt(e); if (d !== null && d !== sel) pick(d); });
+const dayAt = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 1000 - 500, y = (ev.clientY - r.top) / r.width * 1000 - 550, q = Math.hypot(x, y); if (q < 211 || q > 500) return null; const [a, b] = range(); let g = Math.atan2(x, -y); if (g < 0) g += 2 * Math.PI; return a + Math.min(b - a, Math.floor(g / (2 * Math.PI) * (b - a + 1))); };
+let dragged = 0;
+$('stage').addEventListener('pointerdown', () => { dragged = 0; });
+$('stage').addEventListener('click', e => { if (dragged > 6) return; const d = dayAt(e); if (d !== null) pick(d); });
+$('stage').addEventListener('pointermove', e => {
+  if (!e.buttons) return;
+  if (Z > 1) { if (e.pointerType === 'mouse') { dragged += Math.abs(e.movementX) + Math.abs(e.movementY); stage.scrollBy(-e.movementX, -e.movementY); } return; }
+  const d = dayAt(e); if (d !== null && d !== sel) pick(d);
+});
 $('stage').addEventListener('keydown', e => {
+  if (!e.ctrlKey && !e.metaKey && ['+', '=', '-', '0'].includes(e.key)) { e.preventDefault(); return zoomTo(e.key === '0' ? 1 : e.key === '-' ? Z / 1.4 : Z * 1.4); }
   const [a, b] = range(), u = U(sel), mon = n => { const y = u.getUTCFullYear(), m = u.getUTCMonth() + n; return Date.UTC(y, m, Math.min(u.getUTCDate(), new Date(Date.UTC(y, m + 1, 0)).getUTCDate())) / 864e5; };
   const to = {ArrowLeft:sel + 1, ArrowUp:sel + 1, ArrowRight:sel - 1, ArrowDown:sel - 1, PageUp:mon(1), PageDown:mon(-1), Home:a, End:b}[e.key];
   if (to !== undefined) { e.preventDefault(); pick(to); }
@@ -383,7 +387,32 @@ $('stage').addEventListener('keydown', e => {
 $('prev').onclick = () => pick(sel - 1);
 $('next').onclick = () => pick(sel + 1);
 $('today').onclick = () => { const t = now(), [a, b] = range(); if (t >= a && t <= b) return pick(t); const v = Object.keys(VIEWS).find(k => t >= D(VIEWS[k].a) && t <= D(VIEWS[k].b)); if (!v) return say('تاريخ اليوم خارج فترة الدائرة'); sel = t; S.v = v; commit(); };
-$('zoom').onclick = () => { const z = $('stage').classList.toggle('zoom'); $('zoom').setAttribute('aria-pressed', z); $('zoom').textContent = z ? 'تصغير' : 'تكبير'; if (z) { const [a, b] = range(), g = (sel + .5 - a) / (b - a + 1) * 2 * Math.PI, r = svg.getBoundingClientRect(), s = $('stage').getBoundingClientRect(); $('stage').scrollBy(r.left + r.width * (.5 + .44 * Math.sin(g)) - s.left - s.width / 2, r.top + r.height * (.5 - .44 * Math.cos(g)) - s.top - s.height / 2); } };
+/* Zoom: buttons, + - 0 keys, Ctrl+wheel (also a trackpad pinch) and two fingers. The point (x, y) on screen stays put. */
+const stage = $('stage');
+let Z = 1;
+function zoomTo(z, x, y) {
+  z = Math.min(5, Math.max(1, Math.round(z * 100) / 100));
+  if (z === Z) return;
+  const o = svg.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  let fx, fy;
+  if (x === undefined && Z === 1) { const [a, b] = range(), g = (sel + .5 - a) / (b - a + 1) * 2 * Math.PI; fx = .5 + .44 * Math.sin(g); fy = (550 - 440 * Math.cos(g)) / 1050; x = null; } // first step in: go to the chosen day
+  else { x ??= s.left + s.width / 2; y ??= s.top + s.height / 2; fx = (x - o.left) / o.width; fy = (y - o.top) / o.height; }
+  Z = z; stage.style.setProperty('--z', z); stage.classList.toggle('zoom', z > 1);
+  const n = svg.getBoundingClientRect(), t = stage.getBoundingClientRect();
+  if (x === null) { x = t.left + t.width / 2; y = t.top + t.height / 2; }
+  stage.scrollBy(n.left + fx * n.width - x, n.top + fy * n.height - y);
+  $('zFit').textContent = Math.round(z * 100) + '%'; $('zIn').disabled = z === 5; $('zOut').disabled = $('zFit').disabled = z === 1;
+}
+$('zIn').onclick = () => zoomTo(Z * 1.4);
+$('zOut').onclick = () => zoomTo(Z / 1.4);
+$('zFit').onclick = () => zoomTo(1);
+$('zOut').disabled = $('zFit').disabled = true;
+stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomTo(Z * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 200), e.clientX, e.clientY); }, {passive:false});
+let pinch = null;
+const span = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+stage.addEventListener('touchstart', e => { pinch = e.touches.length === 2 ? {d:span(e.touches), z:Z} : null; }, {passive:true});
+stage.addEventListener('touchmove', e => { if (!pinch || e.touches.length !== 2) return; e.preventDefault(); const t = e.touches; zoomTo(pinch.z * span(t) / pinch.d, (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2); }, {passive:false});
+stage.addEventListener('touchend', () => { pinch = null; });
 for (const x of document.querySelectorAll('[data-view]')) x.onclick = () => { S.v = x.dataset.view; commit(); };
 $('keys').onclick = e => { const k = e.target.closest('[data-cat]')?.dataset.cat; if (!k) return; hidden.has(k) ? hidden.delete(k) : hidden.add(k); draw(); document.querySelector(`[data-cat=${k}]`).focus(); };
 
@@ -419,7 +448,6 @@ $('list').onclick = e => {
   if (t.dataset.edit) { const i = +t.dataset.edit, p = S.p[i]; formMode(i); $('fName').value = p.n; $(p.h ? 'calH' : 'calG').checked = true; calMode(); if (p.h) { $('fHm').value = p.d.slice(0, 7); $('fHd').value = +p.d.slice(8); } else $('fDate').value = p.d; $('fLen').value = p.l; $('fRep').checked = !!p.r; $('col' + p.c).checked = true; $('form').scrollIntoView({block:'center'}); $('fName').focus({preventScroll:true}); }
   if (t.dataset.del) { const i = +t.dataset.del, [p] = S.p.splice(i, 1); resetForm(); commit(); $('listTitle').tabIndex = -1; $('listTitle').focus({preventScroll:true}); say(`حُذف «${p.n}»`, () => { S.p.splice(i, 0, p); commit(); }); }
 };
-$('fWord').oninput = () => { S.w = $('fWord').value.trim(); commit(); };
 $('off').onchange = () => { S.off = +$('off').value; commit(); };
 
 /* Print, image, link */
@@ -451,7 +479,7 @@ $('png').onclick = async () => {
 };
 $('link').onclick = async () => {
   const mine = $('withMine').checked, url = location.href.split('#')[0] + '#d=' + enc(mine ? S : {v:S.v, off:S.off});
-  try { await navigator.clipboard.writeText(url); say(mine && (S.p.length || S.w) ? 'نُسخ الرابط، وفيه مواعيدك. أي شخص يصله الرابط يراها.' : 'نُسخ الرابط بلا مواعيد شخصية'); }
+  try { await navigator.clipboard.writeText(url); say(mine && S.p.length ? 'نُسخ الرابط، وفيه مواعيدك. أي شخص يصله الرابط يراها.' : 'نُسخ الرابط بلا مواعيد شخصية'); }
   catch { say('تعذر النسخ. انسخ الرابط التالي: ' + url); }
 };
 
@@ -459,7 +487,7 @@ $('link').onclick = async () => {
 const readHash = () => { const m = /^#d=([\w-]+)$/.exec(location.hash); if (!m) return; try { S = clean(dec(m[1])); guest = true; } catch { say('رابط المشاركة غير مكتمل'); } };
 const leave = () => { history.replaceState(null, '', location.pathname + location.search); guest = false; S = load(); draw(); };
 $('leave').onclick = leave;
-$('keep').onclick = () => { const got = S; leave(); const have = new Set(S.p.map(p => JSON.stringify(p))), add = got.p.filter(p => !have.has(JSON.stringify(p))).slice(0, 150 - S.p.length); S.p.push(...add); S.w ||= got.w; S.v = got.v; if (commit()) say('أضيفت إلى دائرتك'); };
+$('keep').onclick = () => { const got = S; leave(); const have = new Set(S.p.map(p => JSON.stringify(p))), add = got.p.filter(p => !have.has(JSON.stringify(p))).slice(0, 150 - S.p.length); S.p.push(...add); S.v = got.v; if (commit()) say('أضيفت إلى دائرتك'); };
 addEventListener('hashchange', () => { readHash(); draw(); });
 $('src').innerHTML = Object.values(SOURCES).map(([t, u]) => `<li><a href="${u}">${t}</a></li>`).join('');
 readHash();

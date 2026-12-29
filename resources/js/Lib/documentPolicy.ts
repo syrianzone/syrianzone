@@ -5,12 +5,8 @@
  * prefetches must stay disabled when either side is a policy-boundary page.
  */
 export function isDocumentPolicyRoute(href: string): boolean {
-    return href === '/muslim/qibla'
-        || href.startsWith('/muslim/qibla?')
-        || href.startsWith('/muslim/qibla#')
-        || href === '/aman/qr'
-        || href.startsWith('/aman/qr?')
-        || href.startsWith('/aman/qr#');
+    const path = href.split(/[?#]/, 1)[0].replace(/\/+$/, '');
+    return path === '/muslim/qibla' || path === '/aman/qr';
 }
 
 export function canPrefetchInertia(currentPathname: string, targetHref: string): boolean {

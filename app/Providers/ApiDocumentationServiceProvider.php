@@ -17,6 +17,7 @@ use App\Support\ApiDocs\IntegerEnumRule;
 use App\Support\ApiDocs\JsonMapTypeExtension;
 use App\Support\ApiDocs\RefusalToResponse;
 use App\Support\ApiDocs\RegexPatternRule;
+use App\Support\ApiDocs\RequiredIfRule;
 use App\Support\ApiDocs\RequiredWithoutRule;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\InfoObject;
@@ -97,7 +98,7 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
             // Only routes behind auth:sanctum require a token; every other
             // operation stays open (no security requirement), including the
             // ones that read an optional signed-in user.
-            ->withRuleTransformers([RequiredWithoutRule::class, IntegerEnumRule::class, RegexPatternRule::class, ArrayKeysRule::class])
+            ->withRuleTransformers([RequiredWithoutRule::class, RequiredIfRule::class, IntegerEnumRule::class, RegexPatternRule::class, ArrayKeysRule::class])
             ->withOperationTransformers(new GeoJsonCoordinates)
             ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo): void {
                 $middleware = $routeInfo->route->gatherMiddleware();

@@ -4,8 +4,10 @@ namespace App\Services\Aman;
 
 use App\Models\AmanLinkCase;
 use App\Support\CanonicalHost;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -59,14 +61,22 @@ final class AmanLinkModeration
                         'target' => $link->url,
                         'status' => 'pending',
                         'report_count' => 1,
+                        'last_reported_at' => now(),
                         'report_note' => $note,
                     ]);
 
                     return;
                 }
 
-                if ($existing->status === 'pending') {
-                    $updates = ['report_count' => ((int) $existing->report_count) + 1];
+                // A re-report of a dismissed URL reopens it for moderators instead of
+                // being dropped silently while the reporter is told it was queued.
+                if (in_array($existing->status, ['pending', 'dismissed'], true)) {
+                    $updates = ['report_count' => ((int) $existing->report_count) + 1, 'last_reported_at' => now()];
+                    if ($existing->status === 'dismissed') {
+                        $updates['status'] = 'pending';
+                        $updates['review_reference'] = null;
+                        $updates['reviewed_at'] = null;
+                    }
                     if ($existing->host === null && $canonicalHost !== '') {
                         $updates['host'] = $canonicalHost;
                     }
@@ -83,17 +93,32 @@ final class AmanLinkModeration
                 ->where('scope', 'url')
                 ->where('digest', $digest)
                 ->where('status', 'pending')
-                ->increment('report_count');
+                ->increment('report_count', 1, ['last_reported_at' => now()]);
+        } catch (QueryException $e) {
+            // Never let the exception (its message embeds the submitted URL and
+            // note as SQL bindings) reach the global handler or Sentry.
+            Log::warning('aman.report.persist_failed', ['sql_state' => $e->errorInfo[0] ?? null, 'code' => $e->getCode()]);
+
+            abort(503, 'تعذّر حفظ البلاغ حالياً. حاول لاحقاً.');
         }
     }
 
     /**
      * @return array{data: list<array<string, mixed>>, meta: array{has_more: bool}}
      */
-    public function listCases(string $status): array
+    public function listCases(string $status, ?string $search = null): array
     {
+        $needle = $search !== null ? trim($search) : '';
         $page = AmanLinkCase::query()
             ->where('status', $status)
+            ->when($needle !== '', function ($query) use ($needle): void {
+                $like = '%'.addcslashes(mb_strtolower($needle), '\\%_').'%';
+                $query->where(function ($inner) use ($like): void {
+                    foreach (['host', 'target', 'public_note', 'report_note', 'review_reference'] as $column) {
+                        $inner->orWhereRaw("LOWER({$column}) LIKE ? ESCAPE '\\'", [$like]);
+                    }
+                });
+            })
             ->orderByDesc('id')
             ->simplePaginate(25);
 
@@ -105,18 +130,21 @@ final class AmanLinkModeration
             ->values();
 
         $pendingCounts = [];
+        $reportTotals = [];
         if ($status === 'pending' && $hosts->isNotEmpty()) {
-            $pendingCounts = AmanLinkCase::query()
+            $rows = AmanLinkCase::query()
                 ->where('status', 'pending')
                 ->whereIn('host', $hosts)
-                ->selectRaw('host, COUNT(*) as aggregate')
+                ->selectRaw('host, COUNT(*) as aggregate, SUM(COALESCE(report_count, 1)) as reports')
                 ->groupBy('host')
-                ->pluck('aggregate', 'host')
-                ->map(static fn ($count): int => (int) $count)
-                ->all();
+                ->get();
+            foreach ($rows as $row) {
+                $pendingCounts[$row->host] = (int) $row->aggregate;
+                $reportTotals[$row->host] = (int) $row->reports;
+            }
         }
 
-        $data = $items->map(static function (AmanLinkCase $case) use ($pendingCounts): array {
+        $data = $items->map(static function (AmanLinkCase $case) use ($pendingCounts, $reportTotals): array {
             $host = $case->host ?: CanonicalHost::extract($case->target, stripWww: true);
 
             return [
@@ -124,6 +152,7 @@ final class AmanLinkModeration
                 'host' => $host,
                 'report_count' => (int) ($case->report_count ?? 1),
                 'host_pending_count' => $pendingCounts[$host] ?? 0,
+                'host_report_total' => $reportTotals[$host] ?? 0,
             ];
         })->all();
 
@@ -143,10 +172,20 @@ final class AmanLinkModeration
         }
 
         $canonicalHost = CanonicalHost::extract($link->host, stripWww: true);
-        $target = $scope === 'host' ? $canonicalHost : $link->url;
+        // Drop plain fragments so `/login#a` and `/login#b` share one warning;
+        // keep hash-routed destinations (`#/…`, `#!…`) which are distinct pages.
+        $urlTarget = $link->url;
+        $fragmentPos = strpos($urlTarget, '#');
+        if ($fragmentPos !== false && ! preg_match('/^#[\/!]/', substr($urlTarget, $fragmentPos))) {
+            $urlTarget = $link->withoutFragment;
+        }
+        $target = $scope === 'host' ? $canonicalHost : $urlTarget;
         $digest = hash('sha256', $target);
 
         [$caseId, $resolvedCount] = DB::transaction(function () use ($scope, $digest, $canonicalHost, $target, $validated): array {
+            $wasPending = AmanLinkCase::query()
+                ->where('scope', $scope)->where('digest', $digest)->where('status', 'pending')
+                ->exists();
             $case = AmanLinkCase::query()->updateOrCreate(
                 ['scope' => $scope, 'digest' => $digest],
                 [
@@ -161,7 +200,7 @@ final class AmanLinkModeration
                 ],
             );
 
-            $resolved = 1;
+            $resolved = $wasPending ? 1 : 0;
             if ($scope === 'host' && $canonicalHost !== '') {
                 $resolved += $this->resolvePendingForHost($canonicalHost, $case->id, self::HOST_RESOLVED_REFERENCE);
             }

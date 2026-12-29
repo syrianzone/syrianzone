@@ -21,6 +21,7 @@ final class SentryScrubber
 
         if (str_contains($url, self::SENSITIVE_PATH)) {
             unset($request['data'], $request['query_string']);
+            $request['url'] = self::stripQuery($url);
             $event->setRequest($request);
 
             // Drop exception frame locals/extra that could carry the submitted URL.
@@ -51,14 +52,25 @@ final class SentryScrubber
         }
 
         unset($metadata['data'], $metadata['body'], $metadata['query_string'], $metadata['url_input'], $metadata['note']);
+        if (isset($metadata['url']) && is_string($metadata['url'])) {
+            $metadata['url'] = self::stripQuery($metadata['url']);
+        }
+        $cleanMessage = $breadcrumb->getMessage() !== null
+            ? (string) preg_replace('/(\/api\/v1\/aman\/links\/[A-Za-z]*)[?#]\S*/', '$1', $breadcrumb->getMessage())
+            : null;
 
         return new Breadcrumb(
             $breadcrumb->getLevel(),
             $breadcrumb->getType(),
             $breadcrumb->getCategory(),
-            $breadcrumb->getMessage(),
+            $cleanMessage,
             $metadata,
             $breadcrumb->getTimestamp(),
         );
+    }
+
+    private static function stripQuery(string $url): string
+    {
+        return (string) preg_replace('/[?#].*$/s', '', $url);
     }
 }

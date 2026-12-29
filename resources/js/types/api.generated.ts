@@ -7867,7 +7867,7 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7903,6 +7903,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "pending" | "published" | "dismissed";
+                q?: string | null;
                 page?: number;
             };
             header?: never;
@@ -7926,6 +7927,8 @@ export interface operations {
                             category: string | null;
                             report_count: number;
                             host_pending_count: number;
+                            host_report_total: number;
+                            last_reported_at: string | null;
                             report_note: string | null;
                             public_note: string | null;
                             review_reference: string | null;
@@ -8031,8 +8034,12 @@ export interface operations {
                     /** @enum {string} */
                     scope?: "url" | "host";
                     apply_to_host?: boolean;
-                    /** @enum {string|null} */
+                    /**
+                     * @description Required (and not null) when `status` is `published`.
+                     * @enum {string|null}
+                     */
                     category?: "suspicious" | "phishing" | "scam" | "malware" | null;
+                    /** @description Required (and not null) when `status` is `published`. */
                     public_note?: string | null;
                     review_reference?: string | null;
                 };
@@ -12754,13 +12761,22 @@ export interface operations {
                     step: number;
                     /** @enum {string} */
                     type: "bid" | "pass" | "trump" | "play" | "contract" | "double" | "roll" | "move";
+                    /** @description Required (and not null) when `type` is `bid`. */
                     value?: number;
-                    /** @enum {string} */
+                    /**
+                     * @description Required (and not null) when `type` is `trump`.
+                     * @enum {string}
+                     */
                     suit?: "S" | "H" | "D" | "C";
+                    /** @description Required (and not null) when `type` is `play`. */
                     card?: string;
-                    /** @enum {string} */
+                    /**
+                     * @description Required (and not null) when `type` is `contract`.
+                     * @enum {string}
+                     */
                     contract?: "queens" | "diamonds" | "tricks" | "kingOfHearts" | "trix";
                     cards?: string[];
+                    /** @description Required (and not null) when `type` is `move`. */
                     piece?: number;
                     index?: number;
                 };
@@ -42592,6 +42608,7 @@ export interface operations {
                     /** Format: date */
                     happened_on: string;
                     body?: string | null;
+                    /** @description Required (and not null) when `type` is `progress`. */
                     value?: number | null;
                     /** Format: uri */
                     source_url?: string | null;

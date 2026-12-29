@@ -183,7 +183,12 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
     const setDirectoryQuery = directory.setQuery;
     useEffect(() => {
         const q = new URLSearchParams(window.location.search).get('q');
-        if (q) setDirectoryQuery(q);
+        if (!q) return;
+        setDirectoryQuery(q);
+        // Consume the one-shot param so clearing the search survives a reload.
+        const url = new URL(window.location.href);
+        url.searchParams.delete('q');
+        window.history.replaceState(window.history.state, '', url);
     }, [setDirectoryQuery]);
 
     return (

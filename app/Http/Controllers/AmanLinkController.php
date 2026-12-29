@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Aman\AmanLinkCheck;
 use App\Services\Aman\AmanLinkModeration;
 use App\Services\Aman\AmanLinkRules;
@@ -37,15 +38,13 @@ final class AmanLinkController extends Controller
 
     /**
      * Queue a link for review without publishing a warning.
-     *
-     * @response array{data: array{received: bool}}
      */
     public function report(Request $request, AmanLinkModeration $moderation): JsonResponse
     {
         $validated = $request->validate(AmanLinkRules::report());
         $moderation->queueReport($moderation->parsePublicLink($validated['url']), $validated['note'] ?? null);
 
-        return response()->json(['data' => ['received' => true]], 202)
+        return Envelope::make(['received' => true], 202)
             ->header('Cache-Control', 'private, no-store');
     }
 }

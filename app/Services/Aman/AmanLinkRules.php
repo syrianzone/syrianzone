@@ -30,6 +30,7 @@ final class AmanLinkRules
     {
         return [
             'status' => ['sometimes', 'in:pending,published,dismissed'],
+            'q' => ['sometimes', 'nullable', 'string', 'max:200'],
             'page' => ['sometimes', 'integer', 'min:1', 'max:1000'],
         ];
     }

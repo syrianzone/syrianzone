@@ -69,10 +69,18 @@ final readonly class AmanLink
             ? substr($this->host, 4)
             : 'www.'.$this->host;
 
-        return array_values(array_unique([
-            hash('sha256', $this->host),
-            hash('sha256', $counterpart),
-        ]));
+        $canonical = CanonicalHost::extract($this->host, stripWww: true);
+        $hosts = [$this->host, $counterpart];
+        if ($canonical !== '') {
+            // Same normalization as publication, e.g. `www.www.example.com`.
+            $hosts[] = $canonical;
+            $hosts[] = 'www.'.$canonical;
+        }
+
+        return array_values(array_unique(array_map(
+            static fn (string $host): string => hash('sha256', $host),
+            $hosts,
+        )));
     }
 
     /**

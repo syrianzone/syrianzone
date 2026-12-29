@@ -106,6 +106,7 @@ export default function AdminAmanLinks() {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [query, setQuery] = useState('');
+    const [appliedQuery, setAppliedQuery] = useState('');
     const [saving, setSaving] = useState(false);
     const [expandedHosts, setExpandedHosts] = useState<Record<string, boolean>>({});
 
@@ -121,8 +122,19 @@ export default function AdminAmanLinks() {
     const [formError, setFormError] = useState('');
 
     useEffect(() => {
+        const timer = window.setTimeout(() => {
+            setAppliedQuery(prev => {
+                const next = query.trim();
+                if (prev !== next) setPage(1);
+                return next;
+            });
+        }, 300);
+        return () => window.clearTimeout(timer);
+    }, [query]);
+
+    useEffect(() => {
         const controller = new AbortController();
-        listAmanLinkCases(status, page, controller.signal).then((result) => {
+        listAmanLinkCases(status, page, controller.signal, appliedQuery).then((result) => {
             setCases(result.data);
             setHasMore(result.meta.has_more);
         }).catch((cause) => {
@@ -134,7 +146,7 @@ export default function AdminAmanLinks() {
             if (!controller.signal.aborted) setLoading(false);
         });
         return () => controller.abort();
-    }, [status, page, version]);
+    }, [status, page, version, appliedQuery]);
 
     function reload() {
         setLoading(true);
@@ -158,17 +170,8 @@ export default function AdminAmanLinks() {
         dir: 'rtl',
     });
 
-    const filteredCases = useMemo(() => {
-        const needle = query.trim().toLowerCase();
-        if (!needle) return cases;
-        return cases.filter(item =>
-            [item.host, item.target, item.public_note, item.report_note, item.review_reference]
-                .filter(Boolean)
-                .join(' ')
-                .toLowerCase()
-                .includes(needle),
-        );
-    }, [cases, query]);
+    // Search runs on the server (before pagination), so the page is already filtered.
+    const filteredCases = cases;
 
     const pendingStacks = useMemo<DomainStack[]>(() => {
         if (status !== 'pending') return [];
@@ -185,15 +188,21 @@ export default function AdminAmanLinks() {
 
         return Array.from(groups.entries()).map(([host, items]) => {
             const totalPending = Math.max(items.length, ...items.map(item => item.host_pending_count || 0));
-            const totalReports = items.reduce((sum, item) => sum + Math.max(1, item.report_count || 1), 0);
-            const latestDate = (items[0]?.created_at ?? '').slice(0, 10);
+            const totalReports = Math.max(
+                items.reduce((sum, item) => sum + Math.max(1, item.report_count || 1), 0),
+                ...items.map(item => item.host_report_total || 0),
+            );
+            const latestDate = items
+                .map(item => item.last_reported_at ?? item.created_at ?? '')
+                .sort()
+                .at(-1)?.slice(0, 10) ?? '';
 
             return { host, items, totalPending, totalReports, latestDate };
         });
     }, [filteredCases, status]);
 
     const activeTab = STATUS_TABS.find(tab => tab.id === status) ?? STATUS_TABS[0];
-    const isFiltered = query.trim() !== '';
+    const isFiltered = appliedQuery !== '' || query.trim() !== '';
 
     function openDialog(item: AmanLinkCase | null, initialScope?: LinkScope, hostPendingCount = 1) {
         const resolvedScope: LinkScope = initialScope ?? (item ? item.scope : 'host');

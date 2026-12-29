@@ -14,6 +14,7 @@ final class AmanLinkCase extends Model
         'status',
         'category',
         'report_count',
+        'last_reported_at',
         'report_note',
         'public_note',
         'review_reference',
@@ -27,6 +28,7 @@ final class AmanLinkCase extends Model
         return [
             'report_count' => 'integer',
             'reviewed_at' => 'datetime',
+            'last_reported_at' => 'datetime',
         ];
     }
 }

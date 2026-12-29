@@ -2650,7 +2650,7 @@
                     }
                 },
                 "responses": {
-                    "200": {
+                    "202": {
                         "description": "",
                         "content": {
                             "application/json": {
@@ -2730,6 +2730,17 @@
                         }
                     },
                     {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 200
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "schema": {
@@ -2779,6 +2790,15 @@
                                                     "host_pending_count": {
                                                         "type": "integer"
                                                     },
+                                                    "host_report_total": {
+                                                        "type": "integer"
+                                                    },
+                                                    "last_reported_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "report_note": {
                                                         "type": [
                                                             "string",
@@ -2816,6 +2836,8 @@
                                                     "category",
                                                     "report_count",
                                                     "host_pending_count",
+                                                    "host_report_total",
+                                                    "last_reported_at",
                                                     "report_note",
                                                     "public_note",
                                                     "review_reference",
@@ -3057,6 +3079,7 @@
                                             "string",
                                             "null"
                                         ],
+                                        "description": "Required (and not null) when `status` is `published`.",
                                         "enum": [
                                             "suspicious",
                                             "phishing",
@@ -3070,6 +3093,7 @@
                                             "string",
                                             "null"
                                         ],
+                                        "description": "Required (and not null) when `status` is `published`.",
                                         "maxLength": 600
                                     },
                                     "review_reference": {
@@ -15678,11 +15702,13 @@
                                     },
                                     "value": {
                                         "type": "integer",
+                                        "description": "Required (and not null) when `type` is `bid`.",
                                         "minimum": 7,
                                         "maximum": 13
                                     },
                                     "suit": {
                                         "type": "string",
+                                        "description": "Required (and not null) when `type` is `trump`.",
                                         "enum": [
                                             "S",
                                             "H",
@@ -15692,10 +15718,12 @@
                                     },
                                     "card": {
                                         "type": "string",
+                                        "description": "Required (and not null) when `type` is `play`.",
                                         "pattern": "^[SHDC](1[0-3]|[1-9])$"
                                     },
                                     "contract": {
                                         "type": "string",
+                                        "description": "Required (and not null) when `type` is `contract`.",
                                         "enum": [
                                             "queens",
                                             "diamonds",
@@ -15713,6 +15741,7 @@
                                     },
                                     "piece": {
                                         "type": "integer",
+                                        "description": "Required (and not null) when `type` is `move`.",
                                         "minimum": 0,
                                         "maximum": 15
                                     },
@@ -115226,6 +115255,7 @@
                                             "number",
                                             "null"
                                         ],
+                                        "description": "Required (and not null) when `type` is `progress`.",
                                         "minimum": -999999999999,
                                         "maximum": 999999999999
                                     },

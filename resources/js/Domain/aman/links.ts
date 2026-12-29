@@ -33,11 +33,13 @@ export interface AmanLinkCase {
     category: WarningCategory | null;
     report_count: number;
     host_pending_count: number;
+    host_report_total: number;
     report_note: string | null;
     public_note: string | null;
     review_reference: string | null;
     reviewed_at: string | null;
     created_at: string;
+    last_reported_at: string | null;
 }
 
 const adminPath = `${API_V1}/admin/aman-links`;
@@ -50,8 +52,8 @@ export function reportAmanLink(url: string, note: string) {
     return api.post<ApiEnvelope<{ received: boolean }>>(`${API_V1}/aman/links/report`, { url, note });
 }
 
-export function listAmanLinkCases(status: LinkCaseStatus, page: number, signal: AbortSignal) {
-    return api.get<{ data: AmanLinkCase[]; meta: { has_more: boolean } }>(adminPath, { params: { status, page }, signal });
+export function listAmanLinkCases(status: LinkCaseStatus, page: number, signal: AbortSignal, q = '') {
+    return api.get<{ data: AmanLinkCase[]; meta: { has_more: boolean } }>(adminPath, { params: { status, page, ...(q ? { q } : {}) }, signal });
 }
 
 type WarningDetails = { category: WarningCategory; public_note: string; review_reference: string };

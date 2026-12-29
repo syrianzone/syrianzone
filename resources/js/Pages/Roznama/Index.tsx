@@ -55,6 +55,7 @@ interface F3aliaEvent {
 
 import { Label } from "@/Components/ui/label";
 import MainLayout from '@/Layouts/MainLayout';
+import YearWheelMark from './_components/YearWheelMark';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { api, API_V1, apiErrorMessage, type ApiEnvelope } from '@/Lib/api';
 import {
@@ -550,6 +551,20 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                             >
                                 عرض إمساكية رمضان
                             </Link>
+                        </CardContent>
+                    </Card>
+                    <Card className="mb-6 border-border bg-card shadow-sm">
+                        <CardContent className="p-4 flex flex-wrap items-center gap-4">
+                            <YearWheelMark />
+                            <div className="min-w-0 flex-1 basis-56">
+                                <h2 className="font-display text-xl font-extrabold text-foreground">دائرة السنة السورية</h2>
+                                <p className="text-sm text-muted-foreground mt-0.5">
+                                    العطل والعام الدراسي ورمضان والفصول في دائرة واحدة. أضف مواعيدك ثم اطبعها أو شاركها.
+                                </p>
+                            </div>
+                            <Button asChild className="h-11 px-5 font-bold">
+                                <Link href="/roznama/year">افتح الدائرة</Link>
+                            </Button>
                         </CardContent>
                     </Card>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">

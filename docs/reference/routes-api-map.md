@@ -889,6 +889,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/recipes/{slug}/variations` | `recipes.variations` | RecipePageController@variations |  |
 | GET | `/recipes/{slug}` | `recipes.show` | RecipePageController@show |  |
 | GET | `/recipes` | `recipes.index` | RecipePageController@index |  |
+| GET | `/roznama/year` |  | closure |  |
 | GET | `/roznama` |  | closure |  |
 | GET | `/shawarma` |  | closure |  |
 | GET | `/sitemap-images.xml` |  | SitemapController@images |  |

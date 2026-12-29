@@ -24,7 +24,7 @@ class LlmsTxt
             '/house', '/justice', '/crossings', '/atlas', '/governorates', '/wild', '/abroad',
         ],
         'خدمات يومية' => [
-            '/recipes', '/transit', '/mishwar', '/currency', '/roznama', '/muslim/prayer', '/muslim/ramadan',
+            '/recipes', '/transit', '/mishwar', '/currency', '/roznama', '/roznama/year', '/muslim/prayer', '/muslim/ramadan',
             '/aman', '/aman/reels', '/aman/simulator', '/aman/fakenews', '/aman/checklist',
         ],
         'رأي ومشاركة' => [

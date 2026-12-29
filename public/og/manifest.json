@@ -1,5 +1,5 @@
 {
-  "recipe": "ec9b92a1324652fc",
+  "recipe": "66affec67aea9be0",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -42,6 +42,7 @@
     "muslim-quran": "4b8f7489f9",
     "muslim-radio": "d2fb3ecaf0",
     "roznama": "05d9664840",
+    "roznama-year": "7b4df58765",
     "board": "b3f4ed1be8",
     "games": "f28730e3f0",
     "games-2048": "873e9b72b3",

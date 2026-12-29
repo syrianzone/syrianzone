@@ -68,6 +68,8 @@ A consolidated daily dashboard combining timing and locale.
 - **Prayer Times**: Location-based adhan calculation (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha), read through `Domain/prayer/times.ts`.
 - **Syrian Civic Calendar**: Native rendering using `syrian-date.ts`, blending Hijri and Syrian naming conventions seamlessly contextually.
 
+- **Year wheel** (`/roznama/year`, `Pages/Roznama/Year.tsx`): 2027 or the 2026-2027 school year as a ring of days, with official and school dates, both calendars and the seasons. Dates and sources are edited in `Pages/Roznama/_lib/yearWheel.ts`; the drawing (`yearWheelSvg.ts`) is shared by the screen, the printed A4 sheet and the PNG. Personal dates stay in `localStorage['sz-year-wheel']` and travel only inside a link the visitor copies (`#d=`, never sent to the server). Lunar dates follow Umm al-Qura, as does the 2027 row of `variableHolidays.ts`; change both together once a sighting is announced.
+
 ### 2.3 Prayer times, location and the shared settings panel
 
 One module owns each fact, so `/muslim/prayer`, `/roznama`, Home and the board's

@@ -128,6 +128,9 @@ Route::get('/priorities', function () {
 Route::get('/roznama', function () {
     return Inertia::render('Roznama/Index', \App\Support\RoznamaToday::props());
 });
+Route::get('/roznama/year', function () {
+    return Inertia::render('Roznama/Year', ['serverToday' => ['iso' => \App\Support\RoznamaToday::props()['serverToday']['iso']]]);
+});
 // Muslim Corner hub: one real route per tool, like the games hub. Each tool is
 // a self-contained Inertia page under Pages/Muslim/. Legacy shared links that
 // used the old ?tab= tabs land on the matching sub-page.

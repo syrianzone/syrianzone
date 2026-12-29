@@ -85,6 +85,7 @@
     { "slug": "muslim-quran", "title": "قارئ القرآن", "subtitle": "بالرسم العثماني مع التلاوة، ويعمل دون اتصال", "icon": "quran" },
     { "slug": "muslim-radio", "title": "إذاعة القرآن", "subtitle": "تلاوة مستمرة مع اختيار القارئ ومؤقّت للنوم", "icon": "quran_radio" },
     { "slug": "roznama", "title": "الروزنامة السورية", "subtitle": "التقويم السوري والهجري والأعياد والعطل الرسمية", "icon": "roznama" },
+    { "slug": "roznama-year", "title": "دائرة السنة السورية", "subtitle": "العطل والعام الدراسي ورمضان والفصول في دائرة تفاعلية", "icon": "roznama" },
     { "slug": "board", "title": "لوحتي", "subtitle": "الطقس والصلاة والمهام والأخبار في لوحة واحدة", "icon": "board" },
 
     { "slug": "games", "title": "الألعاب", "subtitle": "2048، سوليتير، طرنيب، تركس، ومن هو؟", "icon": "games" },

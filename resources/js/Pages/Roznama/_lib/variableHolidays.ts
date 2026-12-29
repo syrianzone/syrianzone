@@ -31,11 +31,12 @@ export const VARIABLE_HOLIDAYS_MAP: Record<number, Record<VariableHolidayId, Mon
     'western-easter': { month: 4, day: 5 },
     'eastern-easter': { month: 4, day: 12 },
   },
+  // Not announced yet: Umm al-Qura, the same dates as the year wheel.
   2027: {
-    'eid-fitr': { month: 3, day: 10 },
+    'eid-fitr': { month: 3, day: 9 },
     'eid-adha': { month: 5, day: 16 },
     'hijri-new-year': { month: 6, day: 6 },
-    'mawlid': { month: 8, day: 15 },
+    'mawlid': { month: 8, day: 14 },
     'western-easter': { month: 3, day: 28 },
     'eastern-easter': { month: 5, day: 2 },
   },

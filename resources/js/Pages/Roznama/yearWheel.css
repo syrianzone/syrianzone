@@ -1,0 +1,153 @@
+/* The Roznama year wheel (/roznama/year).
+
+   Its own data palette: one colour per Gregorian month (g), per Hijri month (m),
+   per season, per event category and per personal date (p). Everything else on
+   the wheel is a site token, so it follows the active theme. `.yw` on an element
+   with its own data-theme/data-scheme (the printed sheet, the exported image)
+   takes that scheme instead of the page's. Text on g/m/p uses its on- token;
+   yearWheel.test.ts holds each pair to WCAG AA. */
+.yw {
+    --yw-saffron: 42 88% 58%;
+    --yw-saffron-soft: 43 77.8% 85%;
+    --yw-on-saffron: 232 33.3% 13.5%;
+    --yw-holiday: 355 52% 45%;
+    --yw-on-holiday: 0 0% 100%;
+    --yw-winter: 207 62% 84%;
+    --yw-spring: 112 38% 80%;
+    --yw-summer: 50 88% 76%;
+    --yw-autumn: 20 58% 78%;
+    --yw-g0: 212 58% 45.0%;
+    --yw-g1: 184 58% 22.0%;
+    --yw-g2: 158 58% 30.5%;
+    --yw-g3: 128 58% 22.0%;
+    --yw-g4: 84 58% 29.5%;
+    --yw-g5: 46 58% 22.5%;
+    --yw-g6: 24 58% 40.0%;
+    --yw-g7: 2 58% 34.5%;
+    --yw-g8: 334 58% 48.5%;
+    --yw-g9: 304 58% 32.0%;
+    --yw-g10: 274 58% 54.5%;
+    --yw-g11: 244 58% 48.0%;
+    --yw-on-g: 0 0% 100%;
+    --yw-m0: 226 62% 89.5%;
+    --yw-m1: 204 62% 72.0%;
+    --yw-m2: 182 62% 77.5%;
+    --yw-m3: 154 62% 53.0%;
+    --yw-m4: 124 62% 79.0%;
+    --yw-m5: 94 62% 50.5%;
+    --yw-m6: 64 62% 69.5%;
+    --yw-m7: 32 62% 68.0%;
+    --yw-m8: 4 62% 89.0%;
+    --yw-m9: 338 62% 78.5%;
+    --yw-m10: 308 62% 88.5%;
+    --yw-m11: 264 62% 80.5%;
+    --yw-on-m: 232 33.3% 13.5%;
+    --yw-p0: 179 100% 24.3%;
+    --yw-p1: 286 35% 45%;
+    --yw-p2: 205 67.5% 41%;
+    --yw-p3: 148 45% 32%;
+    --yw-p4: 24 88% 36%;
+    --yw-p5: 328 68% 42%;
+    --yw-on-p: 0 0% 100%;
+}
+
+[data-scheme="dark"] .yw:not([data-scheme="light"]),
+.yw[data-scheme="dark"] {
+    --yw-saffron: 40 87.6% 58.8%;
+    --yw-saffron-soft: 38 45% 30%;
+    --yw-on-saffron: 233 49.1% 10.8%;
+    --yw-holiday: 357 88.4% 76.3%;
+    --yw-on-holiday: 233 49.1% 10.8%;
+    --yw-winter: 209 48% 34%;
+    --yw-spring: 128 28% 30%;
+    --yw-summer: 44 55% 32%;
+    --yw-autumn: 16 42% 34%;
+    --yw-g0: 212 62% 79.0%;
+    --yw-g1: 184 62% 43.5%;
+    --yw-g2: 158 62% 61.0%;
+    --yw-g3: 128 62% 43.0%;
+    --yw-g4: 84 62% 56.0%;
+    --yw-g5: 46 62% 44.5%;
+    --yw-g6: 24 62% 76.0%;
+    --yw-g7: 2 62% 68.0%;
+    --yw-g8: 334 62% 82.0%;
+    --yw-g9: 304 62% 66.0%;
+    --yw-g10: 274 62% 83.0%;
+    --yw-g11: 244 62% 73.5%;
+    --yw-on-g: 233 49.1% 10.8%;
+    --yw-m0: 226 42% 46.0%;
+    --yw-m1: 204 42% 25.0%;
+    --yw-m2: 182 42% 29.5%;
+    --yw-m3: 154 42% 20.0%;
+    --yw-m4: 124 42% 30.0%;
+    --yw-m5: 94 42% 20.0%;
+    --yw-m6: 64 42% 27.5%;
+    --yw-m7: 32 42% 23.0%;
+    --yw-m8: 4 42% 42.5%;
+    --yw-m9: 338 42% 29.5%;
+    --yw-m10: 308 42% 41.0%;
+    --yw-m11: 264 42% 33.5%;
+    --yw-on-m: 233 100% 96.7%;
+    --yw-p0: 178 48.4% 55.9%;
+    --yw-p1: 285 51.5% 74.1%;
+    --yw-p2: 207 91% 69.6%;
+    --yw-p3: 148 46.6% 59.6%;
+    --yw-p4: 25 92% 66%;
+    --yw-p5: 330 84% 76%;
+    --yw-on-p: 233 49.1% 10.8%;
+}
+
+/* Zoom widens the drawing inside a scrolling frame; the hook sets --yw-zoom. */
+.yw-stage {
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.yw-stage > svg {
+    display: block;
+    width: calc(var(--yw-zoom, 1) * 100%);
+    max-width: none;
+    height: auto;
+    cursor: pointer;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.yw-stage[data-zoomed="true"] {
+    max-height: 85vh;
+}
+
+.yw-stage[data-zoomed="true"] > svg {
+    cursor: grab;
+    touch-action: pan-x pan-y;
+}
+
+/* The printed sheet replaces the page: one A4 portrait, nothing else. */
+.yw-paper {
+    display: none;
+    page: year-wheel;
+}
+
+@page year-wheel {
+    size: A4 portrait;
+    margin: 0;
+}
+
+@media print {
+    body:has(> .yw-paper) > :not(.yw-paper) {
+        display: none !important;
+    }
+
+    .yw-paper {
+        display: block;
+    }
+
+    .yw-paper > svg {
+        display: block;
+        width: 100vw;
+        height: 99.5vh;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}

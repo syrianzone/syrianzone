@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '@/Lib/utils';
 import type { Want } from '../../_lib/siniyeh/orders';
 import type { Seat } from '../../_lib/siniyeh/useSiniyeh';
-import { asksText, customerOf, lineOf } from '../../_lib/siniyeh/words';
+import { asksText, customerOf, lineOf, type CustomerId } from '../../_lib/siniyeh/words';
 import { Person } from '../tawla/People';
 import { Box } from './Box';
 import { CUSTOMER_LOOKS } from './looks';
@@ -34,8 +34,15 @@ export function Wanted({ want, kinds }: { want: Want; kinds: readonly number[] }
   );
 }
 
-/** Whoever stands at the counter, and what box they wait for. */
-export function Counter({ seats, kinds }: { seats: readonly Seat[]; kinds: readonly number[] }): React.ReactElement {
+interface CounterProps {
+  seats: readonly Seat[];
+  kinds: readonly number[];
+  /** What does this customer say? */
+  onAsk: (who: CustomerId, from: HTMLElement) => void;
+}
+
+/** Whoever stands at the counter, and what box they wait for: a tap opens their words. */
+export function Counter({ seats, kinds, onAsk }: CounterProps): React.ReactElement {
   return (
     <ul className="sz-sin__counter">
       {seats.map(({ order, glad }) => {
@@ -57,6 +64,7 @@ export function Counter({ seats, kinds }: { seats: readonly Seat[]; kinds: reado
             <span key={String(glad)} className="sz-sin__said" aria-hidden="true">
               {lineOf(glad ? customer.thanks : customer.asks, order.who)}
             </span>
+            {!glad && <button type="button" className="sz-sin__ask" aria-label={`شو يعني كلام ${customer.who}؟`} onClick={(event) => onAsk(customer.id, event.currentTarget)} />}
           </li>
         );
       })}

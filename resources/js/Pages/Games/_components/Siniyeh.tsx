@@ -1,14 +1,16 @@
-import React, { useRef } from 'react';
+import React, { lazy, Suspense, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Undo2 } from 'lucide-react';
+import { MessageSquareQuote, Undo2 } from 'lucide-react';
 import { confirmDialog } from '@/Lib/confirm';
 import { cn } from '@/Lib/utils';
 import { LEVELS, type Level } from '../_lib/levels';
+import { playSound } from '../_lib/gameSounds';
 import type { Mode } from '../_lib/siniyeh/game';
 import { useSiniyeh } from '../_lib/siniyeh/useSiniyeh';
-import { MODES } from '../_lib/siniyeh/words';
+import { MODES, type CustomerId } from '../_lib/siniyeh/words';
 import { useFocusRescue } from '../_lib/useFocusRescue';
-import { ScorePortal } from './HeaderPortal';
+import HeaderButton from './HeaderButton';
+import HeaderPortal, { ScorePortal } from './HeaderPortal';
 import { Box } from './siniyeh/Box';
 import { Counter } from './siniyeh/Counter';
 import { Flash } from './siniyeh/Flash';
@@ -32,6 +34,9 @@ import './match/match.css';
 import './siniyeh/siniyeh.css';
 import './siniyeh/shop.css';
 
+// The map of Syria comes with it.
+const Dictionary = lazy(() => import('./siniyeh/Dictionary'));
+
 /** «صينية الحلو»: a block puzzle on the tray of a sweets shop, with customers, without them, or the tray of the day. */
 export default function Siniyeh(): React.ReactElement {
   const table = useSiniyeh();
@@ -43,6 +48,11 @@ export default function Siniyeh(): React.ReactElement {
   const piece = held?.dragged ? run?.hand[held.slot] : null;
   const score = run?.score ?? 0;
   const cheer = effect?.cheer;
+  const [asked, setAsked] = useState<{ open: boolean; who: CustomerId | null; from: HTMLElement } | null>(null);
+  const ask = (who: CustomerId | null, from: HTMLElement): void => {
+    playSound('page');
+    setAsked({ open: true, who, from });
+  };
 
   /** A tray on which something lies is not lost without a yes. */
   const mayDrop = async (): Promise<boolean> =>
@@ -73,6 +83,18 @@ export default function Siniyeh(): React.ReactElement {
         <ModeSwitch<Mode> options={MODES} value={mode} onChange={table.setMode} />
         {mode !== 'today' && <ModeSwitch<Level> label="الصعوبة" options={LEVELS} value={run?.level ?? start.level} onChange={(level) => void fresh(level)} />}
       </TableMenu>
+      {mode === 'shop' && (
+        <HeaderPortal>
+          <HeaderButton icon={MessageSquareQuote} aria-haspopup="dialog" onClick={(event) => ask(null, event.currentTarget)}>
+            القاموس
+          </HeaderButton>
+        </HeaderPortal>
+      )}
+      {asked && (
+        <Suspense fallback={null}>
+          <Dictionary {...asked} onClose={() => setAsked({ ...asked, open: false })} />
+        </Suspense>
+      )}
       <ScorePortal>
         <div className="sz-bar">
           <BarScore label="النقاط" value={<Rolling value={score} />} still lamp />
@@ -104,7 +126,7 @@ export default function Siniyeh(): React.ReactElement {
           {mode === 'shop' && (
             <div className="sz-sin__window">
               <Street />
-              <Counter seats={seats} kinds={run?.kinds ?? []} />
+              <Counter seats={seats} kinds={run?.kinds ?? []} onAsk={ask} />
               <span className="sz-sin__awning" aria-hidden="true" />
             </div>
           )}
@@ -154,6 +176,7 @@ export function SiniyehRules(): React.ReactElement {
         <li>كل خانة بنقطة، والخط بـ 10، وخطين سوا بـ 30، وتلاتة بـ 60.</li>
         <li>الكومبو: كل خط جديد بيضرب النقاط بواحد زيادة، لحد 10. وبيضيع إذا مرّوا 3 قطع بلا خط.</li>
         <li>المحل: بالطلب خط فيه كذا حبّة من نوع واحد، أو كذا نوع، أو خطين سوا. نقاط الطلب دوبل، وما حدا مستعجل.</li>
+        <li>القاموس: من وين كل كلمة بسوريا، وشو معناها. ولمسة عالزبون بتفتح كلماتو.</li>
         <li>كلاسيك: نفس اللعبة بلا زباين.</li>
         <li>صينية اليوم: 30 قطعة، نفسها لكل الناس، وبتتغير كل يوم. وفي طريقة لتنحطّ كلها.</li>
         <li>كل تلات قطع بيجوا، في ترتيب بيفوتوا فيه كلهن. وكل ما كانت اللعبة أصعب، القطع أكبر وأعوج.</li>

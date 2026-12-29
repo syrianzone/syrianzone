@@ -1332,9 +1332,14 @@ the game is over. Three ways to play (`Mode` in `_lib/siniyeh/game.ts`):
   (`Flight.tsx`), and the rest in `siniyeh.css` and `shop.css`. `--heat` is the
   combo: the light behind the tray and the glow of its rim. The shutter covers the
   shop until the guide is read, and every opening animation waits for it.
-- **The customers** (`words.ts`, `looks.tsx`) are seven women and seven men, by turns,
-  from ten sides of Syria and from around the corner, each with lines of their own.
+- **The customers** (`words.ts`, `looks.tsx`) are nine women and nine men, by turns,
+  from every governorate and from around the corner, each with lines of their own.
   What they want is always drawn in the bubble; what they say is only for fun.
+- **The dictionary** (`dictionary.ts`, `Dictionary.tsx`) says what their words mean and
+  where in Syria they are said, on a small map from `atlas-map.json`. It opens with
+  «القاموس» or with a tap on a customer, at their own town, and is loaded only then.
+  A new line with a word of one town needs its meaning there; `dictionary.test.ts`
+  refuses a word that nobody says.
 - **A step back is not a new chance**: the seed of what comes next is part of the run
   (`Run.seed`), so a piece taken back and put down again brings the same three. A
   customer is served only once they stand at the counter (`seen`).

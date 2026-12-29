@@ -272,6 +272,15 @@
     direction: rtl;
 }
 
+/* All of a customer can be pressed. */
+.sz-sin__ask {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: 0.9rem;
+    outline-offset: -0.3rem;
+}
+
 /* What they say, over their heads for a while. */
 .sz-sin__said {
     position: absolute;
@@ -288,6 +297,22 @@
     white-space: nowrap;
     opacity: 0;
     animation: sz-sin-said 3.6s calc(var(--from, 0ms) + 900ms) both;
+}
+
+/* Press them to know what it means. */
+.sz-sin__seat:not(.sz-sin__seat--glad) .sz-sin__said::after {
+    content: '؟';
+    position: absolute;
+    bottom: -1em;
+    left: 0.3em;
+    width: 1.35em;
+    border-radius: 50%;
+    background: #14214a;
+    color: #ffd35c;
+    font-size: 0.86em;
+    font-weight: 800;
+    line-height: 1.35;
+    text-align: center;
 }
 
 .sz-sin__seat--glad .sz-sin__said {

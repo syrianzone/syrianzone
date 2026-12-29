@@ -23,7 +23,7 @@ use GuzzleHttp\Psr7\UriResolver;
  */
 final class JobSourceReader
 {
-    private const MAX_PAGES = 20;
+    private const MAX_PAGES = 100;
 
     private const MONTHS = [
         'كانون الثاني' => 1, 'شباط' => 2, 'آذار' => 3, 'نيسان' => 4, 'أيار' => 5, 'حزيران' => 6,

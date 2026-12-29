@@ -146,13 +146,13 @@ it('refuses a list with more pages than it reads', function () {
     $source = jobSource(['pages' => ['url' => JOBS_PAGE.'?page={page}', 'size' => 1]]);
     unset($source['total']);
     $pages = [JOBS_PAGE => jobsPage([['id' => 100, 'title' => 'محاسب']])];
-    foreach (range(1, 30) as $page) {
+    foreach (range(1, 105) as $page) {
         $pages[JOBS_PAGE.'?page='.$page] = jobsPage([['id' => 100 + $page, 'title' => 'محاسب']]);
     }
     $site = serveJobPages($pages);
 
-    expect(fn () => app(JobSourceReader::class)->read($source))->toThrow(JobSourceException::class, 'goes on after 20 pages')
-        ->and($site->opened)->toHaveCount(20);
+    expect(fn () => app(JobSourceReader::class)->read($source))->toThrow(JobSourceException::class, 'goes on after 100 pages')
+        ->and($site->opened)->toHaveCount(100);
 });
 
 it('counts a job listed twice once against the announced total', function () {

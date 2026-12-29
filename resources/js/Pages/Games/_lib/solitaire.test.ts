@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card, Suit } from '@/Domain/games/cards';
-import { applyMove, bestPlace, canMove, createDeal, drawStock, hintFor, isSettled, isWon, liftable, seeded, sendNext, type Deal, type Destination, type Source } from './solitaire';
+import { applyMove, bestPlace, canMove, createDeal, drawStock, hintFor, isSettled, isWon, liftable, seeded, sendNext, topsToCome, type Deal, type Destination, type Source } from './solitaire';
 
 const card = (rank: number, suit: Suit, faceUp = true): Card => ({
   id: `${suit}${rank}`,
@@ -131,6 +131,31 @@ describe('bestPlace', () => {
 
   it('knows when a card has nowhere to go', () => {
     expect(bestPlace(board([[card(5, 'H')], [card(6, 'D')]]), { kind: 'tableau', column: 0, cardIndex: 0 })).toBeNull();
+  });
+});
+
+describe('a stock that gives three cards at once', () => {
+  const card = (rank: number): Card => ({ id: `S${rank}`, suit: 'S', rank, faceUp: false });
+  const pack = (...ranks: number[]): Deal => ({ stock: ranks.map(card), waste: [], foundations: [[], [], [], []], tableau: [[], [], [], [], [], [], []], by: 3 });
+  const ranks = (cards: Card[]): number[] => cards.map(({ rank }) => rank);
+
+  it('turns them over so the third lies on top, and the last ones when fewer are left', () => {
+    const once = drawStock(pack(5, 4, 3, 2, 9));
+    expect(ranks(once.waste)).toEqual([9, 2, 3]);
+    const twice = drawStock(once);
+    expect(ranks(twice.waste)).toEqual([9, 2, 3, 4, 5]);
+    expect(ranks(drawStock(twice).stock)).toEqual([5, 4, 3, 2, 9]);
+    expect(drawStock(twice).by).toBe(3);
+  });
+
+  it('knows which of them will ever come to the top', () => {
+    expect(topsToCome(7, 0, 3)).toEqual([3, 6, 7]);
+    expect(topsToCome(7, 2, 3)).toEqual([2, 5, 7, 3, 6]);
+    expect(topsToCome(3, 0, 1)).toEqual([1, 2, 3]);
+    // The ace is the second of three, so it stays under the third.
+    expect(hintFor(pack(9, 1, 8))).toBeNull();
+    expect(hintFor(pack(1, 9, 8))).toBe('draw');
+    expect(hintFor({ ...pack(9, 1, 8), by: undefined })).toBe('draw');
   });
 });
 

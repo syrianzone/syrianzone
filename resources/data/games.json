@@ -29,6 +29,11 @@
     "app": { "icon": "ludo-v1", "color": "#0a0e24" }
   },
   {
+    "slug": "siniyeh",
+    "title": "صينية الحلو",
+    "app": { "icon": "siniyeh-v1", "color": "#e8a530" }
+  },
+  {
     "slug": "microbus",
     "title": "ورا الشوفير",
     "app": { "icon": "microbus-v1", "color": "#190f34" }

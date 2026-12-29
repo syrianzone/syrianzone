@@ -1056,6 +1056,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games/ludo` |  | closure |  |
 | GET | `/games/microbus` |  | closure |  |
 | GET | `/games/officials` |  | OfficialsGameController@show |  |
+| GET | `/games/siniyeh` |  | closure |  |
 | GET | `/games/solitaire` |  | closure |  |
 | GET | `/games/tarneeb/leaderboard` |  | CardPageController@leaderboard |  |
 | GET | `/games/tarneeb/play/{code}` |  | CardPageController@play |  |

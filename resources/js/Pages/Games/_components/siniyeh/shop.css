@@ -1,0 +1,496 @@
+/* The shop of «صينية الحلو»: its shutter, its awning, the street behind it and
+   whoever comes to the counter. */
+.sz-sin__window {
+    --sky: #86d3dc;
+    position: relative;
+    grid-area: window;
+    align-self: stretch;
+    height: var(--window);
+    margin-bottom: var(--gap);
+    overflow: hidden;
+    background: linear-gradient(#5fbfcd, var(--sky) 60%, #c9eef0);
+    container: window / size;
+}
+
+[data-scheme='dark'] .sz-sin__window {
+    background: linear-gradient(#0f1c47, #24387a 65%, #4a4f94);
+}
+
+/* The marble they lean on. */
+.sz-sin__window::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.62rem;
+    border-top: 0.16rem solid #fff;
+    background: linear-gradient(#efe6d6, #cdbb9c);
+}
+
+.sz-sin__street {
+    position: absolute;
+    inset: auto 0 0.5rem;
+    width: 100%;
+    height: 78%;
+}
+
+.sz-sin__far {
+    fill: #6dbfcb;
+}
+
+.sz-sin__near {
+    fill: #4fa5b6;
+}
+
+.sz-sin__lights {
+    fill: #d8f5f5;
+}
+
+[data-scheme='dark'] .sz-sin__far {
+    fill: #2a3d80;
+}
+
+[data-scheme='dark'] .sz-sin__near {
+    fill: #1b2b63;
+}
+
+[data-scheme='dark'] .sz-sin__lights {
+    fill: #ffd35c;
+}
+
+/* Red and white, with a scalloped edge that moves in the wind. */
+.sz-sin__awning {
+    --s: clamp(1.5rem, 9cqw, 2.4rem);
+    position: absolute;
+    inset: -0.2rem -1rem auto;
+    height: calc(var(--s) * 0.92);
+    background: repeating-linear-gradient(90deg, #e23f5e 0 var(--s), #fff6e6 var(--s) calc(2 * var(--s)));
+    -webkit-mask: radial-gradient(circle at 50% 42%, #000 50%, transparent 52%) 0 0 / var(--s) 100% repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 45% no-repeat;
+    mask: radial-gradient(circle at 50% 42%, #000 50%, transparent 52%) 0 0 / var(--s) 100% repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 45% no-repeat;
+    transform-origin: 50% 0;
+    animation: sz-sin-wind 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes sz-sin-wind {
+    from {
+        transform: scaleY(0.93) skewX(-0.7deg);
+    }
+    to {
+        transform: scaleY(1.07) skewX(0.9deg);
+    }
+}
+
+/* ---- The customers ---- */
+.sz-sin__counter {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+}
+
+.sz-sin__seat {
+    --in: 120%;
+    --tall: min(74cqh, 23cqw);
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.35rem;
+    height: 100%;
+    padding-bottom: 0.45rem;
+}
+
+.sz-sin__seat:last-child {
+    --in: -120%;
+}
+
+.sz-sin__person {
+    position: relative;
+    flex: none;
+    width: calc(var(--tall) * 38 / 44);
+    height: var(--tall);
+    transform-origin: 50% 100%;
+    animation: sz-sin-walk 760ms linear calc(var(--from, 0ms) + 40ms) backwards;
+}
+
+.sz-sin__person > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* In from the street, a step at a time. */
+@keyframes sz-sin-walk {
+    0% {
+        transform: translateX(calc(var(--in) * 1.6));
+    }
+    20% {
+        transform: translate(calc(var(--in) * 1.18), -9%) rotate(4deg);
+    }
+    40% {
+        transform: translateX(calc(var(--in) * 0.8)) rotate(-3deg);
+    }
+    60% {
+        transform: translate(calc(var(--in) * 0.44), -9%) rotate(4deg);
+    }
+    80% {
+        transform: translateX(calc(var(--in) * 0.12)) rotate(-2deg);
+    }
+    90% {
+        transform: scaleY(0.95);
+    }
+    100% {
+        transform: none;
+    }
+}
+
+/* The box arrives, they jump for it twice, and off they go. */
+.sz-sin__seat--glad .sz-sin__person {
+    animation:
+        sz-sin-hop 420ms ease-out 980ms 2,
+        sz-sin-leave-shop 420ms ease-in 1860ms forwards;
+}
+
+@keyframes sz-sin-hop {
+    0%,
+    100% {
+        transform: none;
+    }
+    12% {
+        transform: scale(1.08, 0.86);
+    }
+    50% {
+        transform: translateY(-17%) scale(0.95, 1.07) rotate(-3deg);
+    }
+    88% {
+        transform: scale(1.06, 0.92);
+    }
+}
+
+@keyframes sz-sin-leave-shop {
+    50% {
+        transform: translate(calc(var(--in) * 0.7), -8%) rotate(6deg);
+    }
+    to {
+        transform: translateX(calc(var(--in) * 1.7));
+    }
+}
+
+.sz-sin__given {
+    position: absolute;
+    right: 4%;
+    bottom: 0;
+    width: 62%;
+    animation: sz-sin-given 340ms var(--world-spring) 1000ms backwards;
+}
+
+@keyframes sz-sin-given {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
+.sz-sin__order {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: calc(var(--tall) * 0.72);
+    margin-bottom: calc(var(--tall) * 0.16);
+    padding: 0.28rem 0.5rem;
+    border: 0.15rem solid #14214a;
+    border-radius: 0.95rem;
+    background: #fff;
+    color: #14214a;
+    animation: sz-sin-order 420ms var(--world-spring) calc(var(--from, 0ms) + 720ms) backwards;
+    transition: opacity 160ms, scale 160ms;
+}
+
+/* The bubble comes out of the mouth beside it. */
+.sz-sin__order::before {
+    content: '';
+    position: absolute;
+    right: -0.56rem;
+    bottom: 0.7rem;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: solid #14214a;
+    border-width: 0.15rem 0.15rem 0 0;
+    background: #fff;
+    rotate: 45deg;
+    border-top-right-radius: 0.2rem;
+}
+
+@keyframes sz-sin-order {
+    from {
+        opacity: 0;
+        transform: scale(0.2);
+    }
+}
+
+.sz-sin__seat--glad .sz-sin__order {
+    opacity: 0;
+    scale: 0.4;
+}
+
+.sz-sin__want {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    direction: ltr;
+}
+
+.sz-sin__want svg {
+    display: block;
+    width: calc(var(--tall, 4.4rem) * 0.44);
+    height: calc(var(--tall, 4.4rem) * 0.44);
+}
+
+.sz-sin__want b {
+    font-family: var(--font-display);
+    font-size: calc(var(--tall, 4.4rem) * 0.26);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.sz-sin__want--mixed {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.12rem 0;
+    max-width: calc(var(--tall, 4.4rem) * 0.9);
+}
+
+.sz-sin__want--mixed svg {
+    width: calc(var(--tall, 4.4rem) * 0.29);
+    height: calc(var(--tall, 4.4rem) * 0.29);
+}
+
+.sz-sin__want--mixed b {
+    flex-basis: 100%;
+    font-size: calc(var(--tall, 4.4rem) * 0.19);
+    text-align: center;
+    direction: rtl;
+}
+
+/* What they say, over their heads for a while. */
+.sz-sin__said {
+    position: absolute;
+    z-index: 2;
+    top: calc(clamp(1.5rem, 9cqw, 2.4rem) * 0.42);
+    max-width: calc(100% - 0.4rem);
+    padding: 0.14rem 0.6rem 0.2rem;
+    border-radius: 999px;
+    background: #ffd35c;
+    color: #14214a;
+    font-size: clamp(0.72rem, 3.35cqw, 0.95rem);
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: 0;
+    animation: sz-sin-said 3.6s calc(var(--from, 0ms) + 900ms) both;
+}
+
+.sz-sin__seat--glad .sz-sin__said {
+    animation-duration: 1.5s;
+    animation-delay: 420ms;
+}
+
+@keyframes sz-sin-said {
+    0% {
+        opacity: 0;
+        transform: translateY(60%) scale(0.6);
+    }
+    8%,
+    88% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-20%);
+    }
+}
+
+.sz-sin__flight {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.sz-sin__flight > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(3.4rem, 17cqw, 6rem);
+    opacity: 0;
+    filter: drop-shadow(0 0.6rem 0.5rem rgb(40 20 0 / 0.45));
+}
+
+/* ---- The shutter: down before the game begins, and up with a rattle ---- */
+.sz-sin__shutter {
+    position: absolute;
+    inset: 0 0 -1.2rem;
+    z-index: 6;
+    display: grid;
+    place-items: center;
+    border-bottom: 1.2rem solid #0e2149;
+    background: repeating-linear-gradient(#2a56a8 0 0.95rem, #1f4590 0.95rem 1.35rem, #3d6cc4 1.35rem 1.5rem);
+    pointer-events: none;
+}
+
+.sz-sin__shutter > span {
+    padding: 0.4rem 1.6rem 0.7rem;
+    border: 0.3rem solid #ffd35c;
+    border-radius: 1.4rem;
+    color: #ffd35c;
+    font-family: var(--font-display);
+    font-size: min(13cqw, 5rem);
+    font-weight: 800;
+    line-height: 1.3;
+    rotate: -4deg;
+    white-space: nowrap;
+}
+
+.sz-sin__shutter--up {
+    animation: sz-sin-shutter 760ms cubic-bezier(0.5, 0.05, 0.3, 1) 120ms both;
+}
+
+@keyframes sz-sin-shutter {
+    0% {
+        transform: none;
+    }
+    8% {
+        transform: translateY(1.2%);
+    }
+    92% {
+        transform: translateY(-101%);
+    }
+    100% {
+        visibility: hidden;
+        transform: translateY(-103%);
+    }
+}
+
+/* What happens in the shop waits for the shutter. */
+.sz-sin__shop {
+    --from: 620ms;
+}
+
+.sz-sin--closed .sz-sin__shop,
+.sz-sin--closed .sz-sin__shop * {
+    animation-play-state: paused !important;
+}
+
+/* A new customer or a new piece later on does not wait for it. */
+.sz-sin--open .sz-sin__shop {
+    --from: 0ms;
+}
+
+/* ---- Beside the tray, one above the other ---- */
+@container sin (min-aspect-ratio: 12/10) {
+    .sz-sin__window {
+        align-self: center;
+        height: min(100%, 44rem);
+        margin: 0;
+        border: 0.3rem solid #14214a;
+        border-radius: 1.6rem;
+    }
+
+    .sz-sin__counter {
+        grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr);
+        padding-top: 0.8rem;
+    }
+
+    /* The order stands over their heads. */
+    .sz-sin__seat {
+        --tall: min(27cqh, 58cqw);
+        flex-direction: column-reverse;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.7rem;
+        min-height: 0;
+    }
+
+    .sz-sin__order {
+        margin: 0;
+    }
+
+    .sz-sin__want {
+        --tall: min(20cqh, 46cqw);
+    }
+
+    .sz-sin__order::before {
+        right: calc(50% - 0.42rem);
+        bottom: -0.53rem;
+        border-width: 0 0.15rem 0.15rem 0;
+        border-radius: 0 0 0.2rem;
+    }
+
+    .sz-sin__seat:first-child {
+        border-bottom: 0.45rem solid #efe6d6;
+        overflow: clip;
+    }
+
+    .sz-sin__said {
+        top: 0.35rem;
+        font-size: clamp(0.7rem, 6cqw, 0.95rem);
+        white-space: normal;
+        text-align: center;
+        border-radius: 0.9rem;
+    }
+
+    .sz-sin__awning {
+        --s: 2rem;
+    }
+}
+
+/* A phone on its side: the order beside them again, and no room for talk. */
+@container sin (min-aspect-ratio: 12/10) and (max-height: 27rem) {
+    .sz-sin__seat {
+        --tall: min(27cqh, 46cqw);
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 0.4rem;
+    }
+
+    .sz-sin__order {
+        min-width: 0;
+        margin-bottom: 1rem;
+        padding: 0.2rem 0.3rem;
+    }
+
+    .sz-sin__want {
+        --tall: min(20cqh, 36cqw);
+    }
+
+    .sz-sin__order::before {
+        right: -0.5rem;
+        bottom: 0.6rem;
+        width: 0.75rem;
+        height: 0.75rem;
+        border-width: 0.15rem 0.15rem 0 0;
+        border-radius: 0 0.2rem 0 0;
+    }
+
+    .sz-sin__said {
+        display: none;
+    }
+}
+
+@container window (max-height: 6.4rem) {
+    .sz-sin__said {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-sin__shutter--up {
+        display: none;
+    }
+
+    .sz-sin__said {
+        opacity: 1;
+    }
+}

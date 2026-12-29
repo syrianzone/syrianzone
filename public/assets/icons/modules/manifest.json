@@ -1,5 +1,5 @@
 {
-  "version": "c2f37d2f",
+  "version": "eeff7374",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -224,6 +224,10 @@
     "sham": {
       "light": "e46f92b4",
       "dark": "f0b6ad38"
+    },
+    "siniyeh": {
+      "light": "7b2b0155",
+      "dark": "19faae0e"
     },
     "site": {
       "light": "f2b3c144",

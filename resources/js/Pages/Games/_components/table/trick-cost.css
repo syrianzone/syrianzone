@@ -1,0 +1,92 @@
+/* الكومبلكس: the price of the trick on the table (`TrickCost`), in the middle of its
+   four cards. The two cards one above the other step apart to make room for it. */
+.sz-tbl__stage--cost {
+    --mid: max(2.6rem, 7.5cqh);
+    --play-w: min(22.5cqw, 19.6cqh - 2rem - var(--mid) * 0.34, 8rem);
+}
+
+.sz-tbl__stage--cost .sz-tbl__trick {
+    height: calc(var(--card-h) * 2 + max(var(--gap) * 0.5, var(--mid)));
+}
+
+/* It is swept away with the cards, as one of them. */
+.sz-tbl__slot.sz-cost {
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: calc(var(--play-w) * 1.3);
+    height: var(--mid);
+    margin: calc(var(--mid) / -2) 0 0 calc(var(--play-w) * -0.65);
+}
+
+/* The dearer, the larger and the hotter. */
+.sz-cost__points {
+    padding: 0.1em 0.5em 0.14em;
+    border-radius: 999px;
+    background: color-mix(in oklab, hsl(var(--world-deep)), #d4183d calc(var(--weight) * 100%));
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: calc(1rem + var(--weight) * 0.3rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    white-space: nowrap;
+    direction: ltr;
+    animation: sz-cost-lands calc(280ms + var(--weight) * 260ms) cubic-bezier(0.3, 0, 0.5, 1.4) both;
+}
+
+@keyframes sz-cost-lands {
+    from {
+        transform: scale(calc(1.25 + var(--weight) * 1.35)) rotate(calc(var(--weight) * -9deg));
+    }
+    60% {
+        transform: scale(calc(1 - var(--weight) * 0.14));
+    }
+}
+
+/* A short table has no height to spare: the price stands in the corner under the left card. */
+@container (max-height: 36rem) {
+    .sz-tbl__stage--cost {
+        --mid: 0rem;
+    }
+
+    .sz-tbl__slot.sz-cost {
+        left: calc(var(--play-w) * -0.12);
+        top: auto;
+        bottom: 0;
+        width: calc(var(--play-w) * 1.2);
+        height: calc(var(--play-w) * 0.7);
+        margin: 0;
+    }
+
+    .sz-cost__points {
+        padding-inline: 0.4em;
+        font-size: calc(0.8125rem + var(--weight) * 0.2rem);
+    }
+}
+
+/* A phone on its side lays the trick in one line: the price stands before it. */
+@container (max-height: 22rem) and (min-aspect-ratio: 3/2) {
+    .sz-tbl__stage--cost {
+        --play-w: 24cqh;
+    }
+
+    .sz-tbl__stage--cost .sz-tbl__trick {
+        height: calc(var(--card-h) * 1.25);
+    }
+
+    .sz-tbl__slot.sz-cost {
+        left: auto;
+        right: calc(100% + 0.75rem);
+        top: calc(50% - 1.25rem);
+        bottom: auto;
+        width: 5rem;
+        height: 2.5rem;
+    }
+
+    .sz-cost__points {
+        font-size: calc(1.125rem + var(--weight) * 0.4rem);
+    }
+}

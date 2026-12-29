@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { WINNABLE, anyDeal, dealNumbered } from './solitaireDeals';
+import type { Level } from './levels';
+import { hintFor, isSettled, takeStep } from './solitaire';
+import { DEALS, WINNABLE, anyDeal, dealNumbered } from './solitaireDeals';
 import { solves } from './solitaireSolver.testing';
 
 describe('the deals that can be won', () => {
@@ -35,10 +37,40 @@ describe('the deals that can be won', () => {
   });
 
   it('do not come twice in a row', () => {
-    for (let i = 0; i < 200; i++) {
-      const next = anyDeal(WINNABLE[0]);
-      expect(WINNABLE).toContain(next);
-      expect(next).not.toBe(WINNABLE[0]);
+    for (const level of ['easy', 'medium', 'hard'] as const) {
+      const [first] = DEALS[level];
+      for (let i = 0; i < 100; i++) {
+        const next = anyDeal(level, first);
+        expect(DEALS[level]).toContain(next);
+        expect(next).not.toBe(first);
+      }
     }
+  });
+});
+
+describe('the deals of a level', () => {
+  const sample = (level: Level, count: number): number[] => Array.from({ length: count }, (_, i) => DEALS[level][(i * 107) % DEALS[level].length]);
+
+  it('are proven ones, the same cards for a number at every level', () => {
+    expect([DEALS.easy.length, DEALS.medium.length, DEALS.hard.length]).toEqual([1_015, 2_580, 2_046]);
+    const proven = new Set(WINNABLE);
+    expect([...DEALS.easy, ...DEALS.hard].every((number) => proven.has(number))).toBe(true);
+    expect(dealNumbered(WINNABLE[0], 'hard')).toEqual({ ...dealNumbered(WINNABLE[0]), by: 3 });
+  });
+
+  it('are won by the hints alone when they are easy', () => {
+    for (const number of sample('easy', 12)) {
+      let deal = dealNumbered(number, 'easy');
+      for (let i = 0; i < 300 && !isSettled(deal); i++) {
+        const hint = hintFor(deal);
+        if (hint === null) break;
+        deal = takeStep(deal, hint);
+      }
+      expect(isSettled(deal), `deal ${number}`).toBe(true);
+    }
+  });
+
+  it('have a way through by threes when they are hard', () => {
+    for (const number of sample('hard', 16)) expect(solves(dealNumbered(number, 'hard'), 12_000), `deal ${number}`).toBe(true);
   });
 });

@@ -271,6 +271,9 @@ Route::get('/games/microbus', function () {
     return Inertia::render('Games/Microbus/Index');
 });
 
+Route::get('/games/siniyeh', function () {
+    return Inertia::render('Games/Siniyeh/Index');
+});
 Route::get('/games/kahraba', function () {
     return Inertia::render('Games/Kahraba/Index');
 });

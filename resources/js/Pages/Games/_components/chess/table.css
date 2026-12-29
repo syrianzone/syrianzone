@@ -393,3 +393,36 @@
         transition: none;
     }
 }
+
+/* A corner of the board, in the pictures of the guide. */
+.sz-chess-how {
+    --w: calc(var(--g) * 0.86 / var(--rows));
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(var(--n), var(--w));
+    overflow: hidden;
+    border-radius: 0.3rem;
+    box-shadow: 0 0 0 0.12rem hsl(38 52% 60%);
+}
+
+.sz-chess-how--small {
+    --w: calc(var(--g) * 0.63 / var(--rows));
+}
+
+.sz-chess-how > span {
+    display: grid;
+    place-items: center;
+    height: var(--w);
+    padding: 4%;
+}
+
+.sz-chess-how .sz-chess-dot {
+    width: 40%;
+    height: 40%;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--sz-chess-ink) 62%, transparent);
+}
+
+.sz-chess-how__taken {
+    box-shadow: inset 0 0 0 0.12rem color-mix(in srgb, var(--sz-chess-ink) 60%, transparent);
+}

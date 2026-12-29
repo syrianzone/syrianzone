@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hintFor, takeStep, type Deal, type Step } from './solitaire';
-import { WINNABLE, dealNumbered } from './solitaireDeals';
+import { DEALS, WINNABLE, dealNumbered } from './solitaireDeals';
 import { resume } from './useSolitaire';
 
 const TODAY = '2026-12-25';
@@ -29,6 +29,14 @@ describe('a saved deal', () => {
     expect(run?.boards).toHaveLength(steps.length + 1);
     expect(run?.boards[0]).toEqual(dealNumbered(number));
     expect(run?.seconds).toBe(74);
+  });
+
+  it('goes on at its own level only', () => {
+    const [hard] = DEALS.hard;
+    const drawn = { level: 'hard', number: hard, day: null, steps: ['draw'], seconds: 1 };
+    expect(resume(drawn, null, 'hard')?.boards.at(-1)?.waste).toHaveLength(3);
+    expect(resume(drawn, null)).toBeNull();
+    expect(resume(saved, null, 'hard')).toBeNull();
   });
 
   it('of the day goes on that day only', () => {

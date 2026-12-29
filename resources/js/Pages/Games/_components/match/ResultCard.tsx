@@ -19,6 +19,8 @@ export interface ResultSide {
 export interface GameResult {
   /** The game's slug in the registry. */
   slug: string;
+  /** Which way of playing it, when it has a name of its own: «كومبلكس». */
+  kind?: string;
   won: boolean;
   /** «غلبت هادي ونور!» */
   headline: string;
@@ -44,7 +46,7 @@ interface ResultCardProps {
 
 /** A finished match as a picture to send: the table's colours, everyone who sat at it, and a dare. */
 export default function ResultCard({ result, colours, mark, scene, format, cardRef }: ResultCardProps): React.ReactElement {
-  const { slug, won, headline, sides, streak, question, query = '' } = result;
+  const { slug, kind, won, headline, sides, streak, question, query = '' } = result;
   const game = gameBySlug(slug);
   const story = format === 'story';
   const pair = sides.length === 2;
@@ -65,7 +67,7 @@ export default function ResultCard({ result, colours, mark, scene, format, cardR
     <BrandShareFrame
       ref={cardRef}
       themeId="nili-night"
-      moduleLabel={game.title}
+      moduleLabel={kind ? `${game.title} ${kind}` : game.title}
       shareUrl={`syrian.zone${gameEntryHref(game)}${query}`}
       question={question}
       format={format}

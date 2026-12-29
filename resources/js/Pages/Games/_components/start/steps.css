@@ -1,0 +1,32 @@
+/* The number of a step, in the corner of its picture where the reading begins: in every
+   guide, the shared one and those of the microbus, the house and tawla. */
+.sz-steps {
+    counter-reset: step;
+}
+
+.sz-steps > li {
+    counter-increment: step;
+}
+
+.sz-steps > li > :first-child {
+    position: relative;
+}
+
+.sz-steps > li > :first-child::before {
+    content: counter(step);
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.55rem;
+    border-radius: 0 0 0 0.7rem;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1;
+}

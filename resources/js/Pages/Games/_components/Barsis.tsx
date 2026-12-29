@@ -1,15 +1,18 @@
 import React from 'react';
 
 import RaceOffline from './race/RaceOffline';
+import { BARSIS_STEPS } from './race/barsisGuide';
+import GuideSteps from './start/GuideSteps';
 
 /** «برسيس» against the computer on this device. */
 export default function Barsis() {
-  return <RaceOffline game="barsis" />;
+  return <RaceOffline game="barsis" steps={BARSIS_STEPS} />;
 }
 
 export function BarsisRules() {
   return (
     <>
+      <GuideSteps steps={BARSIS_STEPS} />
       <p>
         البرسيس (ويُسمّى البرجيس أيضاً) لعبة شامية قديمة تُلعب على قطعة قماش على شكل صليب، لكل ذراع منه ثلاثة صفوف من ثمانية مربعات،
         وفي وسطه «المطبخ». تُرمى ست ودعات بدل النرد.

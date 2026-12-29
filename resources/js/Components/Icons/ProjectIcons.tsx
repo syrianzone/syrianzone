@@ -29,6 +29,7 @@ export const MicrobusIcon = projectIcon('microbus');
 export const KahrabaIcon = projectIcon('kahraba');
 export const BarsisIcon = projectIcon('barsis');
 export const TawlaIcon = projectIcon('tawla');
+export const SiniyehIcon = projectIcon('siniyeh');
 export const OfficialsQuizIcon = projectIcon('officials');
 export const ArbaaIcon = projectIcon('arbaa');
 export const ChessIcon = projectIcon('chess');

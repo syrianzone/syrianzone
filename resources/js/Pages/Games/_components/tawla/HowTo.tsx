@@ -7,6 +7,7 @@ import { Checker, DieFace } from './art';
 import { Person } from './People';
 import { Tea } from './Tea';
 import { WATCHER_LOOKS } from './watchers';
+import '../start/steps.css';
 import './how-to.css';
 
 /** A few points of the board, each with what stands on it from the wood up. */
@@ -116,7 +117,7 @@ const steps = (kinds: readonly Kind[]): Step[] => [
 /** How to play, in pictures: the chosen game before the first match, and both in the rules. */
 export function HowTo({ kinds }: { kinds: readonly Kind[] }): React.ReactElement {
   return (
-    <ul className="sz-tawla-how">
+    <ol className="sz-tawla-how sz-steps">
       {steps(kinds).map(({ title, words, picture }) => (
         <li key={title}>
           <div className="sz-tawla-how__picture" dir="ltr" aria-hidden="true">
@@ -128,6 +129,6 @@ export function HowTo({ kinds }: { kinds: readonly Kind[] }): React.ReactElement
           </p>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }

@@ -17,6 +17,7 @@ import './_components/chess/chess.css';
 import './_components/match/match.css';
 import './_components/race/barsis.css';
 import './_components/race/ludo.css';
+import './_components/siniyeh/shop.css';
 import './_components/tawla/cafe.css';
 import './_components/hub/hub.css';
 
@@ -25,11 +26,12 @@ const WORLDS: readonly { slug: WorldSlug; tall: boolean }[] = [
   { slug: 'tarneeb', tall: true },
   { slug: 'trix', tall: false },
   { slug: 'barsis', tall: false },
-  { slug: 'microbus', tall: false },
+  { slug: 'siniyeh', tall: false },
   { slug: 'ludo', tall: false },
   { slug: 'chess', tall: true },
   { slug: 'arbaa', tall: false },
   { slug: 'tawla', tall: false },
+  { slug: 'microbus', tall: false },
   { slug: 'solitare', tall: true },
   { slug: '2048', tall: true },
   { slug: 'kahraba', tall: false },

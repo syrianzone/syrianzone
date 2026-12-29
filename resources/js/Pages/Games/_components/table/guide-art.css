@@ -1,0 +1,150 @@
+/* The pictures of the card games' guides: the cards and the marks of the table, small (`guideArt.tsx`). */
+.sz-guide__picture {
+    --sz-gold: #ffc93c;
+}
+
+.sz-how__cards {
+    --sz-card-w: calc(var(--g) * 0.47);
+    --sz-card-radius: 0.3rem;
+    display: flex;
+    flex: none;
+}
+
+.sz-how__cards > span {
+    width: var(--sz-card-w);
+}
+
+.sz-how__cards > span + span {
+    margin-left: calc(var(--sz-card-w) * -0.48);
+}
+
+.sz-how__cards > span:nth-child(even) {
+    rotate: 5deg;
+}
+
+.sz-how__cards > span:first-child:not(:last-child) {
+    rotate: -5deg;
+}
+
+.sz-how__chips {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.sz-how__chip {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 1.45rem;
+    height: 1.45rem;
+    padding-inline: 0.2rem;
+    border-radius: 999px;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: 0.875rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.sz-how__chip--lit {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+.sz-how__chip > svg,
+.sz-how__chip > .sz-all-marks {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
+/* Five in a row, on the narrowest phone too. */
+.sz-how__chips:has(> :nth-child(5)) {
+    gap: 0.2rem;
+}
+
+.sz-how__chips > .sz-how__chip:nth-last-child(n + 5),
+.sz-how__chips > .sz-how__chip:nth-last-child(n + 5) ~ .sz-how__chip {
+    min-width: 1.1rem;
+    height: 1.1rem;
+    padding: 0;
+}
+
+.sz-how__chips > .sz-how__chip:nth-last-child(n + 5) > svg,
+.sz-how__chips > .sz-how__chip:nth-last-child(n + 5) ~ .sz-how__chip > svg {
+    width: 0.7rem;
+    height: 0.7rem;
+}
+
+/* One thing above another: the crown over what it chooses from. */
+.sz-how__stack {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: center;
+}
+
+.sz-how__crown {
+    width: 1.75rem;
+    color: var(--sz-gold);
+}
+
+/* What each thing costs, in two rows of two. */
+.sz-how__prices {
+    /* Low in the picture: its upper corner holds the number of the step. */
+    align-self: end;
+    display: grid;
+    margin-bottom: 0.6rem;
+    grid-template-columns: auto auto;
+    gap: 0.45rem;
+    color: hsl(var(--world-ink));
+    font-size: 0.8125rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.sz-how__prices > span {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.sz-how__prices svg {
+    width: 1rem;
+}
+
+.sz-how__cost {
+    padding: 0.15em 0.35em 0.2em;
+    border-radius: 999px;
+    background: #d4183d;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.sz-how__trump {
+    align-self: end;
+    width: 2.2rem;
+    margin-bottom: 0.75rem;
+}
+
+.sz-how__face {
+    --face: 3rem;
+    position: relative;
+    display: block;
+    padding-inline: 0.15rem;
+}
+
+.sz-how__score {
+    align-self: end;
+    margin-bottom: 1.1rem;
+    color: hsl(var(--world-ink));
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1;
+}

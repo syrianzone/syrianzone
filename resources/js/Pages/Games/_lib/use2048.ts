@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { TARGET, canMove, highestTile, move, newBoard, restore, snapshot, spawn, type AbsorbedTile, type Direction, type Tile } from './engine2048';
+import { TARGET, TRAYS, canMove, highestTile, move, newBoard, restore, snapshot, spawn, type AbsorbedTile, type Direction, type Tile } from './engine2048';
 import { playSound } from './gameSounds';
+import { slotAt, type Level } from './levels';
 import { SEALED } from './palette2048';
 import { clearSave, readRecord, readSave, recordResult, writeSave } from './scores';
+import { useStart, type Start } from './useStart';
 
 export interface Run {
+  /** What it is played in. */
+  level: Level;
   tiles: Tile[];
   score: number;
   /** 2048 is made, and the game goes on. */
@@ -26,9 +30,9 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
 let lastId = 0;
 const nextId = (): number => ++lastId;
 
-export function stageOf({ tiles, past }: Run): Stage {
+export function stageOf({ level, tiles, past }: Run): Stage {
   if (!past && highestTile(tiles) >= TARGET) return 'made';
-  return canMove(tiles) ? 'playing' : 'stuck';
+  return canMove(tiles, TRAYS[level]) ? 'playing' : 'stuck';
 }
 
 /** The five bars on the shelf: up to 2048 at first, then always one more to make. */
@@ -37,20 +41,23 @@ export function shelf(highest: number): number[] {
   return [16, 8, 4, 2, 1].map((share) => top / share);
 }
 
-/** A saved game, or null when it is not one that can go on. */
-export function readRun(saved: unknown): Run | null {
+/** A saved game, or null when it is not one that can go on at this level. */
+export function readRun(saved: unknown, level: Level = 'medium'): Run | null {
   if (typeof saved !== 'object' || saved === null) return null;
   const { v, tiles, score, keepPlaying } = saved as { v?: unknown; tiles?: unknown; score?: unknown; keepPlaying?: unknown };
   if (v !== 1 || typeof score !== 'number' || !Number.isFinite(score) || score < 0) return null;
-  const board = restore(tiles, nextId);
-  if (!board || !canMove(board)) return null;
-  return { tiles: board, score: Math.floor(score), past: keepPlaying === true };
+  // A tray saved before there were levels is one of the middle level.
+  if (((saved as { level?: unknown }).level ?? 'medium') !== level) return null;
+  const board = restore(tiles, nextId, TRAYS[level]);
+  if (!board || !canMove(board, TRAYS[level])) return null;
+  return { level, tiles: board, score: Math.floor(score), past: keepPlaying === true };
 }
 
 /** Without what the last move did, so nothing of it is played again. */
 const settled = (tiles: Tile[]): Tile[] => tiles.map((tile) => ({ ...tile, fresh: false, merged: false, moved: false }));
 
 export interface SoapTable {
+  begins: Start;
   /** Null until the page is open: bars laid on the server could not match the ones here. */
   run: Run | null;
   stage: Stage;
@@ -78,6 +85,10 @@ export interface SoapTable {
 
 /** A game of 2048 on this device: the tray, one step back, the best score, and moves no faster than the eye. */
 export function use2048(): SoapTable {
+  const begins = useStart('2048');
+  const { level } = begins;
+  /** The level is known: only then is there a tray to lay. */
+  const known = begins.open || !begins.held;
   const [run, setRun] = useState<Run | null>(null);
   const [before, setBefore] = useState<Run | null>(null);
   const [match, setMatch] = useState(0);
@@ -108,10 +119,12 @@ export function use2048(): SoapTable {
   }, []);
 
   const start = useCallback(() => {
-    setBestAtStart(readRecord('2048'));
+    const record = readRecord(slotAt('2048', level));
+    setBest(record);
+    setBestAtStart(record);
     setMatch((count) => count + 1);
-    lay({ tiles: newBoard(nextId), score: 0, past: false });
-  }, [lay]);
+    lay({ level, tiles: newBoard(nextId, Math.random, TRAYS[level]), score: 0, past: false });
+  }, [lay, level]);
 
   // Not with the tray: only now are the sounds those of 2048, and the page before it is done with its own.
   useEffect(() => {
@@ -120,22 +133,24 @@ export function use2048(): SoapTable {
 
   // Before the first paint, so a saved tray does not flash in after an empty one.
   useIsoLayoutEffect(() => {
-    const record = readRecord('2048');
+    if (!known) return;
+    const record = readRecord(slotAt('2048', level));
     setBest(record);
-    const saved = readRun(readSave('2048'));
+    const saved = readRun(readSave(slotAt('2048', level)), level);
     if (!saved) return start();
     // The record of a game that goes on may be its own.
     setBestAtStart(record > saved.score ? record : 0);
     lay(saved);
-  }, [lay, start]);
+  }, [known, level, lay, start]);
 
   const stage = run ? stageOf(run) : 'playing';
 
   useEffect(() => {
     if (!run) return;
-    if (stage === 'stuck') clearSave('2048');
-    else writeSave('2048', { v: 1, tiles: snapshot(run.tiles), score: run.score, keepPlaying: run.past });
-    if (run.score > 0) setBest(recordResult('2048', run.score, 'higher').record);
+    const slot = slotAt('2048', run.level);
+    if (stage === 'stuck') clearSave(slot);
+    else writeSave(slot, { v: 1, level: run.level, tiles: snapshot(run.tiles), score: run.score, keepPlaying: run.past });
+    if (run.score > 0) setBest(recordResult(slot, run.score, 'higher').record);
   }, [run, stage]);
 
   useEffect(() => {
@@ -153,13 +168,14 @@ export function use2048(): SoapTable {
   const play = useCallback((dir: Direction) => {
     const now = current.current;
     if (!now || stageOf(now) !== 'playing') return;
-    const { tiles, absorbed, moved, gained } = move(now.tiles, dir);
+    const tray = TRAYS[now.level];
+    const { tiles, absorbed, moved, gained } = move(now.tiles, dir, tray);
     setPush((last) => ({ dir, moved, key: (last?.key ?? 0) + 1 }));
     if (!moved) {
       playSound('pass');
       return;
     }
-    const next = { ...now, tiles: spawn(tiles, nextId), score: now.score + gained };
+    const next = { ...now, tiles: spawn(tiles, nextId, Math.random, tray), score: now.score + gained };
     current.current = next;
     setRun(next);
     setBefore(now);
@@ -175,7 +191,7 @@ export function use2048(): SoapTable {
     setSealed(highest ? top.id : null);
     setGain((last) => ({ value: gained, key: (last?.key ?? 0) + 1 }));
     setAnnouncement(highest ? `صار عندك ${top.value}، النقاط ${next.score}` : `النقاط ${next.score}`);
-    playSound(highest ? 'stamp' : 'merge', { value: Math.log2(top.value) - 2, force: absorbed.length > 1 ? 1 : 0, pan: (top.col - 1.5) / 3 });
+    playSound(highest ? 'stamp' : 'merge', { value: Math.log2(top.value) - 2, force: absorbed.length > 1 ? 1 : 0, pan: top.col / (tray.size - 1) - 0.5 });
   }, []);
 
   // One move waits for the last slide to land, and a newer one takes its place:
@@ -213,6 +229,7 @@ export function use2048(): SoapTable {
 
   const score = run?.score ?? 0;
   return {
+    begins,
     run,
     stage,
     ended,

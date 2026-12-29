@@ -1,0 +1,78 @@
+import type { Mode } from './game';
+import type { Want } from './orders';
+import { SHAPES, type Kind } from './tray';
+
+// Everything «صينية الحلو» says. The customers talk as in their own towns, to
+// whoever sells, in the plural.
+
+/** The seven sweets, in the order of their pictures. */
+export const SWEET_NAMES = ['بقلاوة', 'مبرومة', 'راحة', 'نابلسية', 'حلاوة جبن', 'ملبّس', 'تمر'] as const;
+
+export const MODES: readonly { value: Mode; label: string }[] = [
+  { value: 'shop', label: 'المحل' },
+  { value: 'classic', label: 'كلاسيك' },
+  { value: 'today', label: 'صينية اليوم' },
+];
+
+/** Whoever comes in: somebody from each side of Syria, and four from around the corner. */
+export type CustomerId =
+  | 'damascus' | 'aleppo' | 'homs' | 'hama' | 'idlib' | 'latakia' | 'deir-ezzor' | 'hasakah' | 'daraa' | 'suwayda'
+  | 'grandmother' | 'mother' | 'girl' | 'boy';
+
+export interface Customer {
+  id: CustomerId;
+  /** For a screen reader: who is it? */
+  who: string;
+  /** Arabic asks: he took his box, or she took hers. */
+  she: boolean;
+  asks: readonly string[];
+  thanks: readonly string[];
+}
+
+/** As many women as men, by turns. */
+export const CUSTOMERS: readonly Customer[] = [
+  { id: 'grandmother', who: 'ستّ كبيرة', she: true, asks: ['يا تقبروني، شي طري لسناني!', 'السكّر عالي، بس لا تقولوا لحدا!'], thanks: ['الله يرضى عليكم!', 'إذا سأل الحكيم، ما شفتوني!'] },
+  { id: 'aleppo', who: 'زبون من حلب', she: false, asks: ['خيو، شقد الكيلو؟', 'خيو، العزيمة كبيرة اليوم!'], thanks: ['علوّا هالطعمة!', 'إي خيو، هيك الشغل!'] },
+  { id: 'suwayda', who: 'زبونة من السويداء', she: true, asks: ['يا نشامى، علبة مرتّبة!', 'جايينا ضيوف عالجبل!'], thanks: ['كفّيتوا ووفّيتوا!', 'هيّب شو طيبة!'] },
+  { id: 'homs', who: 'زبون من حمص', she: false, asks: ['حلاوة الجبن أصلها حمصي!', 'ريحتها واصلة لعنّا يا خيّو!'], thanks: ['كفوووو يا معلمين!', 'هي بتتاكل عالواقف!'] },
+  { id: 'mother', who: 'أم العروس', she: true, asks: ['جايين يخطبوا بنتي!', 'بدي شي بيرفع الراس!'], thanks: ['إذا تمّت، إلكم أول علبة!', 'بيّضتوا وجّي!'] },
+  { id: 'latakia', who: 'زبون من اللاذقية', she: false, asks: ['عيّنوا، شو هالألوان!', 'فا عندكم شي عالبحر؟'], thanks: ['أحلى من نسمة البحر!', 'عيّنوا عالعلبة!'] },
+  { id: 'idlib', who: 'زبونة من إدلب', she: true, asks: ['شو طالع من الفرن اليوم؟', 'عبّولي علبة، الله يعطيكم العافية!'], thanks: ['ما قصّرتوا والله!', 'هي بدها إبريق شاي!'] },
+  { id: 'boy', who: 'ولد راجع من المدرسة', she: false, asks: ['معي علامة تامة بالحساب!', 'أمي قالت علبة، وأنا قلت تنتين!'], thanks: ['رح خلّصها قبل ما أوصل!', 'رح خبّي وحدة لأختي!'] },
+  { id: 'hasakah', who: 'زبونة من الحسكة', she: true, asks: ['مرحبا! شلومو! روجباش!', 'العرس الليلة، والحلو عليّ!'], thanks: ['شكراً! تودي! سباس!', 'هيك العرس بيصير عرسين!'] },
+  { id: 'daraa', who: 'زبون من درعا', she: false, asks: ['يا غوالي، شو عندكم اليوم؟', 'هاظ كلو حلو؟ من وين أبدا؟'], thanks: ['جخّة هالعلبة!', 'هاظ الحلو ولا بلاش!'] },
+  { id: 'hama', who: 'زبونة من حماة', she: true, asks: ['حلاوة الجبن حموية، صعي؟', 'أتورة بس، وبمشي!'], thanks: ['ميت السلامة!', 'صعي إنكم معلمين!'] },
+  { id: 'damascus', who: 'زبون من دمشق', she: false, asks: ['شو عندكم طازة اليوم؟', 'بدنا نبيّض وجّنا قدّام الضيوف!'], thanks: ['الله يسلّم هالإيدين!', 'هيك الحلو ولا بلا!'] },
+  { id: 'girl', who: 'بنت صغيرة', she: true, asks: ['اليوم عيد ميلادي!', 'بدي من كل شي!'], thanks: ['رح طعمي كل رفقاتي!', 'يا سلااام!'] },
+  { id: 'deir-ezzor', who: 'زبون من دير الزور', she: false, asks: ['شلونكم؟ عدكم شي حلو؟', 'هسع العيال يستنّون!'], thanks: ['عفية عليكم!', 'خوش حلو والله!'] },
+];
+
+export const customerOf = (who: number): Customer => CUSTOMERS[who % CUSTOMERS.length];
+
+/** What this customer says now: another line on their next visit. */
+export const lineOf = (lines: readonly string[], who: number): string => lines[Math.floor(who / CUSTOMERS.length) % lines.length];
+
+/** What somebody waits for, and that they have it, for a screen reader. */
+export const asksText = (who: number, want: Want): string => `${customerOf(who).who} ${customerOf(who).she ? 'بدها' : 'بدو'} ${wantText(want)}`;
+export const tookText = (who: number): string => `${customerOf(who).who} ${customerOf(who).she ? 'أخدت علبتها' : 'أخد علبتو'}`;
+
+/** An order as a sentence. */
+export function wantText(want: Want): string {
+  if (want.of === 'sweet') return `خط فيه ${want.count} ${SWEET_NAMES[want.kind]} أو أكتر`;
+  if (want.of === 'mixed') return `خط مشكّل من ${want.count} أنواع`;
+  return 'خطين بنفس الوقت';
+}
+
+/** What is called out over the tray for a combo; from the last one on it is always that. */
+const CHEERS = ['يا سلام!', 'تسلم إيدكم!', 'شو هالشطارة!', 'معلمين!', 'ولّعت الصينية!'];
+export const cheerFor = (streak: number): string | null => (streak < 2 ? null : CHEERS[Math.min(streak - 2, CHEERS.length - 1)]);
+
+const cells = (count: number): string => (count === 1 ? 'خانة وحدة' : count === 2 ? 'خانتين' : `${count} خانات`);
+
+/** A piece of the shelf by name: what it is, how large, and whether there is room for it. */
+export function pieceText(shape: number, kind: Kind, mode: Mode, fits: boolean): string {
+  const { cells: all, rows, cols } = SHAPES[shape];
+  return `${mode === 'classic' ? '' : `${SWEET_NAMES[kind]}، `}${cells(all.length)}، ${cols} بالعرض و${rows} بالطول${fits ? '' : '، ما إلها مطرح'}`;
+}
+
+export const boxesText = (count: number): string => (count === 1 ? 'خط واحد' : count === 2 ? 'خطين' : `${count} خطوط`);

@@ -49,6 +49,15 @@
   "icon": "ludo"
  },
  {
+  "slug": "siniyeh",
+  "title": "صينية الحلو",
+  "app": {
+   "icon": "siniyeh-v1",
+   "color": "#e8a530"
+  },
+  "icon": "siniyeh"
+ },
+ {
   "slug": "microbus",
   "title": "ورا الشوفير",
   "app": {

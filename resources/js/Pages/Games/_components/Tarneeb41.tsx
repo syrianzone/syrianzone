@@ -22,7 +22,8 @@ import {
   tricksOf,
   type Match41,
 } from '../_lib/tarneeb41';
-import { chooseBid41, choosePlay41 } from '../_lib/tarneeb41Ai';
+import { actAt } from '../_lib/tarneebLevels';
+import { LEVELS, partnerLevel } from '../_lib/levels';
 import { useBanter, useImpatience } from '../_lib/useBanter';
 import { useFocusRescue } from '../_lib/useFocusRescue';
 import { useHandPlay } from '../_lib/useHandPlay';
@@ -30,6 +31,7 @@ import { useLargeCards } from '../_lib/useLargeCards';
 import { useMatchRecord } from '../_lib/useMatchRecord';
 import { useShownTrick } from '../_lib/useShownTrick';
 import { useSoundOn } from '../_lib/useSoundOn';
+import { useStart } from '../_lib/useStart';
 import MatchEnd from './match/MatchEnd';
 import type { GameResult } from './match/ResultCard';
 import BidBar from './table/BidBar';
@@ -38,9 +40,12 @@ import BidRing from './table/BidRing';
 import DealScores from './table/DealScores';
 import FlipCard, { FLIP_MS } from './table/FlipCard';
 import Face, { type Mood } from './table/Face';
+import ModeSwitch from './table/ModeSwitch';
 import TableMenu from './table/TableMenu';
 import { CardGhost, SEAT_POSITIONS, TableHand, TableSeat } from './table/TableParts';
 import TableTrick from './table/TableTrick';
+import { STEPS_41 } from './table/tarneebSteps';
+import StartGuide from './start/StartGuide';
 import To41 from './table/To41';
 import WinBurst from './table/WinBurst';
 import './table/bids.css';
@@ -73,13 +78,6 @@ function resultOf(match: Match41): Omit<GameResult, 'streak'> {
   };
 }
 
-/** What the computer does when it is `seat`'s turn. */
-function act(round: TarneebRound, seat: number): TarneebRound {
-  return round.phase === 'bidding'
-    ? bid41(round, seat, chooseBid41(round, seat))
-    : playCard(round, seat, choosePlay41(round, seat));
-}
-
 /** طرنيب 41 against the computer: a bid each, a trump named by the flipped card, a score each. `menu` is a choice for the options. */
 export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.ReactElement {
   const [match, setMatch] = useState<Match41>(createMatch41);
@@ -96,9 +94,13 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
   const [seen, setSeen] = useState<Card>();
   const flipped = round?.flipped;
   const flipping = flipped !== seen;
+  const start = useStart('tarneeb', 'tarneeb-41');
+  const { held, level } = start;
 
-  // The cards are shuffled on the reader's device, never on the server.
-  useEffect(() => setRound(createRound41()), []);
+  // The cards are shuffled on the reader's device, never on the server, and dealt once the guide is closed.
+  useEffect(() => {
+    if (!held) setRound(createRound41());
+  }, [held]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSeen(flipped), FLIP_MS);
@@ -108,9 +110,12 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
   useEffect(() => {
     if (!round || flipping || !trick.clear || round.turn === null || round.turn === HUMAN) return;
     const seat = round.turn;
-    const timer = window.setTimeout(() => setRound((current) => (current === round ? act(round, seat) : current)), AI_DELAY);
+    const timer = window.setTimeout(() => {
+      const next = actAt(seat === PARTNER ? partnerLevel(level) : level, round, seat);
+      setRound((current) => (current === round ? next : current));
+    }, AI_DELAY);
     return () => window.clearTimeout(timer);
-  }, [round, flipping, trick.clear]);
+  }, [round, level, flipping, trick.clear]);
 
   useEffect(() => {
     if (!round) return;
@@ -147,8 +152,18 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
   // Every move unmounts the focused control; this puts focus back on the table instead of <body>.
   const tableRef = useFocusRescue<HTMLDivElement>(['.sz-tbl__actions', '.sz-tbl__hand']);
 
+  const guide = (
+    <StartGuide start={start} steps={STEPS_41}>
+      {menu}
+    </StartGuide>
+  );
   if (!round) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">جاري التوزيع…</div>;
+    return (
+      <div ref={tableRef} className="flex h-full select-none flex-col">
+        {guide}
+        <div className="py-16 text-center text-sm text-muted-foreground">{!start.open && 'جاري التوزيع…'}</div>
+      </div>
+    );
   }
 
   const newGame = () => {
@@ -189,6 +204,7 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
 
   return (
     <div ref={tableRef} className="flex h-full select-none flex-col">
+      {guide}
       {/* One persistent polite region for everything the other seats do. */}
       <div role="status" className="sr-only">
         {announcement}
@@ -204,6 +220,7 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
         onNew={newGame}
       >
         {menu}
+        <ModeSwitch label="الصعوبة" options={LEVELS} value={level} onChange={start.setLevel} />
       </TableMenu>
 
       <BidBar

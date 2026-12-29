@@ -3,7 +3,7 @@ import type { Move } from 'chess.js';
 import { confirmDialog } from '@/Lib/confirm';
 import { useComputerMove } from '../_components/useComputerMove';
 import { describeMove, other, outcomeText, replay, type Colour, type Outcome } from './chess';
-import { chooseMove, type Level } from './chessAi';
+import { chooseMove } from './chessAi';
 import { playMove } from './chessSounds';
 import { playSound } from './gameSounds';
 import { castName } from './cast';
@@ -11,6 +11,7 @@ import { chessTalk } from './chessTalk';
 import { RIVALS, chooseRival, newSitting, nextSitting, outcomeFor, withResult, type DuelMode, type Sitting } from './duelMatch';
 import { useBanter, useImpatience, type LastWord } from './useBanter';
 import { useMatchRecord, type MatchRecord } from './useMatchRecord';
+import { useStart, type Start } from './useStart';
 
 /** The last move and the fallen king are seen this long before the result covers the board. */
 const LOOK_MS = 1_900;
@@ -41,8 +42,7 @@ export interface ChessTable {
   sitting: Sitting<Colour>;
   /** The portrait across the board, against the computer. */
   face: number;
-  level: Level;
-  setLevel: (level: Level) => void;
+  start: Start;
   /** The side at the reader's end. */
   orientation: Colour;
   flip: () => void;
@@ -67,7 +67,7 @@ export function useChess(): ChessTable {
   const [moves, setMoves] = useState<readonly string[]>([]);
   const [match, setMatch] = useState(0);
   const [sitting, setSitting] = useState<Sitting<Colour>>(() => newSitting<Colour>('w'));
-  const [level, setLevel] = useState<Level>('medium');
+  const start = useStart('chess');
   const [flipped, setFlipped] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [record, finish] = useMatchRecord('chess');
@@ -92,7 +92,7 @@ export function useChess(): ChessTable {
   useEffect(() => {
     if (mode === 'computer') say(chessTalk(undefined, null, human));
   }, [mode, human, rival, say]);
-  useImpatience(mode === 'computer' && canMove, say, RIVAL_SEAT, PATIENCE_MS);
+  useImpatience(mode === 'computer' && canMove && !start.held, say, RIVAL_SEAT, PATIENCE_MS);
 
   const near = mode === 'computer' ? human : 'w';
   const orientation = flipped ? other(near) : near;
@@ -110,8 +110,8 @@ export function useChess(): ChessTable {
     if (mode === 'computer') finish(outcomeFor(next.outcome.winner, human));
   };
 
-  useComputerMove(computerTurn ? moves : null, () => {
-    const uci = chooseMove(chess.fen(), level);
+  useComputerMove(computerTurn && !start.held ? moves : null, () => {
+    const uci = chooseMove(chess.fen(), start.level);
     if (uci) advance(uci);
   });
 
@@ -155,8 +155,7 @@ export function useChess(): ChessTable {
     outcome,
     sitting,
     face,
-    level,
-    setLevel,
+    start,
     orientation,
     flip,
     ended: outcome !== null && seen === moves,

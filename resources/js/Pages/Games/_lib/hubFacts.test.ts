@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readHubFacts } from './hubFacts';
+import { writeLevel } from './levels';
 import { recordMatch, recordResult, writeSave } from './scores';
 
 beforeEach(() => {
@@ -47,6 +48,17 @@ describe('readHubFacts', () => {
     recordMatch('tawla', 'win');
     writeSave('tawla', { kind: 'franjieh', waiting: { score: [1, 0] } });
     expect(readHubFacts()).toMatchObject({ 2048: { kind: 'going' }, solitare: { kind: 'going' }, tawla: { kind: 'going' } });
+  });
+
+  it('speaks of the level a game opens with', () => {
+    recordResult('2048', 14_008, 'higher');
+    recordResult('2048-hard', 900, 'higher');
+    recordResult('solitare', 191, 'lower');
+    writeSave('solitare-easy', { level: 'easy', number: 3, day: null, steps: ['draw'], seconds: 4 });
+    writeLevel('2048', 'hard');
+    expect(readHubFacts()).toMatchObject({ 2048: { value: '900' }, solitare: { kind: 'time' } });
+    writeLevel('solitare', 'easy');
+    expect(readHubFacts()).toMatchObject({ solitare: { kind: 'going' } });
   });
 
   it('does not call a game going when nothing was done in it', () => {

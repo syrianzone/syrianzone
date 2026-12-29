@@ -3,6 +3,7 @@ import { Finger } from '../microbus/Things';
 import { Art } from './Art';
 import { Breaker, Meter } from './Panel';
 import { Bulb, Candle } from './walls';
+import '../start/steps.css';
 import './how-to.css';
 
 /** Touch this. */
@@ -82,7 +83,7 @@ const STEPS: readonly { title: string; words: string; picture: React.ReactNode }
 /** How to play, in five pictures: before the first night and in the rules. */
 export function HowTo(): React.ReactElement {
   return (
-    <ul className="sz-kah-how">
+    <ol className="sz-kah-how sz-steps">
       {STEPS.map(({ title, words, picture }) => (
         <li key={title}>
           <div className="sz-kah-how__picture" aria-hidden="true">
@@ -94,6 +95,6 @@ export function HowTo(): React.ReactElement {
           </p>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }

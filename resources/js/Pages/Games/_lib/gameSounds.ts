@@ -64,6 +64,8 @@ const SHOWER: Record<SoundWorldName, () => Note[]> = {
   microbus: () => times(12, (i) => hit('jingle', 0.09, 0.8 + i * 0.05, vary(2_400, 0.2), Math.random() * 1.2 - 0.6)),
   kahraba: () => times(10, (i) => hit('glass', 0.05, 0.8 + i * 0.07, vary(1_900, 0.25), Math.random() * 1.2 - 0.6)),
   chess: () => [...placed(1, 0.86), ...placed(0.2, 1.05)],
+  // Sugared almonds poured out.
+  siniyeh: () => times(18, (i) => hit('sweet', 0.09, 0.8 + 0.9 * (i / 18) ** 0.8, vary(1_700, 0.25), Math.random() * 1.4 - 0.7)),
   // Three glasses, and the spoons in them.
   tawla: () => times(9, (i) => hit('teaGlass', 0.07 * 0.9 ** i, 0.8 + i * 0.09, vary(2_500 + (i % 3) * 320, 0.04), ((i % 3) - 1) * 0.5)),
 };
@@ -103,6 +105,14 @@ const OPENING: Record<SoundWorldName, Draw> = {
   // The breaker of the house, lifted.
   kahraba: () => [hit('tak', 0.3, 0.05, 420), hit('board', 0.3, 0.055, 150), hit('glass', 0.05, 0.2, 2_600)],
   chess: () => [hit('board', 0.2, 0, 130), hit('felt', 0.12, 0.05), ...times(8, (i) => hit('chessman', 0.08, 0.24 + i * 0.05, vary(1_000, 0.1), i % 2 ? 0.35 : -0.35))],
+  // The shutter of the shop goes up, the cells of the tray fall into place, and three pieces are laid out.
+  siniyeh: () => [
+    ...times(12, (i) => hit('tin', vary(0.055, 0.3), 0.12 + i * 0.05, 280 + i * 30)),
+    hit('board', 0.2, 0.74, 150),
+    ...times(9, (i) => hit('sweet', 0.045, 0.66 + i * 0.045, 900 + i * 70, i / 9 - 0.45)),
+    ...times(3, (i) => hit('flick', 0.09, 0.78 + i * 0.08, vary(3_200, 0.1), i * 0.4 - 0.4)),
+    hit('glass', 0.05, 1.3, 2_350),
+  ],
   // The box is opened on the table and the pieces are pushed out of it.
   tawla: () => [hit('board', 0.3, 0, 128), hit('copper', 0.05, 0.02, 900), hit('board', 0.24, 0.26, 160), ...times(12, (i) => hit('checker', vary(0.1, 0.3), 0.36 + i * 0.045, vary(760, 0.12), Math.random() - 0.5))],
 };
@@ -257,6 +267,30 @@ const SOUNDS = {
     ...phrase(scene, [0, 2, 4, 7].map((up) => scene.value + up - 4), 0.075, 0.15, 0.16),
   ],
 
+  /** «صينية الحلو»: a piece taken off the shelf. */
+  lift: () => [hit('flick', 0.1, 0, vary(3_200, 0.1)), hit('sweet', 0.08, 0.01, vary(980, 0.08))],
+  /** A piece set down on the tray, `value` cells of it: a larger one is deeper. */
+  lay: ({ value }) => [
+    hit('sweet', 0.3, 0, vary(1_050 * 0.93 ** value, 0.04)),
+    hit('tin', 0.05 + 0.008 * value, 0.004, vary(420 - 14 * value, 0.05)),
+    hit('board', 0.1 + 0.02 * value, 0.006, vary(220 - 8 * value, 0.05)),
+  ],
+  /** The knife goes along a full line, and the scale goes up with the combo. */
+  cut: (scene) => [
+    hit('sweep', 0.13, 0.05),
+    ...times(8, (i) => hit('sweet', 0.09, 0.08 + i * 0.032, vary(900 * 1.05 ** i, 0.03), (i - 3.5) / 9)),
+    hit('copper', 0.08, 0.34, 1_300),
+    ...phrase(scene, [0, 2, 4, ...(scene.force > 0 ? [7] : [])].map((up) => Math.min(scene.value - 1, 8) + up), 0.07, 0.17, 0.12),
+  ],
+  /** A customer has their box: the ribbon, the till, and the coins. */
+  sold: ({ value }) => [
+    hit('flick', 0.16, 0.42, 2_600),
+    hit('copper', 0.14, 0.5, 1_560),
+    ...times(3 + value * 2, (i) => hit('jingle', vary(0.07, 0.3), 0.54 + i * 0.06, vary(4_800, 0.1), 0.3 - i * 0.08)),
+  ],
+  /** The little bell over the door of the shop. */
+  door: () => [hit('glass', 0.07, 0, 2_350), hit('glass', 0.05, 0.11, 2_940), hit('glass', 0.03, 0.2, 2_350)],
+
   /** «طاولة»: the dice in a hand, and thrown. */
   rattle,
   bones,
@@ -325,6 +359,8 @@ const TOUCH: Partial<Record<GameSound, number[]>> = {
   home: [12, 50, 12],
   rattle: [8],
   latch: [30, 40, 20],
+  cut: [16],
+  sold: [12, 40, 12],
   knock: [30],
   win: [18, 60, 18, 60, 45],
 };

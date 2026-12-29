@@ -1,19 +1,22 @@
 import React from 'react';
-import { CONTRACTS, CONTRACT_INFO, type Contract } from '../../_lib/trix';
+import { CONTRACT_INFO, type Contract } from '../../_lib/trix';
 import { signedPoints } from '../../_lib/points';
 import ContractMark from './ContractMark';
 
-interface ContractPickerProps {
+interface ContractPickerProps<T extends Contract> {
+  /** All the contracts of a kingdom. */
+  contracts: readonly T[];
+  /** Those that are left to name. */
   available: readonly Contract[];
   disabled?: boolean;
-  onPick: (contract: Contract) => void;
+  onPick: (contract: T) => void;
 }
 
 /** The king's choice: each contract with its picture and what it is worth. */
-export default function ContractPicker({ available, disabled, onPick }: ContractPickerProps): React.ReactElement {
+export default function ContractPicker<T extends Contract>({ contracts, available, disabled, onPick }: ContractPickerProps<T>): React.ReactElement {
   return (
     <div className="sz-pick">
-      {CONTRACTS.map((contract) => (
+      {contracts.map((contract) => (
         <button
           key={contract}
           type="button"

@@ -111,6 +111,30 @@
     --world-lamp-ink: 217 72% 10%;
 }
 
+/* A sweets shop in the morning: saffron walls, and the cobalt of its enamel trays. */
+.sz-world--siniyeh {
+    --world-ground: 43 92% 66%;
+    --world-glow: 47 96% 80%;
+    --world-deep: 38 80% 55%;
+    --world-raised: 46 92% 78%;
+    --world-ink: 224 62% 14%;
+    --world-soft: 224 46% 22%;
+    --world-lamp: 222 74% 30%;
+    --world-lamp-ink: 46 90% 95%;
+}
+
+/* The same shop after dark. */
+[data-scheme='dark'] .sz-world--siniyeh {
+    --world-ground: 26 52% 13%;
+    --world-glow: 30 52% 25%;
+    --world-deep: 24 58% 8%;
+    --world-raised: 28 44% 19%;
+    --world-ink: 44 84% 94%;
+    --world-soft: 38 38% 79%;
+    --world-lamp: 43 96% 61%;
+    --world-lamp-ink: 24 60% 8%;
+}
+
 /* Walnut, bone and mother of pearl: a Damascus marquetry table. */
 .sz-world--chess {
     --world-ground: 20 46% 14%;

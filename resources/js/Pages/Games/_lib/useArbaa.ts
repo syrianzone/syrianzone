@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { notify } from '@/Lib/notify';
 import { shareOrCopy } from '@/Lib/webShare';
 import { useComputerMove } from '../_components/useComputerMove';
-import { SWEET_NAME, chooseMove, decodeMoves, encodeMoves, isOver, landingRow, newGame, other, play, undo, type ArbaaState, type Level, type Player } from './arbaa';
+import { SWEET_NAME, chooseMove, decodeMoves, encodeMoves, isOver, landingRow, newGame, other, play, undo, type ArbaaState, type Player } from './arbaa';
 import { arbaaTalk } from './arbaaTalk';
 import { castName, toName, toThe } from './cast';
 import { RIVALS, chooseRival, newSitting, nextSitting, outcomeFor, withResult, type DuelMode, type Sitting } from './duelMatch';
 import { dropMoment, playSound } from './gameSounds';
 import { useBanter, useImpatience, type LastWord } from './useBanter';
 import { useMatchRecord, type MatchRecord } from './useMatchRecord';
+import { useStart, type Start } from './useStart';
 
 /** The four stand out this long before the result covers the board. */
 const LOOK_MS = 1_900;
@@ -46,8 +47,7 @@ export interface ArbaaTable {
   sitting: Sitting<Player>;
   /** The portrait across the board, against the computer. */
   face: number;
-  level: Level;
-  setLevel: (level: Level) => void;
+  start: Start;
   over: boolean;
   /** The result may cover the board. */
   ended: boolean;
@@ -71,7 +71,7 @@ export interface ArbaaTable {
 export function useArbaa(): ArbaaTable {
   const [game, setGame] = useState<ArbaaState>(newGame);
   const [sitting, setSitting] = useState<Sitting<Player>>(() => newSitting<Player>(1));
-  const [level, setLevel] = useState<Level>('medium');
+  const start = useStart('arbaa');
   const [announcement, setAnnouncement] = useState('');
   const [record, finish] = useMatchRecord('arbaa');
   const { mode, human, rival } = sitting;
@@ -117,7 +117,7 @@ export function useArbaa(): ArbaaTable {
   useEffect(() => {
     if (mode === 'computer') say(arbaaTalk(null, newGame(), human));
   }, [mode, human, rival, say]);
-  useImpatience(mode === 'computer' && canMove, say, [1]);
+  useImpatience(mode === 'computer' && canMove && !start.held, say, [1]);
 
   const advance = (col: number): void => {
     const next = play(game, col);
@@ -132,7 +132,7 @@ export function useArbaa(): ArbaaTable {
   };
 
   // The computer drops after a breath, once the reader's own sweet has landed.
-  useComputerMove(computerTurn ? game : null, () => advance(chooseMove(game, level)));
+  useComputerMove(computerTurn && !start.held ? game : null, () => advance(chooseMove(game, start.level)));
 
   const startOver = useCallback(
     (next: DuelMode = mode): void => {
@@ -174,8 +174,7 @@ export function useArbaa(): ArbaaTable {
     game,
     sitting,
     face,
-    level,
-    setLevel,
+    start,
     over,
     ended: over && seen === game,
     canMove,

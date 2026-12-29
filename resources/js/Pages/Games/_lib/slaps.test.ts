@@ -17,5 +17,7 @@ describe('slapped cards', () => {
     expect(slapsFeared('kingOfHearts')(card('H', 13))).toBe(true);
     expect(slapsFeared('kingOfHearts')(card('S', 13))).toBe(false);
     expect(slapsFeared('diamonds')(card('D', 12))).toBe(false);
+    expect(slapsFeared('complex')(card('S', 12)) && slapsFeared('complex')(card('H', 13))).toBe(true);
+    expect(slapsFeared('complex')(card('D', 5))).toBe(false);
   });
 });

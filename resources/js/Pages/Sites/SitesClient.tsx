@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowUpLeft, ChevronLeft, Search, Globe, ExternalLink, PencilLine, Plus } from 'lucide-react';
 import { Button } from "@/Components/ui/button";
@@ -180,6 +180,11 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
         facets,
         pageSize: ITEMS_PER_PAGE,
     });
+    const setDirectoryQuery = directory.setQuery;
+    useEffect(() => {
+        const q = new URLSearchParams(window.location.search).get('q');
+        if (q) setDirectoryQuery(q);
+    }, [setDirectoryQuery]);
 
     return (
         <div className="min-h-dvh transition-colors" dir="rtl">

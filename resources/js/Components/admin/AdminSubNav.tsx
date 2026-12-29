@@ -8,6 +8,7 @@ import {
     LayoutDashboard,
     LayoutGrid,
     Megaphone,
+    ShieldAlert,
     User,
     Users,
 } from 'lucide-react';
@@ -83,6 +84,7 @@ export const ADMIN_SECTION_ICONS: Record<string, React.ComponentType<{ className
     wildlife: WildIcon,
     gov_web: GovWebIcon,
     ministries: MinistriesIcon,
+    aman_links: ShieldAlert,
     polls: TierlistIcon,
     compass: CompassIcon,
     guesswho: GuessWhoIcon,

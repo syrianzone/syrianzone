@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import {
   AmanChecklistIcon,
+  AmanLinksIcon,
+  AmanQrIcon,
   AmanReelsIcon,
   AmanSimulatorIcon,
   CurrencyIcon,
@@ -104,6 +106,20 @@ export default function AmanIndex() {
 
   const tools = [
     {
+      href: '/aman/links',
+      title: 'فحص الروابط',
+      description: 'اعرف أين ورد الرابط في الأدلة السورية، وتحقّق من التحذيرات المعروفة قبل فتحه.',
+      icon: AmanLinksIcon,
+      meta: null as string | null,
+    },
+    {
+      href: '/aman/qr',
+      title: 'فحص رمز QR',
+      description: 'امسح الرمز بالكاميرا لتعرف مصدر الرابط والتحذيرات المعروفة.',
+      icon: AmanQrIcon,
+      meta: null as string | null,
+    },
+    {
       href: '/aman/simulator',
       title: 'يوم بلا احتيال',
       description:
@@ -189,54 +205,60 @@ export default function AmanIndex() {
             <CardGrid columns={2}>
               {tools.map((tool) => {
                 const Icon = tool.icon;
-                return (
-                  <Link
-                    key={tool.href}
-                    href={tool.href}
-                    className="group rounded-[calc(var(--radius)+4px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <article className="flex h-full items-start gap-3.5 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50">
-                      <span
-                        aria-hidden="true"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-muted/40"
-                      >
-                        <Icon className="h-6 w-6" />
-                      </span>
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3
-                            className={cn(
-                              'font-display font-extrabold text-foreground transition-colors group-hover:text-primary',
-                              comfortMode ? 'text-xl' : 'text-lg',
-                            )}
-                          >
-                            {tool.title}
-                          </h3>
-                          <div className="flex shrink-0 items-center gap-2">
-                            {tool.meta && (
-                              <span
-                                dir="ltr"
-                                className="font-mono text-xs font-bold text-primary tabular-nums"
-                              >
-                                {tool.meta}
-                              </span>
-                            )}
-                            <ChevronLeft
-                              className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
-                              aria-hidden="true"
-                            />
-                          </div>
-                        </div>
-                        <p
+                const cardClass =
+                  'group rounded-[calc(var(--radius)+4px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+                const cardBody = (
+                  <article className="flex h-full items-start gap-3.5 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-muted/40"
+                    >
+                      <Icon className="h-6 w-6" />
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3
                           className={cn(
-                            'text-muted-foreground',
-                            comfortMode ? 'text-base leading-7' : 'text-xs leading-relaxed sm:text-sm',
+                            'font-display font-extrabold text-foreground transition-colors group-hover:text-primary',
+                            comfortMode ? 'text-xl' : 'text-lg',
                           )}
                         >
-                          {tool.description}
-                        </p>
+                          {tool.title}
+                        </h3>
+                        <div className="flex shrink-0 items-center gap-2">
+                          {tool.meta && (
+                            <span
+                              dir="ltr"
+                              className="font-mono text-xs font-bold text-primary tabular-nums"
+                            >
+                              {tool.meta}
+                            </span>
+                          )}
+                          <ChevronLeft
+                            className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
+                            aria-hidden="true"
+                          />
+                        </div>
                       </div>
-                    </article>
+                      <p
+                        className={cn(
+                          'text-muted-foreground',
+                          comfortMode ? 'text-base leading-7' : 'text-xs leading-relaxed sm:text-sm',
+                        )}
+                      >
+                        {tool.description}
+                      </p>
+                    </div>
+                  </article>
+                );
+
+                return tool.href === '/aman/qr' ? (
+                  <a key={tool.href} href={tool.href} className={cardClass}>
+                    {cardBody}
+                  </a>
+                ) : (
+                  <Link key={tool.href} href={tool.href} className={cardClass}>
+                    {cardBody}
                   </Link>
                 );
               })}

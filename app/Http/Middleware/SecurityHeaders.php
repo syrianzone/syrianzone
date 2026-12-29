@@ -37,7 +37,7 @@ class SecurityHeaders
      * recognise either token and logs "Unrecognized feature" on every page.
      */
     private const PERMISSIONS_POLICY = 'geolocation=(self), clipboard-write=(self), '
-        .'camera=(), microphone=(), payment=(), usb=(), serial=(), midi=(), display-capture=()';
+        .'microphone=(), payment=(), usb=(), serial=(), midi=(), display-capture=()';
 
     /** @var array<string, array{mtime: int, links: list<string>}> */
     private static array $earlyHintCache = [];
@@ -85,22 +85,27 @@ class SecurityHeaders
     public function applyHeaders(Request $request, Response $response): Response
     {
         $qiblaDocument = $request->routeIs('muslim.qibla') && $response->isSuccessful();
+        $qrDocument = $request->routeIs('aman.qr') && $response->isSuccessful();
+        $isInertia = $response->headers->has('X-Inertia');
 
-        // An Inertia visit keeps the original document's sensor policy.
-        if ($response->headers->has('X-Inertia') && $qiblaDocument !== ($request->header('X-Qibla-Document') === '1')) {
+        // An Inertia visit keeps the permissions of the original document.
+        if ($isInertia && (
+            $qiblaDocument !== ($request->header('X-Qibla-Document') === '1')
+            || $qrDocument !== ($request->header('X-Aman-Qr-Document') === '1')
+        )) {
             if ($request->hasSession()) {
                 $request->session()->reflash();
             }
 
             $location = Inertia::location($request->fullUrl());
             $location->headers->set('Cache-Control', 'no-store, private');
-            $location->setVary('X-Inertia, X-Qibla-Document');
+            $location->setVary(['X-Inertia', 'X-Qibla-Document', 'X-Aman-Qr-Document']);
 
             return $location;
         }
 
-        if ($qiblaDocument && $response->headers->has('X-Inertia')) {
-            $response->setVary('X-Qibla-Document', false);
+        if ($isInertia && ($qiblaDocument || $qrDocument)) {
+            $response->setVary(['X-Qibla-Document', 'X-Aman-Qr-Document'], false);
         }
 
         if (! $response->headers->has('X-Content-Type-Options')) {
@@ -109,7 +114,9 @@ class SecurityHeaders
         if (! $response->headers->has('Referrer-Policy')) {
             $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         }
-        if (! $response->headers->has('X-Frame-Options')) {
+        if ($qrDocument) {
+            $response->headers->set('X-Frame-Options', 'DENY');
+        } elseif (! $response->headers->has('X-Frame-Options')) {
             $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         }
 
@@ -127,9 +134,10 @@ class SecurityHeaders
             $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
         }
 
-        $allow = $qiblaDocument ? 'self' : '';
+        $orientation = $qiblaDocument ? 'self' : '';
+        $camera = $qrDocument ? 'self' : '';
         $response->headers->set('Permissions-Policy', self::PERMISSIONS_POLICY
-            .", magnetometer=({$allow}), gyroscope=({$allow}), accelerometer=({$allow})");
+            .", camera=({$camera}), magnetometer=({$orientation}), gyroscope=({$orientation}), accelerometer=({$orientation})");
 
         $this->appendEarlyHintLinks($request, $response);
 
@@ -141,8 +149,8 @@ class SecurityHeaders
 
         $nonce = Vite::cspNonce();
         $policy = is_string($nonce) && $nonce !== ''
-            ? $this->noncePolicy($nonce)
-            : $this->hashPolicy();
+            ? $this->noncePolicy($nonce, $qrDocument)
+            : $this->hashPolicy($qrDocument);
 
         if (config('security.csp_enforce', false)) {
             $response->headers->set('Content-Security-Policy', $policy);
@@ -158,10 +166,11 @@ class SecurityHeaders
      * ladder: browsers that understand the nonce and `'strict-dynamic'` ignore
      * them, old ones fall back to scheme, ancient ones to inline.
      */
-    private function noncePolicy(string $nonce): string
+    private function noncePolicy(string $nonce, bool $frameDenied): string
     {
         return $this->formatPolicy(
-            "script-src 'nonce-{$nonce}' 'strict-dynamic' 'report-sample' https: 'unsafe-inline'"
+            "script-src 'nonce-{$nonce}' 'strict-dynamic' 'report-sample' https: 'unsafe-inline'",
+            $frameDenied,
         );
     }
 
@@ -170,7 +179,7 @@ class SecurityHeaders
      * modules from `'self'`, Google Analytics only when configured, and the
      * exact SHA-256 hashes of `app.blade.php`'s static inline scripts.
      */
-    private function hashPolicy(): string
+    private function hashPolicy(bool $frameDenied): string
     {
         $sources = ["'self'", ...InlineScripts::cspHashes()];
 
@@ -181,16 +190,16 @@ class SecurityHeaders
 
         $sources[] = "'report-sample'";
 
-        return $this->formatPolicy('script-src '.implode(' ', $sources));
+        return $this->formatPolicy('script-src '.implode(' ', $sources), $frameDenied);
     }
 
-    private function formatPolicy(string $scriptSrc): string
+    private function formatPolicy(string $scriptSrc, bool $frameDenied): string
     {
         $directives = [
             $scriptSrc,
             "object-src 'none'",
             "base-uri 'none'",
-            "frame-ancestors 'self'",
+            $frameDenied ? "frame-ancestors 'none'" : "frame-ancestors 'self'",
             "form-action 'self'",
         ];
 

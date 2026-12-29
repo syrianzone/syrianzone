@@ -41,7 +41,7 @@ final class CanonicalHost
      * `www.`, trailing dot, or port) from a full URL or bare host. Returns `''` if
      * invalid or empty.
      */
-    public static function extract(?string $urlOrHost): string
+    public static function extract(?string $urlOrHost, bool $stripWww = true): string
     {
         if ($urlOrHost === null) {
             return '';
@@ -80,7 +80,9 @@ final class CanonicalHost
         $normalized = mb_strtolower(trim($host, " .\t\n\r\0\x0B"), 'UTF-8');
         $normalized = (string) preg_replace('/:\d+$/', '', $normalized);
         $normalized = rtrim($normalized, '.');
-        $normalized = (string) preg_replace('/^www\./', '', $normalized);
+        if ($stripWww) {
+            $normalized = (string) preg_replace('/^www\./', '', $normalized);
+        }
         $normalized = rtrim($normalized, '.');
 
         if ($normalized === '' || ! str_contains($normalized, '.') || str_contains($normalized, '..')) {
@@ -90,7 +92,10 @@ final class CanonicalHost
         $ascii = function_exists('idn_to_ascii')
             ? (idn_to_ascii($normalized, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46) ?: $normalized)
             : $normalized;
-        $ascii = strtolower(rtrim((string) preg_replace('/^www\./', '', $ascii), '.'));
+        $ascii = strtolower(rtrim($ascii, '.'));
+        if ($stripWww) {
+            $ascii = (string) preg_replace('/^www\./', '', $ascii);
+        }
 
         if (
             $ascii === ''

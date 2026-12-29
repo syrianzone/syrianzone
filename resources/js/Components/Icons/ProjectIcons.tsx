@@ -73,6 +73,8 @@ export const WildIcon = projectIcon('wild');
 export const GharsIcon = projectIcon('ghars');
 export const AmanIcon = projectIcon('aman');
 export const AmanChecklistIcon = projectIcon('aman_checklist');
+export const AmanLinksIcon = projectIcon('aman_links');
+export const AmanQrIcon = projectIcon('aman_qr');
 export const AmanReelsIcon = projectIcon('aman_reels');
 export const AmanSimulatorIcon = projectIcon('aman_simulator');
 

@@ -20,7 +20,7 @@ const DevRoleSwitcher = import.meta.env.DEV
 const GameConsentDialog = React.lazy(() => import('./GameConsentDialog'))
 
 export default function ConditionalLayout({ children }: { children: React.ReactNode }) {
-  const { url } = usePage()
+  const { url, props: { dev } } = usePage()
   const path = pathnameOf(url)
   // Focus mode (a game hiding the chrome) is owned here because the navbar is a
   // sibling of the page and cannot be hidden from inside it.
@@ -39,6 +39,7 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
   const isHome = path === '/'
   const fullBleed = isFullBleed(path)
   const playing = isInGame(path)
+  const allowPrompts = routeFamily(path) !== 'transit' && !fullBleed && !playing && path !== '/aman/qr'
   const asksInGame = useConsentBannerPending() && playing
   const sticky = !isHome && !fullBleed && isNavbarSticky(path)
 
@@ -67,10 +68,10 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
           </ErrorBoundary>
         </main>
         {!focus && !fullBleed && <SiteFooter variant={isHome ? 'slim' : 'full'} />}
-        {/* The popup and the app cards are suppressed on transit and full-bleed interactive apps so they never block controls. */}
-        {routeFamily(path) !== 'transit' && !fullBleed && !playing && <UnblockSyriaNotification />}
+        {/* Keep the camera and other interactive controls clear of promotional prompts. */}
+        {allowPrompts && <UnblockSyriaNotification />}
         {/* /notifications shows the install steps itself. */}
-        <AppCards path={path} allowed={routeFamily(path) !== 'transit' && !fullBleed && !focus && !playing && path !== '/notifications'} />
+        <AppCards path={path} allowed={allowPrompts && !focus && path !== '/notifications'} />
         {asksInGame && (
           <ErrorBoundary resetKey={path} fallback={null}>
             <Suspense fallback={null}>
@@ -78,7 +79,7 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
             </Suspense>
           </ErrorBoundary>
         )}
-        {DevRoleSwitcher && (
+        {DevRoleSwitcher && dev?.enabled && (
           <Suspense fallback={null}>
             <DevRoleSwitcher />
           </Suspense>

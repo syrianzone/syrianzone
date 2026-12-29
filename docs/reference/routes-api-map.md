@@ -27,6 +27,8 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | GET | `/api/v1/aman/stats` | `api.v1.aman.stats` | AmanController@stats | `throttle:60,1,aman-stats` |
 | POST | `/api/v1/aman/answer` | `api.v1.aman.answer` | AmanController@recordAnswer | `throttle:120,1` |
+| POST | `/api/v1/aman/links/check` | `api.v1.aman.links.check` | AmanLinkController@check | `throttle:30,1,aman-links` |
+| POST | `/api/v1/aman/links/report` | `api.v1.aman.links.report` | AmanLinkController@report | `throttle:5,1,aman-link-reports` |
 | POST | `/api/v1/aman/result` | `api.v1.aman.result` | AmanController@recordResult | `throttle:30,1` |
 
 ## API: /api/v1/answers
@@ -517,6 +519,15 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/admin/abroad/suggestions/{id}/dismiss` | `api.v1.admin.abroad.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.edit` |
 | PUT | `/api/v1/admin/abroad/resources/{slug}` | `api.v1.admin.abroad.resources.update` | AbroadAdminController@updateResource | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.edit` |
 
+## Admin API: /api/v1/admin/aman-links
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/aman-links/{caseId}` | `api.v1.admin.aman-links.destroy` | AmanLinkAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| GET | `/api/v1/admin/aman-links` | `api.v1.admin.aman-links.index` | AmanLinkAdminController@cases | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| POST | `/api/v1/admin/aman-links` | `api.v1.admin.aman-links.store` | AmanLinkAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| PUT | `/api/v1/admin/aman-links/{caseId}` | `api.v1.admin.aman-links.update` | AmanLinkAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+
 ## Admin API: /api/v1/admin/api-tokens
 
 | Method | Path | Name | Handler | Guards |
@@ -945,6 +956,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | GET | `/admin/abroad` |  | AbroadAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `abroad_admin`, `abroad_admin:any` |
+| GET | `/admin/aman-links` | `admin.aman-links.index` | AmanLinkAdminController@index | `auth`, `superadmin` |
 | GET | `/admin/api-tokens` |  | ApiTokenAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `agent_tokens` |
 | GET | `/admin/assets` |  | AssetUploadController@index | `auth:web,sanctum`, `FirstPartyAdminTransport`, `assets_admin`, `assets_admin:assets.manage` |
 | GET | `/admin/codex` |  | CodexAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `codex_admin`, `codex_admin:any` |
@@ -1011,6 +1023,8 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/alignment` |  | ExternalDataController@alignment |  |
 | GET | `/aman/checklist` |  | AmanController@checklist |  |
 | GET | `/aman/fakenews` |  | FakeNewsTestController@index |  |
+| GET | `/aman/links` | `aman.links` | AmanLinkController@index |  |
+| GET | `/aman/qr` | `aman.qr` | AmanLinkController@qr |  |
 | GET | `/aman/reels` |  | AmanController@reels |  |
 | GET | `/aman/simulator` |  | AmanController@simulator |  |
 | GET | `/aman` |  | AmanController@index |  |

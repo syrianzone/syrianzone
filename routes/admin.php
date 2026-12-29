@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AbroadAdminController;
+use App\Http\Controllers\Admin\AmanLinkAdminController;
 use App\Http\Controllers\Admin\CodexAdminController;
 use App\Http\Controllers\Admin\CrossingAdminController;
 use App\Http\Controllers\Admin\DirectoryParityAdminController;
@@ -66,6 +67,13 @@ Route::prefix('v1/admin')
     ->group(function () {
         // Civic datasets: Crossings, Syrian Sites and House Members 2026.
         Route::middleware('superadmin')->group(function () {
+            Route::prefix('aman-links')->group(function () {
+                Route::get('/', [AmanLinkAdminController::class, 'cases'])->name('api.v1.admin.aman-links.index');
+                Route::post('/', [AmanLinkAdminController::class, 'store'])->name('api.v1.admin.aman-links.store');
+                Route::put('/{caseId}', [AmanLinkAdminController::class, 'update'])->whereNumber('caseId')->name('api.v1.admin.aman-links.update');
+                Route::delete('/{caseId}', [AmanLinkAdminController::class, 'destroy'])->whereNumber('caseId')->name('api.v1.admin.aman-links.destroy');
+            });
+
             Route::put('news-stories/{story}', [NewsMapAdminController::class, 'update'])
                 ->whereNumber('story')
                 ->name('api.v1.admin.news-stories.update');

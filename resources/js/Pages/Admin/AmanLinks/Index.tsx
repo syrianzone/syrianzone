@@ -1,0 +1,686 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+    AlertTriangle,
+    Globe,
+    Link2,
+    Loader2,
+    Pencil,
+    Plus,
+    RefreshCw,
+    RotateCcw,
+    ShieldAlert,
+    ShieldCheck,
+    ShieldOff,
+    Trash2,
+} from 'lucide-react';
+import { AdminLayout } from '@/Components/admin/AdminLayout';
+import { Node } from '@/Components/brand/Node';
+import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
+import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
+import { DirectorySearch } from '@/Components/directory/DirectorySearch';
+import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
+import { Alert, AlertDescription } from '@/Components/ui/alert';
+import { Badge } from '@/Components/ui/badge';
+import { Button } from '@/Components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/Components/ui/dialog';
+import { Input } from '@/Components/ui/input';
+import { Label } from '@/Components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
+import { Textarea } from '@/Components/ui/textarea';
+import {
+    deleteAmanLinkCase, listAmanLinkCases, publishAmanWarning, reviewAmanLink, warningLabels,
+    type AmanLinkCase, type LinkCaseStatus, type LinkScope, type WarningCategory,
+} from '@/Domain/aman/links';
+import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
+import { confirmDialog } from '@/Lib/confirm';
+import { notify } from '@/Lib/notify';
+import { useTabList } from '@/Lib/useTabList';
+import { cn } from '@/Lib/utils';
+
+const STATUS_TABS: readonly { id: LinkCaseStatus; label: string; emptyTitle: string; emptyDescription: string }[] = [
+    {
+        id: 'pending',
+        label: 'بانتظار المراجعة',
+        emptyTitle: 'لا توجد بلاغات معلّقة',
+        emptyDescription: 'كل بلاغات الزوار تمت مراجعتها. ستظهر البلاغات الجديدة هنا فور ورودها.',
+    },
+    {
+        id: 'published',
+        label: 'تحذيرات منشورة',
+        emptyTitle: 'لا توجد تحذيرات منشورة',
+        emptyDescription: 'يمكنك إضافة تحذير جديد من زر «إضافة تحذير» في أعلى الصفحة.',
+    },
+    {
+        id: 'dismissed',
+        label: 'مستبعدة ومسحوبة',
+        emptyTitle: 'لا توجد سجلات مستبعدة',
+        emptyDescription: 'البلاغات التي تُستبعد أو التحذيرات المسحوبة تظهر هنا ويمكن إعادة مراجعتها أو حذفها نهائياً.',
+    },
+];
+
+const STATUS_IDS: readonly LinkCaseStatus[] = STATUS_TABS.map(tab => tab.id);
+
+const SCOPE_LABELS: Record<LinkScope, string> = {
+    url: 'رابط محدد',
+    host: 'نطاق كامل',
+};
+
+function categoryBadgeVariant(category: WarningCategory | null): 'destructive' | 'warning' | 'secondary' {
+    if (!category) return 'secondary';
+    return category === 'suspicious' ? 'warning' : 'destructive';
+}
+
+export default function AdminAmanLinks() {
+    const [status, setStatus] = useState<LinkCaseStatus>('pending');
+    const [page, setPage] = useState(1);
+    const [version, setVersion] = useState(0);
+    const [cases, setCases] = useState<AmanLinkCase[]>([]);
+    const [hasMore, setHasMore] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
+    const [query, setQuery] = useState('');
+    const [saving, setSaving] = useState(false);
+
+    // Add / Review dialog state
+    const [editing, setEditing] = useState<AmanLinkCase | null>(null);
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [target, setTarget] = useState('');
+    const [scope, setScope] = useState<LinkScope>('url');
+    const [category, setCategory] = useState<WarningCategory>('scam');
+    const [publicNote, setPublicNote] = useState('');
+    const [reference, setReference] = useState('');
+    const [formError, setFormError] = useState('');
+
+    useEffect(() => {
+        const controller = new AbortController();
+        listAmanLinkCases(status, page, controller.signal).then((result) => {
+            setCases(result.data);
+            setHasMore(result.meta.has_more);
+        }).catch((cause) => {
+            if (controller.signal.aborted) return;
+            const message = apiErrorMessage(cause, 'تعذّر جلب البلاغات والتحذيرات.');
+            setLoadError(message);
+            notify.error(message);
+        }).finally(() => {
+            if (!controller.signal.aborted) setLoading(false);
+        });
+        return () => controller.abort();
+    }, [status, page, version]);
+
+    function reload() {
+        setLoading(true);
+        setLoadError('');
+        setVersion(value => value + 1);
+    }
+
+    function changeStatus(nextStatus: LinkCaseStatus) {
+        if (nextStatus === status) return;
+        setStatus(nextStatus);
+        setPage(1);
+        setQuery('');
+        reload();
+    }
+
+    const tabs = useTabList<LinkCaseStatus>({
+        ids: STATUS_IDS,
+        active: status,
+        onChange: changeStatus,
+        dir: 'rtl',
+    });
+
+    const filteredCases = useMemo(() => {
+        const needle = query.trim().toLowerCase();
+        if (!needle) return cases;
+        return cases.filter(item =>
+            [item.target, item.public_note, item.report_note, item.review_reference]
+                .filter(Boolean)
+                .join(' ')
+                .toLowerCase()
+                .includes(needle),
+        );
+    }, [cases, query]);
+
+    const activeTab = STATUS_TABS.find(tab => tab.id === status) ?? STATUS_TABS[0];
+    const isFiltered = query.trim() !== '';
+
+    function openDialog(item: AmanLinkCase | null) {
+        setEditing(item);
+        setTarget(item?.target ?? '');
+        setScope(item?.scope ?? 'host');
+        setCategory(item?.category ?? 'scam');
+        setPublicNote(item?.public_note ?? '');
+        setReference(item?.review_reference ?? '');
+        setFormError('');
+        setDialogOpen(true);
+    }
+
+    async function publish(event: FormEvent) {
+        event.preventDefault();
+        setSaving(true);
+        setFormError('');
+        const details = { category, public_note: publicNote.trim(), review_reference: reference.trim() };
+        try {
+            if (editing) {
+                await reviewAmanLink(editing.id, { status: 'published', ...details });
+            } else {
+                await publishAmanWarning(target.trim(), scope, details);
+            }
+            notify.success(editing?.status === 'published' ? 'تم تحديث التحذير.' : 'تم نشر التحذير.');
+            setDialogOpen(false);
+            setStatus('published');
+            setPage(1);
+            reload();
+        } catch (cause) {
+            const fields = apiFieldErrors(cause);
+            const message = fields.link_url || fields.public_note || fields.review_reference || apiErrorMessage(cause, 'تعذّر نشر التحذير.');
+            setFormError(message);
+            notify.error(message);
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    async function dismiss(item: AmanLinkCase) {
+        const withdrawing = item.status === 'published';
+        const accepted = await confirmDialog({
+            title: withdrawing ? 'سحب التحذير؟' : 'استبعاد البلاغ؟',
+            description: withdrawing
+                ? 'سيختفي هذا التحذير من نتائج الفحص العامة، ويمكنك إعادة نشره لاحقاً من قائمة المستبعدة.'
+                : 'سينتقل البلاغ إلى قائمة المستبعدة وتُمسح ملاحظة المبلّغ تلقائياً لحماية الخصوصية.',
+            confirmText: withdrawing ? 'سحب التحذير' : 'استبعاد البلاغ',
+            cancelText: 'إلغاء',
+            destructive: true,
+        });
+        if (!accepted) return;
+        setSaving(true);
+        try {
+            await reviewAmanLink(item.id, { status: 'dismissed' });
+            notify.success(withdrawing ? 'تم سحب التحذير.' : 'تم استبعاد البلاغ.');
+            if (editing?.id === item.id) setDialogOpen(false);
+            if (cases.length === 1 && page > 1) setPage(page - 1);
+            reload();
+        } catch (cause) {
+            notify.error(apiErrorMessage(cause, 'تعذّر حفظ المراجعة.'));
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    async function remove(item: AmanLinkCase) {
+        const accepted = await confirmDialog({
+            title: 'حذف السجل نهائياً؟',
+            description: 'سيُحذف هذا الرابط وملاحظاته نهائياً من قاعدة البيانات ولن يظهر في نتائج الفحص أو الأرشيف.',
+            confirmText: 'حذف نهائي',
+            cancelText: 'إلغاء',
+            destructive: true,
+        });
+        if (!accepted) return;
+        setSaving(true);
+        try {
+            await deleteAmanLinkCase(item.id);
+            notify.success('تم حذف السجل نهائياً.');
+            if (editing?.id === item.id) setDialogOpen(false);
+            if (cases.length === 1 && page > 1) setPage(page - 1);
+            reload();
+        } catch (cause) {
+            notify.error(apiErrorMessage(cause, 'تعذّر حذف السجل.'));
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    return (
+        <AdminLayout
+            title="بلاغات الروابط وتحذيراتها"
+            subtitle="مراجعة بلاغات الزوار ونشر التحذيرات العامة على الروابط أو النطاقات الاحتيالية والمنتحِلة."
+            activeSection="aman_links"
+            publicHref="/aman/links"
+            publicLabel="صفحة فحص الروابط"
+            actions={
+                <>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={loading || saving}
+                        onClick={reload}
+                    >
+                        <RefreshCw
+                            className={cn('me-1.5 h-4 w-4', loading && 'animate-spin')}
+                            aria-hidden="true"
+                        />
+                        تحديث
+                    </Button>
+                    <Button
+                        type="button"
+                        size="sm"
+                        disabled={saving}
+                        onClick={() => openDialog(null)}
+                    >
+                        <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />
+                        إضافة تحذير
+                    </Button>
+                </>
+            }
+        >
+            <section className="space-y-4">
+                {/* Syrian Zone Underline Status Tabs */}
+                <div className="border-b border-border">
+                    <div
+                        {...tabs.tabListProps}
+                        aria-label="حالة البلاغات والتحذيرات"
+                        className="flex items-center gap-6 overflow-x-auto no-scrollbar"
+                    >
+                        {STATUS_TABS.map(tab => {
+                            const isActive = tab.id === status;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    {...tabs.tabProps(tab.id)}
+                                    className={cn(
+                                        'relative inline-flex min-h-11 shrink-0 items-center gap-1.5 pb-2.5 pt-1 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                        isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+                                    )}
+                                >
+                                    {isActive && <Node size="xs" />}
+                                    <span>{tab.label}</span>
+                                    {isActive && (
+                                        <span
+                                            aria-hidden="true"
+                                            className="absolute inset-x-0 -bottom-px h-0.5 bg-primary"
+                                        />
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {/* Search & Summary Bar */}
+                <div className="flex flex-col gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4">
+                    <DirectorySearch
+                        value={query}
+                        onChange={setQuery}
+                        ariaLabel="البحث في بلاغات الروابط والتحذيرات"
+                        placeholder="ابحث بالرابط أو النطاق أو الملاحظة أو المرجع…"
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                        <DirectoryResultCount>
+                            {loading
+                                ? 'جارٍ تحميل السجلات…'
+                                : `عرض ${filteredCases.length.toLocaleString('ar-SY-u-nu-latn')} من أصل ${cases.length.toLocaleString('ar-SY-u-nu-latn')} سجل في الصفحة ${page.toLocaleString('ar-SY-u-nu-latn')}`}
+                        </DirectoryResultCount>
+                        {isFiltered && (
+                            <Button type="button" variant="ghost" size="sm" onClick={() => setQuery('')}>
+                                <RotateCcw className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                                مسح البحث
+                            </Button>
+                        )}
+                    </div>
+                </div>
+
+                {/* Tab Panel Content */}
+                <div {...tabs.panelProps(status)} aria-busy={loading} className="space-y-4">
+                    {loading ? (
+                        <div className="flex items-center justify-center gap-2.5 rounded-2xl border border-border bg-card px-4 py-16 text-sm text-muted-foreground">
+                            <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
+                            <span role="status">جارٍ جلب السجلات…</span>
+                        </div>
+                    ) : loadError ? (
+                        <Alert variant="destructive">
+                            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                            <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
+                                <AlertDescription>{loadError}</AlertDescription>
+                                <Button type="button" variant="outline" size="sm" onClick={reload}>
+                                    إعادة المحاولة
+                                </Button>
+                            </div>
+                        </Alert>
+                    ) : filteredCases.length === 0 ? (
+                        <DirectoryEmptyState
+                            icon={status === 'published' ? ShieldAlert : ShieldCheck}
+                            title={isFiltered ? 'لا توجد نتائج مطابقة للبحث' : activeTab.emptyTitle}
+                            description={isFiltered ? 'جرّب كلمات بحث أخرى أو امسح التصفية.' : activeTab.emptyDescription}
+                            directory={isFiltered ? { isFiltered, clear: () => setQuery('') } : undefined}
+                        />
+                    ) : (
+                        <ResponsiveTable
+                            items={filteredCases}
+                            getKey={(item) => item.id}
+                            mobileLabel={activeTab.label}
+                            desktopHeader={
+                                <TableRow>
+                                    <TableHead>الرابط / النطاق</TableHead>
+                                    <TableHead>التصنيف</TableHead>
+                                    <TableHead>الملاحظة والمرجع</TableHead>
+                                    <TableHead>التاريخ</TableHead>
+                                    <TableHead className="text-end">الإجراءات</TableHead>
+                                </TableRow>
+                            }
+                            renderMobileItem={(item) => {
+                                const noteText = item.public_note || item.report_note;
+                                const dateStr = (item.reviewed_at ?? item.created_at).slice(0, 10);
+                                return (
+                                    <div className="space-y-3">
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0 space-y-1">
+                                                <bdi dir="ltr" className="block break-all text-start font-mono text-xs font-semibold text-foreground">
+                                                    {item.target}
+                                                </bdi>
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    <Badge variant={categoryBadgeVariant(item.category)}>
+                                                        {item.category ? warningLabels[item.category] : 'بلاغ رابط'}
+                                                    </Badge>
+                                                    <Badge variant="outline" className="gap-1">
+                                                        {item.scope === 'host'
+                                                            ? <Globe className="h-3 w-3" aria-hidden="true" />
+                                                            : <Link2 className="h-3 w-3" aria-hidden="true" />}
+                                                        {SCOPE_LABELS[item.scope]}
+                                                    </Badge>
+                                                </div>
+                                            </div>
+                                            <bdi dir="ltr" className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                                                {dateStr}
+                                            </bdi>
+                                        </div>
+
+                                        {noteText && (
+                                            <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">
+                                                {noteText}
+                                            </p>
+                                        )}
+                                        {item.review_reference && (
+                                            <p className="break-words text-xs text-muted-foreground/80">
+                                                المرجع: {item.review_reference}
+                                            </p>
+                                        )}
+
+                                        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-border/60 pt-2">
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                disabled={saving}
+                                                onClick={() => openDialog(item)}
+                                            >
+                                                <Pencil className="me-1 h-3.5 w-3.5" aria-hidden="true" />
+                                                {item.status === 'published' ? 'تعديل' : 'مراجعة'}
+                                            </Button>
+                                            {item.status !== 'dismissed' && (
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    disabled={saving}
+                                                    onClick={() => { void dismiss(item); }}
+                                                >
+                                                    <ShieldOff className="me-1 h-3.5 w-3.5" aria-hidden="true" />
+                                                    {item.status === 'published' ? 'سحب' : 'استبعاد'}
+                                                </Button>
+                                            )}
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                disabled={saving}
+                                                onClick={() => { void remove(item); }}
+                                                aria-label={`حذف ${item.target} نهائياً`}
+                                                title="حذف نهائي"
+                                                className="text-destructive hover:text-destructive"
+                                            >
+                                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                            </Button>
+                                        </div>
+                                    </div>
+                                );
+                            }}
+                            renderDesktopRow={(item) => {
+                                const noteText = item.public_note || item.report_note;
+                                const dateStr = (item.reviewed_at ?? item.created_at).slice(0, 10);
+                                return (
+                                    <TableRow key={item.id}>
+                                        <TableCell className="min-w-[11rem] max-w-[18rem]">
+                                            <bdi dir="ltr" className="block [overflow-wrap:anywhere] text-start font-mono text-xs font-semibold text-foreground">
+                                                {item.target}
+                                            </bdi>
+                                            <span className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                                {item.scope === 'host'
+                                                    ? <Globe className="h-3 w-3" aria-hidden="true" />
+                                                    : <Link2 className="h-3 w-3" aria-hidden="true" />}
+                                                {SCOPE_LABELS[item.scope]}
+                                            </span>
+                                        </TableCell>
+                                        <TableCell className="whitespace-nowrap">
+                                            <Badge variant={categoryBadgeVariant(item.category)}>
+                                                {item.category ? warningLabels[item.category] : 'بلاغ رابط'}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell className="max-w-[20rem]">
+                                            {noteText ? (
+                                                <p className="line-clamp-2 whitespace-pre-wrap break-words text-xs leading-relaxed text-foreground">
+                                                    {noteText}
+                                                </p>
+                                            ) : (
+                                                <span className="text-xs text-muted-foreground">—</span>
+                                            )}
+                                            {item.review_reference && (
+                                                <p className="mt-1 line-clamp-1 break-words text-[11px] text-muted-foreground">
+                                                    المرجع: <bdi dir="auto">{item.review_reference}</bdi>
+                                                </p>
+                                            )}
+                                        </TableCell>
+                                        <TableCell className="whitespace-nowrap">
+                                            <bdi dir="ltr" className="font-mono text-xs text-muted-foreground tabular-nums">
+                                                {dateStr}
+                                            </bdi>
+                                        </TableCell>
+                                        <TableCell className="text-end whitespace-nowrap">
+                                            <div className="inline-flex items-center justify-end gap-1">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    disabled={saving}
+                                                    onClick={() => openDialog(item)}
+                                                >
+                                                    <Pencil className="me-1 h-3.5 w-3.5" aria-hidden="true" />
+                                                    {item.status === 'published' ? 'تعديل' : 'مراجعة'}
+                                                </Button>
+                                                {item.status !== 'dismissed' && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        disabled={saving}
+                                                        onClick={() => { void dismiss(item); }}
+                                                    >
+                                                        {item.status === 'published' ? 'سحب' : 'استبعاد'}
+                                                    </Button>
+                                                )}
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    disabled={saving}
+                                                    onClick={() => { void remove(item); }}
+                                                    aria-label={`حذف ${item.target} نهائياً`}
+                                                    title="حذف نهائي"
+                                                    className="text-destructive hover:text-destructive"
+                                                >
+                                                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                                </Button>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            }}
+                        />
+                    )}
+
+                    {(page > 1 || hasMore) && !loadError && (
+                        <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3">
+                            <span className="text-xs text-muted-foreground tabular-nums">
+                                الصفحة {page.toLocaleString('ar-SY-u-nu-latn')}
+                            </span>
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={loading || page === 1}
+                                    onClick={() => { setPage(page - 1); reload(); }}
+                                >
+                                    السابق
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={loading || !hasMore}
+                                    onClick={() => { setPage(page + 1); reload(); }}
+                                >
+                                    التالي
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            {/* Add / Review Warning Dialog */}
+            <Dialog open={dialogOpen} onOpenChange={(open) => { if (!saving) setDialogOpen(open); }}>
+                <DialogContent className="sm:max-w-lg" dir="rtl">
+                    <DialogHeader className="text-start">
+                        <DialogTitle>
+                            {editing
+                                ? editing.status === 'published' ? 'تعديل التحذير المنشور' : 'مراجعة البلاغ ونشر تحذير'
+                                : 'إضافة تحذير جديد'}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {editing
+                                ? 'أضف سبباً واضحاً للزوار لنشر التحذير. ستُمسح ملاحظة المبلّغ الخام تلقائياً بعد الحفظ.'
+                                : 'أدخل الرابط المحدد أو اسم النطاق وحده لتحذير يشمل جميع صفحات الموقع.'}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={publish} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="aman-admin-target">الرابط أو اسم النطاق</Label>
+                            <Input
+                                id="aman-admin-target"
+                                dir="ltr"
+                                value={target}
+                                onChange={event => setTarget(event.target.value)}
+                                readOnly={Boolean(editing) || saving}
+                                required
+                                maxLength={32768}
+                                placeholder={scope === 'host' ? 'example-scam.org' : 'https://example-scam.org/login'}
+                                className="font-mono text-sm"
+                            />
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="space-y-2">
+                                <Label htmlFor="aman-admin-scope">نطاق التحذير</Label>
+                                <Select
+                                    value={scope}
+                                    disabled={Boolean(editing) || saving}
+                                    onValueChange={value => setScope(value as LinkScope)}
+                                >
+                                    <SelectTrigger id="aman-admin-scope">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="host">جميع صفحات هذا النطاق</SelectItem>
+                                        <SelectItem value="url">الرابط المحدد فقط</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="aman-admin-category">نوع التحذير</Label>
+                                <Select
+                                    value={category}
+                                    disabled={saving}
+                                    onValueChange={value => setCategory(value as WarningCategory)}
+                                >
+                                    <SelectTrigger id="aman-admin-category">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {Object.entries(warningLabels).map(([value, label]) => (
+                                            <SelectItem key={value} value={value}>{label}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        {editing?.report_note && (
+                            <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-relaxed">
+                                <p className="mb-1 font-semibold text-foreground">ملاحظة المبلّغ (تُمسح تلقائياً عند الحفظ):</p>
+                                <p className="whitespace-pre-wrap break-words text-muted-foreground">{editing.report_note}</p>
+                            </div>
+                        )}
+
+                        <div className="space-y-2">
+                            <Label htmlFor="aman-admin-note">سبب التحذير الظاهر للزوار</Label>
+                            <Textarea
+                                id="aman-admin-note"
+                                maxLength={600}
+                                value={publicNote}
+                                required
+                                disabled={saving}
+                                rows={3}
+                                placeholder="مثال: ينتحل هذا النطاق اسم تطبيق رسمي لاستدراج المستخدمين إلى إدخال بياناتهم."
+                                onChange={event => setPublicNote(event.target.value)}
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="aman-admin-reference">مرجع المراجعة (خاص بالإدارة — اختياري)</Label>
+                            <Input
+                                id="aman-admin-reference"
+                                dir="auto"
+                                maxLength={600}
+                                value={reference}
+                                disabled={saving}
+                                placeholder="رابط التبليغ أو ملاحظة داخلية للتوثيق…"
+                                onChange={event => setReference(event.target.value)}
+                            />
+                        </div>
+
+                        {formError && (
+                            <Alert variant="destructive">
+                                <AlertDescription>{formError}</AlertDescription>
+                            </Alert>
+                        )}
+
+                        <DialogFooter className="gap-2 sm:justify-start">
+                            <Button type="submit" disabled={saving}>
+                                {saving ? 'جارٍ الحفظ…' : editing?.status === 'published' ? 'حفظ التعديل' : 'نشر التحذير'}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={saving}
+                                onClick={() => setDialogOpen(false)}
+                            >
+                                إلغاء
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+        </AdminLayout>
+    );
+}

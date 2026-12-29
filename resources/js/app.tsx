@@ -74,7 +74,11 @@ function reportRecoverableError(error: unknown): void {
 // ~130 more lazy entries (with their preload lists) in this entry chunk and
 // force each into its own chunk. Keep in sync with ssr.tsx.
 const pages = import.meta.glob<{ default: ComponentType }>(['./Pages/**/*.tsx', '!./Pages/**/_*/**']);
-let qiblaDocument = false;
+const documentPolicyHeaders: Record<string, string> = {
+    'Muslim/Qibla/Index': 'X-Qibla-Document',
+    'Aman/Qr': 'X-Aman-Qr-Document',
+};
+let documentPolicyHeader: string | undefined;
 
 createInertiaApp({
     // SeoHead supplies the full title (already carrying the brand), so the
@@ -83,12 +87,12 @@ createInertiaApp({
     resolve: pageResolver(pages),
     layout: () => MainLayout,
     defaults: {
-        visitOptions: (_href, options) => qiblaDocument
-            ? { headers: { ...options.headers, 'X-Qibla-Document': '1' } }
+        visitOptions: (_href, options) => documentPolicyHeader
+            ? { headers: { ...options.headers, [documentPolicyHeader]: '1' } }
             : {},
     },
     setup({ el, App, props }) {
-        qiblaDocument = props.initialPage.component === 'Muslim/Qibla/Index';
+        documentPolicyHeader = documentPolicyHeaders[props.initialPage.component];
         const tree = (
             <AppRoot hints={clientHintsFrom(props.initialPage.props)}>
                 <App {...props} />

@@ -364,6 +364,26 @@
    "isInternal": true,
    "subCategories": [
     {
+     "id": "aman_links",
+     "title": "فحص الروابط",
+     "subtitle": "تحقّق من مصدر الرابط والتحذيرات المعروفة",
+     "href": "/aman/links",
+     "type": "web",
+     "target": "/aman/links",
+     "iconKey": "aman_links",
+     "iconUrl": null
+    },
+    {
+     "id": "aman_qr",
+     "title": "فحص رمز QR",
+     "subtitle": "امسح رمز الاستجابة السريعة بالكاميرا وافحص رابطه",
+     "href": "/aman/qr",
+     "type": "web",
+     "target": "/aman/qr",
+     "iconKey": "aman_qr",
+     "iconUrl": null
+    },
+    {
      "id": "aman_reels",
      "title": "ريلز الأمان",
      "subtitle": "بطاقات سريعة للوعي الرقمي والحماية اليومية",
@@ -1221,6 +1241,15 @@
    "id": "news_map",
    "label": "ما الذي تغيّر؟",
    "href": "/admin/news-map",
+   "group": "directories",
+   "gate": {
+    "superadmin": true
+   }
+  },
+  {
+   "id": "aman_links",
+   "label": "بلاغات الروابط وتحذيراتها",
+   "href": "/admin/aman-links",
    "group": "directories",
    "gate": {
     "superadmin": true

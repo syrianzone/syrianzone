@@ -6,6 +6,7 @@ import {
 import { Button } from '@/Components/ui/button';
 import MainLayout, { prefetchCommandPalette } from '@/Layouts/MainLayout';
 import { applyTheme as persistTheme, getThemePreference } from '@/Lib/theme';
+import { isDocumentPolicyRoute } from '@/Lib/documentPolicy';
 import { applyFont, getFontPreference } from '@/Lib/font';
 import UserNav from '@/Components/UserNav';
 import AppearanceMenu from '@/Components/AppearanceMenu';
@@ -271,7 +272,7 @@ export default function Home() {
                 ) : (
                     <Link
                         href={link.href}
-                        prefetch={!link.href.startsWith('/muslim/qibla')}
+                        prefetch={!isDocumentPolicyRoute(link.href)}
                         cacheFor="30s"
                         onClick={handleTileClick}
                         className={tileClass}

@@ -437,6 +437,8 @@ Route::get('/spotify/{any}', fn () => redirect('/', 301))->where('any', '.*');
 Route::redirect('/games/fakenews', '/aman/fakenews', 301);
 
 Route::get('/aman', [AmanController::class, 'index']);
+Route::get('/aman/links', [\App\Http\Controllers\AmanLinkController::class, 'index'])->name('aman.links');
+Route::get('/aman/qr', [\App\Http\Controllers\AmanLinkController::class, 'qr'])->name('aman.qr');
 Route::get('/aman/reels', [AmanController::class, 'reels']);
 Route::get('/aman/simulator', [AmanController::class, 'simulator']);
 Route::get('/aman/fakenews', [FakeNewsTestController::class, 'index']);

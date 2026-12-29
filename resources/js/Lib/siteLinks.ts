@@ -125,6 +125,8 @@ export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: str
     fakenews: projectIcon('fakenews'),
     aman: projectIcon('aman'),
     aman_checklist: projectIcon('aman_checklist'),
+    aman_links: projectIcon('aman_links'),
+    aman_qr: projectIcon('aman_qr'),
     aman_reels: projectIcon('aman_reels'),
     aman_simulator: projectIcon('aman_simulator'),
     transit: projectIcon('transit'),

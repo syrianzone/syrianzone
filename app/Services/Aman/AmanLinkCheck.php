@@ -12,14 +12,7 @@ final class AmanLinkCheck
     /** @return array{host: string, government_namespace: bool, matches: list<array{source: string, name: string, href: string, kind: string, match: string}>, warning: array{scope: string, category: string, note: ?string, reviewed_at: ?string}|null} */
     public function check(AmanLink $link): array
     {
-        $urlDigests = $link->urlWarningDigests();
-        $hostDigests = $link->hostWarningDigests();
-
-        $warning = AmanLinkCase::query()->where('status', 'published')
-            ->where(function ($query) use ($urlDigests, $hostDigests) {
-                $query->where(fn ($exact) => $exact->where('scope', 'url')->whereIn('digest', $urlDigests))
-                    ->orWhere(fn ($host) => $host->where('scope', 'host')->whereIn('digest', $hostDigests));
-            })
+        $warning = AmanLinkCase::query()->publishedForLink($link)
             // 'url' sorts after 'host', so DESC prioritizes specific URL warnings over host-wide ones.
             ->orderByDesc('scope')
             ->latest('reviewed_at')

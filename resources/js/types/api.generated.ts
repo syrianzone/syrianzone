@@ -7928,6 +7928,7 @@ export interface operations {
                             report_count: number;
                             host_pending_count: number;
                             host_report_total: number;
+                            host_last_reported_at: string | null;
                             last_reported_at: string | null;
                             report_note: string | null;
                             public_note: string | null;
@@ -8030,7 +8031,21 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    status: "published" | "dismissed";
+                    status: "published";
+                    /** @enum {string} */
+                    scope?: "url" | "host";
+                    apply_to_host?: boolean;
+                    /**
+                     * @description Required (and not null) when `status` is `published`.
+                     * @enum {string}
+                     */
+                    category: "suspicious" | "phishing" | "scam" | "malware";
+                    /** @description Required (and not null) when `status` is `published`. */
+                    public_note: string;
+                    review_reference?: string | null;
+                } | {
+                    /** @enum {string} */
+                    status: "dismissed";
                     /** @enum {string} */
                     scope?: "url" | "host";
                     apply_to_host?: boolean;

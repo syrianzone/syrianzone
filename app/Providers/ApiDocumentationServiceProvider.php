@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Middleware\FirstPartyAdminTransport;
 use App\Models\User;
+use App\Support\ApiDocs\AmanReviewBody;
 use App\Support\ApiDocs\ArrayKeysRule;
 use App\Support\ApiDocs\CallbackResultExtension;
 use App\Support\ApiDocs\DocumentedArrayShapeExtension;
@@ -100,6 +101,7 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
             // ones that read an optional signed-in user.
             ->withRuleTransformers([RequiredWithoutRule::class, RequiredIfRule::class, IntegerEnumRule::class, RegexPatternRule::class, ArrayKeysRule::class])
             ->withOperationTransformers(new GeoJsonCoordinates)
+            ->withOperationTransformers(new AmanReviewBody)
             ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo): void {
                 $middleware = $routeInfo->route->gatherMiddleware();
 

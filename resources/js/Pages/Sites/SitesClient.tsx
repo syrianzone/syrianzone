@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowUpLeft, ChevronLeft, Search, Globe, ExternalLink, PencilLine, Plus } from 'lucide-react';
 import { Button } from "@/Components/ui/button";
@@ -153,16 +153,6 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
         [initialWebsites],
     );
 
-    useAutoOpenSuggestion((targetId) => {
-        if (targetId) {
-            const match = suggestionTargets.find((t) => t.id === targetId) ?? null;
-            setSuggestTarget(match);
-        } else {
-            setSuggestTarget(null);
-        }
-        setSuggestOpen(true);
-    });
-
     const openAddSuggestion = () => {
         setSuggestTarget(null);
         setSuggestOpen(true);
@@ -180,16 +170,10 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
         facets,
         pageSize: ITEMS_PER_PAGE,
     });
-    const setDirectoryQuery = directory.setQuery;
-    useEffect(() => {
-        const q = new URLSearchParams(window.location.search).get('q');
-        if (!q) return;
-        setDirectoryQuery(q);
-        // Consume the one-shot param so clearing the search survives a reload.
-        const url = new URL(window.location.href);
-        url.searchParams.delete('q');
-        window.history.replaceState(window.history.state, '', url);
-    }, [setDirectoryQuery]);
+    useAutoOpenSuggestion((targetId) => {
+        setSuggestTarget(suggestionTargets.find((target) => target.id === targetId) ?? null);
+        setSuggestOpen(true);
+    }, directory.setQuery);
 
     return (
         <div className="min-h-dvh transition-colors" dir="rtl">

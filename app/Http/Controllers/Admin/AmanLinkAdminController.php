@@ -20,7 +20,7 @@ final class AmanLinkAdminController extends Controller
     /**
      * Find link reports and published warnings by moderation status.
      *
-     * @response array{data: list<array{id: int, scope: string, host: string, target: string, status: string, category: ?string, report_count: int, host_pending_count: int, host_report_total: int, last_reported_at: ?string, report_note: ?string, public_note: ?string, review_reference: ?string, reviewed_at: ?string, created_at: string}>, meta: array{has_more: bool}}
+     * @response array{data: list<array{id: int, scope: string, host: string, target: string, status: string, category: ?string, report_count: int, host_pending_count: int, host_report_total: int, host_last_reported_at: ?string, last_reported_at: ?string, report_note: ?string, public_note: ?string, review_reference: ?string, reviewed_at: ?string, created_at: string}>, meta: array{has_more: bool}}
      */
     public function cases(Request $request, AmanLinkModeration $moderation): JsonResponse
     {

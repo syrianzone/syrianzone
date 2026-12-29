@@ -5,8 +5,12 @@ use App\Models\CodexProject;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Models\User;
+use App\Services\Aman\AmanLinkModeration;
 use App\Support\Security\SentryScrubber;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use Sentry\Breadcrumb;
 use Sentry\Event;
@@ -253,30 +257,103 @@ it('throttles anonymous link reports with per-minute and daily limits', function
         ->assertHeader('Retry-After');
 });
 
-it('scrubs submitted link payloads from Sentry events and breadcrumbs on aman link endpoints', function () {
-    $event = Event::createEvent();
-    $event->setRequest([
-        'url' => 'https://syrian.zone/api/v1/aman/links/check?url=https://secret.example/token',
-        'query_string' => 'url=https://secret.example/token',
-        'data' => ['url' => 'https://secret.example/token', 'note' => 'private note'],
-    ]);
-    $event->setExtra(['url' => 'https://secret.example/token', 'safe_key' => 'ok']);
-    $event->setBreadcrumb([
-        new Breadcrumb(
-            Breadcrumb::LEVEL_INFO,
-            Breadcrumb::TYPE_HTTP,
-            'http',
-            'POST /api/v1/aman/links/report',
-            ['url' => '/api/v1/aman/links/report', 'data' => ['url' => 'https://secret.example/token'], 'status_code' => 202],
-        ),
-    ]);
+it('matches ordinary anchors on published warnings and resolves equivalent pending reports', function () {
+    foreach (['https://alert.example/form#start', 'http://alert.example/form#end', 'https://alert.example/other'] as $url) {
+        $this->postJson('/api/v1/aman/links/report', ['url' => $url, 'note' => 'private'])->assertAccepted();
+    }
 
-    $scrubbed = SentryScrubber::scrub($event);
+    $this->actingAs(User::factory()->superadmin()->create());
+    $details = ['scope' => 'url', 'category' => 'scam', 'public_note' => 'تحذير من رابط احتيالي.'];
+    $warning = $this->postJson('/api/v1/admin/aman-links', [...$details, 'link_url' => 'https://alert.example/form#manual'])
+        ->assertOk()->assertJsonPath('data.resolved_count', 2);
+    $this->postJson('/api/v1/admin/aman-links', [...$details, 'link_url' => 'http://alert.example/form#repeat'])
+        ->assertOk()->assertJsonPath('data.id', $warning->json('data.id'))->assertJsonPath('data.resolved_count', 0);
 
-    expect($scrubbed->getRequest())->not->toHaveKey('data')
-        ->and($scrubbed->getRequest())->not->toHaveKey('query_string')
-        ->and($scrubbed->getExtra())->not->toHaveKey('url')
-        ->and($scrubbed->getExtra()['safe_key'] ?? null)->toBe('ok')
-        ->and($scrubbed->getBreadcrumbs()[0]->getMetadata())->not->toHaveKey('data')
-        ->and($scrubbed->getBreadcrumbs()[0]->getMetadata()['status_code'] ?? null)->toBe(202);
+    expect(AmanLinkCase::query()->where('host', 'alert.example')->where('status', 'dismissed')->whereNull('report_note')->count())
+        ->toBe(2);
+    checkAmanUrl('http://alert.example/form#another')->assertOk()->assertJsonPath('data.warning.category', 'scam');
+    checkAmanUrl('https://alert.example/other')->assertOk()->assertJsonPath('data.warning', null);
+
+    $this->postJson('/api/v1/admin/aman-links', [...$details, 'scope' => 'host', 'link_url' => 'alert.example'])
+        ->assertOk()->assertJsonPath('data.resolved_count', 1);
 });
+
+it('publishes reported anchors and keeps warnings for hash-routed pages specific', function () {
+    foreach (['https://anchor.example/form#start', 'https://anchor.example/#/form'] as $url) {
+        $this->postJson('/api/v1/aman/links/report', ['url' => $url])->assertAccepted();
+    }
+
+    $this->actingAs(User::factory()->superadmin()->create());
+    $cases = AmanLinkCase::query()->where('host', 'anchor.example')->pluck('id', 'target');
+    foreach ($cases as $id) {
+        $this->putJson("/api/v1/admin/aman-links/{$id}", [
+            'status' => 'published', 'category' => 'phishing', 'public_note' => 'تحذير من التصيد.',
+        ])->assertOk()->assertJsonPath('data.resolved_count', 1);
+    }
+
+    checkAmanUrl('https://anchor.example/form')->assertOk()->assertJsonPath('data.warning.category', 'phishing');
+    checkAmanUrl('http://anchor.example/#/form')->assertOk()->assertJsonPath('data.warning.category', 'phishing');
+    checkAmanUrl('https://anchor.example/#/other')->assertOk()->assertJsonPath('data.warning', null);
+    checkAmanUrl('https://anchor.example/')->assertOk()->assertJsonPath('data.warning', null);
+});
+
+it('searches all moderation records and treats SQL wildcard characters literally', function () {
+    $service = app(AmanLinkModeration::class);
+    $service->queueReport($service->parsePublicLink('https://search.example/older'), 'Case!_%');
+    $service->queueReport($service->parsePublicLink('https://search.example/wildcard'), 'Case!ABC');
+    foreach (range(1, 25) as $index) {
+        $service->queueReport($service->parsePublicLink("https://search.example/report-{$index}"), null);
+    }
+    $this->travelTo(now()->addDay()->startOfSecond());
+    $service->queueReport($service->parsePublicLink('https://search.example/wildcard'), null);
+
+    $this->actingAs(User::factory()->superadmin()->create());
+    $this->getJson('/api/v1/admin/aman-links?status=pending')->assertOk()->assertJsonPath('meta.has_more', true);
+    $this->getJson('/api/v1/admin/aman-links?'.http_build_query(['status' => 'pending', 'q' => 'cASE!_%']))
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.target', 'https://search.example/older')
+        ->assertJsonPath('data.0.host_pending_count', 27)->assertJsonPath('data.0.host_report_total', 28)
+        ->assertJsonPath('data.0.host_last_reported_at', now()->startOfSecond()->toISOString());
+});
+
+it('returns a sanitized failure when a report or moderation write fails', function (bool $moderator) {
+    if ($moderator) {
+        $this->actingAs(User::factory()->superadmin()->create());
+    }
+    DB::connection()->beforeExecuting(function (string $query, array $bindings): void {
+        if (str_starts_with(strtolower($query), 'insert into') && str_contains($query, 'aman_link_cases')) {
+            throw new QueryException(DB::getDefaultConnection(), $query, $bindings, new PDOException('Write failed'));
+        }
+    });
+    Log::spy();
+
+    $response = $moderator
+        ? $this->postJson('/api/v1/admin/aman-links', [
+            'link_url' => 'https://private.example', 'scope' => 'host', 'category' => 'scam',
+            'public_note' => 'public note', 'review_reference' => 'confidential reference',
+        ])
+        : $this->postJson('/api/v1/aman/links/report', ['url' => 'https://private.example', 'note' => 'confidential reference']);
+
+    $response->assertStatus(503)->assertDontSee('private.example')->assertDontSee('confidential reference');
+    Log::shouldHaveReceived('warning')->with('aman.link_write_failed', [
+        'operation' => $moderator ? 'publish' : 'report', 'sql_state' => null,
+    ])->once();
+})->with([false, true]);
+
+it('filters private Sentry errors, transactions and breadcrumbs on both link APIs', function (string $path) {
+    $request = ['url' => "https://syrian.zone{$path}", 'data' => ['review_reference' => 'private note']];
+    $event = Event::createEvent()->setRequest($request);
+    $transaction = Event::createTransaction()->setRequest($request);
+    $crumb = new Breadcrumb(Breadcrumb::LEVEL_INFO, Breadcrumb::TYPE_HTTP, 'http', "GET {$path}", $request);
+    $unrelated = Event::createEvent()->setRequest(['url' => 'https://syrian.zone/api/v1/admin/aman-links-other']);
+    $unrelated->setBreadcrumb([$crumb]);
+
+    expect(call_user_func(config('sentry.before_send'), $event))->toBeNull()
+        ->and(call_user_func(config('sentry.before_send_transaction'), $transaction))->toBeNull()
+        ->and(call_user_func(config('sentry.before_breadcrumb'), $crumb))->toBeNull()
+        ->and(SentryScrubber::scrub($unrelated))->toBe($unrelated)
+        ->and($unrelated->getBreadcrumbs())->toBe([]);
+})->with([
+    '/api/v1/aman/links/report',
+    '/api/v1/admin/aman-links?q=private',
+    '/api/v1/admin/aman-links/12',
+]);

@@ -34,6 +34,7 @@ export interface AmanLinkCase {
     report_count: number;
     host_pending_count: number;
     host_report_total: number;
+    host_last_reported_at: string | null;
     report_note: string | null;
     public_note: string | null;
     review_reference: string | null;

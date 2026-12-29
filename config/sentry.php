@@ -17,11 +17,12 @@ return [
 
     'logs_channel_level' => env('SENTRY_LOGS_LEVEL', env('LOG_LEVEL', 'debug')),
 
-    // Never ship request bodies, cookies, or user IP addresses.
+    // Disable default PII collection, including cookies and user IP addresses.
     'send_default_pii' => false,
 
-    // Scrub visitor-submitted Aman link payloads before any event or breadcrumb leaves the server.
+    // Exclude sensitive Aman requests from errors, traces and breadcrumbs.
     'before_send' => [SentryScrubber::class, 'scrub'],
+    'before_send_transaction' => [SentryScrubber::class, 'scrub'],
 
     'before_breadcrumb' => [SentryScrubber::class, 'scrubBreadcrumb'],
 

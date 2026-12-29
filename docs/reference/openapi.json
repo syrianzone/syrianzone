@@ -2793,6 +2793,12 @@
                                                     "host_report_total": {
                                                         "type": "integer"
                                                     },
+                                                    "host_last_reported_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "last_reported_at": {
                                                         "type": [
                                                             "string",
@@ -2837,6 +2843,7 @@
                                                     "report_count",
                                                     "host_pending_count",
                                                     "host_report_total",
+                                                    "host_last_reported_at",
                                                     "last_reported_at",
                                                     "report_note",
                                                     "public_note",
@@ -3055,57 +3062,109 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "status": {
-                                        "type": "string",
-                                        "enum": [
-                                            "published",
-                                            "dismissed"
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "status": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "published"
+                                                ]
+                                            },
+                                            "scope": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "url",
+                                                    "host"
+                                                ]
+                                            },
+                                            "apply_to_host": {
+                                                "type": "boolean"
+                                            },
+                                            "category": {
+                                                "type": "string",
+                                                "description": "Required (and not null) when `status` is `published`.",
+                                                "enum": [
+                                                    "suspicious",
+                                                    "phishing",
+                                                    "scam",
+                                                    "malware"
+                                                ]
+                                            },
+                                            "public_note": {
+                                                "type": "string",
+                                                "description": "Required (and not null) when `status` is `published`.",
+                                                "minLength": 1,
+                                                "maxLength": 600
+                                            },
+                                            "review_reference": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "maxLength": 600
+                                            }
+                                        },
+                                        "required": [
+                                            "status",
+                                            "category",
+                                            "public_note"
                                         ]
                                     },
-                                    "scope": {
-                                        "type": "string",
-                                        "enum": [
-                                            "url",
-                                            "host"
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "status": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "dismissed"
+                                                ]
+                                            },
+                                            "scope": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "url",
+                                                    "host"
+                                                ]
+                                            },
+                                            "apply_to_host": {
+                                                "type": "boolean"
+                                            },
+                                            "category": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "description": "Required (and not null) when `status` is `published`.",
+                                                "enum": [
+                                                    "suspicious",
+                                                    "phishing",
+                                                    "scam",
+                                                    "malware",
+                                                    null
+                                                ]
+                                            },
+                                            "public_note": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "description": "Required (and not null) when `status` is `published`.",
+                                                "maxLength": 600
+                                            },
+                                            "review_reference": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "maxLength": 600
+                                            }
+                                        },
+                                        "required": [
+                                            "status"
                                         ]
-                                    },
-                                    "apply_to_host": {
-                                        "type": "boolean"
-                                    },
-                                    "category": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "description": "Required (and not null) when `status` is `published`.",
-                                        "enum": [
-                                            "suspicious",
-                                            "phishing",
-                                            "scam",
-                                            "malware",
-                                            null
-                                        ]
-                                    },
-                                    "public_note": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "description": "Required (and not null) when `status` is `published`.",
-                                        "maxLength": 600
-                                    },
-                                    "review_reference": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "maxLength": 600
                                     }
-                                },
-                                "required": [
-                                    "status"
                                 ]
                             }
                         }

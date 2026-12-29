@@ -18,20 +18,19 @@ import MainLayout from '@/Layouts/MainLayout';
 // same-origin requests get trace headers by default, which is all inertia needs.
 if (import.meta.env.VITE_SENTRY_DSN) {
     import('@sentry/react').then((Sentry) => {
+        const privateAmanRequest = /\/api\/v1\/(?:aman\/links|admin\/aman-links)(?:[/\s?#]|$)/;
         Sentry.init({
             dsn: import.meta.env.VITE_SENTRY_DSN,
             release: import.meta.env.VITE_SENTRY_RELEASE,
             sendDefaultPii: false,
             beforeBreadcrumb(breadcrumb) {
                 const url = typeof breadcrumb.data?.url === 'string' ? breadcrumb.data.url : '';
-                if (url.includes('/api/v1/aman/links/')) {
-                    const { url: cleanUrl, method, status_code } = breadcrumb.data as Record<string, unknown>;
-                    return { ...breadcrumb, data: { url: cleanUrl, method, status_code } };
-                }
-                return breadcrumb;
+                return privateAmanRequest.test(url) || privateAmanRequest.test(breadcrumb.message ?? '') ? null : breadcrumb;
             },
             integrations: [
-                Sentry.browserTracingIntegration(),
+                Sentry.browserTracingIntegration({
+                    shouldCreateSpanForRequest: (url) => !privateAmanRequest.test(url),
+                }),
             ],
             tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE) || 0,
         });

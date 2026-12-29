@@ -122,19 +122,21 @@ export default function AdminAmanLinks() {
     const [formError, setFormError] = useState('');
 
     useEffect(() => {
+        const next = query.trim();
+        if (next === appliedQuery) return;
         const timer = window.setTimeout(() => {
-            setAppliedQuery(prev => {
-                const next = query.trim();
-                if (prev !== next) setPage(1);
-                return next;
-            });
+            setLoading(true);
+            setAppliedQuery(next);
+            setPage(1);
         }, 300);
         return () => window.clearTimeout(timer);
-    }, [query]);
+    }, [query, appliedQuery]);
 
     useEffect(() => {
         const controller = new AbortController();
         listAmanLinkCases(status, page, controller.signal, appliedQuery).then((result) => {
+            if (controller.signal.aborted) return;
+            setLoadError('');
             setCases(result.data);
             setHasMore(result.meta.has_more);
         }).catch((cause) => {
@@ -159,6 +161,7 @@ export default function AdminAmanLinks() {
         setStatus(nextStatus);
         setPage(1);
         setQuery('');
+        setAppliedQuery('');
         setExpandedHosts({});
         reload();
     }
@@ -193,7 +196,7 @@ export default function AdminAmanLinks() {
                 ...items.map(item => item.host_report_total || 0),
             );
             const latestDate = items
-                .map(item => item.last_reported_at ?? item.created_at ?? '')
+                .map(item => item.host_last_reported_at ?? item.last_reported_at ?? item.created_at ?? '')
                 .sort()
                 .at(-1)?.slice(0, 10) ?? '';
 

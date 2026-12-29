@@ -57,6 +57,32 @@ final readonly class AmanLink
         return hash('sha256', $scope === 'host' ? $this->host : $this->url);
     }
 
+    /** Ignore ordinary anchors, while retaining hash-routed pages as separate destinations. */
+    public function urlWarningTarget(): string
+    {
+        $fragment = substr($this->url, strlen($this->withoutFragment));
+
+        return str_starts_with($fragment, '#/') || str_starts_with($fragment, '#!')
+            ? $this->url
+            : $this->withoutFragment;
+    }
+
+    public function urlWarningKey(): string
+    {
+        return self::keyIgnoringScheme($this->urlWarningTarget());
+    }
+
+    /** @return list<string> */
+    public function urlWarningKeys(): array
+    {
+        return array_values(array_unique([$this->urlWarningKey(), self::keyIgnoringScheme($this->withoutFragment)]));
+    }
+
+    private static function keyIgnoringScheme(string $url): string
+    {
+        return hash('sha256', substr($url, strpos($url, '://') + 3));
+    }
+
     /**
      * Digests for host-scoped warnings: includes the exact host and its `www.`
      * apex counterpart without matching arbitrary subdomains.

@@ -8,6 +8,8 @@ export interface Status {
     playing: boolean;
     /** Seconds of the film in a second of watching. */
     speed: number;
+    /** Whether the narrator reads the captions. */
+    voice: boolean;
     /** Whole seconds of the film. */
     second: number;
     chapter: number;
@@ -21,6 +23,6 @@ export interface Status {
 }
 
 export const FIRST_STATUS: Status = {
-    phase: 'loading', playing: false, speed: 1, second: 0, chapter: 0, beat: 0, ...momentAr(-60),
+    phase: 'loading', playing: false, speed: 1, voice: true, second: 0, chapter: 0, beat: 0, ...momentAr(-60),
     shares: { free: 0, regime: 0, sdf: 0, apart: 0 }, freed: 0, town: null,
 };

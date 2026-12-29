@@ -2,10 +2,12 @@ import { loadTowns, type Town } from '@/Domain/atlas/towns';
 import { HOURS_URL, hourOfDay, LAND_URL } from '@/Domain/liberation/clock';
 import { fateOf, freedOverTime, sharesOverTime, unpackHours, type Hours, type Shares } from '@/Domain/liberation/hours';
 import { BEATS, CHAPTERS, currentIndex, LAND_OUTLINE, LANDMARKS, momentAr, WAYS } from '@/Domain/liberation/story';
+import { TELLINGS } from '@/Domain/liberation/voice';
 import { AT_REST, between, dragged, type View } from './camera';
-import { FILM_SECONDS, filmAt, secondAt } from './film';
+import { endOf, FILM_SECONDS, filmAt, filmWith, secondAt, startOf } from './film';
 import type { LandmarkId } from './landmarks';
 import { Names } from './names';
+import { Narrator } from './narrator';
 import { readPalette } from './palette';
 import { Scene } from './scene';
 import { FIRST_STATUS, type Status } from './status';
@@ -42,6 +44,7 @@ export class Player {
     private status = FIRST_STATUS;
     private scene: Scene | null = null;
     private names: Names | null = null;
+    private readonly narrator = new Narrator(TELLINGS, () => this.pause());
     private towns: Town[] = [];
     private hours: Hours | null = null;
     private sharesAt: (t: number) => Shares = () => FIRST_STATUS.shares;
@@ -68,7 +71,9 @@ export class Player {
     private readonly watchers: { disconnect(): void }[] = [];
     private closed = false;
 
-    constructor(private readonly stage: HTMLElement, private readonly canvas: HTMLCanvasElement, private readonly layer: HTMLElement) {}
+    constructor(private readonly stage: HTMLElement, private readonly canvas: HTMLCanvasElement, private readonly layer: HTMLElement) {
+        this.status = { ...this.status, voice: this.narrator.on };
+    }
 
     subscribe = (listener: () => void): (() => void) => {
         this.listeners.add(listener);
@@ -113,8 +118,16 @@ export class Player {
     }
 
     private watch(): void {
-        const seen = new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; });
+        const seen = new IntersectionObserver(([entry]) => {
+            this.visible = entry.isIntersecting;
+            if (!this.visible) this.narrator.rest();
+        });
         seen.observe(this.canvas);
+        // In a tab that is not shown no frame runs, and the voice would go on alone.
+        const away = () => {
+            if (document.hidden) this.narrator.rest();
+        };
+        document.addEventListener('visibilitychange', away);
         const size = new ResizeObserver(() => { this.dirty = true; this.names?.measure(); });
         size.observe(this.canvas);
         const theme = new MutationObserver(() => { this.scene?.repaint(readPalette(this.stage)); this.dirty = true; });
@@ -122,6 +135,7 @@ export class Player {
         const lost = (event: Event) => {
             event.preventDefault();
             cancelAnimationFrame(this.frame);
+            this.narrator.rest();
             if (!this.closed) this.tell({ phase: 'failed', playing: false });
         };
         this.canvas.addEventListener('webglcontextlost', lost);
@@ -134,6 +148,7 @@ export class Player {
         this.canvas.addEventListener('wheel', pinch, { passive: false });
         this.watchers.push(seen, size, theme, {
             disconnect: () => {
+                document.removeEventListener('visibilitychange', away);
                 this.canvas.removeEventListener('webglcontextlost', lost);
                 this.canvas.removeEventListener('wheel', pinch);
             },
@@ -145,20 +160,29 @@ export class Player {
         cancelAnimationFrame(this.frame);
         for (const watcher of this.watchers) watcher.disconnect();
         this.scene?.dispose();
+        this.narrator.dispose();
         this.layer.replaceChildren();
     }
 
     play = (): void => {
         if (!this.scene) return;
-        if (this.status.phase === 'end') this.second = 0;
+        if (this.status.phase === 'end') {
+            this.second = 0;
+            this.narrator.jump();
+        }
         this.leaveTown();
         this.tell({ phase: 'film', playing: true });
     };
     pause = (): void => this.tell({ playing: false });
     pace = (speed: number): void => this.tell({ speed });
+    narrate = (voice: boolean): void => {
+        this.narrator.turn(voice);
+        this.tell({ voice });
+    };
 
     seek = (second: number): void => {
         this.second = clamp(second, 0, FILM_SECONDS);
+        this.narrator.jump();
         this.leaveTown();
         this.tell({ phase: 'film' });
         this.dirty = true;
@@ -279,11 +303,11 @@ export class Player {
         this.frame = requestAnimationFrame(this.tick);
         const passed = Math.min(0.1, (time - this.last) / 1000 || 0);
         this.last = time;
-        if (!this.visible || !this.scene) return;
+        if (!this.visible || document.hidden || !this.scene) return;
         const { phase, playing } = this.status;
         if (!this.still) this.wind += passed;
 
-        if (playing && !this.holding) this.second = Math.min(FILM_SECONDS, this.second + passed * this.status.speed);
+        if (playing && !this.holding) this.second = this.onward(passed, time);
         // While the film runs, the camera comes back from where a hand turned it.
         if (playing && !this.holding) {
             const back = Math.exp(-passed * 0.8);
@@ -299,6 +323,8 @@ export class Player {
             const back = this.canvas.clientWidth >= 768 ? 0.5 : 0.24;
             view = { ...view, far: view.far * (1 + back * smooth(0, 3, past)), turn: view.turn + (this.still ? 0 : Math.sin(past * 0.1) * 6) };
         }
+        // A visit to a town shows other hours; the voice stays with the film.
+        const told = currentIndex(BEATS, t);
         if (this.visit) ({ t, view } = this.visiting(time));
         this.now = { t, view };
         const seen = { ...view, far: view.far * this.hand.zoom, pitch: clamp(view.pitch + this.hand.pitch, 14, 88), turn: view.turn + this.hand.turn };
@@ -317,6 +343,7 @@ export class Player {
         const chapter = currentIndex(CHAPTERS, t);
         const beat = currentIndex(BEATS, t);
         if (beat !== this.status.beat) this.dirty = true;
+        if (this.narrator.follow(told, this.second - startOf(told), playing && !this.holding && phase === 'film', this.status.speed, time)) this.second = startOf(told);
         this.tell({
             ...moment, chapter, beat,
             second: Math.floor(this.second),
@@ -327,6 +354,19 @@ export class Player {
         if (this.status.phase !== 'end') this.ended = this.wind;
         else if (phase !== 'end') this.dirty = true;
     };
+
+    /** The voice leads, and the film goes with it. Without a voice it keeps its own time. */
+    private onward(passed: number, time: number): number {
+        const { speed } = this.status;
+        const place = this.narrator.reads(speed) ? this.narrator.place : null;
+        if (!place) return this.narrator.waits(speed, time) ? this.second : Math.min(FILM_SECONDS, this.second + passed * speed);
+        const { telling, at } = place;
+        const { second, pace } = filmWith(telling, at);
+        // Some browsers tell a sound's time in steps, so the film runs at the voice's pace and is only drawn towards it.
+        const own = this.second + passed * speed * pace;
+        const next = Math.abs(second - own) > 0.7 ? second : own + (second - own) * 0.12;
+        return Math.min(next, endOf(telling.first + telling.starts.length - 1) - 0.02);
+    }
 
     private visiting(time: number): { t: number; view: View } {
         const { from, to, at, began } = this.visit as NonNullable<Player['visit']>;

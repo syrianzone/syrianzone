@@ -142,6 +142,7 @@ export function Stage({ stageRef, canvasRef, namesRef, attempt, player, status, 
                             onSeek={(second) => player?.seek(second)}
                             onChapter={(index) => player?.openChapter(index)}
                             onSpeed={(speed) => player?.pace(speed)}
+                            onVoice={(on) => player?.narrate(on)}
                         />
                     </div>
                 )}

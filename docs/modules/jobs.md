@@ -1,8 +1,9 @@
 # Jobs (`/jobs`)
 
 `/jobs` lists the openings Syrian ministries and public bodies publish on their
-own official websites, alongside link-only hiring portals (including chamber
-and university portals). Each card gives the facts a reader needs to decide
+own official websites, the openings of organisations and companies, and
+link-only hiring portals (including chamber and university portals). Each card
+gives the facts a reader needs to decide
 (title, organisation, place, last day to apply) and opens the original
 announcement. Applying always happens there.
 
@@ -11,14 +12,20 @@ The page copies facts only, never the text of an announcement.
 ## Where the jobs come from
 
 Every organisation is in the sites (`/sites`), ministries
-(`/ministries`) or official accounts (`/syofficial`) directories. `resources/data/job-sources.json`
+(`/ministries`) or official accounts (`/syofficial`) directories, or is named by
+the job board that lists its openings. `resources/data/job-sources.json`
 holds both lists:
 
-- `sources`: 10 synced sources `php artisan jobs:sync` reads every day — 7
+- `sources`: 12 synced sources `php artisan jobs:sync` reads every day — 7
   direct government hiring portals, the deduplicated government Telegram feed
   from [جَرد (`jard.chat/jobs`)](https://jard.chat/jobs) (skipping MOAD/direct-portal
   mirrors and preserving attribution to Jard alongside the official Telegram
-  URL), and 2 major Syrian NGOs (`syriadirect`, `molham`). Cross-source
+  URL), 2 major Syrian NGOs (`syriadirect`, `molham`), and the two lists of a
+  job board read through its partner API: the openings of organisations
+  (`board-ngo`) and of companies (`board-companies`). Each of these jobs
+  carries its employer's name and opens its page on the board, where the
+  reader applies. The board's government listings are left out: the
+  government sources above already cover them. Cross-source
   duplicates with MOAD (`moad.gov.sy`) are deduplicated at read time in
   `JobDirectory` (MOAD wins as canonical); multi-governorate openings keep
   their distinct per-governorate apply links in the database and API, and are
@@ -33,7 +40,8 @@ holds both lists:
 `jobs:sync` runs every day at 03:30 UTC in production (`routes/console.php`).
 `--source=<key>` reads one page. For each source it:
 
-1. opens the page (`JobPageFetcher`: public addresses only, pinned DNS, 5 MB);
+1. opens the page (`JobPageFetcher`: public addresses only, pinned DNS, 5 MB;
+   a source's access token goes to that source's own HTTPS site only);
 2. reads the list (`JobSourceReader`) as the source's entry describes it;
 3. adds new jobs, updates known ones and closes the ones that left the page
    (`JobSyncService`).
@@ -44,7 +52,9 @@ own page now answers 404 or 410. Days are Syrian calendar days (`JobClock`).
 **A page that cannot be trusted changes nothing.** The reader refuses a page
 that does not answer 200, has lost its marker, holds a job without a title,
 repeats a part of its list, has more than 20 parts, changes its total between
-parts, no longer states its total, or lists fewer jobs than it announces. A list that becomes empty at once is
+parts, no longer states its total, or lists fewer jobs than it announces. A
+source whose access token is not set is not opened. A list that becomes empty
+at once is
 believed only when the next check agrees. One source is read by one run at a
 time. `/admin/jobs` → «المصادر» shows the
 last result of every page.
@@ -63,10 +73,11 @@ Add an entry to `sources`, then run `php artisan jobs:sync --source=<key>`.
 | `organization`, `org_type` | Arabic name and a key of `org_types` in `jobs-vocabulary.json`. A portal that lists other employers' jobs names each one with the `organization` field |
 | `page_url` | The page a reader would open; also the link of a job without its own page |
 | `fetch_url` | The address to read when it is not `page_url` (an API) |
-| `format` | `html`, `json` for a plain list of objects, `next` for the data a Next.js page carries in its HTML, or `jard` for Jard's deduplicated `/api/v1/jobs` feed |
+| `token` | For a source that asks for an access token: its name under `services.job_sources.tokens` (`config/services.php`). The token itself is set in `.env` and sent as a `Bearer` header |
+| `format` | `html`, `json` for a list of objects, `next` for the data a Next.js page carries in its HTML, or `jard` for Jard's deduplicated `/api/v1/jobs` feed |
 | `marker` / `marker_text` | A selector, or words, always on the page, even with no jobs |
-| `item` | Selector of one job; with `next`, the key that holds `{data, meta: {total}}` |
-| `total` | Where the page states how many jobs it lists |
+| `item` | Selector of one job; with `next`, the key that holds `{data, meta: {total}}`; with `json`, the key that holds the list when the answer is not the list itself (`data`) |
+| `total` | Where the page states how many jobs it lists; with `json` and `item`, the path of that number (`meta.total`), required |
 | `pages` | `url` with `{page}` or `{offset}`, and the page `size`, for a list in parts. `first` is the number of the first page (0 when left out) |
 | `fields` | `title` (required), `id`, `link`, `organization`, `unit`, `place`, `type`, `posted`, `deadline` |
 | `defaults` | `place` or `employment_type` the organisation states for all its jobs |
@@ -76,7 +87,12 @@ A field is a CSS selector inside the item: `h3 a` for its text, `h3 a@href` for
 an attribute, `@data-id` for an attribute of the item, `""` for the item's own
 text, and `{"label": "…"}` for the text after a visually hidden label. With
 `json` and `next`, a field is a key, a path (`title.ar`), or a text with keys in
-braces (`/jobs/{code}`).
+braces (`/jobs/{code}`). A list of plain values (the places of a job) reads as
+one text.
+
+A source with a `token` needs its line in `config/services.php` and in
+`.env.example`; the token is never written in the entry. Ask the site for one,
+set it in `.env`, then run the source once.
 
 ## Visitors' suggestions
 

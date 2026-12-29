@@ -106,6 +106,14 @@ return [
         'base_url' => 'https://cfooumftuesvlmphgyhb.supabase.co/rest/v1',
     ],
 
+    'job_sources' => [
+        // Access tokens of the job sources that ask for one, by the `token`
+        // name of their entry in resources/data/job-sources.json.
+        'tokens' => [
+            'board' => env('JOBS_BOARD_TOKEN'),
+        ],
+    ],
+
     'metrics' => [
         // Optional bearer token guarding /api/v1/metrics; unset = public scrape.
         'token' => env('METRICS_TOKEN'),

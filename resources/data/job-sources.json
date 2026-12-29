@@ -1,5 +1,5 @@
 {
-  "$comment": "Where the jobs section (/jobs) takes its listings from. `sources` are read every day by `php artisan jobs:sync`; `portals` are official job pages it cannot read (a login, a CAPTCHA, a script-only page, or nothing published yet), listed on the page as links. Every organisation here is in the sites, ministries or official-accounts directories. Field reference: docs/modules/jobs.md.",
+  "$comment": "Where the jobs section (/jobs) takes its listings from. `sources` are read every day by `php artisan jobs:sync`; a source with a `token` is read with the access token its site issued, kept in the environment; `portals` are official job pages it cannot read (a login, a CAPTCHA, a script-only page, or nothing published yet), listed on the page as links. Every organisation here is in the sites, ministries or official-accounts directories, or is named by the job board that lists its openings. Field reference: docs/modules/jobs.md.",
   "sources": [
     {
       "key": "moad",
@@ -171,6 +171,50 @@
         "deadline": "div:has(> .fe-calendar) strong"
       },
       "closed_text": "مغلق"
+    },
+    {
+      "key": "board-ngo",
+      "organization": "منظمة",
+      "label": "لوحة وظائف — المنظمات",
+      "org_type": "ngo",
+      "page_url": "https://worklink.sy/search?org=ngo",
+      "fetch_url": "https://worklink.sy/api/partner/vacancies?open=1&org=ngo&per_page=50",
+      "token": "board",
+      "format": "json",
+      "item": "data",
+      "total": "meta.total",
+      "pages": { "url": "https://worklink.sy/api/partner/vacancies?open=1&org=ngo&per_page=50&page={page}", "size": 50, "first": 1 },
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "link": "url",
+        "organization": "company.name",
+        "place": "locations",
+        "type": "type",
+        "deadline": "deadline"
+      }
+    },
+    {
+      "key": "board-companies",
+      "organization": "شركة خاصة",
+      "label": "لوحة وظائف — الشركات",
+      "org_type": "company",
+      "page_url": "https://worklink.sy/search?org=private",
+      "fetch_url": "https://worklink.sy/api/partner/vacancies?open=1&org=private&per_page=50",
+      "token": "board",
+      "format": "json",
+      "item": "data",
+      "total": "meta.total",
+      "pages": { "url": "https://worklink.sy/api/partner/vacancies?open=1&org=private&per_page=50&page={page}", "size": 50, "first": 1 },
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "link": "url",
+        "organization": "company.name",
+        "place": "locations",
+        "type": "type",
+        "deadline": "deadline"
+      }
     }
   ],
   "portals": [

@@ -82,12 +82,29 @@ final class JobSourceReader
     }
 
     /**
+     * A JSON answer: the whole list as an array, or, when `item` names the key
+     * that holds it, a list sent in parts that states its `total`, such as
+     * `{"data": [...], "meta": {"total": …}}`.
+     *
      * @param  Source  $source
      * @return list<array<string, string|null>>
      */
     private function jsonRows(array $source): array
     {
-        $body = $this->fetcher->body($source['fetch_url'] ?? $source['page_url']);
+        if (isset($source['item'])) {
+            return $this->pagedRows($source, function (string $body) use ($source): array {
+                // Decoded as objects first: as arrays, `{}` would pass for an empty list.
+                $isList = is_array(data_get(json_decode($body), $source['item']));
+                $answer = json_decode($body, true);
+
+                return [
+                    'data' => $isList ? data_get($answer, $source['item']) : null,
+                    'total' => isset($source['total']) ? data_get($answer, $source['total']) : null,
+                ];
+            });
+        }
+
+        $body = $this->page($source, $source['fetch_url'] ?? $source['page_url']);
         // Decoded as objects first: as arrays, `{}` would pass for an empty list.
         if (! is_array(json_decode($body))) {
             throw new JobSourceException('the answer is not a JSON list');
@@ -105,14 +122,29 @@ final class JobSourceReader
      */
     private function nextRows(array $source): array
     {
+        return $this->pagedRows($source, function (string $body) use ($source): array {
+            $list = NextPageData::list($body, $source['item'] ?? '');
+
+            return ['data' => $list['data'] ?? null, 'total' => $list['meta']['total'] ?? null];
+        });
+    }
+
+    /**
+     * Reads a list sent in parts, each stating the total of the whole list.
+     * `$part` turns the body of one part into its items and that total.
+     *
+     * @param  Source  $source
+     * @param  \Closure(string): array{data: mixed, total: mixed}  $part
+     * @return list<array<string, string|null>>
+     */
+    private function pagedRows(array $source, \Closure $part): array
+    {
         $size = $source['pages']['size'] ?? PHP_INT_MAX;
         $rows = [];
         $total = null;
         for ($page = 0; $page < self::MAX_PAGES; $page++) {
             $url = $page === 0 ? $source['fetch_url'] ?? $source['page_url'] : self::pageUrl($source, $page);
-            $list = NextPageData::list($this->fetcher->body($url), $source['item'] ?? '');
-            $items = $list['data'] ?? null;
-            $announced = $list['meta']['total'] ?? null;
+            ['data' => $items, 'total' => $announced] = $part($this->page($source, $url));
             if (! is_array($items) || ! is_int($announced) || $announced < 0) {
                 throw new JobSourceException('the page no longer looks like a job list');
             }
@@ -150,7 +182,7 @@ final class JobSourceReader
 
         for ($page = 0; $page < self::MAX_PAGES; $page++) {
             $url = $page === 0 ? ($source['fetch_url'] ?? $source['page_url']) : self::pageUrl($source, $page);
-            $body = $this->fetcher->body($url);
+            $body = $this->page($source, $url);
             // Decoded as objects first: as arrays, `{"items":{}}` would pass for an empty list.
             $raw = json_decode($body);
             if (! is_object($raw) || ! is_array($raw->items ?? null)) {
@@ -256,7 +288,8 @@ final class JobSourceReader
 
     /**
      * A field of a JSON item is a key, a dotted path (`title.ar`), or a text
-     * with keys in braces (`/jobs/{code}`).
+     * with keys in braces (`/jobs/{code}`). A list of plain values, such as the
+     * places of a job, reads as one text.
      *
      * @param  Source  $source
      * @return array<string, string|null>
@@ -265,6 +298,9 @@ final class JobSourceReader
     {
         $value = function (string $path) use ($item): ?string {
             $found = is_array($item) ? data_get($item, $path) : null;
+            if (is_array($found) && array_is_list($found) && array_filter($found, is_scalar(...)) === $found) {
+                $found = implode('، ', $found);
+            }
 
             return is_scalar($found) ? self::clean((string) $found) : null;
         };
@@ -303,7 +339,7 @@ final class JobSourceReader
      */
     private function htmlRows(array $source): array
     {
-        $first = $this->document($source['fetch_url'] ?? $source['page_url']);
+        $first = $this->document($source, $source['fetch_url'] ?? $source['page_url']);
         $this->assertMarker($source, $first);
 
         $rows = $this->rowsOf($source, $first);
@@ -314,7 +350,7 @@ final class JobSourceReader
                 if ($page === self::MAX_PAGES) {
                     throw new JobSourceException('the list goes on after '.self::MAX_PAGES.' pages');
                 }
-                $next = $this->document(self::pageUrl($source, $page++));
+                $next = $this->document($source, self::pageUrl($source, $page++));
                 // A later part may be a bare fragment; then the total vouches for it.
                 if (! isset($source['total'])) {
                     $this->assertMarker($source, $next);
@@ -375,11 +411,35 @@ final class JobSourceReader
         return count(array_unique($known)) + count($ids) - count($known);
     }
 
-    private function document(string $url): HTMLDocument
+    /** @param  Source  $source */
+    private function document(array $source, string $url): HTMLDocument
     {
-        $body = trim($this->fetcher->body($url));
+        $body = trim($this->page($source, $url));
 
         return HTMLDocument::createFromString($body, LIBXML_NOERROR, 'UTF-8');
+    }
+
+    /**
+     * The body of one page of a source. A source that names a `token` is read
+     * with the access token its site issued, kept in the environment
+     * (`services.job_sources.tokens`), never in the entry.
+     *
+     * @param  Source  $source
+     *
+     * @throws JobSourceException
+     */
+    private function page(array $source, string $url): string
+    {
+        if (! isset($source['token'])) {
+            return $this->fetcher->body($url);
+        }
+
+        $token = config('services.job_sources.tokens.'.$source['token']);
+        if (! is_string($token) || $token === '') {
+            throw new JobSourceException('its access token is not set');
+        }
+
+        return $this->fetcher->body($url, $token);
     }
 
     /** @param  Source  $source */

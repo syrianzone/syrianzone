@@ -333,6 +333,7 @@ final class JobSourceReader
     {
         $names = [];
         $governorates = [];
+        $countries = [];
         foreach ($places as $text) {
             $place = JobClassifier::place((string) $text);
             if ($place['is_remote']) {
@@ -343,6 +344,7 @@ final class JobSourceReader
             if ($name !== null) {
                 $names[] = $name;
                 $governorates[] = $governorate;
+                $countries[] = $place['country'];
             }
         }
         $names = array_values(array_unique($names));
@@ -351,7 +353,16 @@ final class JobSourceReader
             return [];
         }
 
-        return ['place_exact' => implode('، ', $names), ...($known === [] ? [] : ['explicit_location' => '1'])];
+        $row = ['place_exact' => implode('، ', $names)];
+        if ($known !== []) {
+            $row['explicit_location'] = '1';
+        }
+        // Cities of one country abroad keep it.
+        if ($countries[0] !== null && count(array_unique($countries)) === 1) {
+            $row['country_exact'] = $countries[0];
+        }
+
+        return $row;
     }
 
     /**
@@ -474,6 +485,10 @@ final class JobSourceReader
         if (! is_string($token) || $token === '') {
             throw new JobSourceException('its access token is not set');
         }
+        $site = fn (string $address): string => strtolower(parse_url($address, PHP_URL_SCHEME).'://'.parse_url($address, PHP_URL_HOST));
+        if ($site($url) !== $site($source['page_url'])) {
+            throw new JobSourceException('its access token is only for its own site');
+        }
 
         return $this->fetcher->body($url, $token);
     }
@@ -557,7 +572,7 @@ final class JobSourceReader
         $placeData = isset($row['governorate_exact'])
             ? ['place' => null, 'governorate' => $row['governorate_exact'], 'country' => null, 'is_remote' => false]
             : (isset($row['place_exact'])
-                ? ['place' => $row['place_exact'], 'governorate' => null, 'country' => null, 'is_remote' => false]
+                ? ['place' => $row['place_exact'], 'governorate' => null, 'country' => $row['country_exact'] ?? null, 'is_remote' => false]
                 : JobClassifier::place($place));
 
         $field = JobClassifier::field($title, $row['unit'] ?? null);

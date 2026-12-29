@@ -73,7 +73,7 @@ Add an entry to `sources`, then run `php artisan jobs:sync --source=<key>`.
 | `organization`, `org_type` | Arabic name and a key of `org_types` in `jobs-vocabulary.json`. A portal that lists other employers' jobs names each one with the `organization` field |
 | `page_url` | The page a reader would open; also the link of a job without its own page |
 | `fetch_url` | The address to read when it is not `page_url` (an API) |
-| `token` | For a source that asks for an access token: its name under `services.job_sources.tokens` (`config/services.php`). The token itself is set in `.env` and sent as a `Bearer` header |
+| `token` | For a source that asks for an access token: its name under `services.job_sources.tokens` (`config/services.php`). The token itself is set in `.env` and sent as a `Bearer` header. `fetch_url` and `pages` must then be on the site of `page_url` |
 | `format` | `html`, `json` for a list of objects, `next` for the data a Next.js page carries in its HTML, or `jard` for Jard's deduplicated `/api/v1/jobs` feed |
 | `marker` / `marker_text` | A selector, or words, always on the page, even with no jobs |
 | `item` | Selector of one job; with `next`, the key that holds `{data, meta: {total}}`; with `json`, the key that holds the list when the answer is not the list itself (`data`) |

@@ -328,6 +328,8 @@ it('gives a job in several places one governorate only when it is in one', funct
     'a governorate and its country' => [['Aleppo', 'Syria'], ['governorate' => 'aleppo', 'place' => null]],
     'one governorate twice' => [['حلب', 'الشيخ نجار'], ['governorate' => 'aleppo', 'place' => 'حلب، الشيخ نجار']],
     'towns of an unknown governorate' => [['عفرين', 'منبج'], ['governorate' => null, 'place' => 'عفرين، منبج']],
+    'two cities of one country' => [['تركيا، أنقرة', 'تركيا، إسطنبول'], ['governorate' => null, 'country' => 'تركيا', 'place' => 'أنقرة، إسطنبول']],
+    'cities of two countries' => [['تركيا، أنقرة', 'لبنان، بيروت'], ['governorate' => null, 'place' => 'أنقرة، بيروت']],
     'remote work' => [['حلب', 'عن بعد'], ['governorate' => null, 'is_remote' => true]],
 ]);
 
@@ -353,6 +355,7 @@ it('refuses a JSON list in parts that it cannot trust', function (array $pages) 
 ]);
 
 it('does not open a source whose access token is not set, and keeps its jobs', function () {
+    config(['services.job_sources.tokens.board' => null]);
     JobListing::create([
         'slug' => 'board-1', 'origin' => JobListing::ORIGIN_SYNC, 'source_key' => 'board', 'external_id' => '1', 'title' => 'محاسب',
         'organization' => 'شركة المثال', 'org_type' => 'company', 'field' => 'finance', 'status' => JobListing::OPEN, 'is_active' => true,
@@ -366,6 +369,14 @@ it('does not open a source whose access token is not set, and keeps its jobs', f
         ->and($pages->opened)->toBe([])
         ->and(JobListing::sole()->status)->toBe(JobListing::OPEN);
 });
+
+it('never opens another site with the access token of a source', function (string $url) {
+    config(['services.job_sources.tokens.board' => 'secret']);
+    $pages = serveJobPages([$url => boardPage([], 0)]);
+
+    expect(fn () => app(JobSourceReader::class)->read([...boardSource(), 'fetch_url' => $url]))->toThrow(JobSourceException::class, 'own site')
+        ->and($pages->opened)->toBe([]);
+})->with(['another host' => 'https://elsewhere.example/api', 'plain HTTP' => 'http://board.example.sy/api']);
 
 it('sends an access token to the site of the source only', function () {
     Http::fake([
@@ -687,7 +698,10 @@ it('configures only sources and links the page can show', function () {
         if (isset($source['token'])) {
             // The token itself lives in the environment; the entry names it.
             expect(config('services.job_sources.tokens'))->toHaveKey($source['token'])
-                ->and($source['fetch_url'] ?? $source['page_url'])->toStartWith('https://');
+                ->and(array_unique(array_map(
+                    fn (string $url): ?string => parse_url($url, PHP_URL_HOST),
+                    array_filter([$source['page_url'], $source['fetch_url'] ?? null, $source['pages']['url'] ?? null]),
+                )))->toHaveCount(1);
         }
         if ($source['format'] === 'json' && isset($source['item'])) {
             // A list in parts is whole only against the total it states.

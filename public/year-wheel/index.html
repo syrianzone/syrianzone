@@ -11,15 +11,15 @@
 /* Tokens copied from resources/css/app.css: themes nili and nili-night. */
 :root{color-scheme:light;
 --background:50 27.3% 95.7%;--foreground:232 33.3% 13.5%;--card:0 0% 100%;--primary:232 51.6% 42.2%;--primary-foreground:50 27.3% 95.7%;--secondary:229 63% 94.7%;--muted:49 22.4% 90.4%;--muted-foreground:231 19.6% 40%;--accent:230 53.5% 91.6%;--border:49 14.7% 85.3%;--input:51 13.4% 65%;
---saffron:42 88% 58%;--saffron-soft:43 77.8% 85%;--on-saffron:232 33.3% 13.5%;--holiday:355 52% 45%;--on-holiday:0 0% 100%;--memory:231 12% 45%;
+--saffron:42 88% 58%;--saffron-soft:43 77.8% 85%;--on-saffron:232 33.3% 13.5%;--holiday:355 52% 45%;--on-holiday:0 0% 100%;
 --winter:207 62% 84%;--spring:112 38% 80%;--summer:50 88% 76%;--autumn:20 58% 78%;--bowl:232 54.2% 64.9%;--node:40 91% 36%;--p0:179 100% 24.3%;--p1:286 35% 45%;--p2:205 67.5% 41%;--p3:148 45% 32%;--on-p:0 0% 100%;--radius:.75rem}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
 --background:233 49.1% 10.8%;--foreground:233 100% 96.7%;--card:233 47.4% 14.9%;--primary:233 100% 78.8%;--primary-foreground:233 49.1% 10.8%;--secondary:232 45.3% 20.8%;--muted:233 46.7% 19%;--muted-foreground:232 44.2% 74.7%;--accent:232 41.9% 24.3%;--border:232 42.4% 25.9%;--input:232 40.8% 45%;
---saffron:40 87.6% 58.8%;--saffron-soft:38 45% 30%;--on-saffron:233 49.1% 10.8%;--holiday:357 88.4% 76.3%;--on-holiday:233 49.1% 10.8%;--memory:224 15.9% 71.6%;
+--saffron:40 87.6% 58.8%;--saffron-soft:38 45% 30%;--on-saffron:233 49.1% 10.8%;--holiday:357 88.4% 76.3%;--on-holiday:233 49.1% 10.8%;
 --winter:209 48% 34%;--spring:128 28% 30%;--summer:44 55% 32%;--autumn:16 42% 34%;--bowl:232 52.6% 55.3%;--node:40 87.6% 58.8%;--p0:178 48.4% 55.9%;--p1:285 51.5% 74.1%;--p2:207 91% 69.6%;--p3:148 46.6% 59.6%;--on-p:233 49.1% 10.8%}}
 :root[data-theme=dark]{color-scheme:dark;
 --background:233 49.1% 10.8%;--foreground:233 100% 96.7%;--card:233 47.4% 14.9%;--primary:233 100% 78.8%;--primary-foreground:233 49.1% 10.8%;--secondary:232 45.3% 20.8%;--muted:233 46.7% 19%;--muted-foreground:232 44.2% 74.7%;--accent:232 41.9% 24.3%;--border:232 42.4% 25.9%;--input:232 40.8% 45%;
---saffron:40 87.6% 58.8%;--saffron-soft:38 45% 30%;--on-saffron:233 49.1% 10.8%;--holiday:357 88.4% 76.3%;--on-holiday:233 49.1% 10.8%;--memory:224 15.9% 71.6%;
+--saffron:40 87.6% 58.8%;--saffron-soft:38 45% 30%;--on-saffron:233 49.1% 10.8%;--holiday:357 88.4% 76.3%;--on-holiday:233 49.1% 10.8%;
 --winter:209 48% 34%;--spring:128 28% 30%;--summer:44 55% 32%;--autumn:16 42% 34%;--bowl:232 52.6% 55.3%;--node:40 87.6% 58.8%;--p0:178 48.4% 55.9%;--p1:285 51.5% 74.1%;--p2:207 91% 69.6%;--p3:148 46.6% 59.6%;--on-p:233 49.1% 10.8%}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -154,38 +154,34 @@ const SOURCES = {
   dec: ['المرسوم 188 لعام 2025: الأعياد الرسمية', 'https://t.me/HamaGov1/14411'],
   nwz: ['المرسوم 13 لعام 2026: عطلة النوروز', 'https://t.me/LatakiaGov1/15090'],
   ny: ['بلاغ عطلة الميلاد ورأس السنة 2026–2027', 'https://t.me/SweidaGov1/13254'],
-  hama: ['محافظة حماة: إحياء ذكرى مجزرة 1982', 'https://t.me/HamaGov1/18451'],
-  gh: ['هيئة العدالة الانتقالية: ذكرى مجزرة الكيماوي', 'https://t.me/SyNCFTJ/933'],
   end: ['مدونة رحّال: نهاية العام الدراسي (غير رسمي)', 'https://rahhal.wego.com/blog/%D8%A7%D9%84%D8%AA%D9%82%D9%88%D9%8A%D9%85-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-2026-2027/'],
 };
-// c: b school break, s school date, o official holiday, r Ramadan, m commemoration.
+// c: b school break, s school date, o official holiday, r Ramadan.
 // h:1 = lunar, moves with the moon-sighting adjustment. q = caveat shown to the reader.
 const LUNAR = 'متوقع، يثبت بالرؤية';
 const EVENTS = [
   {n:'بدء الدوام الإداري', s:'2026-09-01', c:'s'},
   {n:'بدء دوام الطلاب', s:'2026-09-06', c:'s'},
-  {n:'عيد التحرير', s:'2026-12-08', c:'o'},
-  {n:'عيد الميلاد المجيد', s:'2026-12-24', e:'2026-12-25', c:'o', q:'عطلة الجهات العامة حسب البلاغ'},
+  {n:'يوم التحرير', s:'2026-12-08', c:'o'},
+  {n:'يوم الميلاد المجيد', s:'2026-12-24', e:'2026-12-25', c:'o', q:'عطلة الجهات العامة حسب البلاغ'},
   {n:'رأس السنة الميلادية', s:'2026-12-31', e:'2027-01-01', c:'o', q:'عطلة الجهات العامة حسب البلاغ'},
   {n:'امتحانات الفصل الأول', s:'2027-01-03', e:'2027-01-12', c:'s'},
   {n:'العطلة الانتصافية', s:'2027-01-13', e:'2027-01-21', c:'b'},
   {n:'بدء الفصل الثاني', s:'2027-01-24', c:'s', q:'مستنتج: أول يوم دوام بعد العطلة'},
-  {n:'ذكرى مجزرة حماة 1982', s:'2027-02-02', c:'m'},
   {n:'رمضان', s:'2027-02-08', e:'2027-03-08', c:'r', h:1, q:LUNAR},
   {n:'عيد الفطر', s:'2027-03-09', e:'2027-03-11', c:'o', h:1, q:LUNAR},
-  {n:'عيد الثورة السورية', s:'2027-03-18', c:'o'},
-  {n:'عيد الأم وعيد النوروز', s:'2027-03-21', c:'o'},
-  {n:'عيد الفصح الغربي', s:'2027-03-28', c:'o'},
-  {n:'عيد الجلاء', s:'2027-04-17', c:'o'},
-  {n:'عيد العمال', s:'2027-05-01', c:'o'},
-  {n:'عيد الفصح الشرقي', s:'2027-05-02', c:'o'},
+  {n:'يوم الثورة السورية', s:'2027-03-18', c:'o'},
+  {n:'يوم الأم ويوم النوروز', s:'2027-03-21', c:'o'},
+  {n:'يوم الفصح الغربي', s:'2027-03-28', c:'o'},
+  {n:'يوم الجلاء', s:'2027-04-17', c:'o'},
+  {n:'يوم العمال', s:'2027-05-01', c:'o'},
+  {n:'يوم الفصح الشرقي', s:'2027-05-02', c:'o'},
   {n:'نهاية دوام المدارس', s:'2027-05-13', c:'s', q:'من مصدر غير رسمي'},
   {n:'عيد الأضحى', s:'2027-05-16', e:'2027-05-19', c:'o', h:1, q:LUNAR},
   {n:'رأس السنة الهجرية 1449', s:'2027-06-06', c:'o', h:1, q:LUNAR},
-  {n:'المولد النبوي', s:'2027-08-14', c:'o', h:1, q:LUNAR},
-  {n:'ذكرى مجزرة الكيماوي 2013', s:'2027-08-21', c:'m'},
-  {n:'عيد التحرير', s:'2027-12-08', c:'o'},
-  {n:'عيد الميلاد المجيد', s:'2027-12-25', c:'o'},
+  {n:'يوم المولد النبوي', s:'2027-08-14', c:'o', h:1, q:LUNAR},
+  {n:'يوم التحرير', s:'2027-12-08', c:'o'},
+  {n:'يوم الميلاد المجيد', s:'2027-12-25', c:'o'},
 ];
 // First day of each Hijri month, Umm al-Qura: 1 Muharram 1448 to 1 Ramadan 1449.
 const HSTART = '2026-06-16 2026-07-15 2026-08-14 2026-09-12 2026-10-12 2026-11-11 2026-12-10 2027-01-09 2027-02-08 2027-03-09 2027-04-08 2027-05-07 2027-06-06 2027-07-05 2027-08-03 2027-09-02 2027-10-01 2027-10-31 2027-11-29 2027-12-29 2028-01-28'.split(' ');
@@ -196,9 +192,9 @@ const WD = ['الأحد','الاثنين','الثلاثاء','الأربعاء',
 const SEASONS = [['2026-06-21','summer'],['2026-09-23','autumn'],['2026-12-21','winter'],['2027-03-20','spring'],['2027-06-21','summer'],['2027-09-23','autumn'],['2027-12-22','winter'],['2028-03-20','spring']];
 const SN = {winter:'الشتاء', spring:'الربيع', summer:'الصيف', autumn:'الخريف'};
 const VIEWS = {y:{a:'2027-01-01', b:'2027-12-31', t:'2027'}, s:{a:'2026-09-01', b:'2027-08-31', t:'2026–2027'}};
-const CATS = {b:['عطل المدارس','saffron','on-saffron'], s:['مواعيد دراسية','saffron-soft','foreground'], o:['عطل رسمية','holiday','on-holiday'], r:['رمضان','primary','primary-foreground'], m:['ذكرى','memory','card'], p:['مواعيدي','p0','on-p']};
+const CATS = {b:['عطل المدارس','saffron','on-saffron'], s:['مواعيد دراسية','saffron-soft','foreground'], o:['عطل رسمية','holiday','on-holiday'], r:['رمضان','primary','primary-foreground'], p:['مواعيدي','p0','on-p']};
 // Paper is always the light theme.
-const PAPER = {background:'0 0% 100%',foreground:'232 33.3% 13.5%',card:'0 0% 100%',primary:'232 51.6% 42.2%','primary-foreground':'50 27.3% 95.7%',secondary:'229 63% 94.7%',muted:'49 22.4% 90.4%','muted-foreground':'231 19.6% 40%',accent:'230 53.5% 91.6%',border:'49 14.7% 85.3%',saffron:'42 88% 58%','saffron-soft':'43 77.8% 85%','on-saffron':'232 33.3% 13.5%',holiday:'355 52% 45%','on-holiday':'0 0% 100%',memory:'231 12% 45%',winter:'207 62% 84%',spring:'112 38% 80%',summer:'50 88% 76%',autumn:'20 58% 78%',p0:'179 100% 24.3%',p1:'286 35% 45%',p2:'205 67.5% 41%',p3:'148 45% 32%','on-p':'0 0% 100%'};
+const PAPER = {background:'0 0% 100%',foreground:'232 33.3% 13.5%',card:'0 0% 100%',primary:'232 51.6% 42.2%','primary-foreground':'50 27.3% 95.7%',secondary:'229 63% 94.7%',muted:'49 22.4% 90.4%','muted-foreground':'231 19.6% 40%',accent:'230 53.5% 91.6%',border:'49 14.7% 85.3%',saffron:'42 88% 58%','saffron-soft':'43 77.8% 85%','on-saffron':'232 33.3% 13.5%',holiday:'355 52% 45%','on-holiday':'0 0% 100%',winter:'207 62% 84%',spring:'112 38% 80%',summer:'50 88% 76%',autumn:'20 58% 78%',p0:'179 100% 24.3%',p1:'286 35% 45%',p2:'205 67.5% 41%',p3:'148 45% 32%','on-p':'0 0% 100%'};
 
 /* ---------- Dates: whole days since 1970 in UTC, so no time zone can shift one. ---------- */
 const D = iso => Date.parse(iso + 'T00:00Z') / 864e5;

@@ -4,6 +4,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\PublicHtmlEdgeCache;
 use App\Models\User;
 use App\Support\Security\InlineScripts;
+use Illuminate\Support\Facades\Vite;
 
 /*
 |--------------------------------------------------------------------------
@@ -16,6 +17,11 @@ use App\Support\Security\InlineScripts;
 | bearing, and error (404) responses keep a unique per-request nonce.
 |
 */
+
+beforeEach(function () {
+    // Exercise built-document policies even when the local Vite server is running.
+    Vite::useHotFile(storage_path('framework/testing/security-headers.hot'));
+});
 
 test('public anonymous html sends sha256 csp hashes, edge cache headers, no cookies, and early-hint preloads', function () {
     $response = $this->get('/games')->assertOk();
@@ -130,6 +136,37 @@ test('inertia navigation reloads the document across the qibla boundary', functi
 
     $this->get('/muslim/qibla', $fromQibla)->assertOk()->assertHeaderMissing('Permissions-Policy');
     $this->get('/muslim', $headers)->assertOk()->assertHeaderMissing('Permissions-Policy');
+});
+
+test('only the QR document allows the camera and it cannot be embedded', function () {
+    config(['security.csp_enforce' => true]);
+    $qr = $this->get('/aman/qr')->assertOk()->assertHeader('X-Frame-Options', 'DENY');
+    $link = $this->get('/aman/links')->assertOk();
+    $qibla = $this->get('/muslim/qibla')->assertOk();
+
+    expect($qr->headers->get('Permissions-Policy'))->toContain('camera=(self)', 'microphone=()', 'gyroscope=()')
+        ->and($qr->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'none'")
+        ->and($link->headers->get('Permissions-Policy'))->toContain('camera=()')
+        ->and($qibla->headers->get('Permissions-Policy'))->toContain('camera=()', 'gyroscope=(self)');
+});
+
+test('inertia navigation reloads the document in both directions across the camera boundary', function () {
+    $headers = [
+        'X-Inertia' => 'true',
+        'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(request()),
+    ];
+    $fromQr = [...$headers, 'X-Aman-Qr-Document' => '1'];
+    $fromQibla = [...$headers, 'X-Qibla-Document' => '1'];
+
+    $this->get('/aman/qr', $headers)
+        ->assertStatus(409)->assertHeader('X-Inertia-Location', url('/aman/qr'));
+    $this->get('/aman/qr', $fromQibla)
+        ->assertStatus(409)->assertHeader('X-Inertia-Location', url('/aman/qr'));
+    $this->get('/aman/links', $fromQr)
+        ->assertStatus(409)->assertHeader('X-Inertia-Location', url('/aman/links'));
+    $this->get('/muslim/qibla', $fromQr)
+        ->assertStatus(409)->assertHeader('X-Inertia-Location', url('/muslim/qibla'));
+    $this->get('/aman/qr', $fromQr)->assertOk()->assertHeaderMissing('Permissions-Policy');
 });
 
 test('hash csp includes googletagmanager only when google analytics is configured', function () {

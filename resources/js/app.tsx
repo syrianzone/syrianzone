@@ -18,12 +18,19 @@ import MainLayout from '@/Layouts/MainLayout';
 // same-origin requests get trace headers by default, which is all inertia needs.
 if (import.meta.env.VITE_SENTRY_DSN) {
     import('@sentry/react').then((Sentry) => {
+        const privateAmanRequest = /\/api\/v1\/(?:aman\/links|admin\/aman-links)(?:[/\s?#]|$)/;
         Sentry.init({
             dsn: import.meta.env.VITE_SENTRY_DSN,
             release: import.meta.env.VITE_SENTRY_RELEASE,
             sendDefaultPii: false,
+            beforeBreadcrumb(breadcrumb) {
+                const url = typeof breadcrumb.data?.url === 'string' ? breadcrumb.data.url : '';
+                return privateAmanRequest.test(url) || privateAmanRequest.test(breadcrumb.message ?? '') ? null : breadcrumb;
+            },
             integrations: [
-                Sentry.browserTracingIntegration(),
+                Sentry.browserTracingIntegration({
+                    shouldCreateSpanForRequest: (url) => !privateAmanRequest.test(url),
+                }),
             ],
             tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE) || 0,
         });
@@ -74,7 +81,11 @@ function reportRecoverableError(error: unknown): void {
 // ~130 more lazy entries (with their preload lists) in this entry chunk and
 // force each into its own chunk. Keep in sync with ssr.tsx.
 const pages = import.meta.glob<{ default: ComponentType }>(['./Pages/**/*.tsx', '!./Pages/**/_*/**']);
-let qiblaDocument = false;
+const documentPolicyHeaders: Record<string, string> = {
+    'Muslim/Qibla/Index': 'X-Qibla-Document',
+    'Aman/Qr': 'X-Aman-Qr-Document',
+};
+let documentPolicyHeader: string | undefined;
 
 createInertiaApp({
     // SeoHead supplies the full title (already carrying the brand), so the
@@ -83,12 +94,12 @@ createInertiaApp({
     resolve: pageResolver(pages),
     layout: () => MainLayout,
     defaults: {
-        visitOptions: (_href, options) => qiblaDocument
-            ? { headers: { ...options.headers, 'X-Qibla-Document': '1' } }
+        visitOptions: (_href, options) => documentPolicyHeader
+            ? { headers: { ...options.headers, [documentPolicyHeader]: '1' } }
             : {},
     },
     setup({ el, App, props }) {
-        qiblaDocument = props.initialPage.component === 'Muslim/Qibla/Index';
+        documentPolicyHeader = documentPolicyHeaders[props.initialPage.component];
         const tree = (
             <AppRoot hints={clientHintsFrom(props.initialPage.props)}>
                 <App {...props} />

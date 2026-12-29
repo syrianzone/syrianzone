@@ -47,6 +47,7 @@ import { DesktopSearchTrigger } from './DesktopSearchTrigger';
 import { Logo } from '@/Components/brand/Logo';
 import { Node } from '@/Components/brand/Node';
 import { groupSiteLinks, useSiteNavigation, type SiteLink } from '@/Lib/siteLinks';
+import { canPrefetchInertia } from '@/Lib/documentPolicy';
 import { isActive, pathnameOf, routeFamily, routeSegment } from '@/Lib/routes';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import { siteModule, type SiteModuleGroup } from '@/Lib/siteModules';
@@ -118,9 +119,10 @@ const NavTile = React.forwardRef<
     external?: boolean;
     moduleId?: string;
     surface?: string;
+    allowPrefetch?: boolean;
     onNavigate?: () => void;
   }
->(function NavTile({ href, text, icon: Icon, image, imageDark, isFlag, compact, current, external, moduleId, surface = 'navbar_panel', onNavigate, ...rest }, ref) {
+>(function NavTile({ href, text, icon: Icon, image, imageDark, isFlag, compact, current, external, moduleId, surface = 'navbar_panel', allowPrefetch = true, onNavigate, ...rest }, ref) {
   const handleClick = () => {
     trackEvent('nav_select', {
       module: navModuleFromHref(href, moduleId),
@@ -206,7 +208,7 @@ const NavTile = React.forwardRef<
     <Link
       ref={ref}
       href={href}
-      prefetch={!href.startsWith('/muslim/qibla')}
+      prefetch={allowPrefetch}
       cacheFor="30s"
       onClick={handleClick}
       aria-current={current ? 'page' : undefined}
@@ -246,6 +248,7 @@ function TileGrid({
             compact={compact}
             external={external}
             moduleId={id}
+            allowPrefetch={canPrefetchInertia(pathname, href)}
             current={isActive(href, pathname)}
             onNavigate={onNavigate}
           />
@@ -342,7 +345,7 @@ function MorePanel({
                 {index > 0 && <span>•</span>}
                 <Link
                   href={link.href}
-                  prefetch
+                  prefetch={canPrefetchInertia(pathname, link.href)}
                   cacheFor="30s"
                   onClick={() => {
                     trackEvent('nav_select', {
@@ -454,7 +457,7 @@ function DomainPanel({
               ) : (
                 <Link
                   href={link.href}
-                  prefetch={!link.href.startsWith('/muslim/qibla')}
+                  prefetch={canPrefetchInertia(pathname, link.href)}
                   cacheFor="30s"
                   onClick={() => {
                     trackEvent('nav_select', {
@@ -538,6 +541,8 @@ function NavTopLink({
     });
   };
 
+  const currentPath = pathnameOf(usePage().url);
+
   if (external) {
     return (
       <a href={href} target="_blank" rel="noreferrer" onClick={handleClick} aria-current={active ? 'page' : undefined} className={cls}>
@@ -549,7 +554,7 @@ function NavTopLink({
   return (
     <Link
       href={href}
-      prefetch={!href.startsWith('/muslim/qibla')}
+      prefetch={canPrefetchInertia(currentPath, href)}
       cacheFor="30s"
       onClick={handleClick}
       aria-current={active ? 'page' : undefined}
@@ -946,7 +951,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
 
         {/* Logo */}
         <div className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 flex shrink-0 lg:me-3 xl:me-6">
-          <Link href="/" prefetch cacheFor="30s" className="flex items-center gap-2">
+          <Link href="/" prefetch={canPrefetchInertia(pathname, '/')} cacheFor="30s" className="flex items-center gap-2">
             <SiteLogo className="h-8 sm:h-10" />
           </Link>
         </div>
@@ -1063,7 +1068,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
                               {index > 0 && <span>•</span>}
                               <Link
                                 href={link.href}
-                                prefetch
+                                prefetch={canPrefetchInertia(pathname, link.href)}
                                 cacheFor="30s"
                                 onClick={() => {
                                   trackEvent('nav_select', {

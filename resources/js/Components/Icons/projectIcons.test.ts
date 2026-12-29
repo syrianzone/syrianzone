@@ -80,6 +80,8 @@ const NAMED_ICONS: Record<string, string> = {
     GharsIcon: 'ghars',
     AmanIcon: 'aman',
     AmanChecklistIcon: 'aman_checklist',
+    AmanLinksIcon: 'aman_links',
+    AmanQrIcon: 'aman_qr',
     AmanReelsIcon: 'aman_reels',
     AmanSimulatorIcon: 'aman_simulator',
 };
@@ -147,6 +149,8 @@ const COMPONENTS: Record<string, IconComponent> = {
     GharsIcon: ProjectIconExport.GharsIcon,
     AmanIcon: ProjectIconExport.AmanIcon,
     AmanChecklistIcon: ProjectIconExport.AmanChecklistIcon,
+    AmanLinksIcon: ProjectIconExport.AmanLinksIcon,
+    AmanQrIcon: ProjectIconExport.AmanQrIcon,
     AmanReelsIcon: ProjectIconExport.AmanReelsIcon,
     AmanSimulatorIcon: ProjectIconExport.AmanSimulatorIcon,
 };

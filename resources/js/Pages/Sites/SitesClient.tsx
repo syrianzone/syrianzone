@@ -153,16 +153,6 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
         [initialWebsites],
     );
 
-    useAutoOpenSuggestion((targetId) => {
-        if (targetId) {
-            const match = suggestionTargets.find((t) => t.id === targetId) ?? null;
-            setSuggestTarget(match);
-        } else {
-            setSuggestTarget(null);
-        }
-        setSuggestOpen(true);
-    });
-
     const openAddSuggestion = () => {
         setSuggestTarget(null);
         setSuggestOpen(true);
@@ -180,6 +170,10 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
         facets,
         pageSize: ITEMS_PER_PAGE,
     });
+    useAutoOpenSuggestion((targetId) => {
+        setSuggestTarget(suggestionTargets.find((target) => target.id === targetId) ?? null);
+        setSuggestOpen(true);
+    }, directory.setQuery);
 
     return (
         <div className="min-h-dvh transition-colors" dir="rtl">

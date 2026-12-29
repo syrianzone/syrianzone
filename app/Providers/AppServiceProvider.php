@@ -166,6 +166,20 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public-api', fn (Request $request) => Limit::perMinute(60)->by($request->ip())
             ->response($this->throttled('تم تجاوز حد الطلبات المسموح. يرجى المحاولة بعد قليل.')));
 
+        RateLimiter::for('aman-links', fn (Request $request) => Limit::perMinute(30)->by('ip:'.$request->ip())
+            ->response($this->throttled('تم تجاوز حد فحص الروابط مؤقتاً، يرجى الانتظار قليلاً ثم إعادة المحاولة.')));
+
+        // Anonymous link reports feed the human moderation queue: cap both
+        // bursts per minute and daily volume per IP so one address cannot flood it.
+        RateLimiter::for('aman-link-reports', function (Request $request) {
+            $response = $this->throttled('تم تجاوز حد إرسال البلاغات المسموح، يرجى المحاولة لاحقاً.');
+
+            return [
+                Limit::perMinute(5)->by('aman-report-min:ip:'.$request->ip())->response($response),
+                Limit::perDay(20)->by('aman-report-day:ip:'.$request->ip())->response($response),
+            ];
+        });
+
         RateLimiter::for('compass-stats', function (Request $request) {
             $response = $this->throttled('يمكنك إرسال نتيجة مجهولة واحدة كل عشر دقائق.');
 

@@ -33,6 +33,9 @@ final class Redactor
         'apikey',
         'privatekey',
         'credential',
+        'linkurl',
+        'reportnote',
+        'reviewreference',
     ];
 
     /**

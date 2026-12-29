@@ -9,6 +9,8 @@ Aman (`/aman`) is Syrian Zone's interactive cybersecurity and digital-literacy h
 | Method | Path | Controller / Component | Notes |
 |---|---|---|---|
 | GET | `/aman` | `AmanController@index` → `Aman/Index` | Hub with bespoke tool cards, live 10-second scam test (`HubLiveTestCard`), track links, official directory links, and family share card |
+| GET | `/aman/links` | `AmanLinkController@index` → `Aman/Links` | Anonymous link lookup and abuse reporting |
+| GET | `/aman/qr` | `AmanLinkController@qr` → `Aman/Qr` | Camera QR scanning with the same link lookup |
 | GET | `/aman/reels` | `AmanController@reels` → `Aman/Reels` | Full-screen 20-card swipeable deck. Supports SSR deep-link props `?track=<id>` and `?reel=<id>` |
 | GET | `/aman/simulator` | `AmanController@simulator` → `Aman/Simulator` | 8-episode interactive Syrian smartphone simulator («يوم بلا احتيال») with 3 live shields (`wallet`, `accounts`, `privacy`) |
 | GET | `/aman/fakenews` | `FakeNewsTestController@index` → `FakeNewsTest/Index` | Misinformation swipe quiz («هل تميّزها؟»); `/games/fakenews` 301-redirects here |
@@ -22,6 +24,22 @@ Aman (`/aman`) is Syrian Zone's interactive cybersecurity and digital-literacy h
 - `POST /api/v1/aman/result` — records one completed simulator run score `0..8` (`AmanRules::result()`).
 
 No `user_id`, IP, or identifying column is ever stored (`aman_item_stats`, `aman_simulator_score_stats`).
+
+### Link checker
+
+`POST /api/v1/aman/links/check` (throttled via the `aman-links` limiter: 30/min per IP) compares the submitted URL with public source records and warnings without opening the URL, persisting the lookup, or shipping submitted payloads to Sentry (`App\Support\Security\SentryScrubber` filters errors, traces and breadcrumbs for the public and moderation link APIs). `AmanLinkDirectory` reads active GovWeb records, SyOfficial accounts and linked current ministries, the sites and government app directories, the border crossings authority, Abroad resources and their published channels, phonebook citations, the currency page's sources and exchange portal, open jobs and recruitment portals, and the visual identity references. Its short cache projects these existing datasets. Exact matches, domain-only matches, cited references, IDN/punycode host alerts, and the Syrian government namespace carry distinct meanings, and an active published warning always takes precedence over directory matches.
+
+The Syrian Zone site, media host, and published official profiles are recognized as first-party. The public Codex directory contributes each published project's listing, repository, homepage, and documentation. On shared hosts a project's repository root can match known formatting variants without qualifying other repositories or paths.
+
+`POST /api/v1/aman/links/report` (throttled via the multi-window `aman-link-reports` limiter: 5/min and 20/day per IP) stores the submitted link, canonical host, report count, and optional note privately for moderation while silently deduplicating repeat submissions and already-warned domains. A pending report alone never appears in public results. Superadmins review pending reports stacked by canonical domain at `/admin/aman-links`, where promoting a report to a host-wide warning or dismissing a domain stack resolves every pending report under that host in one atomic transaction. URL and exact-host warnings are distinct. Reporter notes are scrubbed automatically once reviewed, and the optional review reference stays private with separate public warning text.
+
+### QR scanner
+
+The scanner follows the Qibla compass's Inertia document boundary (enforced by `SecurityHeaders` and excluded from `public/sw.js` Inertia caching). Only the top-level `/aman/qr` document enables same-origin camera access (`camera=(self)`). Inertia requests entering or leaving it trigger a full document navigation, `X-Frame-Options: DENY` / `frame-ancestors 'none'` prevent embedding, and the microphone stays disabled. A click requests video using the rear camera when available. The page closes the stream after decoding, explicit stop, tab hiding, or navigation.
+
+The scanner prefers the browser's hardware-accelerated `BarcodeDetector` and lazily loads `jsQR` as a fallback to decode a small crop of the video in the browser. No images or video are sent. A recognized web address is submitted to the existing Aman link-check API and receives the same directory results and warnings. Text, Wi-Fi credentials, and other QR payloads stay local, and scanned addresses are never opened automatically.
+
+The site distributes the [`jsQR` Apache-2.0 license](../../public/licenses/jsqr.txt) at `/licenses/jsqr.txt`.
 
 ---
 

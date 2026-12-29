@@ -499,6 +499,30 @@
             "changefreq": "monthly"
         },
         {
+            "path": "/aman/links",
+            "title": "فحص الروابط | أمان",
+            "breadcrumbLabel": "فحص الروابط",
+            "description": "اعرف أين ورد الرابط في أدلة المساحة السورية وتحقّق من التحذيرات المعروفة عن روابط التصيّد والاحتيال دون فتح الرابط أو حفظه.",
+            "card": "aman-links",
+            "parent": "/aman",
+            "parentLabel": "أمان",
+            "schema": "WebPage",
+            "priority": 0.8,
+            "changefreq": "monthly"
+        },
+        {
+            "path": "/aman/qr",
+            "title": "فحص رمز QR | أمان",
+            "breadcrumbLabel": "فحص رمز QR",
+            "description": "امسح رمز الاستجابة السريعة بالكاميرا وتحقّق من مصدر الرابط والتحذيرات المعروفة عبر أمان مع بقاء الصورة على جهازك دون رفعها.",
+            "card": "aman-qr",
+            "parent": "/aman",
+            "parentLabel": "أمان",
+            "schema": "WebPage",
+            "priority": 0.8,
+            "changefreq": "monthly"
+        },
+        {
             "path": "/games",
             "title": "الألعاب",
             "description": "مجموعة ألعاب سورية مجانية في المتصفح: 2048، وسوليتير، وطرنيب، وتركس ضد الكمبيوتر، واختبار هل تميّزها؟ للأخبار الكاذبة — العب على المساحة السورية.",

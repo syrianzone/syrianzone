@@ -2119,6 +2119,24 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanFakeNews.match(/<main[\s>]/g)).toHaveLength(1);
         expect(cleanFakeNews).toContain('هل تميّزها؟');
         expect(cleanFakeNews).toContain('href="/aman"');
+
+        const amanLinks = await renderOnServer('Aman/Links', {}, '/aman/links');
+        const cleanLinks = amanLinks.replace(/<!-- -->/g, '');
+        expect(cleanLinks.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(cleanLinks.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(cleanLinks).toContain('فحص الروابط');
+        expect(cleanLinks).toContain('كيف يعمل فحص الروابط؟');
+        expect(cleanLinks).toContain('href="/aman"');
+        expect(cleanLinks).toContain('href="/aman/qr"');
+
+        const amanQr = await renderOnServer('Aman/Qr', {}, '/aman/qr');
+        const cleanQr = amanQr.replace(/<!-- -->/g, '');
+        expect(cleanQr.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(cleanQr.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(cleanQr).toContain('فحص رمز QR');
+        expect(cleanQr).toContain('كيف يعمل فحص رمز QR؟');
+        expect(cleanQr).toContain('href="/aman"');
+        expect(cleanQr).toContain('href="/aman/links"');
     });
 });
 

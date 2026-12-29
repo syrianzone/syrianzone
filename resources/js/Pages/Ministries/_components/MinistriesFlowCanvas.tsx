@@ -597,10 +597,17 @@ const SmoothNarrativeBlock = memo(function SmoothNarrativeBlock({
     }
 
     useIsomorphicLayoutEffect(() => {
-        if (currRef.current) {
-            const nextH = Math.ceil(currRef.current.getBoundingClientRect().height) + 2;
+        const el = currRef.current;
+        if (!el) return;
+        const measure = () => {
+            const nextH = Math.ceil(el.getBoundingClientRect().height) + 2;
             setHeight((prev) => (prev === nextH ? prev : nextH));
-        }
+        };
+        measure();
+        if (typeof ResizeObserver === 'undefined') return;
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+        return () => ro.disconnect();
     }, [headline, summary]);
 
     useEffect(() => {

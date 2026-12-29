@@ -27,7 +27,31 @@ function shortName(name: string): string {
 export function MinistryLineageDiagram({ ministry }: MinistryLineageDiagramProps) {
     const uid = useId().replace(/:/g, '');
     const { ownHolders, predecessorHolders } = partitionMinistryHolders(ministry);
-    const chronologicalHolders = [...ownHolders].sort((a, b) => {
+
+    // Keep predecessor-office holders that are chronologically interleaved with a reopened
+    // ministry (e.g. `economy`: 2024 → merged 2025 → reopened 2026) on the central rail so
+    // the right-to-left (oldest-to-newest) order stays strictly monotonic, while keeping
+    // strictly prior merged offices (e.g. `energy`) in their converging predecessor boxes.
+    const earliestOwnStart = ownHolders.reduce<string | null>((min, h) => {
+        if (!h.start_date) return min;
+        return !min || h.start_date < min ? h.start_date : min;
+    }, null);
+
+    const railHolders = [...ownHolders];
+    const priorPredecessorHolders = new Map<string, typeof ownHolders>();
+    for (const [slug, holders] of predecessorHolders.entries()) {
+        const prior: typeof ownHolders = [];
+        for (const h of holders) {
+            if (earliestOwnStart && h.start_date && h.start_date > earliestOwnStart) {
+                railHolders.push(h);
+            } else {
+                prior.push(h);
+            }
+        }
+        if (prior.length > 0) priorPredecessorHolders.set(slug, prior);
+    }
+
+    const chronologicalHolders = railHolders.sort((a, b) => {
         if (!a.start_date && !b.start_date) return Number(a.is_current) - Number(b.is_current);
         if (!a.start_date) return a.is_current ? 1 : -1;
         if (!b.start_date) return b.is_current ? -1 : 1;
@@ -94,7 +118,7 @@ export function MinistryLineageDiagram({ ministry }: MinistryLineageDiagramProps
                         const y1 =
                             ((idx + 0.5) / ministry.predecessors.length) * (svgH - 28) + 14;
                         const d = smoothConnectorPath(695, y1, railRight + 18, centerY);
-                        const predHolder = predecessorHolders.get(pred.slug)?.[0];
+                        const predHolder = priorPredecessorHolders.get(pred.slug)?.[0];
                         const boxH = predHolder ? 40 : 30;
                         return (
                             <g key={`pred-path-${pred.slug}`}>

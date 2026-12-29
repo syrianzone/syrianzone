@@ -257,6 +257,30 @@ describe('Ministries timelineModel', () => {
         );
     });
 
+    it('releases an earlier event clock at t=1 when maxDate advances past that event', () => {
+        const foreign = ministries.find((m) => m.slug === 'foreign-affairs')!;
+        const lateAppointed = {
+            ...foreign,
+            current_holder: { ...foreign.current_holder!, start_date: '2026-12-20', is_current: true },
+            holders: [
+                { ...foreign.current_holder!, start_date: '2026-12-20', is_current: true },
+                ...foreign.holders.slice(1),
+            ],
+        };
+        const updated = ministries.map((m) => (m.slug === 'foreign-affairs' ? lateAppointed : m));
+
+        const graphLater = buildFlowGraph(eras, updated, restructurings, '2026-12-29');
+        const atPresent = snapshotAtTime(graphLater, 1);
+        expect(atPresent.dateIso).toBe('2026-12-29');
+        expect(atPresent.clock.dateIso).toBe('2026-12-29');
+        expect(atPresent.clock.isEventDay).toBe(false);
+
+        const graphSameDay = buildFlowGraph(eras, updated, restructurings, '2026-12-20');
+        const atEventDay = snapshotAtTime(graphSameDay, 1);
+        expect(atEventDay.clock.dateIso).toBe('2026-12-20');
+        expect(atEventDay.clock.isEventDay).toBe(true);
+    });
+
     it('shows exact day only on event beats and month+year only on quiet days', () => {
         const graph = buildFlowGraph(eras, ministries, restructurings);
 

@@ -525,6 +525,12 @@ export function resolveClockReadout(
         }
     }
 
+    // At the present endpoint (t ≈ 1), release any earlier event's trailing showcase window
+    // so the clock stays aligned with `maxDate` unless an event actually occurs on `maxDate`.
+    if (best && t >= 0.999 && best.ev.date !== maxDate) {
+        best = null;
+    }
+
     if (best) {
         return {
             displayText: formatGovtDate(best.ev.date),

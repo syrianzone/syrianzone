@@ -27,6 +27,8 @@ import {
     type MinistryHierarchyTier,
     type MinistryShowProps,
 } from '@/Domain/ministries/types';
+import { formatTenureDurationAr } from './_lib/timelineModel';
+import { MinistryLineageDiagram } from './_components/MinistryLineageDiagram';
 import { GOVWEB_HEALTH_META } from '@/Domain/govweb/constants';
 import type { GovWebHealthStatus } from '@/Domain/govweb/types';
 import { socialPlatformLabel, socialVisual } from '@/Domain/syofficial/social';
@@ -129,11 +131,11 @@ export default function MinistriesShow({
                 />
 
                 <PageBody className="space-y-8 pt-6">
-                    {/* 1. Current Minister / Head Spotlight (promoted directly onto ground) */}
+                    {/* 1. Current Minister / Head Spotlight */}
                     {current && (
                         <section
                             aria-labelledby="current-holder-heading"
-                            className="rounded-xl border border-primary/25 bg-primary/5 p-5 sm:p-6"
+                            className="sz-ministries-stage rounded-2xl border border-border/80 bg-card p-5 text-card-foreground sm:p-6"
                         >
                             <h2
                                 id="current-holder-heading"
@@ -149,13 +151,13 @@ export default function MinistriesShow({
                                         resolvedPortraitUrl={current.portrait_url}
                                         size={84}
                                         priority
-                                        className="ring-4 ring-background"
+                                        className="ring-2 ring-primary/25"
                                     />
                                     <div className="space-y-1.5">
-                                        <p className="text-xl font-black text-foreground">
+                                        <p className="font-display text-2xl font-extrabold text-foreground">
                                             {current.name}
                                         </p>
-                                        <p className="text-sm font-semibold text-foreground">
+                                        <p className="text-sm font-semibold text-muted-foreground">
                                             {current.title}
                                         </p>
                                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -169,10 +171,15 @@ export default function MinistriesShow({
                                                     >
                                                         {formatGovtDate(current.start_date)}
                                                     </time>
+                                                    {formatTenureDurationAr(current.start_date) && (
+                                                        <span className="tabular-nums">
+                                                            · {formatTenureDurationAr(current.start_date)}
+                                                        </span>
+                                                    )}
                                                 </span>
                                             )}
                                             {current.decree && (
-                                                <Badge variant="outline" className="bg-background text-xs">
+                                                <Badge variant="outline" className="bg-background text-xs text-foreground">
                                                     {current.decree}
                                                 </Badge>
                                             )}
@@ -187,7 +194,7 @@ export default function MinistriesShow({
 
                                 <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
                                     {current.govtcvs_url && (
-                                        <Button asChild size="sm" className="min-h-10 gap-2">
+                                        <Button asChild size="sm" className="min-h-10 gap-2 font-bold">
                                             <Link href={current.govtcvs_url}>
                                                 <FileText className="h-4 w-4" aria-hidden="true" />
                                                 <span>السيرة الذاتية الكاملة</span>
@@ -195,7 +202,7 @@ export default function MinistriesShow({
                                         </Button>
                                     )}
                                     {officialWebsite && (
-                                        <Button asChild variant="outline" size="sm" className="min-h-10 gap-2">
+                                        <Button asChild variant="outline" size="sm" className="min-h-10 gap-2 bg-background">
                                             <a
                                                 href={officialWebsite}
                                                 target="_blank"
@@ -210,6 +217,9 @@ export default function MinistriesShow({
                             </div>
                         </section>
                     )}
+
+                    {/* Visual Institutional Lineage & Succession Track */}
+                    <MinistryLineageDiagram ministry={ministry} />
 
                     {/* Leadership Hierarchy & Subordinate Bodies */}
                     {hasHierarchy && (

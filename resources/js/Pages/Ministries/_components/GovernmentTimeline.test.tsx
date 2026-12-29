@@ -52,4 +52,41 @@ describe('GovernmentTimeline', () => {
         expect(inOffice).toContain('التشكيل الحالي');
         expect(inOffice).not.toMatch(/^class="[^"]*\bhidden\b/);
     });
+
+    it('attributes post-liberation predecessors cleanly without blaming al_jalali holdovers', () => {
+        const current = { ...era, id: 'current_2026', label_ar: 'التشكيل الحالي', start_date: '2026-05-09', end_date: null } as GovernmentEra;
+        const html = renderToStaticMarkup(
+            <GovernmentTimeline
+                eras={[current]}
+                restructurings={[]}
+                ministries={[
+                    {
+                        slug: 'agriculture',
+                        name_ar: 'وزارة الزراعة',
+                        kind: 'ministry',
+                        status: 'current',
+                        holders: [
+                            { name: 'باسل السويدان', title: 'وزير', era: 'current_2026', start_date: '2026-05-09', end_date: null, is_current: true },
+                            { name: 'أمجد بدر', title: 'وزير', era: 'transitional_2025', start_date: '2025-03-29', end_date: '2026-05-09', is_current: false },
+                        ],
+                    } as unknown as MinistrySummary,
+                    {
+                        slug: 'central-bank',
+                        name_ar: 'مصرف سورية المركزي',
+                        kind: 'sovereign',
+                        status: 'current',
+                        holders: [
+                            { name: 'صفوت رسلان', title: 'حاكم', era: 'current_2026', start_date: '2026-05-16', end_date: null, is_current: true },
+                            { name: 'وزير قديم', title: 'حاكم', era: 'al_jalali', start_date: '2024-09-01', end_date: '2024-12-08', is_current: false },
+                        ],
+                    } as unknown as MinistrySummary,
+                ]}
+            />,
+        );
+
+        expect(html).toContain('خلفاً لـ');
+        expect(html).toContain('أمجد بدر');
+        expect(html).not.toContain('وزير قديم');
+        expect(html).toContain('صفحة الجهة');
+    });
 });

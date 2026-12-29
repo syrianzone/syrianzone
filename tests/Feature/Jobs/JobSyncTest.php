@@ -21,15 +21,19 @@ class FakeJobPages extends JobPageFetcher
     /** @var list<string> */
     public array $opened = [];
 
+    /** @var list<string|null> The access token each page was opened with. */
+    public array $tokens = [];
+
     /** @param array<string, string> $pages */
     public function __construct(public array $pages = [], public array $gone = [])
     {
         parent::__construct(app(SafeRemoteImageFetcher::class));
     }
 
-    public function body(string $url): string
+    public function body(string $url, ?string $token = null): string
     {
         $this->opened[] = $url;
+        $this->tokens[] = $token;
 
         return $this->pages[$url] ?? throw new JobSourceException('HTTP 503');
     }
@@ -267,6 +271,130 @@ it('refuses a Next.js list whose total changes or that is no list', function (ar
     ]],
     'an object for a list' => [fn () => [JOBS_PAGE => str_replace('[]', '{}', nextJobsPage([], 0))]],
 ]);
+
+const BOARD_API = 'https://board.example.sy/api/vacancies?per_page=2';
+
+/** @return array<string, mixed> */
+function boardSource(): array
+{
+    return [
+        'key' => 'board', 'organization' => 'لوحة المثال', 'org_type' => 'company', 'page_url' => 'https://board.example.sy/jobs',
+        'fetch_url' => BOARD_API, 'token' => 'board', 'format' => 'json', 'item' => 'data', 'total' => 'meta.total',
+        'pages' => ['url' => BOARD_API.'&page={page}', 'size' => 2, 'first' => 1],
+        'fields' => [
+            'id' => 'id', 'title' => 'title', 'link' => 'url', 'organization' => 'company.name',
+            'place' => 'locations', 'type' => 'type', 'deadline' => 'deadline',
+        ],
+    ];
+}
+
+/** @param  list<mixed>|array<string, mixed>  $jobs */
+function boardPage(array $jobs, mixed $total): string
+{
+    return json_encode(['data' => $jobs, 'meta' => ['total' => $total]], JSON_UNESCAPED_UNICODE);
+}
+
+it('reads a JSON list sent in parts with the access token of its source', function () {
+    config(['services.job_sources.tokens.board' => 'secret']);
+    $job = fn (int $id, string $title, array $extra = []): array => [
+        'id' => $id, 'title' => $title, 'url' => "https://board.example.sy/jobs/{$id}", 'company' => ['name' => 'شركة المثال'],
+        'locations' => ['Aleppo'], 'type' => 'Full time', 'deadline' => '2026-12-31', ...$extra,
+    ];
+    $pages = serveJobPages([
+        BOARD_API => boardPage([$job(1, 'محاسب'), $job(2, 'Sales Officer', ['locations' => ['حمص', 'حماة'], 'type' => null])], 3),
+        BOARD_API.'&page=2' => boardPage([['id' => 3, 'title' => 'سائق', 'url' => 'https://board.example.sy/jobs/3', 'locations' => [], 'deadline' => null]], 3),
+    ]);
+
+    $jobs = app(JobSourceReader::class)->read(boardSource());
+
+    expect(array_column($jobs, 'external_id'))->toBe(['1', '2', '3'])
+        ->and($jobs[0])->toMatchArray([
+            'title' => 'محاسب', 'organization' => 'شركة المثال', 'field' => 'finance', 'employment_type' => 'full_time',
+            'governorate' => 'aleppo', 'url' => 'https://board.example.sy/jobs/1', 'deadline' => '2026-12-31',
+        ])
+        ->and($jobs[1])->toMatchArray(['governorate' => null, 'place' => 'حمص، حماة', 'employment_type' => null])
+        ->and($jobs[2])->toMatchArray(['organization' => 'لوحة المثال', 'governorate' => null, 'place' => null, 'deadline' => null])
+        ->and($pages->tokens)->toBe(['secret', 'secret']);
+});
+
+it('gives a job in several places one governorate only when it is in one', function (array $locations, array $expected) {
+    config(['services.job_sources.tokens.board' => 'secret']);
+    serveJobPages([BOARD_API => boardPage([['id' => 1, 'title' => 'محاسب', 'locations' => $locations]], 1)]);
+
+    expect(app(JobSourceReader::class)->read(boardSource())[0])->toMatchArray(['country' => null, ...$expected]);
+})->with([
+    'two governorates' => [['Aleppo', 'Rural Damascus'], ['governorate' => null, 'place' => 'حلب، ريف دمشق', 'explicit_location' => true]],
+    'two governorates and a town' => [['حلب', 'منبج', 'حمص'], ['governorate' => null, 'place' => 'حلب، منبج، حمص', 'explicit_location' => true]],
+    'a governorate and its country' => [['Aleppo', 'Syria'], ['governorate' => 'aleppo', 'place' => null]],
+    'one governorate twice' => [['حلب', 'الشيخ نجار'], ['governorate' => 'aleppo', 'place' => 'حلب، الشيخ نجار']],
+    'towns of an unknown governorate' => [['عفرين', 'منبج'], ['governorate' => null, 'place' => 'عفرين، منبج']],
+    'two cities of one country' => [['تركيا، أنقرة', 'تركيا، إسطنبول'], ['governorate' => null, 'country' => 'تركيا', 'place' => 'أنقرة، إسطنبول']],
+    'cities of one country, and Syria' => [['تركيا، أنقرة', 'تركيا، إسطنبول', 'سوريا'], ['governorate' => null, 'place' => 'أنقرة، إسطنبول']],
+    'cities of two countries' => [['تركيا، أنقرة', 'لبنان، بيروت'], ['governorate' => null, 'place' => 'أنقرة، بيروت']],
+    'remote work' => [['حلب', 'عن بعد'], ['governorate' => null, 'is_remote' => true]],
+]);
+
+it('refuses a JSON list in parts that it cannot trust', function (array $pages) {
+    config(['services.job_sources.tokens.board' => 'secret']);
+    serveJobPages($pages);
+
+    expect(fn () => app(JobSourceReader::class)->read(boardSource()))->toThrow(JobSourceException::class);
+})->with([
+    'an object for a list' => [fn () => [BOARD_API => '{"data":{},"meta":{"total":0}}']],
+    'no total' => [fn () => [BOARD_API => '{"data":[{"id":1,"title":"محاسب"}]}']],
+    'a total that is not a number' => [fn () => [BOARD_API => boardPage([['id' => 1, 'title' => 'محاسب']], '1')]],
+    'fewer jobs than it announces' => [fn () => [BOARD_API => boardPage([['id' => 1, 'title' => 'محاسب']], 5)]],
+    'its first part again' => [fn () => [
+        BOARD_API => boardPage([['id' => 1, 'title' => 'محاسب'], ['id' => 2, 'title' => 'سائق']], 4),
+        BOARD_API.'&page=2' => boardPage([['id' => 1, 'title' => 'محاسب'], ['id' => 2, 'title' => 'سائق']], 4),
+    ]],
+    'another total on the second part' => [fn () => [
+        BOARD_API => boardPage([['id' => 1, 'title' => 'محاسب'], ['id' => 2, 'title' => 'سائق']], 4),
+        BOARD_API.'&page=2' => boardPage([['id' => 3, 'title' => 'ممرض']], 3),
+    ]],
+    'a job that is no object' => [fn () => [BOARD_API => boardPage(['محاسب'], 1)]],
+]);
+
+it('does not open a source whose access token is not set, and keeps its jobs', function () {
+    config(['services.job_sources.tokens.board' => null]);
+    JobListing::create([
+        'slug' => 'board-1', 'origin' => JobListing::ORIGIN_SYNC, 'source_key' => 'board', 'external_id' => '1', 'title' => 'محاسب',
+        'organization' => 'شركة المثال', 'org_type' => 'company', 'field' => 'finance', 'status' => JobListing::OPEN, 'is_active' => true,
+        'is_remote' => false, 'url' => 'https://board.example.sy/jobs/1',
+    ]);
+    $pages = serveJobPages([BOARD_API => boardPage([], 0)]);
+
+    $result = app(JobSyncService::class)->syncSource(boardSource());
+
+    expect($result)->toMatchArray(['ok' => false, 'error' => 'its access token is not set'])
+        ->and($pages->opened)->toBe([])
+        ->and(JobListing::sole()->status)->toBe(JobListing::OPEN);
+});
+
+it('never opens another site with the access token of a source', function (string $url) {
+    config(['services.job_sources.tokens.board' => 'secret']);
+    $pages = serveJobPages([$url => boardPage([], 0)]);
+
+    expect(fn () => app(JobSourceReader::class)->read([...boardSource(), 'fetch_url' => $url]))->toThrow(JobSourceException::class, 'own site')
+        ->and($pages->opened)->toBe([]);
+})->with(['another host' => 'https://elsewhere.example/api', 'plain HTTP' => 'http://board.example.sy/api']);
+
+it('sends an access token to the site of the source only', function () {
+    Http::fake([
+        '1.1.1.1/list' => Http::response('', 302, ['Location' => '/list/2']),
+        '1.1.1.1/list/2' => Http::response('', 302, ['Location' => 'https://8.8.8.8/elsewhere']),
+        '8.8.8.8/elsewhere' => Http::response('[]'),
+    ]);
+    // Public addresses, so no name has to be resolved.
+    app(JobPageFetcher::class)->body('https://1.1.1.1/list', 'secret');
+    app(JobPageFetcher::class)->body('https://8.8.8.8/elsewhere');
+
+    $tokens = Http::recorded()->map(fn (array $pair): string => $pair[0]->url().' '.($pair[0]->header('Authorization')[0] ?? '-'))->all();
+    expect($tokens)->toBe([
+        'https://1.1.1.1/list Bearer secret', 'https://1.1.1.1/list/2 Bearer secret',
+        'https://8.8.8.8/elsewhere -', 'https://8.8.8.8/elsewhere -',
+    ]);
+});
 
 it('links a job with a broken address to the list', function () {
     serveJobPages([JOBS_PAGE => str_replace('/jobs/1', 'https://', jobsPage([['id' => 1, 'title' => 'محاسب']]))]);
@@ -565,9 +693,21 @@ it('configures only sources and links the page can show', function () {
 
     foreach ($sources as $source) {
         expect($source['page_url'])->toStartWith('https://')
-            ->and($source['org_type'])->toBeIn(['government', 'ngo'])
+            ->and($source['org_type'])->toBeIn(['government', 'ngo', 'company'])
             ->and($source['fields'])->toHaveKey('title')
             ->and($source['format'])->toBeIn(['html', 'json', 'next', 'jard']);
+        if (isset($source['token'])) {
+            // The token itself lives in the environment; the entry names it.
+            expect(config('services.job_sources.tokens'))->toHaveKey($source['token'])
+                ->and(array_unique(array_map(
+                    fn (string $url): ?string => parse_url($url, PHP_URL_HOST),
+                    array_filter([$source['page_url'], $source['fetch_url'] ?? null, $source['pages']['url'] ?? null]),
+                )))->toHaveCount(1);
+        }
+        if ($source['format'] === 'json' && isset($source['item'])) {
+            // A list in parts is whole only against the total it states.
+            expect($source)->toHaveKeys(['total', 'pages']);
+        }
         if ($source['format'] === 'next') {
             expect($source)->toHaveKey('item');
         }

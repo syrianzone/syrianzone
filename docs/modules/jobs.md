@@ -87,8 +87,9 @@ A field is a CSS selector inside the item: `h3 a` for its text, `h3 a@href` for
 an attribute, `@data-id` for an attribute of the item, `""` for the item's own
 text, and `{"label": "…"}` for the text after a visually hidden label. With
 `json` and `next`, a field is a key, a path (`title.ar`), or a text with keys in
-braces (`/jobs/{code}`). A list of plain values (the places of a job) reads as
-one text.
+braces (`/jobs/{code}`). A list of plain values reads as
+one text. A job whose `place` is a list in more than one governorate names them
+all and is counted under none.
 
 A source with a `token` needs its line in `config/services.php` and in
 `.env.example`; the token is never written in the entry. Ask the site for one,

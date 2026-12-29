@@ -315,7 +315,43 @@ final class JobSourceReader
                 : $value($spec);
         }
 
-        return $row;
+        $places = is_array($item) && is_string($source['fields']['place'] ?? null) ? data_get($item, $source['fields']['place']) : null;
+
+        return is_array($places) && isset($row['place']) ? [...$row, ...self::severalPlaces($places)] : $row;
+    }
+
+    /**
+     * A job listed with several places: in more than one governorate it belongs
+     * to none of them alone, so its place names them all, as for Jard. Places
+     * whose governorate is unknown stay as written; read as one text, the first
+     * would pass for a country. Nothing to add when one governorate holds them.
+     *
+     * @param  array<mixed>  $places
+     * @return array<string, string>
+     */
+    private static function severalPlaces(array $places): array
+    {
+        $names = [];
+        $governorates = [];
+        foreach ($places as $text) {
+            $place = JobClassifier::place((string) $text);
+            if ($place['is_remote']) {
+                return [];
+            }
+            $governorate = $place['governorate'];
+            $name = $governorate === null ? $place['place'] : (Facts::governorate($governorate)['name_ar'] ?? null);
+            if ($name !== null) {
+                $names[] = $name;
+                $governorates[] = $governorate;
+            }
+        }
+        $names = array_values(array_unique($names));
+        $known = array_unique(array_filter($governorates));
+        if (count($names) < 2 || count($known) === 1) {
+            return [];
+        }
+
+        return ['place_exact' => implode('، ', $names), ...($known === [] ? [] : ['explicit_location' => '1'])];
     }
 
     /**

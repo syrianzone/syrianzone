@@ -312,10 +312,24 @@ it('reads a JSON list sent in parts with the access token of its source', functi
             'title' => 'محاسب', 'organization' => 'شركة المثال', 'field' => 'finance', 'employment_type' => 'full_time',
             'governorate' => 'aleppo', 'url' => 'https://board.example.sy/jobs/1', 'deadline' => '2026-12-31',
         ])
-        ->and($jobs[1])->toMatchArray(['place' => 'حمص، حماة', 'employment_type' => null])
+        ->and($jobs[1])->toMatchArray(['governorate' => null, 'place' => 'حمص، حماة', 'employment_type' => null])
         ->and($jobs[2])->toMatchArray(['organization' => 'لوحة المثال', 'governorate' => null, 'place' => null, 'deadline' => null])
         ->and($pages->tokens)->toBe(['secret', 'secret']);
 });
+
+it('gives a job in several places one governorate only when it is in one', function (array $locations, array $expected) {
+    config(['services.job_sources.tokens.board' => 'secret']);
+    serveJobPages([BOARD_API => boardPage([['id' => 1, 'title' => 'محاسب', 'locations' => $locations]], 1)]);
+
+    expect(app(JobSourceReader::class)->read(boardSource())[0])->toMatchArray(['country' => null, ...$expected]);
+})->with([
+    'two governorates' => [['Aleppo', 'Rural Damascus'], ['governorate' => null, 'place' => 'حلب، ريف دمشق', 'explicit_location' => true]],
+    'two governorates and a town' => [['حلب', 'منبج', 'حمص'], ['governorate' => null, 'place' => 'حلب، منبج، حمص', 'explicit_location' => true]],
+    'a governorate and its country' => [['Aleppo', 'Syria'], ['governorate' => 'aleppo', 'place' => null]],
+    'one governorate twice' => [['حلب', 'الشيخ نجار'], ['governorate' => 'aleppo', 'place' => 'حلب، الشيخ نجار']],
+    'towns of an unknown governorate' => [['عفرين', 'منبج'], ['governorate' => null, 'place' => 'عفرين، منبج']],
+    'remote work' => [['حلب', 'عن بعد'], ['governorate' => null, 'is_remote' => true]],
+]);
 
 it('refuses a JSON list in parts that it cannot trust', function (array $pages) {
     config(['services.job_sources.tokens.board' => 'secret']);

@@ -8,6 +8,7 @@ import MainLayout from '@/Layouts/MainLayout'
 import { useIsMobile } from '@/Lib/useIsMobile'
 import { TransitPanel } from '../../_components/panel/TransitPanel'
 import { useMapData, useRoutes } from '../../_hooks/useMapData'
+import { useSavedCity } from '../../_hooks/useSavedCity'
 import { useUserLocation } from '../../_hooks/useUserLocation'
 import { CityContext, type CityData } from '../../_lib/city'
 import { buildNetwork, planTrips } from '../../_lib/planner'
@@ -82,6 +83,7 @@ function CityMapPage({ id, city, bounds, cities = [], routes: sentRoutes, lastUp
   const { data, loading, error } = useMapData(id)
   const { data: routes = [] } = useRoutes(id, sentRoutes)
   const location = useUserLocation()
+  const saved = useSavedCity(city)
   const { from, to, tripId } = useTransitStore()
   useUrl(id, location.point)
 
@@ -105,10 +107,11 @@ function CityMapPage({ id, city, bounds, cities = [], routes: sentRoutes, lastUp
       loading,
       error,
       location,
+      saved,
       trips,
       trip: trips?.find((trip) => trip.id === tripId) ?? trips?.[0] ?? null,
     }),
-    [city, cities, routes, lastUpdated, data, network, loading, error, location, trips, tripId],
+    [city, cities, routes, lastUpdated, data, network, loading, error, location, saved, trips, tripId],
   )
 
   // The server renders the wide layout; the sheet takes the panel over after
@@ -133,9 +136,9 @@ function CityMapPage({ id, city, bounds, cities = [], routes: sentRoutes, lastUp
             </aside>
           )}
           <div className="relative min-w-0 flex-1 overflow-hidden bg-muted">
-            {data ? (
+            {data && saved.map !== undefined ? (
               <Suspense fallback={<MapNote>جاري تحميل الخريطة…</MapNote>}>
-                <TransitMap bounds={bounds} saved={null} />
+                <TransitMap bounds={bounds} saved={saved.map} />
               </Suspense>
             ) : (
               <MapNote>{error ?? 'جاري تحميل الخريطة…'}</MapNote>

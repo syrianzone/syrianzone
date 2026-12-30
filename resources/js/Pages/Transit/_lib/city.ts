@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { TransitCity } from '@/Domain/transit/types'
+import type { SavedCity } from '../_hooks/useSavedCity'
 import type { UserLocation } from '../_hooks/useUserLocation'
 import type { FeatureCollection, RouteProperties, StopPlace } from '../_types'
 import type { Network, Trip } from './planner'
@@ -18,6 +19,7 @@ export interface CityData {
   loading: boolean
   error: string | null
   location: UserLocation
+  saved: SavedCity
   /** The planned options, null until both ends are set, and the one on the map. */
   trips: Trip[] | null
   trip: Trip | null

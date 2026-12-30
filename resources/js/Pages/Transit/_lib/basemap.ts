@@ -1,9 +1,8 @@
 import maplibregl from 'maplibre-gl'
 import { FetchSource, PMTiles, Protocol, type RangeResponse, type Source } from 'pmtiles'
 import { BASEMAP_STYLES } from '@/Components/map/resolveStyle'
-import { mediaUrl } from '@/Lib/media'
 import type { ColorScheme } from '@/Lib/theme'
-import raw from '../../../../data/transit.json'
+import { ARCHIVE } from './archive'
 
 /**
  * Where the transit basemap comes from.
@@ -18,11 +17,6 @@ export const TRANSIT_STYLES: Record<ColorScheme, string> = {
   light: '/styles/styles/transit-light.json',
   dark: '/styles/styles/transit-dark.json',
 }
-
-const archiveKey = raw.basemap_archive as string | null
-
-const ARCHIVE: string | null =
-  (import.meta.env?.VITE_TRANSIT_BASEMAP as string | undefined) || (archiveKey ? mediaUrl(archiveKey) : null)
 
 /** A saved archive, read by slicing the blob. */
 class BlobSource implements Source {

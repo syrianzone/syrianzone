@@ -6,6 +6,9 @@
 const CACHE_NAME = 'syrian-zone-cache-v6';
 // v9: evicts previously cached private /api/v1/quran-bookmarks responses.
 const RUNTIME_CACHE = 'syrian-zone-runtime-v9';
+// Cities the visitor chose to keep (Pages/Transit/_lib/savedCity.ts writes it).
+// It is theirs to delete: no release of this worker may drop it.
+const SAVED_CITIES_CACHE = 'syrian-zone-saved-cities';
 
 // Minimal shell precached on install; section pages are cached on demand when
 // visited so a first visit does not download ~1.9 MB of unused HTML.
@@ -36,6 +39,10 @@ const IMMUTABLE_PATH_PREFIXES = [
     '/flag-replacer/',
     '/data/',
 ];
+
+// Static files without a content hash in their name: the saved copy answers and
+// is refreshed behind it.
+const REVALIDATED_PATH_PREFIXES = ['/styles/'];
 
 // Public GET API endpoints that should work offline with stale-while-revalidate
 // (weather is not here: an old reading would look like the current one)
@@ -117,7 +124,7 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((keys) => {
             return Promise.all(
                 keys.map((key) => {
-                    if (key !== CACHE_NAME && key !== RUNTIME_CACHE) {
+                    if (key !== CACHE_NAME && key !== RUNTIME_CACHE && key !== SAVED_CITIES_CACHE) {
                         return caches.delete(key);
                     }
                 }),
@@ -248,6 +255,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    if (REVALIDATED_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+        event.respondWith(runtimeStaleWhileRevalidate(event.request));
+        return;
+    }
+
     if (TODAY_API_PATHS.includes(url.pathname)) {
         event.respondWith(runtimeStaleWhileRevalidate(event.request, savedToday));
         return;
@@ -297,6 +309,13 @@ self.addEventListener('fetch', (event) => {
         Promise.race([network, savedWhileWaiting]).catch(async () => {
             const exact = await caches.match(event.request);
             if (exact) return markSaved(exact);
+
+            // A city's page reads its line, stop or trip from the query string in
+            // the browser, so its one saved document answers for all of them.
+            if (url.pathname.startsWith('/transit/city/')) {
+                const city = await caches.match(url.pathname);
+                if (city) return markSaved(city);
+            }
 
             const shell = SECTION_SHELLS.find(({ prefix }) => url.pathname.startsWith(prefix))?.shell;
             return markSaved((shell && (await caches.match(shell))) || (await caches.match('/')));

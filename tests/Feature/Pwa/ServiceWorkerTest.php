@@ -87,8 +87,8 @@ test('every precached page and asset exists', function () {
     }
 });
 
-test('every immutable prefix is a public directory', function () {
-    foreach (serviceWorkerList('IMMUTABLE_PATH_PREFIXES') as $prefix) {
+test('every static prefix is a public directory', function () {
+    foreach ([...serviceWorkerList('IMMUTABLE_PATH_PREFIXES'), ...serviceWorkerList('REVALIDATED_PATH_PREFIXES')] as $prefix) {
         expect(public_path(trim($prefix, '/')))->toBeDirectory();
     }
 });
@@ -184,4 +184,13 @@ test('the service worker still parses', function () {
     $result = Process::path(base_path())->run(['node', '--check', 'public/sw.js']);
 
     expect($result->exitCode())->toBe(0, $result->errorOutput());
+});
+
+test('a release keeps the cities visitors saved, under the name the page writes', function () {
+    $source = serviceWorkerSource();
+    preg_match("/const SAVED_CITIES_CACHE = '([^']+)'/", $source, $name);
+    $page = (string) file_get_contents(resource_path('js/Pages/Transit/_lib/savedCity.ts'));
+
+    expect($page)->toContain("'{$name[1]}'")
+        ->and($source)->toContain('key !== SAVED_CITIES_CACHE');
 });

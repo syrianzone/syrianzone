@@ -314,11 +314,11 @@ final class Facts
     }
 
     /**
-     * @return array{color_index_max: int, nearby_stops_radius_m: int, nearby_stops_radius_max_m: int}
+     * @return array{color_index_max: int, nearby_stops_radius_m: int, nearby_stops_radius_max_m: int, basemap_archive: string|null}
      */
     public static function transit(): array
     {
-        /** @var array{color_index_max: int, nearby_stops_radius_m: int, nearby_stops_radius_max_m: int, route_palette: array<int, string>} $transit */
+        /** @var array{color_index_max: int, nearby_stops_radius_m: int, nearby_stops_radius_max_m: int, basemap_archive: string|null, route_palette: array<int, string>} $transit */
         $transit = self::json('transit');
 
         return $transit;

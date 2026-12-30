@@ -77,7 +77,9 @@ export default function TransitMap({ bounds, saved }: TransitMapProps) {
   const { view, from, to, spot } = useTransitStore()
   // Our archive could not be reached: draw the shared basemap instead of none.
   const [fallback, setFallback] = useState(false)
-  const styles = useMemo(() => (fallback ? BASEMAP_STYLES : transitBasemap(saved)), [fallback, saved])
+  // Read once: a city saved while its map is open is used from the next visit.
+  const [initial] = useState(saved)
+  const styles = useMemo(() => (fallback ? BASEMAP_STYLES : transitBasemap(initial)), [fallback, initial])
 
   const [[west, south], [east, north]] = bounds
   const maxBounds = useMemo<maplibregl.LngLatBoundsLike>(() => {
@@ -124,7 +126,7 @@ export default function TransitMap({ bounds, saved }: TransitMapProps) {
       controls="bottom-right"
       styles={styles}
       onInitialLoadError={() => {
-        if (!saved && navigator.onLine) setFallback(true)
+        if (!initial && navigator.onLine) setFallback(true)
       }}
       className="absolute inset-0"
     >

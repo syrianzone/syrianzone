@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { Link } from '@inertiajs/react'
-import { ArrowRight, LocateFixed, Plus, Route as RouteIcon } from 'lucide-react'
+import { ArrowRight, Download, LocateFixed, Plus, Route as RouteIcon, Trash2 } from 'lucide-react'
 import { Button } from '@/Components/ui/button'
 import { useAuth } from '@/Contexts/AuthContext'
 import { governorateByAnyName } from '@/Domain/geography/governorates'
+import { formatNumber } from '@/Lib/number'
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date'
 import { useCity } from '../../_lib/city'
 import { getRouteColor } from '../../_lib/mapColors'
@@ -124,6 +125,8 @@ export function LinesView({ returnTo }: { returnTo: string | null }) {
       )}
       {routes.length === 0 && <Empty>لا توجد خطوط منشورة هنا بعد</Empty>}
 
+      <SaveCity />
+
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border p-4 text-sm">
         {user && (
           <Link href={`/transit/studio?city=${city.id}`} className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
@@ -159,6 +162,38 @@ function SpotActions() {
           إخفاء
         </Button>
       </div>
+    </div>
+  )
+}
+
+/** Keep the city's map, lines and planner on the device. */
+function SaveCity() {
+  const { city, saved } = useCity()
+  if (!saved.available && !saved.map) return null
+
+  return (
+    <div className="flex items-center justify-between gap-3 border-t border-border p-4">
+      <div className="min-w-0 text-sm">
+        <p className="font-bold text-foreground">{saved.map ? 'محفوظة على جهازك' : 'استخدمها دون إنترنت'}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {saved.progress !== null
+            ? `جاري الحفظ… ${Math.round(saved.progress * 100)}%`
+            : saved.map
+              ? `${formatNumber(saved.map.size / 1_000_000, 1)} ميغابايت`
+              : `خريطة ${city.mapGroupLabel ?? city.nameAr} وخطوطها ومخطط الرحلات`}
+        </p>
+      </div>
+      {saved.map ? (
+        <Button type="button" variant="outline" size="sm" onClick={saved.forget}>
+          <Trash2 aria-hidden="true" />
+          احذفها
+        </Button>
+      ) : (
+        <Button type="button" variant="outline" size="sm" onClick={saved.save} disabled={saved.progress !== null}>
+          <Download aria-hidden="true" />
+          احفظ المدينة
+        </Button>
+      )}
     </div>
   )
 }

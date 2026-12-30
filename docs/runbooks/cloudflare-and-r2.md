@@ -141,9 +141,16 @@ The transit maps can draw our own vector basemap from one file on R2, read by
 range requests. Until `basemap_archive` in `resources/data/transit.json` is set,
 they draw the shared CARTO basemap, so nothing breaks before this is done.
 
-Run it on a machine with a good connection, the R2 credentials in `.env`, and the
-[`pmtiles`](https://github.com/protomaps/go-pmtiles/releases) program. Syria is
-about 360 MB down and, with the city files, somewhat more up.
+Run it where the app runs in production: it needs the R2 credentials, a good
+connection, about 1 GB of free disk and the
+[`pmtiles`](https://github.com/protomaps/go-pmtiles/releases) program (`--bin`
+names it when it is not on the `PATH`). Syria is about 360 MB down and, with the
+city files, somewhat more up.
+
+**Serve it from the custom domain.** Cloudflare rate-limits `r2.dev` and does not
+mean it for production, and a map makes many small requests. Finish
+[section 2](#2-switching-the-r2-public-media-base-mediasyrianzone--r2dev) before
+step 5 below.
 
 1. **Allow range requests from the site** (`R2 → bucket → Settings → CORS`):
 

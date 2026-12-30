@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { geometryPositions, type Bounds } from '@/Components/map/geo'
-import { MapCanvas } from '@/Components/map/MapCanvas'
 import { useMap } from '@/Components/map/MapContext'
-import { BASEMAP_STYLES } from '@/Components/map/resolveStyle'
-import { transitBasemap } from '../../_lib/basemap'
 import { useCity } from '../../_lib/city'
 import type { LngLat } from '../../_lib/metric'
 import { useTransitStore } from '../../_store/useTransitStore'
 import Camera from './Camera'
+import CityCanvas from './CityCanvas'
 import LinesLayer, { LINES_LAYER } from './LinesLayer'
 import LocationLayer from './LocationLayer'
 import PlacesLayer, { PLACES_LAYER } from './PlacesLayer'
@@ -75,18 +73,6 @@ interface TransitMapProps {
 export default function TransitMap({ bounds, saved }: TransitMapProps) {
   const { lines, places, location, trip } = useCity()
   const { view, from, to, spot } = useTransitStore()
-  // Our archive could not be reached: draw the shared basemap instead of none.
-  const [fallback, setFallback] = useState(false)
-  // Read once: a city saved while its map is open is used from the next visit.
-  const [initial] = useState(saved)
-  const styles = useMemo(() => (fallback ? BASEMAP_STYLES : transitBasemap(initial)), [fallback, initial])
-
-  const [[west, south], [east, north]] = bounds
-  const maxBounds = useMemo<maplibregl.LngLatBoundsLike>(() => {
-    const lng = (east - west) * 0.6
-    const lat = (north - south) * 0.6
-    return [[west - lng, south - lat], [east + lng, north + lat]]
-  }, [west, south, east, north])
 
   const planning = view.kind === 'trip'
   const lineId = view.kind === 'line' ? view.id : null
@@ -117,25 +103,13 @@ export default function TransitMap({ bounds, saved }: TransitMapProps) {
   }, [planning, trip, from, to, spot, lineId, lines, place, nearby])
 
   return (
-    <MapCanvas
-      key={fallback ? 'shared' : 'own'}
-      bounds={bounds}
-      maxBounds={maxBounds}
-      minZoom={8}
-      maxZoom={18}
-      controls="bottom-right"
-      styles={styles}
-      onInitialLoadError={() => {
-        if (!initial && navigator.onLine) setFallback(true)
-      }}
-      className="absolute inset-0"
-    >
+    <CityCanvas bounds={bounds} saved={saved}>
       <LinesLayer lines={lines} focus={focus} />
       <PlacesLayer places={places} focus={planning ? (trip ? [] : null) : lineId ? [lineId] : null} selectedId={place?.id ?? null} />
       <TripLayer trip={planning ? trip : null} from={planning ? from : null} to={planning ? to : null} spot={spot} />
       <LocationLayer point={location.point} />
       <Presses />
       <Camera bounds={bounds} target={target} />
-    </MapCanvas>
+    </CityCanvas>
   )
 }

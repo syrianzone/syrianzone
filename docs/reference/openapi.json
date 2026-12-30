@@ -143481,6 +143481,13 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "color_index": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Without it the editor opens in colour 0 and an approved edit repaints the line."
+                                                },
                                                 "notes": {
                                                     "type": "null"
                                                 },
@@ -143628,6 +143635,7 @@
                                                 "name_ar",
                                                 "name_en",
                                                 "price",
+                                                "color_index",
                                                 "notes",
                                                 "geojson",
                                                 "status",

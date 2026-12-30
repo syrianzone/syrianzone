@@ -2,14 +2,14 @@ import { useEffect, useRef } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { boundsArePoint, positionsBounds, type Bounds } from '@/Components/map/geo'
 import { useMap } from '@/Components/map/MapContext'
-import { matchesMaxWidth } from '@/Lib/useIsMobile'
 import type { LngLat } from '../../_lib/metric'
 
 /** The part of the map the bottom sheet covers must not hold what is being shown. */
 function padding(map: maplibregl.Map): maplibregl.PaddingOptions {
   const side = 48
-  if (!matchesMaxWidth('sm')) return { top: side, bottom: side, left: side, right: side }
+  // Published by the sheet while it is on the page.
   const sheet = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sz-sheet-h')) || 0
+  if (sheet === 0) return { top: side, bottom: side, left: side, right: side }
   const height = map.getContainer().clientHeight
   // A sheet pulled over the whole map leaves nothing to fit into; keep a strip.
   return { top: side, left: 32, right: 32, bottom: Math.min(sheet + 24, Math.max(0, height - side - 120)) }

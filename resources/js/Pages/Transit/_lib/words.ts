@@ -9,6 +9,9 @@ export const stopsText = (n: number) =>
 export const linesText = (n: number) =>
   n === 0 ? 'لا خطوط' : formatArabicCount(n, { one: 'خط واحد', two: 'خطان', few: 'خطوط', many: 'خطاً', hundred: 'خط' })
 
+export const pointsText = (n: number) =>
+  formatArabicCount(n, { one: 'نقطة واحدة', two: 'نقطتان', few: 'نقاط', many: 'نقطة', hundred: 'نقطة' })
+
 export const ridesText = (rides: number) =>
   rides === 0 ? 'سيراً على الأقدام' : rides === 1 ? 'خط واحد مباشر' : rides === 2 ? 'تبديل واحد' : 'تبديلان'
 

@@ -100,3 +100,12 @@ test('editing a line keeps the stops it shares with others', function () {
         ->and(stopIdsOf('route-other'))->toBe(['stop-clock'])
         ->and(Stop::count())->toBe(1);
 });
+
+test('editing a published line opens in its own colour', function () {
+    Route::whereKey('route-old')->update(['color_index' => 5]);
+
+    $this->actingAs(User::factory()->create())
+        ->getJson('/api/v1/transit/studio/routes/route-old/from-route')
+        ->assertOk()
+        ->assertJsonPath('data.color_index', 5);
+});

@@ -53231,6 +53231,8 @@ export interface operations {
                             name_ar: string;
                             name_en: string | null;
                             price: number | null;
+                            /** @description Without it the editor opens in colour 0 and an approved edit repaints the line. */
+                            color_index: number | null;
                             notes: null;
                             geojson: {
                                 /** @constant */

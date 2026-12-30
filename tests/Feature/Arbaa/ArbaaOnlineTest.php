@@ -390,6 +390,7 @@ describe('clocks', function () {
     });
 
     it('keeps the clock while there is time left', function () {
+        $this->freezeSecond();
         $code = arbaaStarted($this->one, $this->two);
         $this->travel(119)->seconds();
 

@@ -79,7 +79,7 @@ Add an entry to `sources`, then run `php artisan jobs:sync --source=<key>`.
 | `item` | Selector of one job; with `next`, the key that holds `{data, meta: {total}}`; with `json`, the key that holds the list when the answer is not the list itself (`data`) |
 | `total` | Where the page states how many jobs it lists; with `json` and `item`, the path of that number (`meta.total`), required |
 | `pages` | `url` with `{page}` or `{offset}`, and the page `size`, for a list in parts. `first` is the number of the first page (0 when left out) |
-| `fields` | `title` (required), `id`, `link`, `organization`, `unit`, `place`, `type`, `posted`, `deadline` |
+| `fields` | `title` (required), `id`, `link`, `organization`, `unit`, `place`, `type`, `vacancies`, `posted`, `deadline` |
 | `defaults` | `place` or `employment_type` the organisation states for all its jobs |
 | `closed_text` | Words that mark a job as closed |
 
@@ -90,6 +90,11 @@ text, and `{"label": "…"}` for the text after a visually hidden label. With
 braces (`/jobs/{code}`). A list of plain values reads as
 one text. A job whose `place` is a list in more than one governorate names them
 all and is counted under none.
+
+`vacancies` is how many people one announcement asks for. Only a whole number
+above zero is kept. Anything else is null, which means unknown: the ministry's
+portal (`moad`), the one source that states the number today, sends 0 when an
+announcement gives none.
 
 A source with a `token` needs its line in `config/services.php` and in
 `.env.example`; the token is never written in the entry. Ask the site for one,
@@ -124,6 +129,11 @@ job. Nothing is published by itself.
 Every filter takes several choices: the places on the map, and the rest in
 dropdowns. Jobs match any choice inside a filter and all the filters together. The number beside a choice is what it would
 show under the other filters (`countsFor` in `useDirectory`).
+
+The line above the list keeps three numbers apart (`openingsLabel`): jobs, one
+card each; announcements, one per governorate; and vacancies, the sum of the
+numbers the announcements state. It says «على الأقل» (at least) when some of
+them state none, and leaves vacancies out when none does.
 
 The map reuses the atlas drawing (`resources/data/atlas-map.json`). It is
 hidden from assistive technology: the place chips under it do the same work

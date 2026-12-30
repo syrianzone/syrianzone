@@ -226,6 +226,40 @@ it('reads the list a Next.js page carries, with the employer of each job', funct
         ->and($jobs[1])->toMatchArray(['organization' => 'بوابة المثال', 'field' => 'finance', 'deadline' => null]);
 });
 
+it('reads how many vacancies a job states, and keeps an unstated number unknown', function (array $stated, ?int $expected) {
+    $source = nextJobSource();
+    $source['fields']['vacancies'] = 'vacancies_count';
+    serveJobPages([JOBS_PAGE => nextJobsPage([['code' => 'A1', 'title' => ['ar' => 'محاسب'], ...$stated]], 1)]);
+
+    expect(app(JobSourceReader::class)->read($source)[0]['vacancies'])->toBe($expected);
+})->with([
+    'a number' => [['vacancies_count' => 445], 445],
+    // What the ministry's portal sends when an announcement gives no number.
+    'zero' => [['vacancies_count' => 0], null],
+    'null' => [['vacancies_count' => null], null],
+    'no such key' => [[], null],
+    'words' => [['vacancies_count' => 'غير محدد'], null],
+    'a number no list of jobs can hold' => [['vacancies_count' => '99999999999999999999'], null],
+]);
+
+it('keeps the vacancies each governorate announces for one job of the ministry portal', function () {
+    $moad = JobSources::find('moad');
+    $sync = function (int $aleppo, int $homs) use ($moad): array {
+        $job = fn (string $code, string $governorate, int $vacancies): array => [
+            'code' => $code, 'title' => ['ar' => 'حارس'], 'governorate' => ['ar' => $governorate], 'vacancies_count' => $vacancies,
+            'employers' => [['ar' => 'وزارة الصحة']], 'end_date' => '$D2026-12-31T00:00:00.000Z',
+        ];
+        serveJobPages([$moad['page_url'] => nextJobsPage([$job('MD1', 'حلب', $aleppo), $job('MD2', 'حمص', $homs)], 2)]);
+        app(JobSyncService::class)->syncSource($moad);
+
+        return array_column(app(JobDirectory::class)->jobs(), 'vacancies', 'governorate');
+    };
+
+    expect($sync(79, 41))->toBe(['aleppo' => 79, 'homs' => 41])
+        // The next check brings a new number, and forgets one that is no longer stated.
+        ->and($sync(80, 0))->toBe(['aleppo' => 80, 'homs' => null]);
+});
+
 it('refuses a Next.js page without its whole list', function (string $page) {
     serveJobPages([JOBS_PAGE => $page]);
 

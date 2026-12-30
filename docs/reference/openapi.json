@@ -91285,6 +91285,12 @@
                                                     "is_remote": {
                                                         "type": "boolean"
                                                     },
+                                                    "vacancies": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "url": {
                                                         "type": "string"
                                                     },
@@ -91325,6 +91331,7 @@
                                                     "place",
                                                     "country",
                                                     "is_remote",
+                                                    "vacancies",
                                                     "url",
                                                     "official_url",
                                                     "via",

@@ -16,6 +16,7 @@
         "organization": "employers.0.ar",
         "unit": "employers.1.ar",
         "place": "governorate.ar",
+        "vacancies": "vacancies_count",
         "deadline": "end_date"
       }
     },

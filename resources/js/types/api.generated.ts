@@ -33541,6 +33541,7 @@ export interface operations {
                             place: string | null;
                             country: string | null;
                             is_remote: boolean;
+                            vacancies: number | null;
                             url: string;
                             official_url: string | null;
                             via: string | null;

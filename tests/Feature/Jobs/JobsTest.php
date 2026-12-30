@@ -248,6 +248,18 @@ it('deduplicates cross-source duplicates in favor of MOAD while preserving multi
     expect($slugs)->toBe(['moad-canonical', 'moad-aleppo']);
 });
 
+it('publishes the vacancies of an opening once when two sources list it, and null when none states them', function () {
+    jobListing(['slug' => 'ministry', 'source_key' => 'moenergy', 'title' => 'مهندس كهرباء', 'organization' => 'وزارة الطاقة']);
+    jobListing(['slug' => 'moad', 'source_key' => 'moad', 'title' => 'مهندس كهرباء', 'organization' => 'وزارة الطاقة', 'vacancies' => 5]);
+    jobListing(['slug' => 'unstated', 'title' => 'سائق']);
+
+    $response = $this->getJson('/api/v1/jobs')->assertOk();
+
+    assertMatchesContract($response, 'GET', '/v1/jobs');
+    expect(array_column($response->json('data'), 'vacancies', 'slug'))->toBe(['moad' => 5, 'unstated' => null]);
+    $this->get('/jobs')->assertInertia(fn (Assert $page) => $page->where('jobs.0.vacancies', 5)->where('jobs.1.vacancies', null));
+});
+
 it('emits CollectionPage with deduplicated ItemList JSON-LD and real dateModified on /jobs', function () {
     JobListingSource::create([
         'key' => 'moad',

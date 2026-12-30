@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Cache;
  * share preview take their rows from here, so they cannot disagree. Only open
  * jobs an editor has not hidden are public.
  *
- * @phpstan-type PublicJob array{slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}
+ * @phpstan-type PublicJob array{slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, vacancies: int|null, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}
  */
 final class JobDirectory
 {
-    public const CACHE_KEY = 'jobs:public_v1';
+    public const CACHE_KEY = 'jobs:public_v2';
 
     private const CACHE_SECONDS = 300;
 
@@ -30,7 +30,7 @@ final class JobDirectory
     /**
      * Open jobs, soonest deadline first, then those without one, newest first.
      *
-     * @return list<array{slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>
+     * @return list<array{slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, vacancies: int|null, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>
      */
     public function jobs(): array
     {
@@ -56,6 +56,7 @@ final class JobDirectory
                 'place' => $job['place'],
                 'country' => $job['country'],
                 'is_remote' => $job['is_remote'],
+                'vacancies' => $job['vacancies'],
                 'url' => $job['url'],
                 'official_url' => $job['official_url'],
                 'via' => $job['via'],
@@ -77,7 +78,7 @@ final class JobDirectory
      * and `remote`, the two places on the map that are not governorates.
      *
      * @param  array{governorate?: string|null, field?: string|null, org_type?: string|null, employment_type?: string|null, q?: string|null}  $filters
-     * @return list<array{slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>
+     * @return list<array{slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, vacancies: int|null, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>
      */
     public function search(array $filters): array
     {
@@ -106,7 +107,7 @@ final class JobDirectory
     }
 
     /**
-     * @return array{jobs: list<array{id: int, origin: string, source_key: string|null, slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>, checked_at: string|null}
+     * @return array{jobs: list<array{id: int, origin: string, source_key: string|null, slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, vacancies: int|null, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>, checked_at: string|null}
      */
     private function snapshot(): array
     {
@@ -139,6 +140,7 @@ final class JobDirectory
                     'place' => $job->place,
                     'country' => $job->country,
                     'is_remote' => $job->is_remote,
+                    'vacancies' => $job->vacancies,
                     'url' => $job->url,
                     'official_url' => $job->official_url,
                     'via' => $job->source_key !== null ? ($attributions[$job->source_key] ?? null) : null,
@@ -161,8 +163,8 @@ final class JobDirectory
      * (`place`), as well as rows from the same source, are preserved. The final
      * list is re-sorted to uphold soonest-deadline-first ordering.
      *
-     * @param  list<array{id: int, origin: string, source_key: string|null, slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>  $rows
-     * @return list<array{id: int, origin: string, source_key: string|null, slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>
+     * @param  list<array{id: int, origin: string, source_key: string|null, slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, vacancies: int|null, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>  $rows
+     * @return list<array{id: int, origin: string, source_key: string|null, slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, vacancies: int|null, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>
      */
     private static function deduplicate(array $rows): array
     {

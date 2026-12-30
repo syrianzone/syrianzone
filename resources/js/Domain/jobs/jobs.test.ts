@@ -13,6 +13,7 @@ import {
     jobPlaceLabel,
     jobRegion,
     locationCountLabel,
+    openingsLabel,
     tally,
     type Job,
 } from './jobs';
@@ -31,6 +32,7 @@ const sampleJob = (extra: Partial<Job> = {}): Job => ({
     place: null,
     country: null,
     is_remote: false,
+    vacancies: null,
     url: 'https://moad.gov.sy/recruitment/jobs/MD1',
     posted_at: null,
     deadline: '2026-12-20',
@@ -94,5 +96,31 @@ describe('jobs', () => {
         expect([1, 2, 3, 10, 14].map(locationCountLabel)).toEqual([
             'موقع واحد', 'موقعان', '3 مواقع', '10 مواقع', '14 موقعاً',
         ]);
+    });
+
+    it('adds up the vacancies of a job announced in several governorates', () => {
+        const label = (...vacancies: (number | null)[]) => openingsLabel(groupJobs(vacancies.map((count) => sampleJob({ vacancies: count }))));
+
+        expect(label(79, 41, 35)).toBe('وظيفة واحدة في 3 إعلانات (155 شاغراً)');
+        // An announcement without a number is unknown, not zero and not one.
+        expect(label(79, 41, null)).toBe('وظيفة واحدة في 3 إعلانات (120 شاغراً على الأقل)');
+        expect(label(null, null)).toBe('وظيفة واحدة في إعلانين');
+    });
+
+    it('never calls announcements vacancies', () => {
+        const label = (jobs: number, announcementsEach: number, vacancies: number | null) =>
+            openingsLabel(
+                groupJobs(
+                    Array.from({ length: jobs * announcementsEach }, (_, i) => sampleJob({ title: `وظيفة ${i % jobs}`, vacancies })),
+                ),
+            );
+
+        expect(label(0, 0, null)).toBe('لا وظائف');
+        expect(label(5, 1, null)).toBe('5 وظائف');
+        expect(label(1, 1, 1)).toBe('وظيفة واحدة (شاغر واحد)');
+        expect(label(1, 1, 2)).toBe('وظيفة واحدة (شاغران)');
+        expect(label(4, 1, 2)).toBe('4 وظائف (8 شواغر)');
+        expect(label(50, 2, 1)).toBe('50 وظيفة في 100 إعلان (100 شاغر)');
+        expect(label(285, 2, 3)).toBe('285 وظيفة في 570 إعلاناً (1710 شواغر)');
     });
 });

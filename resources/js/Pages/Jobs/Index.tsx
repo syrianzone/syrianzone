@@ -16,10 +16,10 @@ import { Button } from '@/Components/ui/button';
 import {
     deadlineLabel,
     groupJobs,
-    jobCountLabel,
     jobPlaceLabel,
     jobRegion,
     NO_DEADLINE,
+    openingsLabel,
     regionLabel,
     tally,
     type Job,
@@ -128,6 +128,7 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
 
     const directory = useDirectory<Job>({ items: jobs, searchText, facets, pageSize: 0 });
     const grouped = useMemo(() => groupJobs(directory.results), [directory.results]);
+    const jobTotal = useMemo(() => groupJobs(jobs).length, [jobs]);
     const resetKey = `${directory.query}\u0000${JSON.stringify(directory.filters)}`;
     const progressive = useProgressiveList(grouped, { initial: PAGE_SIZE, step: PAGE_SIZE, resetKey });
     const choose = (facet: string, values: string[]) => directory.setFilters({ ...directory.filters, [facet]: values });
@@ -242,13 +243,7 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                             </div>
                             <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
                                 <DirectoryResultCount>
-                                    {directory.isFiltered
-                                        ? grouped.length < directory.total
-                                            ? `${jobCountLabel(grouped.length)} (${directory.total} شاغراً في المحافظات) من أصل ${jobs.length}`
-                                            : `${jobCountLabel(directory.total)} من أصل ${jobs.length}`
-                                        : grouped.length < jobs.length
-                                          ? `${jobCountLabel(grouped.length)} (${jobs.length} شاغراً في المحافظات) لدى ${organizations.length} من الجهات`
-                                          : `${jobCountLabel(jobs.length)} لدى ${organizations.length} من الجهات`}
+                                    {`${openingsLabel(grouped)} ${directory.isFiltered ? `من أصل ${jobTotal}` : `لدى ${organizations.length} من الجهات`}`}
                                 </DirectoryResultCount>
                                 {directory.isFiltered && (
                                     <Button type="button" variant="ghost" size="sm" onClick={directory.clear}>

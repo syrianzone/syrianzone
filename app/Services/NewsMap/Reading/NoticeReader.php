@@ -179,6 +179,11 @@ final class NoticeReader
             || (self::isDecided($start) ? Rx::has(Rx::ar(Words::of('notices.never for pupils')), $start) : Rx::has(Rx::ar(Words::of('notices.not for pupils')), $s))) {
             return null;
         }
+        // «التربية: يفتح باب الاعتراض»: also for those who applied to become teachers. The ministry's name alone says nothing about pupils
+        $others = Rx::sub(Rx::ar('(?:ال)?تربيه(?: والتعليم)?'), ' ', $s);
+        if (Rx::has(Rx::ar('باب (?:ال)?اعتراض'), $s) && ! Rx::has(Rx::ar(Words::of('notices.pupils').'|ثانوي|تلاميذ|قبول|نتائج|نتيجه|علامات|علامه'), $others)) {
+            return null;
+        }
         if (Rx::has(Rx::ar('لا صحه|تنفي(?!ذ)|ينفي|مزور'), $s) && ! Rx::has(Rx::ar(Words::of('notices.exams or schools')), $s)) {
             return null;
         }

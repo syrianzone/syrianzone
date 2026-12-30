@@ -83,6 +83,76 @@ test('a line that judges a government is not shown: the post tells it in another
         ->and($reader->adds('LatakiaGov1', "افتُتح مركز إجازات السوق في اللاذقية بعد إعادة تأهيله، وبدأ اليوم أول أيام الاختبارات داخل المركز\n\n#محافظة_اللاذقية", $licences))->toBeTrue();
 });
 
+/*
+| Stories that stood wrong on the live map on 30 December 2026: the posts and
+| what Jard said about them, word for word.
+*/
+test('a hint never brings a number, an opening or a subject that the channel did not write', function () {
+    $read = fn (string $channel, string $text, string $headline, array $places, array $governorates): ?array => app(HintedReader::class)->read($channel, $text, ['headline' => $headline, 'places' => $places, 'governorates' => $governorates, 'works' => true]);
+    $names = fn (?array $reading): array => array_column($reading['places'] ?? [], 'name');
+
+    // Jard added up two towns: 134 thousand stands in no official post
+    $rubble = $read('HomsGov1', "جهود مستمرة لفرق وزارة الطوارئ وإدارة الكوارث في تنفيذ مشروع إزالة الأنقاض \"سُبل\" في محافظة حمص بالتنسيق مع المحافظة، حيث بلغت الكميات المُرحّلة حتى الآن 108,877 متراً مكعباً في مدينة القصير، و25,282 متراً مكعباً في مدينة حمص.\nويستهدف المشروع إزالة أكثر من 730 ألف متر مكعب من الأنقاض.", 'استمرار مشروع سبل لإزالة الأنقاض في حمص وترحيل أكثر من 134 ألف متر مكعب', ['القصير', 'حمص'], ['homs']);
+    expect($rubble['num'])->toBeNull()
+        ->and($names($rubble))->toBe(['القصير', 'حمص'])
+        ->and($names($read('SyMOEADM', 'جهود مستمرة لفرق وزارة الطوارئ وإدارة الكوارث في تنفيذ مشروع إزالة الأنقاض في محافظة درعا بالتنسيق مع المحافظة، حيث بلغت الكميات المُرحّلة حتى الآن 25237 متراً مكعباً في مدينة درعا، و2889 متراً مكعباً في مدينة بصرى الشام.', 'وزارة الطوارئ وإدارة الكوارث تواصل إزالة الأنقاض في درعا وترحيل آلاف الأمتار المكعبة', ['بصرى الشام', 'درعا'], ['daraa'])))->toBe(['بصرى الشام', 'درعا'])
+        // the land was measured; no road is open, none is begun
+        ->and($read('DeirezZorGov1', "أعمال الرفع المساحي لمشروع طريق (دير الزور - دمشق) وصلت إلى مشارف محافظة دير الزور، تمهيداً لبدء التنفيذ\n\n#محافظة_ديرالزور", 'أعمال الرفع المساحي لمشروع طريق دير الزور–دمشق تصل إلى مشارف المحافظة تمهيداً لبدء التنفيذ', ['دير الزور', 'دمشق'], ['deir_ez_zor', 'damascus']))->toBeNull()
+        ->and($read('DamascusGov1', "خطوةً تلو أخرى، تعود الحياة لتنبض في شوارع حي القدم... \nبجهود \"مديرية الطوارئ وإدارة الكوارث\"، وبالتعاون مع \"محافظة دمشق\" تتواصل أعمال ترحيل الأنقاض وفتح الطرقات؛ لنطوي صفحة الدمار، ونعيد للحي ملامحه وأمله من جديد. \n#محافظة_دمشق", 'محافظة دمشق تواصل بالتعاون مع الدفاع المدني ترحيل الأنقاض وفتح الطرقات في حي القدم', ['حي القدم', 'دمشق', 'بلدية القدم'], ['damascus'])['thing'])->toBe('rubble');
+});
+
+test('what somebody says about a thing does not open it, and a name is not a promise', function () {
+    $read = fn (string $title): array => app(SanaReader::class)->read($title);
+
+    expect($read('الحصري: افتتاح الصالة الثانية ليس مشروعاً منفصلاً، بل جزء من خطة متكاملة لإعادة تأهيل وتحديث مطار دمشق الدولي، وتحسين مستوى الخدمات فيه'))->toBe(['kind' => 'skip', 'why' => 'speech'])
+        // سيريتل is a company and سيارة a car, not «it will ..»
+        ->and($read('بعد سنوات من الانقطاع، شبكة الاتصالات الخليوية "سيريتل" تعود لمدينة رأس العين في ريف الحسكة')['act'])->toBe('open')
+        ->and($read('افتتاح مركز إسعاف مزود بثلاث سيارات في مدينة الرستن بريف حمص')['act'])->toBe('open')
+        ->and($read('مشروع "سمع السعودية" يستهدف إجراء 40 عملية زراعة قوقعة للأطفال في سوريا، أنجز منها 24 عملية في مشفى الجامعة بمدينة دير عطية بريف دمشق')['kind'])->toBe('look')
+        ->and($read('وزارة الزراعة تحذّر المزارعين وأصحاب الأراضي الزراعية القريبة من مجرى نهر الفرات في محافظتي الرقة ودير الزور من احتمال ارتفاع منسوب المياه')['thing'])->toBe('river')
+        // the date is for people who applied to become teachers
+        ->and(app(NoticeReader::class)->read("التربية: يُفتح باب الاعتراض لمدة ثلاثة أيام، اعتباراً من صباح يوم الأحد الواقع في 3 / 1 / 2027 م، ولغاية نهاية الدوام الرسمي من يوم الثلاثاء الواقع في 5 / 1 / 2027 م.\n"))->toBeNull();
+});
+
+test('a town is found when it is written in one word, beside its post office or with a second name', function () {
+    $names = fn (array $reading): array => array_column($reading['places'] ?? [], 'name');
+    $read = fn (string $title): array => $names(app(SanaReader::class)->read($title));
+
+    expect($read('طريق مدرسة الإمام مالك.. معاناة تختصر واقع الطرقات في تلذهب بريف حمص'))->toBe(['تل ذهب'])
+        ->and($read('إعادة افتتاح مركزي بريد جاسم والحارّة في درعا لتقديم الخدمات البريدية للمواطنين'))->toBe(['جاسم', 'الحارة'])
+        ->and($names(app(GovernorateReader::class)->byRules('تتواصل أعمال تحسين الخدمات الأساسية في قرية الروضة بمنطقة الزبداني من خلال صيانة وتأهيل الكابلات الكهربائية المغذّية لآبار المياه وتركيب عمود كهربائي جديد', 'rural-damascus')))->toBe(['الروضة']);
+});
+
+test('only what the post itself calls finished is open, and what is announced is not', function () {
+    $hinted = fn (string $channel, string $text, string $headline, array $places, array $governorates): ?array => app(HintedReader::class)->read($channel, $text, ['headline' => $headline, 'places' => $places, 'governorates' => $governorates, 'works' => true]);
+    $read = fn (string $title): array => app(SanaReader::class)->read($title);
+
+    // «تم» stands inside «مستمرة», «قام» inside «القامشلي»: neither says that anything is done
+    expect($hinted('HasakahGov1', "أعمال تعبيد طريق القامشلي مستمرة بإشراف مديرية الخدمات الفنية\n\n#محافظة_الحسكة", 'افتتاح طريق القامشلي بعد تعبيده', ['القامشلي'], ['hasakah'])['act'] ?? 'begin')->toBe('begin')
+        ->and($read('عودة الرحلات الجوية إلى مطار حلب خلال أيام بعد سنوات من التوقف')['act'])->toBe('begin')
+        ->and($read('وزارة الزراعة توزع الأسمدة على المزارعين المتضررين من فيضان الفرات في محافظة الرقة')['thing'])->toBe('farm');
+});
+
+test('a second name of a town that is also a word or a person needs «قرية» before it', function () {
+    $names = fn (string $text, string $governorate): array => array_column(app(GovernorateReader::class)->byRules($text, $governorate)['places'] ?? [], 'name');
+
+    expect($names('صيانة شاشات الملعب البلدي ليتمكن الأهالي من مشاهدة المباريات في الهواء الطلق', 'homs'))->not->toContain('مشاهدة')
+        ->and($names('بدء تعبيد الطريق الزراعي بحضور الشيخ علي وعدد من وجهاء المنطقة', 'hama'))->not->toContain('الشيخ علي')
+        ->and($names('بدء تعبيد الطريق الرئيسي في قرية النقيب بريف طرطوس', 'tartus'))->toBe(['النقيب'])
+        // a quarter of the city, not a village of the same name
+        ->and($names('افتتاح مركز بريد الجميلية في مدينة حلب بعد إعادة تأهيله', 'aleppo'))->not->toContain('الجميلية')
+        ->and(array_column(array_column(app(Towns::class)->in(['مدينه', 'راس', 'العين'], null), 'town'), 'gov'))->toBe(['hasakah']);
+});
+
+test('the city is added only where the post counts for it, and pupils keep their dates', function () {
+    $read = fn (string $text, string $headline, array $places): array => array_column(app(HintedReader::class)->read('HomsGov1', $text, ['headline' => $headline, 'places' => $places, 'governorates' => ['homs'], 'works' => true])['places'] ?? [], 'name');
+    $notice = fn (string $text): ?string => app(NoticeReader::class)->read($text."\n")['act'] ?? null;
+
+    expect($read("بدء تأهيل طريق تلبيسة الرئيسي بعد اجتماع عقد في مدينة حمص مع مديرية الخدمات الفنية\n\n#محافظة_حمص", 'بدء تأهيل طريق تلبيسة الرئيسي', ['تلبيسة', 'حمص']))->toBe(['تلبيسة'])
+        ->and($notice('التربية: يُفتح باب الاعتراض على أوراق الثانوية العامة اعتباراً من يوم الأحد القادم'))->toBe('tell')
+        ->and($notice('التعليم العالي: فتح باب الاعتراض على القبول الموازي في الجامعات السورية حتى نهاية الأسبوع'))->toBe('tell');
+});
+
 test('a number keeps its own unit, or none is told', function (string $line, ?array $number) {
     expect(SanaReader::number(Arabic::norm($line)))->toBe($number);
 })->with([
@@ -94,6 +164,7 @@ test('a number keeps its own unit, or none is told', function (string $line, ?ar
     'a bulb' => ['ركبت البلدية 26 مصباحاً في الشارع الرئيسي', [26, 'lamp']],
     'an area is no length' => ['مجمع وفندق بمساحة تتجاوز الـ 45 ألف متر مربع', null],
     'nor in short' => ['منطقة صناعية وسكنية على مساحة 1.5 مليون م²', null],
+    'half a kilometre is told' => ['استبدال شبكات الصرف الصحي في مدينة الميادين بطول إجمالي يقارب 5.5 كم', [5.5, 'km']],
     'a length' => ['تمديد خط صرف صحي بطول 950 متراً طولياً', [950, 'm']],
     'the size of a transformer in a village' => ['تركيب محولة كهرباء ٤٠٠ في قرية كفير الزيت', null],
     'fifty thousand thousand' => ['حملة لغرس 50,000 ألف غرسة وشتلة', null],

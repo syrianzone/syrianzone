@@ -330,7 +330,7 @@ final class GovernorateReader
         if ($is('road') && $says(Words::of('posts.plants'))) {
             $reading['thing'] = 'trees';   // 'sixty seedlings planted in Intilaq Street'
         }
-        if ($roadwork) {
+        if ($roadwork && ! $is('rubble')) {
             $reading['thing'] = 'road';   // 'repairs of the road Mashquq - Bir al-Mukarrama' is not about a well
         }
         if ($is('light', 'water') && $has(Words::of('posts.water company'))) {
@@ -542,7 +542,7 @@ final class GovernorateReader
             foreach ([3, 2, 1] as $size) {
                 $name = array_slice($words, $i, $size);
                 $towns = array_values(array_filter($this->towns->named($name, [$governorate]), fn (array $town): bool => $town['pop'] >= self::BIG));
-                if (count($towns) === 1 && mb_strlen(implode('', $name)) > 3 && ! isset($this->everyday[implode(' ', $name)]) && ! self::isCountedOrMonth($words, $i) && ! $this->isTheCity($towns[0]['name'], $governorate)
+                if (count($towns) === 1 && mb_strlen(implode('', $name)) > 3 && ! isset($this->everyday[implode(' ', $name)]) && ! (isset($towns[0]['second']) && $this->towns->isEveryday(implode(' ', $name))) && ! self::isCountedOrMonth($words, $i) && ! $this->isTheCity($towns[0]['name'], $governorate)
                     && ! isset($out[$towns[0]['id']]) && ! Rx::has(Rx::ar(Words::of('posts.named after a town')), implode(' ', array_slice($words, 0, $i)).' ')) {
                     $out[$towns[0]['id']] = $towns[0];
                     $i += $size - 1;

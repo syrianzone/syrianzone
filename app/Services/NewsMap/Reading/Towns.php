@@ -9,7 +9,7 @@ use App\Support\Facts;
  * towns and from the crossings; a name that is also an everyday word counts
  * only straight after «بلدة», «قرية»…
  *
- * @phpstan-type Town array{id: string, name: string, gov: string, dist: string, at: list<float>, pop: int|float, said?: string}
+ * @phpstan-type Town array{id: string, name: string, gov: string, dist: string, at: list<float>, pop: int|float, said?: string, second?: true}
  */
 final class Towns
 {
@@ -27,6 +27,9 @@ final class Towns
 
     /** Letters that posts write for one another. */
     private const MIXED = ['ضظ', 'تط', 'سص', 'ثس', 'دذ', 'ذز', 'اهي', 'كق', 'وا', 'فق'];
+
+    /** From this size on a town is also found by one of its two names. */
+    private const KNOWN = 1000;
 
     /** The first half of longer names: alone it is a place only when the sentence goes on. */
     private const HALF = ['حويجه'];
@@ -222,14 +225,15 @@ final class Towns
             $first = mb_substr($words[$i], 0, 1);
             $before = $i ? [...array_column(self::forms($words[$i - 1]), 0), $words[$i - 1]] : [''];
             $strong = array_intersect($before, self::STRONG) !== []
-                || ($words[$i + $size] ?? null) === 'بريف' && (in_array('في', $before, true) || $glued && $first === 'ب');
+                || ($words[$i + $size] ?? null) === 'بريف' && (in_array('في', $before, true) || $glued && $first === 'ب')
+                || $i > 1 && $words[$i - 1] === 'بريد' && Rx::starts('(?:مكتب|مركز|مبني)', $words[$i - 2]) !== null && ! $this->isInTheCity(array_slice($words, $i + $size, 5));
             $weak = $strong || array_intersect($before, self::WEAK) !== [] || $glued && ($first === 'ب' || $first === 'ل');
             $joined = $chain && $first === 'و';
             $towns = $this->pick($this->byWords[implode(' ', $name)] ?? $this->byLetters[implode('', $name)] ?? [], $governorates);
             if ($towns === [] && $governorates && $strong && $size === 1) {
                 $towns = array_map(fn (array $town): array => [...$town, 'said' => $name[0]], $this->near($name[0], $governorates));
             }
-            $sure = $strong || $joined || ($weak || $size > 1) && ! ($size === 1 && $this->isEveryday($name[0]));
+            $sure = $strong || $joined || ($weak || $size > 1) && ! $this->isEveryday(implode(' ', $name));
             $chain = $towns !== [] && $sure && ($governorates || count($towns) === 1 || $strong);
             if ($chain) {
                 $out[] = [...self::likeliest($towns, $sentence), 'strong' => $strong || $joined];
@@ -238,6 +242,18 @@ final class Towns
         }
 
         return $out;
+    }
+
+    /**
+     * «بريد الجميلية بحلب», «.. في مدينة حلب»: a quarter of the city.
+     *
+     * @param  list<string>  $after
+     */
+    private function isInTheCity(array $after): bool
+    {
+        $cities = implode('|', array_map(fn (array $words): string => implode(' ', $words), $this->governorateWords));
+
+        return Rx::starts("(?:في |ب)?(?:ب?مدينه )?(?:{$cities})(?!\\w)", implode(' ', $after)) !== null;
     }
 
     /**
@@ -279,7 +295,7 @@ final class Towns
             foreach (self::forms($words[$i]) as [$form, $glued]) {
                 $name = [$form, ...array_slice($words, $i + 1, $size - 1)];
                 $letters = implode('', $name);
-                if (! $this->isGovernorate($name) && (isset($this->byWords[implode(' ', $name)]) || mb_strlen($letters) >= 6 && isset($this->byLetters[$letters]))) {
+                if (! $this->isGovernorate($name) && (isset($this->byWords[implode(' ', $name)]) || (mb_strlen($letters) >= 6 || mb_strlen($letters) === 5 && str_starts_with($letters, 'تل')) && isset($this->byLetters[$letters]))) {
                     $half = $size === 1 && in_array($name[0], self::HALF, true) && $left > 1 && ! Rx::starts(Words::of('places.after half a name'), $words[$i + 1]);
 
                     return $half ? null : [$size, $name, $glued];
@@ -354,8 +370,12 @@ final class Towns
     private function pick(array $towns, ?array $governorates): array
     {
         $picked = array_map(fn (int $i): array => $this->all[$i], $towns);
+        if ($governorates) {
+            return array_values(array_filter($picked, fn (array $town): bool => in_array($town['gov'], $governorates, true)));
+        }
 
-        return $governorates ? array_values(array_filter($picked, fn (array $town): bool => in_array($town['gov'], $governorates, true))) : $picked;
+        // with no governorate named, «رأس العين» is the town of that name, not another one's second name
+        return array_values(array_filter($picked, fn (array $town): bool => ! isset($town['second']))) ?: $picked;
     }
 
     /**
@@ -385,9 +405,24 @@ final class Towns
                 $this->byWords[implode(' ', $words)][] = $i;
             }
         }
+        $this->readSecondNames();
         foreach ($this->byWords as $words => $towns) {
             $letters = str_replace(' ', '', $words);
             $this->byLetters[$letters] = [...$this->byLetters[$letters] ?? [], ...$towns];
+        }
+    }
+
+    /** «الروضة / البطرونة»: posts write one of the two. Short ones are everyday words, and another town of that name comes first. */
+    private function readSecondNames(): void
+    {
+        foreach ($this->all as $town) {
+            foreach ($town['pop'] >= self::KNOWN && str_contains($town['name'], ' / ') ? explode(' / ', $town['name']) : [] as $name) {
+                $words = Arabic::words($name);
+                if (mb_strlen(implode('', $words)) >= 5 && $this->named($words, [$town['gov']]) === []) {
+                    $this->all[] = [...$town, 'name' => $name, 'second' => true];
+                    $this->byWords[implode(' ', $words)][] = array_key_last($this->all);
+                }
+            }
         }
     }
 

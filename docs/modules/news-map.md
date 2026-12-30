@@ -29,7 +29,7 @@ A story changes only when a new post joins it. A story an editor hid stays hidde
 
 - Without `JARD_KEY` nothing is asked and the page works from the channels alone.
 - `JardSync` asks what is new every 15 minutes, by Jard's own numbers (`after_id`), and keeps the last one in the `news_channels` row `jard`. Jard takes posts in by batches, so its part of the news comes hours later; the channels stay the live source. Its times can be hours off and are not used.
-- `HintedReader` reads a post again with the hint. The post is taken when our rules find the news under the plain headline, or when our two readers disagreed and Jard files it under works. A stop, a warning, a move or a need must stand in the channel's own words.
+- `HintedReader` reads a post again with the hint. The post is taken when our rules find the news under the plain headline, or when our two readers disagreed and Jard files it under works. A stop, a warning, a move or a need must stand in the channel's own words. So must a number, and that something is open: Jard may add up two towns, or write «reached» for a survey. What the post does not say is left away, or counts as only begun.
 - The post is then opened on the official channel. The words, the time and the link on the map are always the channel's; a post that was taken down there is not told. A line that judges a government is not shown.
 - SANA and state television are read directly only.
 
@@ -43,7 +43,7 @@ When Jard does not answer, or its daily limit is used up, its place is kept and 
 
 ## Changing a rule
 
-The word lists are in `resources/data/news-map-words.json`, by name; the logic is in `Reading/` and `Telling/`. Words are written in plain letters: ا also reads أ إ آ, ه also ة.
+The word lists are in `resources/data/news-map-words.json`, by name; the logic is in `Reading/` and `Telling/`. Words are written in plain letters: ا also reads أ إ آ, ه also ة. The list `everyday` holds village names that are also ordinary words (السياحه, المعامل): they count only straight after «بلدة», «قرية» and the like. A town the atlas lists under two names («مسكنة / عنيزة») is found by either.
 
 `tests/Fixtures/news-map-readings.json` holds real posts and what the reader says about each. After a change run `php artisan test tests/Feature/NewsMap`: a failing line is a post that now reads differently. Check that it reads better, then correct the line.
 

@@ -132,3 +132,44 @@ cf cache purge --zone-id <active-zone-id> --everything
 # Verify fresh HTML and chunk status
 curl -sI https://syrian.zone/ | grep -iE '^(http/|cf-cache-status|cache-control)'
 ```
+
+---
+
+## 4. Publishing the Transit Basemap
+
+The transit maps can draw our own vector basemap from one file on R2, read by
+range requests. Until `basemap_archive` in `resources/data/transit.json` is set,
+they draw the shared CARTO basemap, so nothing breaks before this is done.
+
+Run it on a machine with a good connection, the R2 credentials in `.env`, and the
+[`pmtiles`](https://github.com/protomaps/go-pmtiles/releases) program. Syria is
+about 360 MB down and, with the city files, somewhat more up.
+
+1. **Allow range requests from the site** (`R2 → bucket → Settings → CORS`):
+
+   ```json
+   [{
+     "AllowedOrigins": ["https://syrian.zone"],
+     "AllowedMethods": ["GET", "HEAD"],
+     "AllowedHeaders": ["Range", "If-Match"],
+     "ExposeHeaders": ["ETag", "Content-Range", "Content-Length"],
+     "MaxAgeSeconds": 86400
+   }]
+   ```
+
+   The bucket has one CORS policy: add to the rules that are there.
+2. **See the sizes** without downloading or uploading:
+   `php artisan transit:basemap --dry-run`
+3. **Build and upload**: `php artisan transit:basemap`. It ends by printing the
+   `basemap_archive` value to use.
+4. **Check the file** answers a range with `206` and the CORS header:
+
+   ```bash
+   curl -sI -H 'Origin: https://syrian.zone' -H 'Range: bytes=0-126' \
+     "$R2_URL/maps/transit/<date>/syria.pmtiles"
+   ```
+5. **Set `basemap_archive`** in `resources/data/transit.json` and deploy.
+
+To refresh the map, repeat from step 3: each run writes a new dated folder, so
+pages open on the old one keep working. Delete an old folder only some weeks
+later. To go back to CARTO, set `basemap_archive` to `null` and deploy.

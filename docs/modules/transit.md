@@ -56,6 +56,8 @@ erDiagram
         json geojson
         string status "pending | approved | rejected"
         text rejection_reason
+        string route_id FK "the published line it edits"
+        int color_index
     }
 
     CITIES ||--o{ ROUTES : "contains"
@@ -89,9 +91,9 @@ The backend performs advanced PostGIS spatial queries to handle search, geo-deco
 ### A. Arabic name search
 `GET /api/v1/transit/search?q=…` matches `routes.name_ar_fold` / `stops.name_ar_fold` with the folded query (`App\Support\ArabicSearch::fold()`), so «احمد» finds «أحمد» and «صلاه» finds «صلاة»; ids, `city_id` and `name_en` are compared with the raw query. The fold is stored on write by `App\Models\Concerns\FoldsSearchColumns` (`App\Support\SearchFold::COLUMNS`), never computed in SQL.
 
-### A. Distance Calculation (Nearby Stops)
+### B. Distance Calculation (Nearby Stops)
 Finds all bus stops within $R$ meters (default: 500m) of the user's location coordinates.
-*   **API**: `GET /api/v1/stops/nearby?lat=33.513&lng=36.291`
+*   **API**: `GET /api/v1/transit/stops/nearby?lat=33.513&lng=36.291` (for other clients; the web page measures over the places it already has)
 *   **SQL Logic** (`TransitController@getNearbyStops`):
     ```sql
     SELECT id, name_ar, city_id, ST_AsGeoJSON(geometry) as geojson 
@@ -99,9 +101,10 @@ Finds all bus stops within $R$ meters (default: 500m) of the user's location coo
     WHERE ST_Distance_Sphere(geometry, ST_GeomFromText('POINT(lng lat)')) <= radius
     ```
 
-### B. GeoJSON Rendering (Map Data Load)
+### C. GeoJSON Rendering (Map Data Load)
 Instead of retrieving raw columns, Laravel converts database geometric fields into GeoJSON-compliant strings at query time, and `TransitPresenter` turns each row into its Feature.
 *   **API**: `GET /api/v1/transit/cities/{id}/map-data`
+*   **Places**: the payload also has `places`, made by `StopPlaces`: stops that share a name and stand together (60 m from one to the next, 100 m across) are shown as one. Nothing is merged in the database, and `stops` stays as it was for the mobile app.
 *   **SQL Logic** (`TransitController@getMapData`):
     ```sql
     -- Load route paths
@@ -116,7 +119,7 @@ Instead of retrieving raw columns, Laravel converts database geometric fields in
     WHERE city_id = ?;
     ```
 
-### C. The user's location
+### D. The user's location
 The city map does not own geolocation: «أظهر موقعي» calls
 `Domain/location`'s `resolveGps()`, stores the fix with `setGeo()` and then keeps
 a watch only for live dot updates. The stored point is the same one the prayer
@@ -125,76 +128,91 @@ the map through `LOC_CHANGED_EVENT`.
 
 ---
 
-## 3. Client-Side Mapping & Layering (MapLibre GL)
+## 3. The Maps in the Browser
 
-The map canvas loads vector tiles using MapLibre GL and layers them in order of rendering priority.
+The city page, the studio and the admin console draw on one kit. `CityCanvas`
+(`_components/map/`) is the canvas: the basemap and how far the map may move.
+Each layer is a component that renders nothing and attaches itself through
+`Components/map/useMapLayer.ts`, which attaches it again after a theme switch.
 
-```
-+-------------------------------------------------------+
-|  Top: NearbyTransitDrawer / GlobalSearchBox (UI overlays) |
-+-------------------------------------------------------+
-|  Layer 5: UserLocationLayer (Active GPS position)      |
-+-------------------------------------------------------+
-|  Layer 4: StopsLayer (Interactive red/blue stop dots) |
-+-------------------------------------------------------+
-|  Layer 3: RouteLayer (Active / Highlighted Route path) |
-+-------------------------------------------------------+
-|  Layer 2: Background reference lines (Opacity 0.22)   |
-+-------------------------------------------------------+
-|  Layer 1: MapLibre Base Vector (theme's basemap style) |
-+-------------------------------------------------------+
-```
+| Layer | Draws |
+| :--- | :--- |
+| `LinesLayer` | every published line, outlined and with direction arrows |
+| `PlacesLayer` | stops, by zoom, with a ring where lines meet |
+| `TripLayer`, `LocationLayer` | the planned trip; the visitor's own location |
+| `studio/DrawLayer`, `studio/StopsLayer` | the line being drawn (Terra Draw); its stops |
+| `admin/ShapeLayer` | the draft, line or import under review |
 
-### Style Scheme
-Every MapLibre map (city map, admin, studio) resolves its basemap through
-`Components/map/resolveStyle.ts`: `light-vector.json` for a light scheme and
-`dark-matter-vector.json` for a dark one, both hosted under
-`public/styles/styles/` so no API key or third party is involved. The canvas is
-created by `Components/map/createMap.ts` (RTL text plugin, compact attribution +
-navigation controls) and restyles the live instance with `setStyle` when the
-visitor switches theme — the camera, the loaded GeoJSON and the current
-selection survive the switch.
+Lines that share a street are drawn side by side. `_lib/corridors.ts` finds the
+shared stretches and gives each line its lane; a focused line is drawn on its
+true path.
 
-### Hover and Selection Store (`useMapStore.ts`)
-Tracks the user's interactions with map entities:
-*   `selectedRouteId` (string | null): The currently selected service line. Triggers focus fitting on that specific line.
-*   `hoveredStopId` (string | null): Active stop marker highlighted.
-*   `mapBounds` (`[[number, number], [number, number]]`): Dynamic map bounding coordinates.
+### The basemap
+`_lib/basemap.ts` picks the source, in this order:
+
+1. the city's own file, when the visitor saved it on the device;
+2. our archive on R2, named by `basemap_archive` in `resources/data/transit.json`;
+3. the site's shared basemap (`Components/map/resolveStyle.ts`), whose tiles come
+   from CARTO, a third party. This is what shows while `basemap_archive` is
+   `null`, and when our archive cannot be reached.
+
+The archives are Protomaps extracts of OpenStreetMap, drawn with
+`public/styles/styles/transit-{light,dark}.json`. `php artisan transit:basemap`
+builds and uploads them: see
+[the runbook](../runbooks/cloudflare-and-r2.md#4-publishing-the-transit-basemap).
+For local work, `VITE_TRANSIT_BASEMAP` names an archive on any server that
+answers range requests.
+
+### The city page
+One panel (a bottom sheet on a phone) shows one view at a time: lines, a line, a
+stop, what is nearby, or a trip. `_store/useTransitStore.ts` holds the view and
+`_lib/url.ts` writes it to the address, so each one can be shared and Back works.
+The visitor's location is written as `me`, never as coordinates.
+
+### The trip planner
+`_lib/planner.ts` plans over the published lines in the browser, with at most two
+transfers. Servees stop where they are hailed, so a rider may board anywhere
+along a line. There is no timetable: its costs only rank the options and must
+never be shown as a duration. Two rules come from the data:
+
+*   A line named «ذهاب» or «إياب» is ridden only in the direction it is drawn.
+    Any other line is offered both ways, marked «تحقق من الاتجاه» when the trip
+    goes against the drawing.
+*   A fare of 1000 or more was recorded in old pounds. It is not added to fares
+    in new pounds: that trip's total is shown as unconfirmed.
+
+### Saving a city
+«احفظ» keeps a city's page, its lines and its own basemap file in the browser's
+cache (`_lib/savedCity.ts`). `public/sw.js` never clears that cache on an update
+and answers from it without a connection. It is offered only when
+`basemap_archive` is set.
 
 ---
 
 ## 4. Workflows
 
-### A. Community Contribution Lifecycle (Transit Studio)
+### A. Community Contribution (Transit Studio)
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Contributor as Contributor Browser
-    participant Store as Zustand (useStudioStore)
-    participant Map as MapLibre Canvas
-    participant BE as Laravel API
-    actor Admin as Admin Portal
+`studio/Index.tsx` is a map with tools beside a form; there are no steps to go
+through. `_store/useStudioStore.ts` holds the document (`line` and `stops`) with
+its undo history, and `_lib/studio.ts` holds the geometry, as plain functions
+with tests.
 
-    Contributor->>Store: 1. Select City (Step 1)
-    Store->>Map: Update bounding box focus
-    Contributor->>Map: 2. Draw route path (Step 2 - LineString)
-    Map->>Store: Save path coordinates
-    Contributor->>Map: 3. Plot stops (Step 3 - Points)
-    Map->>Contributor: Open inline name dialog
-    Contributor->>Store: Save Stop names & coordinates
-    Contributor->>Store: 4. Fill details (Step 4 - Name, Price, Notes)
-    Contributor->>Store: 5. Submit contribution (Step 5)
-    Store->>BE: POST /api/v1/transit/studio/routes (Send combined GeoJSON)
-    BE->>BE: Create RouteDraft record (status: pending)
-    BE-->>Contributor: Response OK with Draft ID
-    BE->>Admin: Sync new draft in list
-```
+*   **Drawing** uses Terra Draw, by mouse or touch. Points snap onto published
+    lines unless the visitor turns that off.
+*   **Stops** are placed on the line. A published stop can be used instead of a
+    new one: its feature then has `properties.stopId`.
+*   **Signing in** is needed only to send. The work is kept in `localStorage`
+    (`transit:studio:pending`) and restored after the sign-in.
+*   **`?edit=`** opens a draft or a published line; **`?city=`** picks the city.
 
-#### Detailed Studio States (`useStudioStore.ts`)
-*   `WizardStep`: 1 (City Select) $\rightarrow$ 2 (Draw Line) $\rightarrow$ 3 (Add Stops) $\rightarrow$ 4 (Details) $\rightarrow$ 5 (Review).
-*   `drawnLine`: `[longitude, latitude]` arrays.
-*   `stops`: Objects consisting of `id: Date.now()`, coordinate array, and localized `nameAr`.
+Sending posts one GeoJSON `FeatureCollection` to `POST /api/v1/transit/studio/routes`
+(`PUT` for a draft) and creates a pending `RouteDraft`.
+
+On approval `TransitAdminService::replaceStopsFromDraft()` attaches the stop a
+draft names only if it is on the draft's map and still has that name within 5 m.
+Otherwise it creates a new stop, so a draft can never move or rename a stop that
+other lines use.
 
 ---
 
@@ -204,15 +222,15 @@ The canonical Transit Admin console lives at **`/admin/transit`** (wrapped by `C
 
 The Admin section verifies community drafts and converts them into published database routes in a single database transaction.
 
+`admin/Index.tsx` decides who sees what and which line the map shows. The lists, the details and the dialogs are in `_components/admin/`, and every action runs through `useAdminActions()`, which reports the result and refreshes what it changed. After a decision the next waiting draft opens.
+
 ```mermaid
 stateDiagram-v2
     [*] --> Pending : Contribution Submitted
     
     state Pending {
         [*] --> ListShow : Load in Sidebar
-        ListShow --> MapPreview : Admin selects Draft
-        MapPreview --> RefLinesOverlay : Load existing routes (yellow)
-        RefLinesOverlay --> DraftPathOverlay : Draw draft (orange)
+        ListShow --> MapPreview : Admin selects Draft, drawn over the published lines
     }
 
     Pending --> Approved : "Admin clicks 'Approve'"
@@ -321,8 +339,7 @@ action `imported`). Draft mode is the default and should stay so.
   selector, edit form, draft/direct publish buttons. Emits live preview via
   `onPreview(geojson, colorIndex, cityId)`.
 * `resources/js/Pages/Transit/admin/Index.tsx` — hosts the `استيراد` tab
-  and renders the preview through the existing `draft-source` layer +
-  `getGeoJsonBounds()` fit, so no new map sources were added.
+  and shows the preview on the same map as drafts and lines (`AdminMap`).
 
 ### Tests
 `tests/Feature/TransitImportTest.php` + `tests/Fixtures/transit-{single,multi}.kml`

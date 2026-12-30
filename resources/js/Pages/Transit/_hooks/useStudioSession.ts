@@ -40,13 +40,10 @@ function takePending(): PendingStudio | null {
   }
 }
 
-/** `?edit=` is a draft's id or a published line's; only the server knows which. */
+/** `?edit=` is a draft's id, always a number, or a published line's, which may be one. */
 async function load(id: string): Promise<StudioDraftPayload | null> {
-  try {
-    return await transitApi.studioRoute(id)
-  } catch {
-    return transitApi.studioRouteFromRoute(id).catch(() => null)
-  }
+  const draft = /^\d+$/.test(id) ? await transitApi.studioRoute(id).catch(() => null) : null
+  return draft ?? transitApi.studioRouteFromRoute(id).catch(() => null)
 }
 
 export interface StudioSession {

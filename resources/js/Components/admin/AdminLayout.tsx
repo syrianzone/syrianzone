@@ -57,7 +57,7 @@ export function AdminLayout({
             <div dir="rtl" className={fullBleed ? 'flex h-full min-w-0 flex-col overflow-hidden' : 'min-w-0'}>
                 {/* Mobile navigation trigger bar */}
                 <div className="shrink-0 border-b border-border bg-card/70 backdrop-blur-sm lg:hidden">
-                    <PageShell width={fullBleed ? 'full' : 'default'} className="flex items-center justify-between gap-2 py-2.5">
+                    <PageShell width={fullBleed ? 'full' : 'default'} className={`flex items-center justify-between gap-2 py-2.5 ${fullBleed ? 'px-4' : ''}`}>
                         <Button
                             type="button"
                             variant="outline"

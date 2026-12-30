@@ -44,7 +44,8 @@ function Studio() {
     () => lines.features.map((feature) => ({ nameAr: feature.properties.nameAr, line: geometryPositions(feature.geometry) as LngLat[] })),
     [lines],
   )
-  const twin = useMemo(() => (line && line.length >= 2 ? resembles(line, published) : null), [line, published])
+  // A published line often shares its streets with the way back, so only new lines are compared.
+  const twin = useMemo(() => (line && line.length >= 2 && !editingRouteId ? resembles(line, published) : null), [line, published, editingRouteId])
 
   const narrow = useIsMobile('sm')
   const [mounted, setMounted] = useState(false)

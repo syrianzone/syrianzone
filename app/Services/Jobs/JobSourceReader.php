@@ -19,7 +19,7 @@ use GuzzleHttp\Psr7\UriResolver;
  *
  * @phpstan-import-type Source from JobSources
  *
- * @phpstan-type FoundJob array{external_id: string, title: string, organization: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, posted_at: string|null, deadline: string|null, explicit_location?: bool}
+ * @phpstan-type FoundJob array{external_id: string, title: string, organization: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, vacancies: int|null, url: string, official_url: string|null, posted_at: string|null, deadline: string|null, explicit_location?: bool}
  */
 final class JobSourceReader
 {
@@ -591,6 +591,7 @@ final class JobSourceReader
             'field' => $field,
             'employment_type' => JobClassifier::employmentType($row['type'] ?? null) ?? $defaults['employment_type'] ?? null,
             ...$placeData,
+            'vacancies' => self::vacancies($row['vacancies'] ?? null),
             'url' => self::absoluteUrl($source['page_url'], $link),
             'official_url' => $row['official_url'] ?? null,
             'posted_at' => self::date($row['posted'] ?? null),
@@ -602,6 +603,12 @@ final class JobSourceReader
         }
 
         return $result;
+    }
+
+    /** The number of vacancies a job states; the ministry's portal sends 0 when an announcement gives none. */
+    private static function vacancies(?string $text): ?int
+    {
+        return preg_match('/^[1-9]\d{0,5}$/', (string) $text) === 1 ? (int) $text : null;
     }
 
     /** Allows only HTTPS Telegram channel links for Jard's secondary Telegram destination. */

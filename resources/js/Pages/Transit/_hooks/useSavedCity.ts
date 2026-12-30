@@ -53,13 +53,13 @@ export function useSavedCity(city: TransitCity): SavedCity {
   }, [city.id, city.mapGroup])
 
   const forget = useCallback(() => {
-    forgetCity(city.id, city.mapGroup)
+    forgetCity(city.mapGroup)
       .then(() => {
         setMap(null)
         notify.success('حُذفت المدينة من جهازك')
       })
       .catch(() => notify.error('تعذر حذف المدينة من جهازك'))
-  }, [city.id, city.mapGroup])
+  }, [city.mapGroup])
 
   return { map, available, progress, save, forget }
 }

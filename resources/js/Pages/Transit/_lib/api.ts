@@ -58,10 +58,13 @@ export interface RouteUpdatePayload {
   price_new?: number | null
 }
 
+/** Where a city's map data is, for the copy a saved city keeps. */
+export const mapDataPath = (cityId: string) => `${API_V1}/transit/cities/${cityId}/map-data`
+
 /** One typed client for the transit resources the map, admin, studio and dashboard read. */
 export const transitApi = {
   async mapData(cityId: string, signal?: AbortSignal): Promise<MapDataResponse> {
-    return (await client.get<ApiEnvelope<MapDataResponse>>(`${API_V1}/transit/cities/${cityId}/map-data`, { signal })).data
+    return (await client.get<ApiEnvelope<MapDataResponse>>(mapDataPath(cityId), { signal })).data
   },
 
   async routes(cityId: string, signal?: AbortSignal): Promise<RouteProperties[]> {

@@ -8,6 +8,8 @@ const SOURCE = readFileSync(new URL('../../../public/sw.js', import.meta.url), '
 const ORIGIN = 'https://syrian.zone';
 const GUEST_PAGE = { 'X-Guest-Page': '1', 'Content-Type': 'text/html' };
 
+type Cache = 'CACHE_NAME' | 'RUNTIME_CACHE' | 'SAVED_CITIES_CACHE';
+
 /** Runs public/sw.js against a fake Cache API and answers one GET request with it. */
 function worker(network: () => Promise<Response>) {
     const stores = new Map<string, Map<string, Response>>();
@@ -39,14 +41,14 @@ function worker(network: () => Promise<Response>) {
     class SiteRequest extends Request {
         constructor(path: string, init?: RequestInit) { super(new URL(path, ORIGIN), init); }
     }
-    new Function('self', 'caches', 'fetch', 'Request', SOURCE)(self, { open, match, keys: async () => [...stores.keys()] }, fetchMock, SiteRequest);
-    const cacheName = (kind: 'CACHE_NAME' | 'RUNTIME_CACHE') => new RegExp(`const ${kind} = '([^']+)'`).exec(SOURCE)![1];
+    new Function('self', 'caches', 'fetch', 'Request', SOURCE)(self, { open, match, has: async (name: string) => stores.has(name), keys: async () => [...stores.keys()] }, fetchMock, SiteRequest);
+    const cacheName = (kind: Cache) => new RegExp(`const ${kind} = '([^']+)'`).exec(SOURCE)![1];
 
     return {
         fetchMock,
-        save: async (kind: 'CACHE_NAME' | 'RUNTIME_CACHE', path: string, response: Response) =>
+        save: async (kind: Cache, path: string, response: Response) =>
             (await open(cacheName(kind))).put(path, response),
-        saved: async (kind: 'CACHE_NAME' | 'RUNTIME_CACHE', path: string) => (await open(cacheName(kind))).match(path),
+        saved: async (kind: Cache, path: string) => (await open(cacheName(kind))).match(path),
         settled: () => Promise.all(background),
         get: (path: string, mode = 'cors', headers: Record<string, string> = {}): Promise<Response> => {
             let answer: Promise<Response> | undefined;
@@ -201,6 +203,38 @@ describe('a page on a connection that hangs', () => {
         await sw.settled();
         online = false;
         expect(await visit()).toEqual({ savedCopyAt: 'Thu, 24 Dec 2026 18:12:00 GMT' });
+    });
+});
+
+describe('a city the visitor saved', () => {
+    const offline = async () => { throw new TypeError('offline'); };
+
+    it('opens with its own code when a release has cleared every other cache', async () => {
+        const sw = worker(offline);
+        await sw.save('SAVED_CITIES_CACHE', '/build/assets/app-old.js', at('2026-12-01T00:00:00Z', 'code'));
+        await sw.save('SAVED_CITIES_CACHE', '/api/v1/transit/cities/homs/map-data', at('2026-12-01T00:00:00Z', 'lines'));
+        await sw.save('SAVED_CITIES_CACHE', '/styles/styles/transit-dark.json', at('2026-12-01T00:00:00Z', 'style'));
+
+        expect(await (await sw.get('/build/assets/app-old.js')).text()).toBe('code');
+        expect(await (await sw.get('/api/v1/transit/cities/homs/map-data')).text()).toBe('lines');
+        expect(await (await sw.get('/styles/styles/transit-dark.json')).text()).toBe('style');
+    });
+
+    it('answers for every line and trip of the city, before a copy from a visit', async () => {
+        const sw = worker(offline);
+        await sw.save('CACHE_NAME', '/transit/city/homs?route=homs-1', at('2026-12-20T00:00:00Z', 'visited'));
+        await sw.save('SAVED_CITIES_CACHE', '/transit/city/homs', at('2026-12-01T00:00:00Z', 'saved'));
+
+        expect(await (await sw.get('/transit/city/homs?route=homs-1', 'navigate')).text()).toBe('saved');
+    });
+
+    it('gives way to the network when there is one', async () => {
+        const sw = worker(async () => at('2026-12-27T18:00:00Z', 'fresh'));
+        await sw.save('SAVED_CITIES_CACHE', '/transit/city/homs', at('2026-12-01T00:00:00Z', 'saved'));
+        await sw.save('SAVED_CITIES_CACHE', '/api/v1/transit/cities/homs/map-data', at('2026-12-01T00:00:00Z', 'old lines'));
+
+        expect(await (await sw.get('/transit/city/homs', 'navigate')).text()).toBe('fresh');
+        expect(await (await sw.get('/api/v1/transit/cities/homs/map-data')).text()).toBe('fresh');
     });
 });
 

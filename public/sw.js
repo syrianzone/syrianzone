@@ -134,10 +134,17 @@ self.addEventListener('activate', (event) => {
     self.clients.claim();
 });
 
+// What a saved city keeps: its page, its lines, its code and its map's fonts and
+// styles. Matched by path, as Vary would refuse the copy the page asked for itself.
+async function savedCityFile(path) {
+    if (!(await caches.has(SAVED_CITIES_CACHE))) return undefined;
+    return (await caches.open(SAVED_CITIES_CACHE)).match(path, { ignoreVary: true });
+}
+
 async function runtimeCacheFirst(request) {
     const cache = await caches.open(RUNTIME_CACHE);
     if (request.cache !== 'reload') {
-        const hit = await cache.match(request);
+        const hit = (await cache.match(request)) || (await savedCityFile(request.url));
         if (hit) return hit;
     }
     const response = await fetch(request);
@@ -167,7 +174,13 @@ function runtimeStaleWhileRevalidate(request, isUsable = () => true) {
                     }
                     return response;
                 });
-            if (!hit) return network;
+            if (!hit) {
+                return network.catch(async (error) => {
+                    const kept = await savedCityFile(request.url);
+                    if (kept && isUsable(kept)) return kept;
+                    throw error;
+                });
+            }
             network.catch(() => undefined);
             return hit;
         }),
@@ -205,9 +218,20 @@ async function markSaved(response) {
     return new Response(body.slice(0, at) + mark + body.slice(at), { headers });
 }
 
+// The page of a city the visitor saved. It reads its line, stop or trip from the
+// query string in the browser, so one document answers for all of them. It goes
+// before a page kept by an ordinary visit, whose code may not have been kept.
+async function savedCityPage(pathname) {
+    if (!pathname.startsWith('/transit/city/')) return undefined;
+    const page = await savedCityFile(pathname);
+    return page && markSaved(page);
+}
+
 // The saved copy to open while the network still hangs. Only a page drawn for a
 // guest (PublicHtmlEdgeCache.php marks it): another account may have been signed in.
 async function savedGuestPage(request) {
+    const city = await savedCityPage(new URL(request.url).pathname);
+    if (city) return city;
     const hit = await (await caches.open(CACHE_NAME)).match(request);
     return hit?.headers.has('X-Guest-Page') && !hit.redirected ? markSaved(hit) : undefined;
 }
@@ -307,14 +331,16 @@ self.addEventListener('fetch', (event) => {
     event.waitUntil(network.then(() => saving).catch(() => undefined));
     event.respondWith(
         Promise.race([network, savedWhileWaiting]).catch(async () => {
+            const city = await savedCityPage(url.pathname);
+            if (city) return city;
+
             const exact = await caches.match(event.request);
             if (exact) return markSaved(exact);
 
-            // A city's page reads its line, stop or trip from the query string in
-            // the browser, so its one saved document answers for all of them.
+            // Not saved, but visited: the query string is still read in the browser.
             if (url.pathname.startsWith('/transit/city/')) {
-                const city = await caches.match(url.pathname);
-                if (city) return markSaved(city);
+                const visited = await caches.match(url.pathname);
+                if (visited) return markSaved(visited);
             }
 
             const shell = SECTION_SHELLS.find(({ prefix }) => url.pathname.startsWith(prefix))?.shell;

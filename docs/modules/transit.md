@@ -182,10 +182,11 @@ never be shown as a duration. Two rules come from the data:
     in new pounds: that trip's total is shown as unconfirmed.
 
 ### Saving a city
-«احفظ» keeps a city's page, its lines and its own basemap file in the browser's
-cache (`_lib/savedCity.ts`). `public/sw.js` never clears that cache on an update
-and answers from it without a connection. It is offered only when
-`basemap_archive` is set.
+«احفظ المدينة» keeps everything a city needs in one browser cache
+(`_lib/savedCity.ts`): its page, its lines, its basemap file, and the code, fonts
+and styles that draw them. `public/sw.js` never clears that cache on an update and
+answers from it without a connection, so a saved city still opens after a release
+has replaced every other file. It is offered only when `basemap_archive` is set.
 
 ---
 

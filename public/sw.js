@@ -227,6 +227,13 @@ async function savedCityPage(pathname) {
     return page && markSaved(page);
 }
 
+// A link to a saved city, followed inside the site. The site asked for the page's
+// data and only the document is kept, so it is told to load the address in full.
+async function savedCityVisit(url) {
+    if (!url.pathname.startsWith('/transit/city/') || !(await savedCityFile(url.pathname))) return Response.error();
+    return new Response(null, { status: 409, headers: { 'X-Inertia-Location': url.href } });
+}
+
 // The saved copy to open while the network still hangs. Only a page drawn for a
 // guest (PublicHtmlEdgeCache.php marks it): another account may have been signed in.
 async function savedGuestPage(request) {
@@ -297,7 +304,7 @@ self.addEventListener('fetch', (event) => {
     if (event.request.headers.get('X-Inertia')) {
         const qiblaVisit = url.pathname === '/muslim/qibla' || event.request.headers.has('X-Qibla-Document');
         if (!qiblaVisit && !url.pathname.startsWith('/api/')) {
-            event.respondWith(runtimeNetworkFirst(event.request));
+            event.respondWith(runtimeNetworkFirst(event.request).then(async (page) => page || savedCityVisit(url)));
             // Also warm the HTML document (and its section shell) in the background
             // so reloading this visited route offline serves the section rather than `/`.
             const section = SECTION_SHELLS.find((entry) => url.pathname.startsWith(entry.prefix));

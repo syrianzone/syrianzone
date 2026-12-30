@@ -228,6 +228,17 @@ describe('a city the visitor saved', () => {
         expect(await (await sw.get('/transit/city/homs?route=homs-1', 'navigate')).text()).toBe('saved');
     });
 
+    it('opens from a link inside the site, by loading its address in full', async () => {
+        const sw = worker(offline);
+        await sw.save('SAVED_CITIES_CACHE', '/transit/city/homs', at('2026-12-01T00:00:00Z', 'saved'));
+        const visit = (path: string) => sw.get(path, 'cors', { 'X-Inertia': 'true' });
+
+        const answer = await visit('/transit/city/homs?route=homs-1');
+        expect(answer.status).toBe(409);
+        expect(answer.headers.get('X-Inertia-Location')).toBe(`${ORIGIN}/transit/city/homs?route=homs-1`);
+        expect((await visit('/transit/city/hama')).type).toBe('error');
+    });
+
     it('gives way to the network when there is one', async () => {
         const sw = worker(async () => at('2026-12-27T18:00:00Z', 'fresh'));
         await sw.save('SAVED_CITIES_CACHE', '/transit/city/homs', at('2026-12-01T00:00:00Z', 'saved'));

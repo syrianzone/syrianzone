@@ -165,8 +165,8 @@ final class JobSourceReader
 
     /**
      * Jard's public deduplicated jobs feed (`GET /api/v1/jobs?status=open&dedup=1`):
-     * `{items: [...], pagination: {current_page, last_page, per_page, total}}`.
-     * Completeness is verified against `pagination.total` before skipping items
+     * `{data: [...], meta: {pagination: {current_page, last_page, per_page, total}}}`.
+     * Completeness is verified against that total before skipping items
      * that mirror portals we already scrape role-by-role (e.g. MOAD).
      *
      * @param  Source  $source
@@ -183,14 +183,14 @@ final class JobSourceReader
         for ($page = 0; $page < self::MAX_PAGES; $page++) {
             $url = $page === 0 ? ($source['fetch_url'] ?? $source['page_url']) : self::pageUrl($source, $page);
             $body = $this->page($source, $url);
-            // Decoded as objects first: as arrays, `{"items":{}}` would pass for an empty list.
+            // Decoded as objects first: as arrays, `{"data":{}}` would pass for an empty list.
             $raw = json_decode($body);
-            if (! is_object($raw) || ! is_array($raw->items ?? null)) {
+            if (! is_object($raw) || ! is_array($raw->data ?? null)) {
                 throw new JobSourceException('the page no longer looks like a job list');
             }
             $decoded = json_decode($body, true);
-            $items = is_array($decoded) ? ($decoded['items'] ?? null) : null;
-            $announced = is_array($decoded) ? ($decoded['pagination']['total'] ?? null) : null;
+            $items = is_array($decoded) ? ($decoded['data'] ?? null) : null;
+            $announced = is_array($decoded) ? ($decoded['meta']['pagination']['total'] ?? null) : null;
             if (! is_array($items) || ! is_int($announced) || $announced < 0) {
                 throw new JobSourceException('the page no longer looks like a job list');
             }

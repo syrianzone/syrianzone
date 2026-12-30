@@ -57,6 +57,13 @@ export interface AlertAreaItem {
   geocodes: AlertAreaGeocode[];
 }
 
+export interface AlertValidityWindow {
+  effective_at: string | null;
+  onset_at: string | null;
+  expires_at: string | null;
+  severity?: string;
+}
+
 export interface ActiveBannerAlert {
   slug: string;
   identifier: string;
@@ -128,6 +135,7 @@ export interface EmergencyAlertSummary {
   effective_at: string | null;
   onset_at: string | null;
   expires_at: string | null;
+  validity_windows?: AlertValidityWindow[];
 }
 
 export interface EmergencyAlertDetail extends EmergencyAlertSummary {

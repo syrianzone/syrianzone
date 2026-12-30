@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import {
   AlertTriangle,
@@ -32,6 +32,7 @@ import {
   SEVERITY_OPTIONS,
 } from '@/Domain/alerts/vocabulary';
 import { useAlertDirectory } from '@/Domain/alerts/useAlertDirectory';
+import { ALERT_REFRESH_MS } from '@/Domain/alerts/useAlertRefresh';
 import type { SmartFilterFacet, SmartFilterValue } from '@/Lib/smartFilterSearch';
 import { syrianTodayIso } from '@/Lib/syrian-date';
 import { useTabList } from '@/Lib/useTabList';
@@ -49,8 +50,8 @@ interface AlertsIndexProps {
   counts: AlertCounts;
   sync: AlertSyncStatus;
   governorates: AlertGovernorateOption[];
-  initialFilters?: {
-    scope?: string | null;
+  initialFilters: {
+    scope: ScopeTab;
     severity?: string | null;
     category?: string | null;
     governorate?: string | null;
@@ -92,7 +93,7 @@ function shiftIsoDate(isoDate: string, deltaDays: number): string {
 }
 
 function buildInitialSmartValue(
-  initialFilters?: AlertsIndexProps['initialFilters'],
+  initialFilters: AlertsIndexProps['initialFilters'],
 ): SmartFilterValue {
   const filters: Record<string, string[]> = {};
   if (initialFilters?.governorates) filters.governorate = initialFilters.governorates;
@@ -120,16 +121,7 @@ export default function AlertsIndex({
   governorates,
   initialFilters,
 }: AlertsIndexProps) {
-  const defaultScope: ScopeTab =
-    initialFilters?.scope === 'active' ||
-    initialFilters?.scope === 'archive' ||
-    initialFilters?.scope === 'all'
-      ? initialFilters.scope
-      : !Object.values(initialFilters ?? {}).some(Boolean) && initialCounts.active + initialCounts.upcoming > 0
-        ? 'active'
-        : 'all';
-
-  const [scope, setScope] = useState<ScopeTab>(defaultScope);
+  const [scope, setScope] = useState<ScopeTab>(initialFilters.scope);
   const [smartValue, setSmartValue] = useState<SmartFilterValue>(() =>
     buildInitialSmartValue(initialFilters),
   );
@@ -148,9 +140,20 @@ export default function AlertsIndex({
   }, [governorates]);
 
   const period = smartValue.filters.period?.[0];
+  const [today, setToday] = useState(() => syrianTodayIso());
+  useEffect(() => {
+    if (!period) return;
+    const refreshDate = () => setToday(syrianTodayIso());
+    refreshDate();
+    const timer = window.setInterval(refreshDate, ALERT_REFRESH_MS);
+    document.addEventListener('visibilitychange', refreshDate);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshDate);
+    };
+  }, [period]);
   const search = smartValue.search.trim();
   const query = useMemo<AlertFilterParams>(() => {
-    const today = syrianTodayIso();
     const periodStart = period === 'today' ? today
       : period === '7d' ? shiftIsoDate(today, -6)
       : period === '30d' ? shiftIsoDate(today, -29)
@@ -161,13 +164,13 @@ export default function AlertsIndex({
       categories: smartValue.filters.category,
       governorates: smartValue.filters.governorate,
       statuses: smartValue.filters.status,
-      include_superseded: initialFilters?.include_superseded,
+      include_superseded: initialFilters.include_superseded,
       from: [fromDate, periodStart].sort().at(-1) || undefined,
       to: toDate || undefined,
       q: search || undefined,
       per_page: perPage,
     };
-  }, [scope, smartValue.filters, search, period, fromDate, toDate, initialFilters?.include_superseded, perPage]);
+  }, [scope, smartValue.filters, search, period, today, fromDate, toDate, initialFilters.include_superseded, perPage]);
   const { alerts, meta, loading, failed, remaining, showMore, retry } = useAlertDirectory(query, {
     alerts: initialAlerts,
     meta: { total: initialTotal, page: 1, per_page: perPage, counts: initialCounts, sync: initialSync },
@@ -344,6 +347,7 @@ export default function AlertsIndex({
                   selectedSlug={selectedSlug}
                   onSelectAlert={setSelectedSlug}
                   fitTrigger={fitTrigger}
+                  currentOnly={scope === 'active'}
                 />
               </Suspense>
             </ErrorBoundary>

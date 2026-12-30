@@ -20,7 +20,7 @@ export function useActiveAlerts(enabled: boolean) {
       const now = Date.now();
       setSnapshot((previous) => {
         if (!previous || now - previous.receivedAt >= MAX_FALLBACK_AGE_MS) return null;
-        const alerts = previous.payload.alerts.map((alert) => ageAlert(alert, now))
+        const alerts = previous.payload.alerts.map((alert) => ageAlert(alert, now, alert.zones))
           .filter((alert) => isCurrentLifecycle(alert.lifecycle_status));
         const active = alerts.filter((alert) => alert.lifecycle_status === 'active').length;
         const mostSevere = alerts.reduce<string | null>((best, alert) => (

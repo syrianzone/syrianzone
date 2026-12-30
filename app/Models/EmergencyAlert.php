@@ -39,6 +39,8 @@ class EmergencyAlert extends Model
 
     public const LIFECYCLE_SUPERSEDED = 'superseded';
 
+    public const ACTIVE_REGION_PRIORITY = 10;
+
     public const SEVERITY_ORDER = [
         self::SEVERITY_EXTREME => 4,
         self::SEVERITY_SEVERE => 3,
@@ -166,6 +168,16 @@ class EmergencyAlert extends Model
             return self::LIFECYCLE_SUPERSEDED;
         }
 
+        if ($this->info_blocks) {
+            $priority = $this->regionalPriorityAt($now);
+
+            return match (true) {
+                $priority === null => self::LIFECYCLE_EXPIRED,
+                $priority >= self::ACTIVE_REGION_PRIORITY => self::LIFECYCLE_ACTIVE,
+                default => self::LIFECYCLE_UPCOMING,
+            };
+        }
+
         if ($this->expires_at !== null) {
             if ($this->expires_at->lte($now)) {
                 return self::LIFECYCLE_EXPIRED;
@@ -181,6 +193,53 @@ class EmergencyAlert extends Model
         }
 
         return self::LIFECYCLE_ACTIVE;
+    }
+
+    /**
+     * Active regions take precedence over future ones. The ones that have ended
+     * no longer contribute to the displayed severity.
+     */
+    private function regionalPriorityAt(Carbon $now): ?int
+    {
+        $issued = $this->sent_at;
+        $fallbackExpiry = $issued?->copy()->addHours(72);
+        $priority = null;
+        foreach ($this->info_blocks ?? [] as $block) {
+            $expires = $block['expires_at'] === null ? $fallbackExpiry : Carbon::parse($block['expires_at']);
+            if (! $expires?->gt($now)) {
+                continue;
+            }
+
+            $future = $issued?->gt($now)
+                || ($block['effective_at'] !== null && Carbon::parse($block['effective_at'])->gt($now))
+                || ($block['onset_at'] !== null && Carbon::parse($block['onset_at'])->gt($now));
+            $rank = self::SEVERITY_ORDER[$block['severity']] ?? 0;
+            $priority = max($priority ?? 0, $rank + ($future ? 0 : self::ACTIVE_REGION_PRIORITY));
+        }
+
+        return $priority;
+    }
+
+    public function severityAt(Carbon $now, ?string $lifecycle = null): string
+    {
+        if (! in_array($lifecycle ?? $this->lifecycleStatus($now), [self::LIFECYCLE_ACTIVE, self::LIFECYCLE_UPCOMING], true)) {
+            return $this->severity;
+        }
+
+        $priority = $this->regionalPriorityAt($now);
+
+        return $priority === null ? $this->severity : (array_search($priority % self::ACTIVE_REGION_PRIORITY, self::SEVERITY_ORDER, true) ?: $this->severity);
+    }
+
+    /** @return list<array{effective_at: string|null, onset_at: string|null, expires_at: string|null, severity: string}> */
+    public function validityWindows(): array
+    {
+        return array_map(static fn (array $block): array => [
+            'effective_at' => $block['effective_at'],
+            'onset_at' => $block['onset_at'],
+            'expires_at' => $block['expires_at'],
+            'severity' => $block['severity'],
+        ], $this->info_blocks ?? []);
     }
 
     public function isCurrent(?Carbon $now = null): bool

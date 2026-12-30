@@ -7,7 +7,7 @@ import BrandShareFrame, {
   ShareNode,
 } from '@/Components/share/BrandShareFrame';
 import type { ShareFormatChoice, ShareThemeChoice } from '@/Components/share/ShareImageDialog';
-import type { AlertGovernorateOption, EmergencyAlertDetail } from '@/Domain/alerts/types';
+import type { AlertGovernorateOption, AlertSeverity, EmergencyAlertDetail } from '@/Domain/alerts/types';
 import { isCurrentLifecycle, lifecycleMeta, severityColor, severityMeta } from '@/Domain/alerts/vocabulary';
 import type { ShareBrandTokens } from '@/Lib/theme';
 import syriaMap from '../../../../og/syria.json';
@@ -80,7 +80,7 @@ function projectLonLat(lon: number, lat: number): [number, number] {
 }
 
 interface ProjectedAlertMapData {
-  polygonPaths: string[];
+  polygonPaths: Array<{ path: string; severity: AlertSeverity }>;
   viewBox: [number, number, number, number];
   centroid: [number, number] | null;
   showCentroidBeacon: boolean;
@@ -107,7 +107,7 @@ function buildRingPath(
 }
 
 function projectAlertGeometry(alert: EmergencyAlertDetail): ProjectedAlertMapData {
-  const polygonPaths: string[] = [];
+  const polygonPaths: ProjectedAlertMapData['polygonPaths'] = [];
   const bounds = {
     minX: Number.POSITIVE_INFINITY,
     minY: Number.POSITIVE_INFINITY,
@@ -119,18 +119,15 @@ function projectAlertGeometry(alert: EmergencyAlertDetail): ProjectedAlertMapDat
   for (const feature of features) {
     const geom = feature.geometry;
     if (!geom) continue;
-    if (geom.type === 'Polygon') {
-      const rings = geom.coordinates
+    const polygons = geom.type === 'Polygon' ? [geom.coordinates]
+      : geom.type === 'MultiPolygon' ? geom.coordinates
+      : [];
+    const severity = severityMeta(feature.properties?.severity ?? alert.severity).key;
+    for (const polygon of polygons) {
+      const rings = polygon
         .map((ring) => buildRingPath(ring, bounds))
         .filter((part): part is string => part !== null);
-      if (rings.length > 0) polygonPaths.push(rings.join(' '));
-    } else if (geom.type === 'MultiPolygon') {
-      for (const polygon of geom.coordinates) {
-        const rings = polygon
-          .map((ring) => buildRingPath(ring, bounds))
-          .filter((part): part is string => part !== null);
-        if (rings.length > 0) polygonPaths.push(rings.join(' '));
-      }
+      if (rings.length > 0) polygonPaths.push({ path: rings.join(' '), severity });
     }
   }
 
@@ -239,14 +236,14 @@ function SyriaHazardMap({
       {/* Exact official hazard polygons projected on Syria */}
       {hasPolygons && (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {projected.polygonPaths.map((d, idx) => (
+          {projected.polygonPaths.map(({ path, severity }, idx) => (
             <path
               key={idx}
-              d={d}
-              fill={severityFill}
+              d={path}
+              fill={`var(${severityColor(severity, 'fill')})`}
               fillOpacity={tokens.isDark ? 0.42 : 0.36}
               fillRule="evenodd"
-              stroke={polyStroke}
+              stroke={`var(${severityColor(severity, tokens.isDark ? 'fill' : 'stroke')})`}
               strokeWidth={13}
             />
           ))}

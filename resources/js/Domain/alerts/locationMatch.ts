@@ -94,7 +94,7 @@ export function partitionHomeAlerts(
       const highest = zones.reduce((best, zone) => (
         severityMeta(zone.severity).rank > severityMeta(best.severity).rank ? zone : best
       ));
-      ticker.push({ ...alert, severity: highest.severity });
+      ticker.push(highest);
     }
   }
 

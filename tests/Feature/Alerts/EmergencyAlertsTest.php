@@ -542,6 +542,11 @@ test('shows all five archive warnings without filters and applies archive filter
         ->assertInertia(fn ($page) => $page->component('Alerts/Index')
             ->where('counts.archive', 5)->where('total', 5)->has('alerts', 5));
 
+    $this->get('/alerts?include_superseded=0')->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Alerts/Index')
+            ->where('initialFilters.scope', 'active')->where('initialFilters.include_superseded', false)
+            ->where('total', 1)->has('alerts', 1));
+
     $this->getJson('/api/v1/alerts?scope=archive&include_superseded=false')
         ->assertOk()->assertJsonCount(5, 'data')->assertJsonPath('meta.total', 5);
 
@@ -552,6 +557,13 @@ test('shows all five archive warnings without filters and applies archive filter
     $this->getJson('/api/v1/alerts?scope=archive&severities%5B%5D=Unknown&per_page=2')
         ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 1)
         ->assertJsonPath('data.0.severity', 'Unknown');
+
+    $this->getJson('/api/v1/alerts?severities%5Bx%5D=Extreme')
+        ->assertUnprocessable()->assertJsonValidationErrors('severities');
+    $this->getJson('/api/v1/alerts?statuses%5B2%5D=expired')
+        ->assertUnprocessable()->assertJsonValidationErrors('statuses');
+    $this->getJson('/api/v1/alerts?categories%5B%5D=')
+        ->assertUnprocessable()->assertJsonValidationErrors('categories.0');
 });
 
 test('keeps preferred-language CAP areas, instructions and severity bands together', function () {
@@ -577,6 +589,50 @@ XML;
         ->assertJsonPath('data.info_blocks.1.governorates', ['rural-damascus'])
         ->assertJsonPath('data.geojson.features.0.properties.severity', 'Severe')
         ->assertJsonPath('data.geojson.features.1.properties.severity', 'Moderate');
+});
+
+test('keeps gaps between regional warnings consistent in the directory, timeline and live feed', function () {
+    $first = sampleCapXml([
+        'sent' => '2026-12-30T05:00:00Z',
+        'effective' => '2026-12-30T06:00:00Z',
+        'onset' => '2026-12-30T06:00:00Z',
+        'expires' => '2026-12-30T09:00:00Z',
+        'severity' => 'Severe',
+    ]);
+    $second = <<<'XML'
+<cap:info>
+  <cap:language>ar</cap:language>
+  <cap:event>Second band</cap:event>
+  <cap:severity>Moderate</cap:severity>
+  <cap:effective>2026-12-30T12:00:00Z</cap:effective>
+  <cap:expires>2026-12-30T18:00:00Z</cap:expires>
+</cap:info>
+XML;
+    $xml = str_replace('</cap:alert>', $second.'</cap:alert>', $first);
+    $slug = app(EmergencyAlertSyncService::class)->ingestCapXml($xml)['slug'];
+    $reader = app(EmergencyAlertDirectory::class);
+
+    foreach ([
+        ['08:00', 'active', 'Severe'],
+        ['09:00', 'upcoming', 'Moderate'],
+        ['12:00', 'active', 'Moderate'],
+        ['18:00', 'expired', 'Severe'],
+    ] as [$time, $status, $severity]) {
+        $this->travelTo(Carbon::parse("2026-12-30T{$time}:00Z"));
+        $list = $reader->list(['status' => $status, 'severity' => $severity]);
+        $detail = $reader->show($slug);
+        expect($list['alerts'][0]['lifecycle_status'])->toBe($status)
+            ->and($list['alerts'][0]['severity'])->toBe($severity)
+            ->and($list['counts'][$status])->toBe(1)
+            ->and($detail['alert']['lifecycle_status'])->toBe($status)
+            ->and($detail['alert']['severity'])->toBe($severity)
+            ->and($detail['timeline'][0]['lifecycle_status'])->toBe($status);
+
+        $live = $reader->activeBannerPayload();
+        expect($live['active_count'])->toBe($status === 'active' ? 1 : 0)
+            ->and($live['upcoming_count'])->toBe($status === 'upcoming' ? 1 : 0)
+            ->and($live['highest_severity'])->toBe($status === 'expired' ? null : $severity);
+    }
 });
 
 test('alerts:import-cap imports historical CAP XML files from disk', function () {

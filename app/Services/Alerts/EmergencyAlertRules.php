@@ -41,8 +41,8 @@ final class EmergencyAlertRules
     public static function normalizeIndexQuery(Request $request): void
     {
         $value = $request->query('include_superseded');
-        if ($value === 'true' || $value === 'false') {
-            $request->merge(['include_superseded' => $value === 'true']);
+        if (in_array($value, ['true', 'false', '1', '0'], true)) {
+            $request->merge(['include_superseded' => $value === 'true' || $value === '1']);
         }
     }
 
@@ -66,14 +66,14 @@ final class EmergencyAlertRules
             'to' => ['nullable', 'date_format:Y-m-d'],
             'q' => ['nullable', 'string', 'max:120'],
             'include_superseded' => ['nullable', 'boolean'],
-            'severities' => ['nullable', 'array', 'max:5'],
-            'severities.*' => ['required', 'string', Rule::in(self::SEVERITIES)],
-            'categories' => ['nullable', 'array', 'max:12'],
-            'categories.*' => ['required', 'string', Rule::in(self::CATEGORIES)],
-            'governorates' => ['nullable', 'array', 'max:15'],
-            'governorates.*' => ['required', 'string', Rule::in([...$governorateIds, 'nationwide'])],
-            'statuses' => ['nullable', 'array', 'max:5'],
-            'statuses.*' => ['required', 'string', Rule::in(self::LIFECYCLE_STATUSES)],
+            'severities' => ['nullable', 'array', 'list', 'max:5'],
+            'severities.*' => ['filled', 'string', Rule::in(self::SEVERITIES)],
+            'categories' => ['nullable', 'array', 'list', 'max:12'],
+            'categories.*' => ['filled', 'string', Rule::in(self::CATEGORIES)],
+            'governorates' => ['nullable', 'array', 'list', 'max:15'],
+            'governorates.*' => ['filled', 'string', Rule::in([...$governorateIds, 'nationwide'])],
+            'statuses' => ['nullable', 'array', 'list', 'max:5'],
+            'statuses.*' => ['filled', 'string', Rule::in(self::LIFECYCLE_STATUSES)],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ];

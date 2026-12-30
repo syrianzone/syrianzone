@@ -62,9 +62,13 @@ export default function AlertShow({ alert: initialAlert, timeline: initialTimeli
   const initialDetail = useMemo(() => ({
     alert: initialAlert, timeline: initialTimeline, sync: initialSync,
   }), [initialAlert, initialTimeline, initialSync]);
-  const { alert, timeline, sync } = useAlertDetail(initialDetail);
+  const { alert, timeline, sync, refreshFailed } = useAlertDetail(initialDetail);
   const { seo } = usePage().props as { seo?: { canonical?: string } };
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const shareCardRevision = useMemo(
+    () => shareDialogOpen ? JSON.stringify(alert) : undefined,
+    [alert, shareDialogOpen],
+  );
   const canWebShare = useCanShare(() => ({ url: 'https://syrian.zone/alerts' }));
 
   const sev = severityMeta(alert.severity);
@@ -233,6 +237,14 @@ export default function AlertShow({ alert: initialAlert, timeline: initialTimeli
 
           {/* Outage warning when sync is degraded/down */}
           {sync.is_stale && <SyncStatusNotice sync={sync} />}
+          {refreshFailed && (
+            <Alert role="status">
+              <AlertTriangle aria-hidden="true" />
+              <AlertDescription>
+                تعذّر التحقق من تحديثات هذا التحذير. تُعرض آخر نسخة متاحة.
+              </AlertDescription>
+            </Alert>
+          )}
 
           {/* Main two-column grid */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -253,7 +265,12 @@ export default function AlertShow({ alert: initialAlert, timeline: initialTimeli
                           {severityMeta(block.severity).label}
                         </StatusBadge>
                       </div>
-                      {block.onset_at && <p className="text-sm text-muted-foreground">بداية التأثير {formatSyrianDateTime(block.onset_at)}</p>}
+                      {block.effective_at && (
+                        <p className="text-sm text-muted-foreground">يسري من {formatSyrianDateTime(block.effective_at)}</p>
+                      )}
+                      {block.onset_at && block.onset_at !== block.effective_at && (
+                        <p className="text-sm text-muted-foreground">بداية التأثير {formatSyrianDateTime(block.onset_at)}</p>
+                      )}
                       {block.expires_at && <p className="text-sm text-muted-foreground">ينتهي {formatSyrianDateTime(block.expires_at)}</p>}
                       {block.description && <p className="whitespace-pre-line text-sm leading-7">{block.description}</p>}
                       {block.instruction && (
@@ -608,6 +625,7 @@ export default function AlertShow({ alert: initialAlert, timeline: initialTimeli
             title="صورة للمشاركة"
             description="بطاقة مختصرة بخريطة النطاق المتأثر لتوجيه المتابعين إلى تعليمات السلامة."
             filename={`syrianzone-alert-${alert.slug}.png`}
+            cardRevision={shareCardRevision}
             shareTitle={alert.headline}
             allowThemeToggle
             allowFormatToggle

@@ -107,8 +107,9 @@ final class EmergencyAlertPreview implements CardSource, PreviewResolver
 
     private function describe(EmergencyAlert $alert): RecordCard
     {
-        $lifecycle = $alert->lifecycleStatus();
-        [$sevLabel, $sevTone, $sevGlyph] = self::SEVERITY_META[$alert->severity]
+        $now = now();
+        $lifecycle = $alert->lifecycleStatus($now);
+        [$sevLabel, $sevTone, $sevGlyph] = self::SEVERITY_META[$alert->severityAt($now, $lifecycle)]
             ?? self::SEVERITY_META[EmergencyAlert::SEVERITY_UNKNOWN];
 
         $lifecycleLabel = self::LIFECYCLE_LABELS[$lifecycle] ?? 'تحذير';

@@ -24,6 +24,7 @@ class EmergencyAlertController extends Controller
             'severities', 'categories', 'governorates', 'statuses', 'include_superseded',
         ]));
         $payload = $directory->list($initialFilters, preferCurrent: ! array_filter($initialFilters));
+        $initialFilters['scope'] = $payload['scope'];
 
         $governorates = array_values(array_map(
             static fn (array $gov): array => [

@@ -20311,7 +20311,7 @@ export interface operations {
     };
     "v1.alerts.index": {
         parameters: {
-            query: {
+            query?: {
                 scope?: "active" | "archive" | "all" | null;
                 severity?: "Extreme" | "Severe" | "Moderate" | "Minor" | "Unknown" | null;
                 category?: "Geo" | "Met" | "Safety" | "Security" | "Rescue" | "Fire" | "Health" | "Env" | "Transport" | "Infra" | "CBRNE" | "Other" | null;
@@ -20321,10 +20321,10 @@ export interface operations {
                 to?: string | null;
                 q?: string | null;
                 include_superseded?: boolean | null;
-                "severities[]": ("Extreme" | "Severe" | "Moderate" | "Minor" | "Unknown")[] | null;
-                "categories[]": ("Geo" | "Met" | "Safety" | "Security" | "Rescue" | "Fire" | "Health" | "Env" | "Transport" | "Infra" | "CBRNE" | "Other")[] | null;
-                "governorates[]": ("damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | "nationwide")[] | null;
-                "statuses[]": ("active" | "upcoming" | "expired" | "cancelled" | "superseded")[] | null;
+                "severities[]"?: ("Extreme" | "Severe" | "Moderate" | "Minor" | "Unknown")[] | null;
+                "categories[]"?: ("Geo" | "Met" | "Safety" | "Security" | "Rescue" | "Fire" | "Health" | "Env" | "Transport" | "Infra" | "CBRNE" | "Other")[] | null;
+                "governorates[]"?: ("damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | "nationwide")[] | null;
+                "statuses[]"?: ("active" | "upcoming" | "expired" | "cancelled" | "superseded")[] | null;
                 page?: number | null;
                 per_page?: number | null;
             };
@@ -20376,6 +20376,12 @@ export interface operations {
                             effective_at: string | null;
                             onset_at: string | null;
                             expires_at: string | null;
+                            validity_windows: {
+                                effective_at: string | null;
+                                onset_at: string | null;
+                                expires_at: string | null;
+                                severity: string;
+                            }[];
                         }[];
                         meta?: {
                             total: number;
@@ -20599,6 +20605,12 @@ export interface operations {
                             effective_at: string | null;
                             onset_at: string | null;
                             expires_at: string | null;
+                            validity_windows: {
+                                effective_at: string | null;
+                                onset_at: string | null;
+                                expires_at: string | null;
+                                severity: string;
+                            }[];
                             latest_version_slug: string | null;
                             cancelled_by_slug: string | null;
                         };

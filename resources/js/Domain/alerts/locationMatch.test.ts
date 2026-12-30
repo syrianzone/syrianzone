@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { LocationPreference } from '@/Domain/location/preference';
 import { alertMatchesUserLocation, partitionHomeAlerts } from './locationMatch';
 import type { ActiveBannerAlert } from './types';
 import type { AlertBoundaries } from './locationBoundaries';
 import { parseOfficialLines } from './vocabulary';
+import { ageAlert } from './alertLifecycle';
 
 const boundaries: AlertBoundaries = {
   country: JSON.parse(readFileSync('public/assets/population/syria_border.geojson', 'utf8')),
@@ -102,5 +103,52 @@ describe('alerts homepage location matching & two-tier partitioning', () => {
 
   it('strips list markers while retaining negative values in official instructions', () => {
     expect(parseOfficialLines('-5 درجات\n- ابتعد عن مجرى النهر')).toEqual(['-5 درجات', 'ابتعد عن مجرى النهر']);
+  });
+
+  it('ages a regional gap as upcoming and displays the current ticker region with its own metadata', () => {
+    const now = Date.parse('2026-12-30T10:00:00Z');
+    const early = {
+      ...makeAlert(),
+      headline: 'Damascus warning',
+      severity: 'Extreme',
+      onset_at: '2026-12-30T06:00:00Z',
+      expires_at: '2026-12-30T09:00:00Z',
+    };
+    const late = {
+      ...makeAlert(),
+      headline: 'Aleppo warning',
+      severity: 'Minor',
+      governorates: ['aleppo'],
+      effective_at: '2026-12-30T12:00:00Z',
+      expires_at: '2026-12-30T18:00:00Z',
+    };
+    const parent = {
+      ...early, slug: 'regional-parent', expires_at: late.expires_at, zones: [early, late].map((zone) => ({
+        headline: zone.headline,
+        severity: zone.severity,
+        governorates: zone.governorates,
+        area_summary: zone.area_summary,
+        is_nationwide: zone.is_nationwide,
+        bbox: zone.bbox,
+        effective_at: zone.effective_at,
+        onset_at: zone.onset_at,
+        expires_at: zone.expires_at,
+        instruction_excerpt: zone.instruction_excerpt,
+      })),
+    };
+    expect(ageAlert(parent, now, parent.zones)).toMatchObject({ lifecycle_status: 'upcoming', severity: 'Minor' });
+    expect(ageAlert(parent, Date.parse(late.effective_at), parent.zones).lifecycle_status).toBe('active');
+
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    try {
+      const { ticker, urgentTop } = partitionHomeAlerts([parent], damascusCity);
+      expect(urgentTop).toHaveLength(0);
+      expect(ticker).toMatchObject([{
+        slug: 'regional-parent', headline: late.headline, severity: late.severity,
+        governorates: late.governorates, lifecycle_status: 'upcoming', effective_at: late.effective_at,
+      }]);
+    } finally {
+      clock.mockRestore();
+    }
   });
 });

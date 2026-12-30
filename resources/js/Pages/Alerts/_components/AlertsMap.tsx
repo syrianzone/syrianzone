@@ -15,7 +15,8 @@ import {
 import { StatusBadge } from '@/Components/brand/StatusBadge';
 import { Button } from '@/Components/ui/button';
 import type { EmergencyAlertSummary } from '@/Domain/alerts/types';
-import { lifecycleMeta, SEVERITY_OPTIONS, severityColor, severityMeta } from '@/Domain/alerts/vocabulary';
+import { ageAlert } from '@/Domain/alerts/alertLifecycle';
+import { isCurrentLifecycle, lifecycleMeta, SEVERITY_OPTIONS, severityColor, severityMeta } from '@/Domain/alerts/vocabulary';
 import { formatSyrianDateTime } from '@/Lib/syrian-date';
 import { useColorScheme } from '@/Lib/theme';
 import { cn } from '@/Lib/utils';
@@ -38,6 +39,7 @@ interface AlertsMapProps {
   fitTrigger?: number;
   /** Single-alert mode: hides selection popup and locks focus onto the single alert. */
   singleAlertMode?: boolean;
+  currentOnly?: boolean;
   className?: string;
 }
 
@@ -55,6 +57,7 @@ function buildCombinedCollection(
   alerts: readonly EmergencyAlertSummary[],
   selectedSlug: string | null,
   palette: ReadonlyMap<string, { fill: string; stroke: string }>,
+  currentOnly: boolean,
 ): FeatureCollection {
   // Paint order (bottom -> top):
   // 1. Selected alert ALWAYS last (on top)
@@ -72,14 +75,18 @@ function buildCombinedCollection(
   });
 
   const features: Feature[] = [];
+  const now = Date.now();
   for (const alert of ordered) {
     const normalized = normalizeFeatureCollection(alert.geojson);
     const isSelected = alert.slug === selectedSlug;
-    const isCurrent = alert.lifecycle_status === 'active' || alert.lifecycle_status === 'upcoming';
     const dimmedByOtherSelection = selectedSlug !== null && !isSelected;
 
     for (const feature of normalized.features) {
       const severity = severityMeta(feature.properties?.severity ?? alert.severity).key;
+      const region = alert.validity_windows?.[feature.properties?.info_index];
+      const lifecycle = region ? ageAlert(alert, now, [region]).lifecycle_status : alert.lifecycle_status;
+      const isCurrent = isCurrentLifecycle(lifecycle);
+      if (currentOnly && !isCurrent) continue;
       const colors = palette.get(severity);
       features.push({
         type: 'Feature',
@@ -88,16 +95,17 @@ function buildCombinedCollection(
           ...(feature.properties ?? {}),
           alert_slug: alert.slug,
           severity,
+          lifecycle_status: lifecycle,
           fill_color: colors?.fill,
           stroke_color: colors?.stroke,
           fill_opacity: isSelected
-            ? 0.42
+            ? isCurrent ? 0.42 : 0.24
             : dimmedByOtherSelection
               ? 0.1
               : isCurrent
                 ? 0.26
                 : 0.15,
-          stroke_width: isSelected ? 3.2 : dimmedByOtherSelection ? 1.2 : isCurrent ? 2 : 1.4,
+          stroke_width: isSelected ? (isCurrent ? 3.2 : 2) : dimmedByOtherSelection ? 1.2 : isCurrent ? 2 : 1.4,
           is_selected: isSelected ? 1 : 0,
         },
       });
@@ -287,6 +295,7 @@ export function AlertsMap({
   onSelectAlert,
   fitTrigger = 0,
   singleAlertMode = false,
+  currentOnly = false,
   className,
 }: AlertsMapProps) {
   const [mapError, setMapError] = useState(false);
@@ -363,7 +372,10 @@ export function AlertsMap({
   // The resolved custom properties change when the document switches schemes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scheme]);
-  const collection = useMemo(() => buildCombinedCollection(alerts, selectedSlug, palette), [alerts, selectedSlug, palette]);
+  const collection = useMemo(
+    () => buildCombinedCollection(alerts, selectedSlug, palette, currentOnly),
+    [alerts, selectedSlug, palette, currentOnly],
+  );
 
   const selectedAlert = useMemo(
     () => (selectedSlug ? alertsBySlug.get(selectedSlug) ?? null : null),

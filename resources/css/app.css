@@ -2367,8 +2367,9 @@ html[data-font="ibm-plex"] body {
     }
 }
 
-/* CAP severity colours for map features and their legend. */
-:root {
+/* CAP severity colours for the map and independently themed share cards. */
+:root,
+[data-scheme="light"] {
     --alert-extreme-fill: rgb(220, 38, 38);
     --alert-extreme-stroke: rgb(153, 27, 27);
     --alert-severe-fill: rgb(234, 88, 12);
@@ -2388,7 +2389,7 @@ html[data-font="ibm-plex"] body {
     --alert-badge-foreground: rgb(255, 255, 255);
 }
 
-:root[data-scheme="dark"] {
+[data-scheme="dark"] {
     --alert-extreme-fill: rgb(248, 113, 113);
     --alert-extreme-stroke: rgb(252, 165, 165);
     --alert-severe-fill: rgb(251, 146, 60);

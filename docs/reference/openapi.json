@@ -37209,7 +37209,6 @@
                     {
                         "name": "severities[]",
                         "in": "query",
-                        "required": true,
                         "schema": {
                             "type": [
                                 "array",
@@ -37231,7 +37230,6 @@
                     {
                         "name": "categories[]",
                         "in": "query",
-                        "required": true,
                         "schema": {
                             "type": [
                                 "array",
@@ -37260,7 +37258,6 @@
                     {
                         "name": "governorates[]",
                         "in": "query",
-                        "required": true,
                         "schema": {
                             "type": [
                                 "array",
@@ -37292,7 +37289,6 @@
                     {
                         "name": "statuses[]",
                         "in": "query",
-                        "required": true,
                         "schema": {
                             "type": [
                                 "array",
@@ -37497,6 +37493,41 @@
                                                             "string",
                                                             "null"
                                                         ]
+                                                    },
+                                                    "validity_windows": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "effective_at": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "onset_at": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "expires_at": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "severity": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "effective_at",
+                                                                "onset_at",
+                                                                "expires_at",
+                                                                "severity"
+                                                            ]
+                                                        }
                                                     }
                                                 },
                                                 "required": [
@@ -37531,7 +37562,8 @@
                                                     "sent_at",
                                                     "effective_at",
                                                     "onset_at",
-                                                    "expires_at"
+                                                    "expires_at",
+                                                    "validity_windows"
                                                 ]
                                             }
                                         },
@@ -38353,6 +38385,41 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "validity_windows": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "effective_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "onset_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "expires_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "severity": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "effective_at",
+                                                            "onset_at",
+                                                            "expires_at",
+                                                            "severity"
+                                                        ]
+                                                    }
+                                                },
                                                 "latest_version_slug": {
                                                     "type": [
                                                         "string",
@@ -38404,6 +38471,7 @@
                                                 "effective_at",
                                                 "onset_at",
                                                 "expires_at",
+                                                "validity_windows",
                                                 "latest_version_slug",
                                                 "cancelled_by_slug"
                                             ]

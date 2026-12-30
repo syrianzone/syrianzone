@@ -62,62 +62,65 @@ final class EmergencyAlertDirectory
                 $upcomingCount++;
             }
 
-            $current[] = $alert;
+            $severity = $alert->severityAt($now, $lifecycle);
+            $current[] = ['alert' => $alert, 'status' => $lifecycle, 'severity' => $severity];
         }
 
         // Order: active before upcoming, highest severity first, newest sent first.
-        usort($current, static function (EmergencyAlert $a, EmergencyAlert $b) use ($now): int {
-            $aActive = $a->lifecycleStatus($now) === EmergencyAlert::LIFECYCLE_ACTIVE ? 0 : 1;
-            $bActive = $b->lifecycleStatus($now) === EmergencyAlert::LIFECYCLE_ACTIVE ? 0 : 1;
-
-            return [$aActive, -$a->severityRank(), -($a->sent_at?->getTimestamp() ?? 0)]
-                <=> [$bActive, -$b->severityRank(), -($b->sent_at?->getTimestamp() ?? 0)];
-        });
+        usort($current, static fn (array $a, array $b): int =>
+            [$a['status'] === EmergencyAlert::LIFECYCLE_ACTIVE ? 0 : 1, -EmergencyAlert::SEVERITY_ORDER[$a['severity']], -$a['alert']->sent_at->getTimestamp()]
+                <=> [$b['status'] === EmergencyAlert::LIFECYCLE_ACTIVE ? 0 : 1, -EmergencyAlert::SEVERITY_ORDER[$b['severity']], -$b['alert']->sent_at->getTimestamp()]
+        );
 
         $highestSeverity = null;
         $bestRank = -1;
-        foreach ($current as $alert) {
-            if ($alert->severityRank() > $bestRank) {
-                $bestRank = $alert->severityRank();
-                $highestSeverity = $alert->severity;
+        foreach ($current as $entry) {
+            $rank = EmergencyAlert::SEVERITY_ORDER[$entry['severity']];
+            if ($rank > $bestRank) {
+                $bestRank = $rank;
+                $highestSeverity = $entry['severity'];
             }
         }
 
         $items = array_map(
-            static fn (EmergencyAlert $alert): array => [
-                'slug' => $alert->slug,
-                'identifier' => $alert->identifier,
-                'headline' => $alert->headline,
-                'event' => $alert->event,
-                'category' => $alert->category,
-                'severity' => $alert->severity,
-                'urgency' => $alert->urgency,
-                'certainty' => $alert->certainty,
-                'msg_type' => $alert->msg_type,
-                'lifecycle_status' => $alert->lifecycleStatus($now),
-                'sender_name' => $alert->sender_name ?: (string) config('alerts.source_name'),
-                'area_summary' => $alert->area_summary,
-                'governorates' => is_array($alert->governorates) ? array_values($alert->governorates) : [],
-                'is_nationwide' => (bool) $alert->is_nationwide,
-                'bbox' => self::normalizeBbox($alert->bbox),
-                'sent_at' => $alert->sent_at->toIso8601String(),
-                'effective_at' => $alert->effective_at?->toIso8601String(),
-                'onset_at' => $alert->onset_at?->toIso8601String(),
-                'expires_at' => $alert->expires_at?->toIso8601String(),
-                'instruction_excerpt' => self::excerpt($alert->instruction, 160),
-                'zones' => array_map(static fn (array $block): array => [
-                    'headline' => $block['headline'],
-                    'severity' => $block['severity'],
-                    'area_summary' => $block['area_summary'],
-                    'governorates' => $block['governorates'],
-                    'is_nationwide' => $block['is_nationwide'],
-                    'bbox' => self::normalizeBbox($block['bbox'] ?? null),
-                    'effective_at' => $block['effective_at'],
-                    'onset_at' => $block['onset_at'],
-                    'expires_at' => $block['expires_at'],
-                    'instruction_excerpt' => self::excerpt($block['instruction'], 160),
-                ], $alert->info_blocks ?? []),
-            ],
+            static function (array $entry): array {
+                $alert = $entry['alert'];
+
+                return [
+                    'slug' => $alert->slug,
+                    'identifier' => $alert->identifier,
+                    'headline' => $alert->headline,
+                    'event' => $alert->event,
+                    'category' => $alert->category,
+                    'severity' => $entry['severity'],
+                    'urgency' => $alert->urgency,
+                    'certainty' => $alert->certainty,
+                    'msg_type' => $alert->msg_type,
+                    'lifecycle_status' => $entry['status'],
+                    'sender_name' => $alert->sender_name ?: (string) config('alerts.source_name'),
+                    'area_summary' => $alert->area_summary,
+                    'governorates' => is_array($alert->governorates) ? array_values($alert->governorates) : [],
+                    'is_nationwide' => (bool) $alert->is_nationwide,
+                    'bbox' => self::normalizeBbox($alert->bbox),
+                    'sent_at' => $alert->sent_at->toIso8601String(),
+                    'effective_at' => $alert->effective_at?->toIso8601String(),
+                    'onset_at' => $alert->onset_at?->toIso8601String(),
+                    'expires_at' => $alert->expires_at?->toIso8601String(),
+                    'instruction_excerpt' => self::excerpt($alert->instruction, 160),
+                    'zones' => array_map(static fn (array $block): array => [
+                        'headline' => $block['headline'],
+                        'severity' => $block['severity'],
+                        'area_summary' => $block['area_summary'],
+                        'governorates' => $block['governorates'],
+                        'is_nationwide' => $block['is_nationwide'],
+                        'bbox' => self::normalizeBbox($block['bbox'] ?? null),
+                        'effective_at' => $block['effective_at'],
+                        'onset_at' => $block['onset_at'],
+                        'expires_at' => $block['expires_at'],
+                        'instruction_excerpt' => self::excerpt($block['instruction'], 160),
+                    ], $alert->info_blocks ?? []),
+                ];
+            },
             $current,
         );
 
@@ -135,22 +138,46 @@ final class EmergencyAlertDirectory
      * Full queryable directory payload for `/alerts` and `GET /api/v1/alerts`.
      *
      * @param  array<string, mixed>  $filters
-     * @return array{alerts: list<array{slug: string, identifier: string, chain_key: string, is_latest_in_chain: bool, version_count: int, msg_type: string, lifecycle_status: string, category: string, categories: list<string>, event: string, event_code: string|null, severity: string, urgency: string, certainty: string, headline: string, description: string|null, instruction: string|null, audience: string|null, sender_name: string, area_summary: string|null, governorates: list<string>, is_nationwide: bool, centroid_lat: float|null, centroid_lng: float|null, bbox: list<float>|null, geojson: FreeFormJson|null, source_web_url: string|null, source_xml_url: string|null, sent_at: string, effective_at: string|null, onset_at: string|null, expires_at: string|null}>, total: int, page: int, per_page: int, counts: array{active: int, upcoming: int, expired: int, cancelled: int, archive: int, total: int}, sync: array{source_key: string, source_name: string, portal_url: string, feed_url: string, status: string, last_attempted_at: string|null, last_succeeded_at: string|null, last_failed_at: string|null, consecutive_failures: int, is_stale: bool}}
+     * @return array{alerts: list<array{slug: string, identifier: string, chain_key: string, is_latest_in_chain: bool, version_count: int, msg_type: string, lifecycle_status: string, category: string, categories: list<string>, event: string, event_code: string|null, severity: string, urgency: string, certainty: string, headline: string, description: string|null, instruction: string|null, audience: string|null, sender_name: string, area_summary: string|null, governorates: list<string>, is_nationwide: bool, centroid_lat: float|null, centroid_lng: float|null, bbox: list<float>|null, geojson: FreeFormJson|null, source_web_url: string|null, source_xml_url: string|null, sent_at: string, effective_at: string|null, onset_at: string|null, expires_at: string|null, validity_windows: list<array{effective_at: string|null, onset_at: string|null, expires_at: string|null, severity: string}>}>, total: int, page: int, per_page: int, scope: string, counts: array{active: int, upcoming: int, expired: int, cancelled: int, archive: int, total: int}, sync: array{source_key: string, source_name: string, portal_url: string, feed_url: string, status: string, last_attempted_at: string|null, last_succeeded_at: string|null, last_failed_at: string|null, consecutive_failures: int, is_stale: bool}}
      */
     public function list(array $filters = [], ?Carbon $now = null, bool $preferCurrent = false): array
     {
         $now = ($now ?? now())->copy()->utc();
+        $alertsQuery = EmergencyAlert::publicActual();
+        [$hasRegions, $prioritySql] = self::regionalPrioritySql($alertsQuery->getConnection()->getDriverName());
+        $cutoff = $now->copy()->subHours(72);
+        $regionNow = $now->toIso8601String();
+        $activePriority = EmergencyAlert::ACTIVE_REGION_PRIORITY;
+
+        $ranked = $alertsQuery->select([
+            'id', 'sent_at', 'is_latest_in_chain', 'severity as published_severity', 'category', 'categories',
+            'is_nationwide', 'governorates', 'search_fold', 'msg_type', 'cancelled_by_id', 'superseded_by_id',
+            'expires_at', 'effective_at', 'onset_at',
+        ])->selectRaw("CASE WHEN {$hasRegions} THEN 1 ELSE 0 END as has_regions")
+            ->selectRaw("CASE WHEN {$hasRegions} AND msg_type <> 'Cancel'
+                AND cancelled_by_id IS NULL AND superseded_by_id IS NULL
+                THEN ({$prioritySql}) END as regional_priority", [$now, $regionNow, $regionNow, $regionNow, $cutoff]);
+
         $lifecycle = "CASE
             WHEN msg_type = 'Cancel' OR cancelled_by_id IS NOT NULL THEN 'cancelled'
             WHEN superseded_by_id IS NOT NULL THEN 'superseded'
+            WHEN has_regions = 1 THEN CASE
+                WHEN regional_priority IS NULL THEN 'expired'
+                WHEN regional_priority >= {$activePriority} THEN 'active'
+                ELSE 'upcoming' END
             WHEN expires_at <= ? OR (expires_at IS NULL AND sent_at <= ?) THEN 'expired'
             WHEN onset_at > ? OR effective_at > ? OR sent_at > ? THEN 'upcoming'
             ELSE 'active' END";
-        $classified = EmergencyAlert::publicActual()->select([
-            'id', 'sent_at', 'is_latest_in_chain', 'severity', 'category', 'categories',
-            'is_nationwide', 'governorates', 'search_fold',
-        ])
-            ->selectRaw($lifecycle.' as lifecycle_status', [$now, $now->copy()->subHours(72), $now, $now, $now]);
+        $severity = "CASE regional_priority % {$activePriority}";
+        foreach (EmergencyAlert::SEVERITY_ORDER as $label => $rank) {
+            $severity .= " WHEN {$rank} THEN '{$label}'";
+        }
+        $severity .= ' ELSE published_severity END';
+
+        $classified = EmergencyAlert::query()->fromSub($ranked, 'ranked_alerts')->select([
+            'id', 'sent_at', 'is_latest_in_chain', 'category', 'categories', 'is_nationwide', 'governorates', 'search_fold',
+        ])->selectRaw($lifecycle.' as lifecycle_status', [$now, $cutoff, $now, $now, $now])
+            ->selectRaw($severity.' as severity');
         $query = EmergencyAlert::query()->fromSub($classified, 'emergency_alerts');
 
         $byStatus = (clone $query)->where('is_latest_in_chain', true)
@@ -224,13 +251,13 @@ final class EmergencyAlertDirectory
                 CASE severity WHEN 'Extreme' THEN 4 WHEN 'Severe' THEN 3 WHEN 'Moderate' THEN 2 WHEN 'Minor' THEN 1 ELSE 0 END
                 ELSE 0 END DESC")
             ->orderByDesc('sent_at')->orderByDesc('id')
-            ->forPage($page, $perPage)->get(['id', 'lifecycle_status']);
+            ->forPage($page, $perPage)->get(['id', 'lifecycle_status', 'severity']);
         $rows = EmergencyAlert::publicActual()->whereIn('id', $ordered->modelKeys())->get([
             'id', 'slug', 'identifier', 'chain_key', 'is_latest_in_chain', 'sender_name', 'sent_at',
             'msg_type', 'category', 'categories', 'event', 'event_code', 'urgency', 'severity',
             'certainty', 'audience', 'headline', 'description', 'instruction', 'area_summary',
             'governorates', 'is_nationwide', 'centroid_lat', 'centroid_lng', 'bbox', 'geojson',
-            'source_web_url', 'source_xml_url', 'effective_at', 'onset_at', 'expires_at',
+            'source_web_url', 'source_xml_url', 'effective_at', 'onset_at', 'expires_at', 'info_blocks',
         ])->keyBy('id');
         $chainCounts = EmergencyAlert::publicActual()->whereIn('chain_key', $rows->pluck('chain_key')->unique()->all())
             ->selectRaw('chain_key, count(*) as quantity')->groupBy('chain_key')->pluck('quantity', 'chain_key');
@@ -238,7 +265,7 @@ final class EmergencyAlertDirectory
         foreach ($ordered as $entry) {
             $alert = $rows->get($entry->id);
             if ($alert !== null) {
-                $alerts[] = self::serializeSummary($alert, $entry->lifecycle_status, (int) ($chainCounts[$alert->chain_key] ?? 1));
+                $alerts[] = self::serializeSummary($alert, $entry->lifecycle_status, $entry->severity, (int) ($chainCounts[$alert->chain_key] ?? 1));
             }
         }
 
@@ -247,9 +274,68 @@ final class EmergencyAlertDirectory
             'total' => $total,
             'page' => $page,
             'per_page' => $perPage,
+            'scope' => $scope,
             'counts' => $counts,
             'sync' => $this->syncStatus($now),
         ];
+    }
+
+    /** The regional timestamps are serialized as fixed-width UTC ISO 8601 strings at ingestion. */
+    private static function regionalPrioritySql(string $driver): array
+    {
+        [$hasRegions, $from, $expiry, $effective, $onset, $severity] = match ($driver) {
+            'sqlite' => [
+                'json_array_length(info_blocks) > 0',
+                'json_each(emergency_alerts.info_blocks) AS region',
+                "json_extract(region.value, '$.expires_at')",
+                "json_extract(region.value, '$.effective_at')",
+                "json_extract(region.value, '$.onset_at')",
+                "json_extract(region.value, '$.severity')",
+            ],
+            'pgsql' => [
+                'jsonb_array_length(info_blocks::jsonb) > 0',
+                'jsonb_array_elements(emergency_alerts.info_blocks::jsonb) AS region(value)',
+                "(region.value->>'expires_at')",
+                "(region.value->>'effective_at')",
+                "(region.value->>'onset_at')",
+                "(region.value->>'severity')",
+            ],
+            'sqlsrv' => [
+                "JSON_QUERY(info_blocks, '$[0]') IS NOT NULL",
+                'OPENJSON(emergency_alerts.info_blocks) AS region',
+                "JSON_VALUE(region.value, '$.expires_at')",
+                "JSON_VALUE(region.value, '$.effective_at')",
+                "JSON_VALUE(region.value, '$.onset_at')",
+                "JSON_VALUE(region.value, '$.severity')",
+            ],
+            default => [
+                'JSON_LENGTH(info_blocks) > 0',
+                "JSON_TABLE(emergency_alerts.info_blocks, '$[*]' COLUMNS (
+                    expires_at VARCHAR(32) PATH '$.expires_at',
+                    effective_at VARCHAR(32) PATH '$.effective_at',
+                    onset_at VARCHAR(32) PATH '$.onset_at',
+                    severity VARCHAR(32) PATH '$.severity'
+                )) AS region",
+                'region.expires_at', 'region.effective_at', 'region.onset_at', 'region.severity',
+            ],
+        };
+
+        $rank = "CASE {$severity}";
+        foreach (EmergencyAlert::SEVERITY_ORDER as $label => $value) {
+            $rank .= " WHEN '{$label}' THEN {$value}";
+        }
+        $rank .= ' ELSE 0 END';
+        $activePriority = EmergencyAlert::ACTIVE_REGION_PRIORITY;
+
+        return [$hasRegions, "
+            SELECT MAX({$rank} + CASE
+                WHEN emergency_alerts.sent_at <= ?
+                     AND ({$effective} IS NULL OR {$effective} <= ?)
+                     AND ({$onset} IS NULL OR {$onset} <= ?)
+                THEN {$activePriority} ELSE 0 END)
+            FROM {$from}
+            WHERE {$expiry} > ? OR ({$expiry} IS NULL AND emergency_alerts.sent_at > ?)
+        "];
     }
 
     /** @param array<string, mixed> $filters
@@ -275,7 +361,7 @@ final class EmergencyAlertDirectory
     /**
      * Full detail payload for `/alerts/{slug}` and `GET /api/v1/alerts/{slug}`.
      *
-     * @return array{alert: array{slug: string, identifier: string, chain_key: string, is_latest_in_chain: bool, version_count: int, msg_type: string, lifecycle_status: string, category: string, categories: list<string>, event: string, event_code: string|null, response_types: list<string>, severity: string, urgency: string, certainty: string, headline: string, description: string|null, instruction: string|null, audience: string|null, sender: string, sender_name: string, contact: string|null, area_summary: string|null, areas: list<array{desc: string, polygon_count: int, circles: list<array{lat: float, lng: float, radius_km: float}>, geocodes: list<array{name: string, value: string}>}>, governorates: list<string>, is_nationwide: bool, centroid_lat: float|null, centroid_lng: float|null, bbox: list<float>|null, geojson: FreeFormJson|null, info_blocks: list<array{headline: string, event: string, severity: string, urgency: string, certainty: string, description: string|null, instruction: string|null, audience: string|null, area_summary: string|null, governorates: list<string>, is_nationwide: bool, effective_at: string|null, onset_at: string|null, expires_at: string|null}>, source_web_url: string|null, source_xml_url: string|null, sent_at: string, effective_at: string|null, onset_at: string|null, expires_at: string|null, latest_version_slug: string|null, cancelled_by_slug: string|null}, timeline: list<array{slug: string, identifier: string, msg_type: string, lifecycle_status: string, severity: string, urgency: string, headline: string, area_summary: string|null, sent_at: string, expires_at: string|null, is_current_view: bool, is_latest: bool}>, sync: array{source_key: string, source_name: string, portal_url: string, feed_url: string, status: string, last_attempted_at: string|null, last_succeeded_at: string|null, last_failed_at: string|null, consecutive_failures: int, is_stale: bool}}
+     * @return array{alert: array{slug: string, identifier: string, chain_key: string, is_latest_in_chain: bool, version_count: int, msg_type: string, lifecycle_status: string, category: string, categories: list<string>, event: string, event_code: string|null, response_types: list<string>, severity: string, urgency: string, certainty: string, headline: string, description: string|null, instruction: string|null, audience: string|null, sender: string, sender_name: string, contact: string|null, area_summary: string|null, areas: list<array{desc: string, polygon_count: int, circles: list<array{lat: float, lng: float, radius_km: float}>, geocodes: list<array{name: string, value: string}>}>, governorates: list<string>, is_nationwide: bool, centroid_lat: float|null, centroid_lng: float|null, bbox: list<float>|null, geojson: FreeFormJson|null, info_blocks: list<array{headline: string, event: string, severity: string, urgency: string, certainty: string, description: string|null, instruction: string|null, audience: string|null, area_summary: string|null, governorates: list<string>, is_nationwide: bool, effective_at: string|null, onset_at: string|null, expires_at: string|null}>, source_web_url: string|null, source_xml_url: string|null, sent_at: string, effective_at: string|null, onset_at: string|null, expires_at: string|null, validity_windows: list<array{effective_at: string|null, onset_at: string|null, expires_at: string|null, severity: string}>, latest_version_slug: string|null, cancelled_by_slug: string|null}, timeline: list<array{slug: string, identifier: string, msg_type: string, lifecycle_status: string, severity: string, urgency: string, headline: string, area_summary: string|null, sent_at: string, expires_at: string|null, is_current_view: bool, is_latest: bool}>, sync: array{source_key: string, source_name: string, portal_url: string, feed_url: string, status: string, last_attempted_at: string|null, last_succeeded_at: string|null, last_failed_at: string|null, consecutive_failures: int, is_stale: bool}}
      */
     public function detail(EmergencyAlert $alert, ?Carbon $now = null): array
     {
@@ -287,7 +373,7 @@ final class EmergencyAlertDirectory
             ->orderBy('id')
             ->get(['id', 'slug', 'identifier', 'msg_type', 'severity', 'urgency', 'headline',
                 'area_summary', 'sent_at', 'expires_at', 'effective_at', 'onset_at',
-                'cancelled_by_id', 'superseded_by_id', 'is_latest_in_chain']);
+                'cancelled_by_id', 'superseded_by_id', 'is_latest_in_chain', 'info_blocks']);
 
         $versions = $chain->keyBy('id');
         $cancelledBy = $versions->get($alert->cancelled_by_id);
@@ -306,7 +392,7 @@ final class EmergencyAlertDirectory
             'identifier' => $version->identifier,
             'msg_type' => $version->msg_type,
             'lifecycle_status' => $version->lifecycleStatus($now),
-            'severity' => $version->severity,
+            'severity' => $version->severityAt($now),
             'urgency' => $version->urgency,
             'headline' => $version->headline,
             'area_summary' => $version->area_summary,
@@ -332,7 +418,7 @@ final class EmergencyAlertDirectory
                 'event' => $alert->event,
                 'event_code' => $alert->event_code,
                 'response_types' => is_array($alert->response_types) ? array_values($alert->response_types) : [],
-                'severity' => $alert->severity,
+                'severity' => $alert->severityAt($now, $lifecycle),
                 'urgency' => $alert->urgency,
                 'certainty' => $alert->certainty,
                 'headline' => $alert->headline,
@@ -356,6 +442,7 @@ final class EmergencyAlertDirectory
                 'effective_at' => $alert->effective_at?->toIso8601String(),
                 'onset_at' => $alert->onset_at?->toIso8601String(),
                 'expires_at' => $alert->expires_at?->toIso8601String(),
+                'validity_windows' => $alert->validityWindows(),
                 'info_blocks' => array_map(static fn (array $block): array => array_intersect_key($block, array_flip([
                     'headline', 'event', 'severity', 'urgency', 'certainty', 'description', 'instruction',
                     'audience', 'area_summary', 'governorates', 'is_nationwide', 'effective_at', 'onset_at', 'expires_at',
@@ -382,9 +469,9 @@ final class EmergencyAlertDirectory
     }
 
     /**
-     * @return array{slug: string, identifier: string, chain_key: string, is_latest_in_chain: bool, version_count: int, msg_type: string, lifecycle_status: string, category: string, categories: list<string>, event: string, event_code: string|null, severity: string, urgency: string, certainty: string, headline: string, description: string|null, instruction: string|null, audience: string|null, sender_name: string, area_summary: string|null, governorates: list<string>, is_nationwide: bool, centroid_lat: float|null, centroid_lng: float|null, bbox: list<float>|null, geojson: array<string, mixed>|null, source_web_url: string|null, source_xml_url: string|null, sent_at: string, effective_at: string|null, onset_at: string|null, expires_at: string|null}
+     * @return array{slug: string, identifier: string, chain_key: string, is_latest_in_chain: bool, version_count: int, msg_type: string, lifecycle_status: string, category: string, categories: list<string>, event: string, event_code: string|null, severity: string, urgency: string, certainty: string, headline: string, description: string|null, instruction: string|null, audience: string|null, sender_name: string, area_summary: string|null, governorates: list<string>, is_nationwide: bool, centroid_lat: float|null, centroid_lng: float|null, bbox: list<float>|null, geojson: array<string, mixed>|null, source_web_url: string|null, source_xml_url: string|null, sent_at: string, effective_at: string|null, onset_at: string|null, expires_at: string|null, validity_windows: list<array{effective_at: string|null, onset_at: string|null, expires_at: string|null, severity: string}>}
      */
-    private static function serializeSummary(EmergencyAlert $alert, string $lifecycle, int $versionCount): array
+    private static function serializeSummary(EmergencyAlert $alert, string $lifecycle, string $severity, int $versionCount): array
     {
         return [
             'slug' => $alert->slug,
@@ -398,7 +485,7 @@ final class EmergencyAlertDirectory
             'categories' => is_array($alert->categories) ? array_values($alert->categories) : [$alert->category],
             'event' => $alert->event,
             'event_code' => $alert->event_code,
-            'severity' => $alert->severity,
+            'severity' => $severity,
             'urgency' => $alert->urgency,
             'certainty' => $alert->certainty,
             'headline' => $alert->headline,
@@ -419,6 +506,7 @@ final class EmergencyAlertDirectory
             'effective_at' => $alert->effective_at?->toIso8601String(),
             'onset_at' => $alert->onset_at?->toIso8601String(),
             'expires_at' => $alert->expires_at?->toIso8601String(),
+            'validity_windows' => $alert->validityWindows(),
         ];
     }
 

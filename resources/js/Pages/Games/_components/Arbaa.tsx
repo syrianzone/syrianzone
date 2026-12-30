@@ -1,8 +1,9 @@
 import React from 'react';
 import { Send, Undo2 } from 'lucide-react';
-import { SWEET_NAME, type Level, type Player } from '../_lib/arbaa';
+import { SWEET_NAME, type Player } from '../_lib/arbaa';
 import { castName } from '../_lib/cast';
 import { outcomeFor, type DuelMode } from '../_lib/duelMatch';
+import { LEVELS } from '../_lib/levels';
 import { useArbaa } from '../_lib/useArbaa';
 import { useFocusRescue } from '../_lib/useFocusRescue';
 import { useSoundOn } from '../_lib/useSoundOn';
@@ -10,8 +11,10 @@ import { ScorePortal } from './HeaderPortal';
 import ArbaaBoard from './arbaa/ArbaaBoard';
 import ArbaaEnd from './arbaa/ArbaaEnd';
 import { Disc } from './arbaa/Disc';
+import { ARBAA_STEPS } from './arbaa/guide';
 import DuelPlate from './duel/DuelPlate';
 import RivalTrack from './duel/RivalTrack';
+import StartGuide from './start/StartGuide';
 import BarScore from './table/BarScore';
 import type { Mood } from './table/Face';
 import ModeSwitch from './table/ModeSwitch';
@@ -25,16 +28,10 @@ const MODES: { value: DuelMode; label: string }[] = [
   { value: 'friend', label: 'مع صديق' },
 ];
 
-const LEVELS: { value: Level; label: string }[] = [
-  { value: 'easy', label: 'سهل' },
-  { value: 'medium', label: 'متوسط' },
-  { value: 'hard', label: 'صعب' },
-];
-
 /** «الأربعة تربح» on this device: a tin of sweets between the reader and whoever sits across. */
 export default function Arbaa(): React.ReactElement {
   const table = useArbaa();
-  const { game, sitting, face, level, over, ended, canMove, line, record } = table;
+  const { game, sitting, face, start, over, ended, canMove, line, record } = table;
   const { mode, human, tally } = sitting;
   const friends = mode === 'friend';
   const near: Player = friends ? 1 : human;
@@ -53,6 +50,7 @@ export default function Arbaa(): React.ReactElement {
       <div role="status" className="sr-only">
         {table.announcement}
       </div>
+      <StartGuide start={start} steps={ARBAA_STEPS} levelled={!friends} />
       <TableMenu
         scores={[
           { label: names[0], value: tally[0], ours: true },
@@ -62,7 +60,7 @@ export default function Arbaa(): React.ReactElement {
         onNew={() => table.startOver()}
       >
         <ModeSwitch options={MODES} value={mode} onChange={table.startOver} />
-        {!friends && <ModeSwitch label="مستوى الحاسوب" options={LEVELS} value={level} onChange={table.setLevel} />}
+        {!friends && <ModeSwitch label="مستوى الحاسوب" options={LEVELS} value={start.level} onChange={start.setLevel} />}
       </TableMenu>
       <ScorePortal>
         <div className="sz-bar">

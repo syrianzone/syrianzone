@@ -13,8 +13,7 @@ interface CardGamePageProps {
 /** /games/tarneeb, /games/trix, /games/ludo and /games/barsis: they share one online lobby. */
 export default function CardGamePage({ game, rules, children }: CardGamePageProps): React.ReactElement {
   return (
-    // Trix asks how to play first, partners or alone.
-    <GamePage slug={game} scored={game !== 'trix'} rules={rules} lobby={<OnlineLobby game={game} />}>
+    <GamePage slug={game} rules={rules} lobby={<OnlineLobby game={game} />}>
       {children}
     </GamePage>
   );

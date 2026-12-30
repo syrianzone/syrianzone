@@ -112,6 +112,7 @@
     { "slug": "games-ludo", "title": "لودو", "subtitle": "العب مع أصحابك أونلاين أو ضد الحاسوب", "icon": "ludo" },
     { "slug": "games-ludo-leaderboard", "title": "ترتيب لاعبي لودو", "subtitle": "أعلى التقييمات في الطاولات المصنّفة أونلاين", "icon": "ludo" },
     { "slug": "games-microbus", "title": "ورا الشوفير", "subtitle": "أجرة الميكروباص والباقي، من محافظة إلى محافظة", "icon": "microbus" },
+    { "slug": "games-siniyeh", "title": "صينية الحلو", "subtitle": "رتّبوا البقلاوة والمبرومة، والزباين ناطرين", "icon": "siniyeh" },
     { "slug": "games-kahraba", "title": "إجت الكهربا", "subtitle": "غسالة وقاظان ودينمو، قبل ما تنقطع", "icon": "kahraba" },
     { "slug": "games-barsis", "title": "برسيس", "subtitle": "لعبة الودع الشامية على لوح الصليب", "icon": "barsis" },
     { "slug": "games-barsis-leaderboard", "title": "ترتيب لاعبي البرسيس", "subtitle": "أعلى التقييمات في الطاولات المصنّفة أونلاين", "icon": "barsis" },

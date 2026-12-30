@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/Lib/utils';
-import { CONTRACTS, CONTRACT_INFO, type Contract } from '../../_lib/trix';
+import { CONTRACT_INFO, type Contract } from '../../_lib/trix';
 import { ScorePortal } from '../HeaderPortal';
 import BarScore from './BarScore';
 import ContractMark from './ContractMark';
@@ -11,6 +11,8 @@ interface ContractBarProps {
   end: { label: string; value: React.ReactNode };
   /** The face of whoever has the kingdom. */
   king?: React.ReactNode;
+  /** All the contracts of a kingdom. */
+  contracts: readonly Contract[];
   /** Contracts this kingdom has not finished. */
   remaining: readonly Contract[];
   current: Contract | null;
@@ -18,17 +20,17 @@ interface ContractBarProps {
   summary: string;
 }
 
-/** The kingdom above the table: its king and five contracts, the one being played lit and named, the played ones spent. */
-export default function ContractBar({ start, end, king, remaining, current, summary }: ContractBarProps): React.ReactElement {
+/** The kingdom above the table: its king and its contracts, the one being played lit and named, the played ones spent. */
+export default function ContractBar({ start, end, king, contracts, remaining, current, summary }: ContractBarProps): React.ReactElement {
   return (
     <>
       <p className="sr-only">{summary}</p>
       <ScorePortal>
         <div className="sz-bar">
           <BarScore lamp label={start.label} value={start.value} />
-          <div className="sz-bar__contracts" aria-hidden="true">
+          <div className={cn('sz-bar__contracts', contracts.length < 3 && 'sz-bar__contracts--few')} aria-hidden="true">
             {king && <Crowned>{king}</Crowned>}
-            {CONTRACTS.map((contract) => (
+            {contracts.map((contract) => (
               <span
                 key={contract}
                 title={CONTRACT_INFO[contract].name}

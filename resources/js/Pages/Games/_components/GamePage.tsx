@@ -15,8 +15,6 @@ function initialMode(pageUrl: string): Mode {
 
 interface GamePageProps {
   slug: string;
-  /** False for a game that asks something before there is a score. */
-  scored?: boolean;
   rules: React.ReactNode;
   /** The online lobby, at `?mode=online`. */
   lobby: React.ReactNode;
@@ -25,7 +23,7 @@ interface GamePageProps {
 }
 
 /** The page of a game with a world: the table on this device, or its online lobby. The header button switches between them. */
-export default function GamePage({ slug, scored = true, rules, lobby, children }: GamePageProps): React.ReactElement {
+export default function GamePage({ slug, rules, lobby, children }: GamePageProps): React.ReactElement {
   const { url } = usePage();
   const [mode, setMode] = useState<Mode>(() => initialMode(url));
 
@@ -39,7 +37,7 @@ export default function GamePage({ slug, scored = true, rules, lobby, children }
   const online = mode === 'online';
   return (
     <MainLayout>
-      <GameShell slug={slug} width="default" rules={rules} fit={!online} scored={scored && !online} world>
+      <GameShell slug={slug} width="default" rules={rules} fit={!online} scored={!online} world>
         <HeaderPortal>
           <HeaderButton
             icon={online ? Cpu : Globe}

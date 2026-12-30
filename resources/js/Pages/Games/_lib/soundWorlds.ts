@@ -53,6 +53,7 @@ const WORLDS = {
   kahraba: { maqam: 'hijaz', root: 293.66, lead: 'tine', leadLevel: 0.7, touch: 'copper', touchLevel: 0.45, touchHz: 900, room: { seconds: 0.4, level: 0.14, hz: 3_000 } },
   chess: { maqam: 'hijaz', root: 146.83, lead: 'oud', leadLevel: 1.05, touch: 'chessman', touchLevel: 1.1, touchHz: 1_150, room: { seconds: 0.7, level: 0.18, hz: 2_200 } },
   tawla: { maqam: 'rast', root: 174.61, lead: 'oud', leadLevel: 1, touch: 'checker', touchLevel: 0.7, touchHz: 900, room: { seconds: 0.8, level: 0.2, hz: 2_900 } },
+  siniyeh: { maqam: 'ajam', root: 392, lead: 'bell', leadLevel: 0.6, touch: 'sweet', touchLevel: 0.9, touchHz: 840, room: { seconds: 0.45, level: 0.15, hz: 4_600 } },
 } satisfies Record<string, SoundWorld>;
 
 export type SoundWorldName = keyof typeof WORLDS;

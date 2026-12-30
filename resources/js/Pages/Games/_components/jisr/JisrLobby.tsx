@@ -195,9 +195,13 @@ export default function JisrLobby({
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Until there is a bridge to count, a phone shows how to play first. */}
         <section
           aria-label="إحصائياتك في جسر"
-          className="flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-xs lg:col-span-5"
+          className={cn(
+            'flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-xs lg:col-span-5',
+            stats.roundsCompleted === 0 && 'max-lg:order-last',
+          )}
         >
           <div className="space-y-4">
             <div className="flex items-center gap-2">

@@ -2,12 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SUITS, SUIT_NAME_AR, cardName, type Card } from '@/Domain/games/cards';
 import { damascusDay, readDaily, recordDaily, dailyDeal } from './daily';
 import { playSound } from './gameSounds';
+import { slotAt, type Level } from './levels';
 import { clearSave, readRecord, readSave, recordResult, writeSave } from './scores';
 import { bestPlace, canDraw, hintFor, isSettled, isWon, liftable, takeStep, type Deal, type Destination, type Move, type Source, type Step } from './solitaire';
-import { WINNABLE, anyDeal, dealNumbered } from './solitaireDeals';
+import { DEALS, anyDeal, dealNumbered } from './solitaireDeals';
+import { useStart, type Start } from './useStart';
 
 /** One deal and everything done with it. */
 interface Run {
+  level: Level;
   number: number;
   /** The day it belongs to, for the deal everyone gets that day. */
   day: string | null;
@@ -21,18 +24,18 @@ export type DealKind = 'any' | 'today';
 
 const SEND_MS = 85;
 
-const begin = (number: number, day: string | null): Run => ({ number, day, steps: [], boards: [dealNumbered(number)], seconds: 0 });
-/** Each kind of deal is kept by itself, so going from one to the other loses neither. */
-const slotOf = (day: string | null) => (day ? 'solitare-today' : 'solitare');
+const begin = (level: Level, number: number, day: string | null): Run => ({ level, number, day, steps: [], boards: [dealNumbered(number, level)], seconds: 0 });
+/** Each kind of deal is kept by itself, so going from one to the other loses neither. The deal of the day has no level: it is the same for everybody. */
+const slotOf = ({ level, day }: Pick<Run, 'level' | 'day'>) => (day ? 'solitare-today' : slotAt('solitare', level));
 const boardOf = (run: Run): Deal => run.boards[run.boards.length - 1];
 
 /** A saved deal, played again step by step; null when anything in it is not a move that could have been made. */
-export function resume(saved: unknown, day: string | null): Run | null {
+export function resume(saved: unknown, day: string | null, level: Level = 'medium'): Run | null {
   if (typeof saved !== 'object' || saved === null) return null;
   const { number, steps, seconds } = saved as Partial<Run>;
-  if (typeof number !== 'number' || !WINNABLE.includes(number) || !Array.isArray(steps) || typeof seconds !== 'number' || !Number.isFinite(seconds)) return null;
+  if (typeof number !== 'number' || !DEALS[level].includes(number) || !Array.isArray(steps) || typeof seconds !== 'number' || !Number.isFinite(seconds)) return null;
   // Yesterday's deal is no longer today's.
-  if ((saved as Partial<Run>).day !== day) return null;
+  if ((saved as Partial<Run>).day !== day || ((saved as Partial<Run>).level ?? 'medium') !== level) return null;
   try {
     return steps.reduce<Run>(
       (run, step) => {
@@ -40,7 +43,7 @@ export function resume(saved: unknown, day: string | null): Run | null {
         if (next === boardOf(run)) throw new Error('not a move');
         return { ...run, steps: [...run.steps, step], boards: [...run.boards, next] };
       },
-      { ...begin(number, day), seconds },
+      { ...begin(level, number, day), seconds },
     );
   } catch {
     return null;
@@ -48,6 +51,7 @@ export function resume(saved: unknown, day: string | null): Run | null {
 }
 
 export interface SolitaireTable {
+  begins: Start;
   /** Null until the page is open: a deal drawn on the server could not match the one here. */
   deal: Deal | null;
   /** Changes with every new deal, which is dealt out again. */
@@ -85,7 +89,8 @@ export interface SolitaireTable {
 function told(before: Deal, step: Step): string {
   if (step === 'send') return '';
   if (step === 'draw') {
-    const card = before.stock.at(-1);
+    // The last of those drawn lies on top.
+    const card = before.stock.at(-Math.min(before.by ?? 1, before.stock.length));
     return card ? `انسحبت ${cardName(card)}` : 'انقلب المخزون من جديد';
   }
   const [card] = liftable(before, step.from) ?? [];
@@ -103,6 +108,10 @@ function soundOf(before: Deal, step: Step, after: Deal): void {
 
 /** A game of Klondike on this device: the deal, the way back, the clock, and the deal of the day. */
 export function useSolitaire(): SolitaireTable {
+  const begins = useStart('solitare');
+  const { level } = begins;
+  /** The level is known: only then is there a deal to lay out. */
+  const known = begins.open || !begins.held;
   const [run, setRun] = useState<Run | null>(null);
   const [match, setMatch] = useState(0);
   const [best, setBest] = useState(0);
@@ -129,6 +138,7 @@ export function useSolitaire(): SolitaireTable {
       tapped.current = null;
       setSending(false);
       setNewBest(false);
+      setBest(readRecord(slotAt('solitare', next.level)));
       setAnnouncement('');
       setMatch((count) => count + 1);
       put(next);
@@ -136,24 +146,28 @@ export function useSolitaire(): SolitaireTable {
     [put],
   );
 
-  const fresh = useCallback(() => deal(begin(anyDeal(current.current?.number), null)), [deal]);
+  const fresh = useCallback(() => deal(begin(level, anyDeal(level, current.current?.number), null)), [deal, level]);
   const start = useCallback(
     (kind: DealKind) => {
       const day = kind === 'today' ? damascusDay() : null;
-      const saved = resume(readSave(slotOf(day)), day);
+      const of: Pick<Run, 'level' | 'day'> = { level: day ? 'medium' : level, day };
+      const saved = resume(readSave(slotOf(of)), day, of.level);
       if (saved) deal(saved);
-      else if (day) deal(begin(dailyDeal(day), day));
+      else if (day) deal(begin('medium', dailyDeal(day), day));
       else fresh();
     },
-    [deal, fresh],
+    [deal, fresh, level],
   );
 
+  /** The page has laid out its first deal; after that only a change of level lays one out by itself. */
+  const opened = useRef(false);
   useEffect(() => {
-    setBest(readRecord('solitare'));
-    setDays(readDaily().days);
+    if (!known) return;
     // The link on the games page opens the deal of the day.
-    start(new URLSearchParams(window.location.search).has('today') ? 'today' : 'any');
-  }, [start]);
+    start(!opened.current && new URLSearchParams(window.location.search).has('today') ? 'today' : 'any');
+    opened.current = true;
+    setDays(readDaily().days);
+  }, [known, start]);
 
   const board = run && boardOf(run);
   const won = !!board && isWon(board);
@@ -172,14 +186,14 @@ export function useSolitaire(): SolitaireTable {
 
   useEffect(() => {
     if (!run) return;
-    if (won || run.steps.length === 0) clearSave(slotOf(run.day));
-    else writeSave(slotOf(run.day), { number: run.number, day: run.day, steps: run.steps, seconds: run.seconds });
+    if (won || run.steps.length === 0) clearSave(slotOf(run));
+    else writeSave(slotOf(run), { level: run.level, number: run.number, day: run.day, steps: run.steps, seconds: run.seconds });
   }, [run, won]);
 
   useEffect(() => {
     const done = current.current;
     if (!won || !done) return;
-    const result = recordResult('solitare', done.seconds, 'lower');
+    const result = recordResult(slotAt('solitare', done.level), done.seconds, 'lower');
     setBest(result.record);
     setNewBest(result.improved);
     if (done.day) setDays(recordDaily(done.day, done.seconds).days);
@@ -253,6 +267,7 @@ export function useSolitaire(): SolitaireTable {
   }, [sending, won, take]);
 
   return {
+    begins,
     deal: board,
     match,
     kind: run?.day ? 'today' : 'any',
@@ -280,7 +295,7 @@ export function useSolitaire(): SolitaireTable {
     start,
     fresh,
     again: useCallback(() => {
-      if (current.current) deal(begin(current.current.number, current.current.day));
+      if (current.current) deal(begin(current.current.level, current.current.number, current.current.day));
     }, [deal]),
   };
 }

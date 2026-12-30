@@ -473,3 +473,79 @@
         border-right-width: 0;
     }
 }
+
+/* ---- The pictures of the guide -------------------------------------------- */
+.sz-barsis-how__shells {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(3, calc(var(--g) * 0.24));
+    gap: 0.15rem 0.3rem;
+}
+
+.sz-barsis-how__worth {
+    min-width: 1.6em;
+    color: hsl(var(--world-lamp));
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    text-align: center;
+}
+
+.sz-barsis-how__calls {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.sz-barsis-how__calls > span {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.sz-barsis-how__calls .sz-barsis-how__shells {
+    grid-template-columns: repeat(6, calc(var(--g) * 0.128));
+    gap: 0.12rem;
+}
+
+.sz-barsis-how__calls .sz-barsis-how__worth {
+    font-size: 1rem;
+}
+
+.sz-barsis-how__way {
+    display: flex;
+    flex: none;
+    gap: 0.12rem;
+    padding: 0.16rem;
+    border: 0.1rem dashed #f0c56b;
+    background: #8d1c3a;
+}
+
+.sz-barsis-how__square {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: calc(var(--g) * 0.42);
+    height: calc(var(--g) * 0.56);
+    background: #b2385a;
+}
+
+.sz-barsis-how__square > * {
+    grid-area: 1 / 1;
+}
+
+.sz-barsis-how__square > svg {
+    height: calc(var(--g) * 0.5);
+}
+
+.sz-barsis-how__square > b {
+    color: #8d1c3a;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.sz-barsis-how__square--safe {
+    background: #f7ecd6;
+}
+
+.sz-barsis-how__square--kitchen {
+    background: #f0c56b;
+}

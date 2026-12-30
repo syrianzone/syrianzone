@@ -13,6 +13,8 @@ export interface Deal {
   foundations: Card[][];
   /** Seven columns, left to right. */
   tableau: Card[][];
+  /** How many cards leave the stock at once; one when nothing is said. */
+  by?: 3;
 }
 
 export type Source =
@@ -102,6 +104,7 @@ export function applyMove(deal: Deal, from: Source, to: Destination): Deal {
   if (!run || run.length === 0 || !canMove(deal, from, to)) return deal;
 
   const next: Deal = {
+    ...deal,
     stock: deal.stock,
     waste: deal.waste,
     foundations: deal.foundations.map((p) => p.slice()),
@@ -127,9 +130,10 @@ export function applyMove(deal: Deal, from: Source, to: Destination): Deal {
 
 export function drawStock(deal: Deal): Deal {
   if (deal.stock.length > 0) {
-    const rest = deal.stock.slice(0, -1);
-    const drawn = top(deal.stock)!;
-    return { ...deal, stock: rest, waste: [...deal.waste, { ...drawn, faceUp: true }] };
+    const rest = Math.max(0, deal.stock.length - (deal.by ?? 1));
+    // Turned over one by one, so the last one drawn lies on top.
+    const drawn = deal.stock.slice(rest).toReversed();
+    return { ...deal, stock: deal.stock.slice(0, rest), waste: [...deal.waste, ...drawn.map((card) => ({ ...card, faceUp: true }))] };
   }
   if (deal.waste.length === 0) return deal;
   return {
@@ -139,6 +143,15 @@ export function drawStock(deal: Deal): Deal {
       .map((c) => ({ ...c, faceUp: false })),
     waste: [],
   };
+}
+
+/** Of `all` cards in the stock and the waste, `drawn` of them on the waste: which ones come to its top, counted from the first drawn, when nothing is played. */
+export function topsToCome(all: number, drawn: number, by: number): number[] {
+  const tops = new Set<number>(drawn > 0 ? [drawn] : []);
+  for (const from of [drawn, 0]) {
+    for (let at = from; at < all; ) tops.add((at = Math.min(at + by, all)));
+  }
+  return [...tops];
 }
 
 export const canDraw = (deal: Deal): boolean => deal.stock.length > 0 || deal.waste.length > 0;
@@ -222,9 +235,11 @@ export function bestPlace(deal: Deal, from: Source, tried: readonly Destination[
   return places.toSorted((a, b) => lastTried(a) - lastTried(b))[0] ?? null;
 }
 
-/** Whether a card of the stock or the waste, not only the one on top, has somewhere to go. */
+/** Whether a card that will come out of the stock, not only the one on top of the waste, has somewhere to go. */
 function reachesFromStock(deal: Deal): boolean {
-  return [...deal.stock, ...deal.waste].some((card) => {
+  const row = [...deal.waste, ...deal.stock.toReversed()];
+  return topsToCome(row.length, deal.waste.length, deal.by ?? 1).some((at) => {
+    const card = row[at - 1];
     const drawn: Deal = { ...deal, waste: [{ ...card, faceUp: true }] };
     return bestPlace(drawn, { kind: 'waste' }) !== null;
   });
@@ -265,6 +280,7 @@ export function sendNext(deal: Deal): Deal {
   if (!card) return deal;
   const rest = (pile: Card[]): Card[] => pile.filter((other) => !isNext(other));
   return {
+    ...deal,
     stock: rest(deal.stock),
     waste: rest(deal.waste),
     foundations: deal.foundations.map((pile, i) => (i === index ? [...pile, { ...card, faceUp: true }] : pile)),

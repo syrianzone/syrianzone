@@ -6,6 +6,8 @@
 // is also its move list (the columns played, in order), which is what a shared
 // link carries: `?m=4453` replays to the same position on any device.
 
+import type { Level } from './levels';
+
 export const COLS = 7;
 export const ROWS = 6;
 export const CELLS = COLS * ROWS;
@@ -176,7 +178,6 @@ export function decodeMoves(value: string | null | undefined): ArbaaState | null
 // row a line of three waits for. The search is small enough to run on the main
 // thread between two taps.
 
-export type Level = 'easy' | 'medium' | 'hard';
 
 const DEPTH: Record<Level, number> = { easy: 2, medium: 4, hard: 8 };
 const WIN_SCORE = 1_000_000;

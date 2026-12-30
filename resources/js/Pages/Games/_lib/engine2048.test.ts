@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { canMove, move, newBoard, restore, snapshot, spawn, type Tile } from './engine2048';
+import { TRAYS, canMove, highestTile, move, newBoard, restore, snapshot, spawn, type Tile, type Tray } from './engine2048';
+import { seeded } from './solitaire';
 
 /** Build a board from rows of values (0 = empty), with sequential ids. */
 function board(rows: number[][]): Tile[] {
@@ -71,6 +72,50 @@ describe('spawn and game over', () => {
     expect(canMove(board([[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]]))).toBe(false);
     expect(canMove(board([[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 4]]))).toBe(true);
     expect(canMove(board([[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 0]]))).toBe(true);
+  });
+});
+
+describe('the trays of the levels', () => {
+  const wall = board([[0, 2, 0, 2], [4, 0, 0, 0], [0, 0, 0, 0], [4, 0, 0, 0]]);
+
+  it('stops what slides at the stone, which stays empty', () => {
+    expect(rows(move(wall, 'left', TRAYS.hard).tiles)[0]).toEqual([0, 4, 0, 0]);
+    expect(rows(move(wall, 'up', TRAYS.hard).tiles).map((r) => r[0])).toEqual([0, 8, 0, 0]);
+    expect(rows(move(wall, 'left').tiles)[0]).toEqual([4, 0, 0, 0]);
+    const full = spawn(board([[0, 2, 4, 8], [2, 4, 8, 2], [4, 8, 2, 4], [8, 2, 4, 8]]), counter(), Math.random, TRAYS.hard);
+    expect(full).toHaveLength(15);
+    expect(canMove(full, TRAYS.hard)).toBe(false);
+    expect(canMove(full)).toBe(true);
+  });
+
+  it('slides over five places on the wide tray, and pours into all of them', () => {
+    const far = move(board([[2, 0, 0, 0, 2]]), 'right', TRAYS.easy);
+    expect(far.tiles).toEqual([expect.objectContaining({ value: 4, row: 0, col: 4 })]);
+    let tiles: Tile[] = [];
+    const nextId = counter();
+    for (let i = 0; i < 40; i++) tiles = spawn(tiles, nextId, Math.random, TRAYS.easy);
+    expect(tiles).toHaveLength(25);
+  });
+
+  it('are each harder than the one before, for somebody who always pushes to the same corner', () => {
+    const reached = (tray: Tray): number => {
+      const random = seeded(3);
+      let sum = 0;
+      for (let game = 0; game < 25; game++) {
+        const nextId = counter();
+        let tiles = newBoard(nextId, random, tray);
+        while (canMove(tiles, tray)) {
+          const next = (['down', 'right', 'left', 'up'] as const).map((dir) => move(tiles, dir, tray)).find(({ moved }) => moved);
+          if (!next) break;
+          tiles = spawn(next.tiles, nextId, random, tray);
+        }
+        sum += Math.log2(highestTile(tiles));
+      }
+      return sum / 25;
+    };
+    const [easy, medium, hard] = [reached(TRAYS.easy), reached(TRAYS.medium), reached(TRAYS.hard)];
+    expect(easy).toBeGreaterThan(medium + 1);
+    expect(medium).toBeGreaterThan(hard);
   });
 });
 

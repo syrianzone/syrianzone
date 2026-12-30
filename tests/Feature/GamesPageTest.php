@@ -22,6 +22,7 @@ test('each game has its own public route', function (string $path, string $compo
     ['/games/microbus', 'Games/Microbus/Index'],
     ['/games/tawla', 'Games/Tawla/Index'],
     ['/games/kahraba', 'Games/Kahraba/Index'],
+    ['/games/siniyeh', 'Games/Siniyeh/Index'],
 ]);
 
 test('an unknown game slug is not routed', function () {

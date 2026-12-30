@@ -215,6 +215,16 @@
      "iconUrl": null
     },
     {
+     "id": "game_siniyeh",
+     "title": "صينية الحلو",
+     "subtitle": "رتّبوا الحلو وكمّلوا الخطوط، والزباين ناطرين",
+     "href": "/games/siniyeh",
+     "type": "web",
+     "target": "/games/siniyeh",
+     "iconKey": "siniyeh",
+     "iconUrl": null
+    },
+    {
      "id": "game_kahraba",
      "title": "إجت الكهربا",
      "subtitle": "غسالة وقاظان ودينمو قبل ما تنقطع",

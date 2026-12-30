@@ -1,9 +1,12 @@
 import React from 'react';
+import GuideSteps from '../start/GuideSteps';
+import { ARBAA_STEPS } from './guide';
 
 /** The rules behind «القوانين». */
 export default function ArbaaRules(): React.ReactElement {
   return (
     <>
+      <GuideSteps steps={ARBAA_STEPS} />
       <p>
         علبة حلويات من 7 أعمدة و6 صفوف، ولكل طرف نوع: برازق أو غريبة. تنزل الحبّة في العمود إلى أدنى خانة فارغة، والدور
         بالتناوب.

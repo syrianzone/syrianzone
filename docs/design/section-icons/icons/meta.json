@@ -237,6 +237,12 @@
    "object": "open backgammon board"
   },
   {
+   "id": "siniyeh",
+   "group": "interactive",
+   "label": "صينية الحلو",
+   "object": "tray of sweets with one piece lifted"
+  },
+  {
    "id": "kahraba",
    "group": "interactive",
    "label": "إجت الكهربا",

@@ -178,7 +178,10 @@
     padding-inline-start: 0.15rem;
 }
 
+/* The padding is for the dots under a last ي, which a tight line would cut. */
 .sz-tbl__plate-name {
+    margin-block: -0.3em;
+    padding-block: 0.3em;
     overflow: hidden;
     text-overflow: ellipsis;
 }

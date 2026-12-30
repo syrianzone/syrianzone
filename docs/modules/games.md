@@ -33,6 +33,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/microbus` | `Games/Microbus/Index` | Playable (ورا الشوفير: hands out the change on a Syrian microbus; one player, no online mode) |
 | GET | `/games/tawla` | `Games/Tawla/Index` | Playable (طاولة الزهر: محبوسة and فرنجية in a café, against the computer or a friend beside you; no online mode) |
 | GET | `/games/kahraba` | `Games/Kahraba/Index` | Playable (إجت الكهربا: runs what a Syrian house needs before the power goes again; one player, no online mode) |
+| GET | `/games/siniyeh` | `Games/Siniyeh/Index` | Playable (صينية الحلو: a block puzzle on the tray of a sweets shop, with customers, classic, or the tray of the day; `?today` opens the last; one player, no online mode) |
 | GET | `/games/{tarneeb,trix}/play/{code}` | `Games/Cards/Online` | One online table, props `{table}` with the viewer's own hand only (`CardPageController@play`; 404 for an unknown code; noindex) |
 | GET | `/games/{ludo,barsis}/play/{code}` | `Games/Race/Online` | One online race table, props `{table}` (`CardPageController@play`; noindex) |
 | GET | `/games/{tarneeb,trix,ludo,barsis}/leaderboard` | `Games/Cards/Leaderboard` | The top 100 rated players of that game, props `{game, players}` (indexed) |
@@ -41,7 +42,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/jisr` | `Games/Jisr/Index` | Playable (Jisr geographic bridge game from Syria to the world; MapLibre 2D/3D + precomputed graph) |
 | GET | `/aman/fakenews` | `FakeNewsTest/Index` | Moved under [Aman](aman.md) (`/games/fakenews` 301-redirects here); media-literacy & fake-news verification quiz (`FakeNewsTestController`, backed by `resources/data/fake-news-claims.json` and `/api/v1/fakenews/{stats,answer,result}`) |
 
-The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`, `ludo`, `barsis`, `microbus`, `tawla`, `kahraba`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
+The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`, `ludo`, `barsis`, `microbus`, `tawla`, `kahraba`, `siniyeh`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
 
 The registry also carries `president`, which is `external` (hosted on another
 domain), so the hub opens it in a new tab and this app has no route for it.
@@ -438,6 +439,7 @@ resources/js/Pages/Games/
 ├── Trix/Index.tsx               # page shell
 ├── Microbus/Index.tsx           # page shell
 ├── Kahraba/Index.tsx            # page shell
+├── Siniyeh/Index.tsx            # page shell
 ├── _components/
 │   ├── GameShell.tsx            # shared sub-page chrome: back link + title
 │   ├── hub/                     # the windows of the games page, and «دست اليوم» (hub.css)
@@ -470,13 +472,16 @@ resources/js/Pages/Games/
 │   ├── tawla/                   # the box, the dice, the café, whoever sits in it, the bill (§5b)
 │   ├── Kahraba.tsx              # the house: which of its screens is open
 │   ├── kahraba/                 # its rooms, sky, panel, front and ending (§5c)
+│   ├── Siniyeh.tsx              # the sweets shop: tray, shelf, counter
+│   ├── siniyeh/                 # its sweets, customers, crumbs and ending (§5d)
+│   ├── start/                   # the guide and the level a game opens with
 │   └── table.css                # the shared .sz-tbl stage
 └── _lib/
     ├── cardDisplay.ts           # the large-card display preference
     ├── tarneeb41.ts             # سوري 41: bids, play, scoring (no React)
     ├── tarneeb41Ai.ts           # how the computer bids and plays it (no React)
     ├── tarneebWay.ts            # which tarneeb the player chose, kept on the device
-    ├── trixWay.ts               # with a partner or alone, kept the same way
+    ├── trixWay.ts               # classic or كومبلكس, with a partner or alone, kept the same way
     ├── place.ts                 # the place at the gathering a win earns, and streaks
     ├── useMatchRecord.ts        # writes a finished match once, and says what it earned
     ├── useHandPlay.ts           # tap, tap again or drag to play a card
@@ -496,6 +501,7 @@ resources/js/Pages/Games/
     │   ├── match.ts             # shared rounds / target scoring
     │   ├── hand.ts              # shared hand-evaluation primitives
     │   ├── avoidance.ts         # shared no-trump trick-avoidance round
+    │   ├── foresight.ts         # how the hard players think ahead without looking
     │   └── shedding.ts          # shared domino layout (trix / fan tan)
     ├── engine2048.ts            # pure 2048 rules (no React)
     ├── use2048.ts               # one game and everything done with it
@@ -517,9 +523,13 @@ resources/js/Pages/Games/
     ├── tarneebAi.ts             # tarneeb bidding and play heuristics (no React)
     ├── trix.ts                  # trix contracts, kingdom and scoring (no React)
     ├── trixAi.ts                # trix contract choice and play (no React)
+    ├── trixLevels.ts            # the same at each level; tarneebLevels.ts for both tarneebs
+    ├── describeTrix.ts          # what the live region says at the table
     ├── microbus/                # the bus: rules, words, street, horns and engine (§5a)
     ├── tawla/                   # the two games of the box: rules, players, watchers, words (§5b)
     ├── kahraba/                 # the house: rules, nights, words, sounds and radio (§5c)
+    ├── siniyeh/                 # the sweets shop: tray, dealing, orders, words (§5d)
+    ├── levels.ts, useStart.ts   # the level of a game, and its guide on the first visit
     └── scores.ts                # localStorage records
 ```
 
@@ -636,9 +646,26 @@ a deal still costs −75 or −100 in all, partners or not. The result names who
 each card, so a −150 and the +75 beside it explain themselves (`SettledDoubles`).
 
 Two ways to play: **شراكة**, where opposite seats are partners and their scores
-combine, or **فردي**, every player alone. Against the computer the table asks
-before the first match (`TrixWays.tsx`), keeps the answer on the device
-(`_lib/trixWay.ts`) and leaves the switch in the options.
+combine, or **فردي**, every player alone. Against the computer the start sheet asks
+before the first match, the answer is kept on the device (`_lib/trixWay.ts`) and the
+switch is in the options.
+
+**كومبلكس** is the short match, offline only: `options.complex` gives a kingdom two
+contracts instead of five (`contractsOf`), eight deals in all. In **الكومبلكس** every
+trick costs −15 and all it holds at once (diamonds −10, queens −25, شيخ الكبة −75),
+thirteen tricks are always played, and the deal costs −500 as التركس brings +500. The
+king and the queens are doubled in one go; a double adds the plain value of the king
+or the queen alone, so the queen of diamonds stays a diamond at −10. Hearts may be led
+at any time. The rules are
+[Jawaker's](https://blog.jawaker.com/trix-complex-rules/). The online referee knows the
+classic match alone, and `trix-parity.json` is not touched by any of this.
+
+In the middle of its four cards the table shows what the trick costs whoever has it
+now (`trickCost`, `table/TrickCost.tsx`), doubles counted. The dearer it gets, the
+larger and redder it is and the harder the next card comes down (`trickWeight` is the
+card's `force`). The two cards above and below step apart for it; on a short table it
+stands in the corner under the left card, on a phone on its side before the row. The
+live region says the price with whoever took the trick.
 
 Whoever was dealt the 7♥ in a first deal that is not played has the first kingdom,
 and the next one passes to the right. A kingdom opens with its king on the table
@@ -667,7 +694,42 @@ crown stays on the king's name plate and on their face in the band.
 
 `scores.ts` tallies both tarneeb and trix (`GAMES_MATCH_KEYS`). The conventions
 in `_lib/trix.ts` use the common numbers; showing the twos to a partner in
-التركس, the complex (الكومبلكس) and redeal conditions are not modelled.
+التركس and redeal conditions are not modelled.
+
+## The levels of the card games
+
+`_lib/trixLevels.ts` and `_lib/tarneebLevels.ts` say how the computer plays at each
+level, offline only. The level is the other side's: the reader's partner goes along
+with it, but never below the middle (`partnerLevel`).
+
+- **متوسط** is the player of the online tables (`trixAi.ts`, `tarneebAi.ts`,
+  `tarneeb41Ai.ts`), unchanged, so the parity fixtures hold.
+- **سهل** is the same player who misses the right card about one time in three. It
+  never throws a card that costs on a partner who has the trick, never throws away
+  شيخ الكبة by a slip and never touches a partner's trick in tarneeb. In 41 its bid is
+  sometimes one off.
+- **صعب** thinks ahead (`cardGames/foresight.ts`). It deals the cards it cannot see to
+  the other seats, in a way that fits what everybody has seen: the suits a seat ran out
+  of, the doubled cards that lie open, the flipped card, the bids. It plays the deal
+  out from there with the middle players, once for every card it may play, and keeps
+  its usual card unless another is clearly better. It never looks at a hand: a test
+  swaps the hidden cards and asks for the same answer. A card takes it about 1 ms in
+  Trix and 1 to 3 ms in tarneeb on a desktop, a bid or a contract about 10 ms.
+
+How often a reader who plays like the middle player wins, measured over 100 to 3,000
+matches each:
+
+| | سهل | متوسط | صعب |
+| --- | --- | --- | --- |
+| Trix, alone against three | 49% | 24% | 1% |
+| Trix, with a partner | 76% | 50% | 10% |
+| كومبلكس, alone against three | 54% | 25% | 11% |
+| كومبلكس, with a partner | 80% | 49% | 30% |
+| سوري 41 | 90% | 50% | 39% |
+| The auction | 73% | 48% | 33% |
+
+A reader who thinks as far as the hard one wins one match in four alone, as everyone
+does. Twenty deals leave little to luck, which is why the classic match is the hardest.
 
 ## Game worlds
 
@@ -764,6 +826,46 @@ both games, so the seat after the player's is drawn on the right
 nothing of left and right. The words are the ones said at the table: الطرنيب is
 the trump suit, a trick is an أكلة (لطش in trix), and a pass is باس.
 
+## The start of a game
+
+A game opens with its guide the first time on a device: `start/StartGuide` over
+the table, with a few pictures made of the game's own pieces (`GuideSteps`), the
+three levels of `_lib/levels.ts` and one button. Every step has its
+number in the corner of its picture (`start/steps.css`, also for the three older guides),
+so nothing that matters is drawn at the top right. A step can have names under it
+(`below`), as the sweets have. The same steps are the first thing
+in the rules. `useStart(slug)` reads what the device remembers
+(`sz-games-guide-<slug>`, `sz-games-level-<slug>`) once the page is there. While it
+is `held` nobody plays: pass that on to whatever moves by itself. The level is also
+in the game's options (`ModeSwitch` with `LEVELS`). A level changes how well the
+computer plays, or how hard the task is, never the rules the online referee knows.
+A game with two ways to play has a guide for each (`useStart(slug, guide)`), and they
+share the level. The statistics question may lie over the guide on a first visit; both
+hand the focus on with `Lib/focusAfterDialog.ts`.
+Where a level means nothing (two friends, the deal of the day) the row is left out
+(`levelled`). The microbus, the house and tawla had a start of their own before and
+keep it; so does Jisr, whose lobby explains the game. The officials quiz has no
+levels, because its answers feed one shared average.
+
+What a level is, and how it was measured:
+
+| Game | Easy | Medium | Hard |
+|---|---|---|---|
+| Ludo, Barsis (`raceLevels.ts`) | the medium player, who half of the time moves whatever comes to hand | `chooseMove`, the player the online referee knows | weighs the whole board: in Ludo past the next throw, in Barsis over everything thrown at once |
+| 2048 (`TRAYS`) | 5 by 5 places | 4 by 4 | 4 by 4 with a stone in the corner that nothing moves |
+| Solitaire (`DEALS`) | 1,015 deals that the hints alone win | the 2,580 proven deals | three cards at a time from the stock, over the 2,046 deals proven that way |
+
+Between two players, over 2,000 matches and more: in Ludo the easy level wins 21%
+from the medium one and the hard level 60%; in Barsis 35% and 66%. Dice decide the
+rest, and they are the same for everybody: a level never touches a throw. In the
+two teams of Barsis the partner always plays at the medium level. A simple player
+of 2048 makes 512 in every game on the wide tray, in half of them on the usual one
+and in one of five with the stone. A careless player of solitaire, who does what the
+hint says three times in four, wins 93%, 53% and 18% of the deals.
+
+2048 and solitaire keep a run and a best for each level (`slotAt`): the medium one
+under the keys from before there were levels, the others beside them.
+
 ## The boards (barsis and ludo)
 
 `_components/race/RaceTable.tsx` is the whole board of both games, against the
@@ -859,6 +961,7 @@ license. Four files, from the ground up:
   | The microbus | bayati | a bell | a small room |
   | Tawla | rast | oud | a café |
   | The power is back | hijaz | a music box | a flat |
+  | The sweets shop | ajam | a bell | a small shop |
 
   A game that is not in the list is heard at the card table. A loss is always
   told in saba, the scale of sad songs.
@@ -971,8 +1074,9 @@ In a soap khan of Aleppo: a lamp, a wooden tray, and bars of laurel soap. Soap i
 pale when it is poured, green while it is fresh, and gold, then brown, as it
 ages, so a higher number is an older bar.
 
-- **Rules live in `_lib/engine2048.ts`**, without React. The board is a flat
-  `Tile[]`, not a 4×4 matrix: each tile carries a stable `id`, which is what lets
+- **Rules live in `_lib/engine2048.ts`**, without React. They are given the tray they
+  play in (`Tray`: its side, and the place of the stone). The board is a flat
+  `Tile[]`, not a matrix: each tile carries a stable `id`, which is what lets
   a slide animate (same element, changed `transform`) rather than snap.
 - **`use2048` keeps the game**: the tray, one step back, the score and the best.
   A new tray is laid in an effect, never while rendering: random bars laid on the
@@ -997,7 +1101,8 @@ ages, so a higher number is an older bar.
 ### 4.1 Animation
 
 Everything in the tray is measured in `--u`, a hundredth of its width, so it is
-one piece at any size. Three rules hold the movement together:
+one piece at any size. A bar has a `--u` of its own, by how many stand side by side
+(`--n`), so it is drawn the same in every tray. Three rules hold the movement together:
 
 1. **Bars are placed with `transform`, never `left` or `top`.** A bar keeps its
    element from move to move, so a move is one change the browser can animate.
@@ -1024,14 +1129,16 @@ orange on it, so the state of the game can be read from across the room.
 - **Only deals that can be won.** `_lib/solitaireDeals.ts` lists 2,580 numbers
   below 4,096; `dealNumbered(number)` gives the same cards for a number on every
   device. `solitaireSolver.testing.ts` found a way through each of them, and
-  `solitaireDeals.test.ts` asks it again for a sample. Changing `seeded`,
+  `solitaireDeals.test.ts` asks it again for a sample. Beside them stand the ones that
+  forgive the most, and the ones it also got through by threes (`Deal.by`), where
+  only some cards of the stock ever come to the top (`topsToCome`). Changing `seeded`,
   `shuffle` or `createDeal` changes every deal, so the list must be made again.
 - **`useSolitaire` keeps a run as its steps.** The save is the number and the
   steps; `resume` plays them again and refuses a save with anything in it that is
   not a legal move. Undo drops the last step. The clock starts with the first
   move and stops while the page is hidden.
 - **The deal of the day** (`_lib/daily.ts`) is the same for everybody, by the
-  date in Damascus. The days it was finished are kept in `sz-games-daily`, and
+  date in Damascus, one card at a time whatever the level. The days it was finished are kept in `sz-games-daily`, and
   days in a row are counted from there. It has its own save, so going to it and
   back loses neither deal.
 - **A tap sends a card to its best place** (`bestPlace`: home, then another card,
@@ -1183,6 +1290,64 @@ before it goes again.
   and `facade.css` (the front of the house). The page is a size container named
   `kah`.
 
+## 5d. The sweets shop (صينية الحلو)
+
+A block puzzle on an enamel tray of eight by eight. Three pieces wait on the shelf;
+a full row or column is a box and leaves the tray; when nothing on the shelf fits,
+the game is over. Three ways to play (`Mode` in `_lib/siniyeh/game.ts`):
+
+- **`shop`**: two customers stand at the counter, each with an order
+  (`orders.ts`): so many of one sweet in a line, so many different ones, or two
+  lines at once. A line that is what somebody asked for counts double and goes to
+  them. A line is one box for one customer, so two
+  at once are not shared (`served`). There is no clock and nobody is ever angry. About half of the pieces are of
+  a sweet somebody waits for.
+- **`classic`**: the bare puzzle, with plain blocks and no customers.
+- **`today`**: thirty pieces, the same in the same order for everybody, by the date
+  in Damascus (`today.ts`). They are dealt to `player.ts`, which puts every one of
+  them down, so it can be done. No step back here, and the level changes nothing.
+
+- **The dealing is fair** (`deal.ts`): three pieces are only dealt when some order of
+  them, in some places, puts all three down. Full lines leave at once, so three
+  single cells always fit and a deal is always found.
+- **The levels** change which pieces come and what an order asks for. Easy looks at
+  four threes and takes the one that closes most lines; hard looks at three and
+  takes the one with the fewest places. Measured over 100 games each with a player
+  that is often a little wrong: 169 pieces on easy, 85 on medium and 29 on hard in
+  the shop, and 131, 71 and 26 in the classic. `siniyeh.test.ts` holds the order.
+- **Points**: a cell is one, a line ten, two at once thirty, three sixty, times the
+  combo (up to ten), times two for each customer served. A combo survives two pieces
+  without a line. An empty tray is 200 more.
+- **The tray is worked out twice**: as cells for the page, and as two numbers of 32
+  bits (`Bits` in `tray.ts`) for everything that has to be looked through.
+- **A piece moves** (`useAim.ts`) by dragging, by a tap on it and a tap on the tray, or
+  with Enter, the arrows (from one place it fits to the next) and Enter. A finger
+  hides what is under it, so the piece hangs above it. The piece under the finger is
+  moved without React.
+- **For whoever plays by ear** the tray is also a hidden table (`TrayTable` in
+  `Tray.tsx`): what lies in every cell, by the same rows and columns that a picked
+  piece names.
+- **What moves** answers to one value, `effect`, the result of the last piece: the
+  wave through the cells, the jolt and the crumbs (`Flash.tsx`, with one canvas in
+  `sparks.ts` that sleeps when nothing flies), the box on its way to the customer
+  (`Flight.tsx`), and the rest in `siniyeh.css` and `shop.css`. `--heat` is the
+  combo: the light behind the tray and the glow of its rim. The shutter covers the
+  shop until the guide is read, and every opening animation waits for it.
+- **The customers** (`words.ts`, `looks.tsx`) are nine women and nine men, by turns,
+  from every governorate and from around the corner, each with lines of their own.
+  What they want is always drawn in the bubble; what they say is only for fun.
+- **The dictionary** (`dictionary.ts`, `Dictionary.tsx`) says what their words mean and
+  where in Syria they are said, on a small map from `atlas-map.json`. It opens with
+  «القاموس» or with a tap on a customer, at their own town, and is loaded only then.
+  A new line with a word of one town needs its meaning there; `dictionary.test.ts`
+  refuses a word that nobody says.
+- **A step back is not a new chance**: the seed of what comes next is part of the run
+  (`Run.seed`), so a piece taken back and put down again brings the same three. A
+  customer is served only once they stand at the counter (`seen`).
+- **Kept on the device** (`kept.ts`): one tray for each way to play, under
+  `sz-games-save-siniyeh`, checked cell by cell when it is read, and one best score
+  for each way and level (`siniyeh-shop-easy` …).
+
 ## 6. Storage
 
 Device-local only, under the `sz-games-record-<slug>` localStorage keys
@@ -1211,14 +1376,14 @@ it changes when the game does.
   `ChessPiece`, `Disc`, `OrangeTree`, `SoapPicture`. The microbus's street is made
   of pictures (`public/assets/games/microbus`), since its drawings are too heavy
   to load for a tile. The café of tawla is the one of the game, with its lamps still.
-  The house and street of `kahraba` are pictures too. They are `aria-hidden`; the
+  The house and street of `kahraba` and the customers of `siniyeh` are pictures too. They are `aria-hidden`; the
   link is named by the title and what the device knows.
 - **Every length in a scene is in `cqw` or `cqh`** of its window, so it is the
   same picture at any size. The name stands on a solid sill under the window:
   nothing is written over a picture.
 - **The layout** (`hub.css`) is two columns on a phone and four from 48rem, in
   rows of one unit. A short tile is two units and a tall one four, and the
-  microbus crosses the page on a street of its own. Tawla crosses it on a phone and
+  microbus and the sweets shop cross the page, each on a street of its own. Tawla crosses it on a phone and
   is half of it from 48rem. The order in `WORLDS` is the one in which they close
   without a gap.
 - **What the device remembers** (`_lib/hubFacts.ts`) is one fact a game: a saved

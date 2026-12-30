@@ -7,6 +7,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/Components/ui/alert-dialog';
+import { focusAfterDialog } from '@/Lib/focusAfterDialog';
 import { CONSENT_TEXT, ConsentAnswers } from './AnalyticsConsentBanner';
 
 /**
@@ -27,10 +28,7 @@ export default function GameConsentDialog() {
                     event.preventDefault();
                     (event.currentTarget as HTMLElement).focus();
                 }}
-                onCloseAutoFocus={(event) => {
-                    event.preventDefault();
-                    document.getElementById('main-content')?.focus({ preventScroll: true });
-                }}
+                onCloseAutoFocus={focusAfterDialog}
             >
                 <AlertDialogHeader>
                     <AlertDialogTitle>إحصاءات الزيارات</AlertDialogTitle>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tile } from './engine2048';
+import type { Level } from './levels';
 import { readRun, shelf, stageOf, type Run } from './use2048';
 
 /** A tray from its rows, 0 for an empty place. */
@@ -13,7 +14,8 @@ const STUCK = triples([
   [4, 2, 4, 2],
 ]);
 
-const run = (tiles: Array<[number, number, number]>, past = false): Run => ({
+const run = (tiles: Array<[number, number, number]>, past = false, level: Level = 'medium'): Run => ({
+  level,
   tiles: tiles.map(([value, row, col], id): Tile => ({ id, value, row, col, fresh: false, merged: false, moved: false, merges: 0 })),
   score: 0,
   past,
@@ -33,6 +35,24 @@ describe('stageOf', () => {
 
   it('tells 2048 first when the last place is filled by it', () => {
     expect(stageOf(run([[2048, 0, 0], ...STUCK.slice(1)]))).toBe('made');
+  });
+});
+
+describe('the levels', () => {
+  it('call a tray full by the places it has', () => {
+    expect(stageOf(run(STUCK, false, 'easy'))).toBe('playing');
+    // The place in the corner is the stone's.
+    expect(stageOf(run(STUCK.slice(1), false, 'hard'))).toBe('stuck');
+  });
+
+  it('keep their games apart, and take one from before there were levels for the middle one', () => {
+    const wide = { v: 1, level: 'easy', tiles: [[2, 4, 4]], score: 8 };
+    expect(readRun(wide, 'easy')).toMatchObject({ level: 'easy', score: 8 });
+    expect(readRun(wide)).toBeNull();
+    expect(readRun({ v: 1, tiles: [[2, 0, 1]], score: 0 }, 'hard')).toBeNull();
+    expect(readRun({ v: 1, tiles: [[2, 0, 1]], score: 0 })).toMatchObject({ level: 'medium' });
+    // Nothing can lie on the stone.
+    expect(readRun({ v: 1, level: 'hard', tiles: [[2, 0, 0]], score: 0 }, 'hard')).toBeNull();
   });
 });
 

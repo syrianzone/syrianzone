@@ -9,7 +9,7 @@ import { useCardFlight } from '../../_lib/cardFlight';
 import { AWAY_TEXT, CONTRACT_NAME, TURN_MS, cardOf, screenPosition, seatAt, seatName, sortHand, statusText, tarneebTotals, unitName, unitOf, unitsOf } from '../../_lib/cardOnline';
 import { points as pointsText, signedPoints } from '../../_lib/points';
 import { teamOf } from '../../_lib/tarneeb';
-import { CONTRACT_INFO, TRIX_PLAYERS, TRIX_POSITION } from '../../_lib/trix';
+import { CONTRACTS, TRIX_PLAYERS, TRIX_POSITION } from '../../_lib/trix';
 import { droppedOnTable, useCardDrag } from '../../_lib/useCardDrag';
 import { useDoubling } from '../../_lib/useDoubling';
 import { useFocusRescue } from '../../_lib/useFocusRescue';
@@ -223,6 +223,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
               : { label: 'المملكة', value: `${Math.min(trix.kingdom + 1, TRIX_PLAYERS)}/${TRIX_PLAYERS}` }
           }
           king={active && avatarOf(trix.king)}
+          contracts={CONTRACTS}
           remaining={trix.remaining}
           current={deal?.contract ?? null}
           summary={deal ? `الطلب ${CONTRACT_NAME[deal.contract]}، الملك ${seatName(table, trix.king)}` : ''}
@@ -290,7 +291,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
             ) : deal && toDouble.length > 0 ? (
               <DoublePanel
                 cards={toDouble}
-                worth={CONTRACT_INFO[deal.contract].worth}
+                contract={deal.contract}
                 large={large}
                 disabled={busy}
                 clock={<TurnClock ms={timeLeft} />}

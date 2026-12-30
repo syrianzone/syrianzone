@@ -16,8 +16,13 @@ const HEARD_KEY = 'sz-games-heard';
 
 /** Games whose record is one best number. */
 export const GAMES_RECORD_KEYS = {
+  // The middle level of these two keeps the key from before there were levels.
   '2048': `${RECORD_PREFIX}2048-best`,
+  '2048-easy': `${RECORD_PREFIX}2048-easy-best`,
+  '2048-hard': `${RECORD_PREFIX}2048-hard-best`,
   solitare: `${RECORD_PREFIX}solitaire-best-time`,
+  'solitare-easy': `${RECORD_PREFIX}solitaire-easy-best-time`,
+  'solitare-hard': `${RECORD_PREFIX}solitaire-hard-best-time`,
   officials: `${RECORD_PREFIX}officials-best-percent`,
   // One for each of the bus's levels, in their order.
   'microbus-0': `${RECORD_PREFIX}microbus-0-riders`,
@@ -26,6 +31,12 @@ export const GAMES_RECORD_KEYS = {
   'kahraba-0': `${RECORD_PREFIX}kahraba-0-jobs`,
   'kahraba-1': `${RECORD_PREFIX}kahraba-1-jobs`,
   'kahraba-2': `${RECORD_PREFIX}kahraba-2-jobs`,
+  'siniyeh-shop-easy': `${RECORD_PREFIX}siniyeh-shop-easy`,
+  'siniyeh-shop-medium': `${RECORD_PREFIX}siniyeh-shop-medium`,
+  'siniyeh-shop-hard': `${RECORD_PREFIX}siniyeh-shop-hard`,
+  'siniyeh-classic-easy': `${RECORD_PREFIX}siniyeh-classic-easy`,
+  'siniyeh-classic-medium': `${RECORD_PREFIX}siniyeh-classic-medium`,
+  'siniyeh-classic-hard': `${RECORD_PREFIX}siniyeh-classic-hard`,
 } as const;
 
 /** Games whose record is a win/loss tally. */
@@ -42,16 +53,21 @@ export const GAMES_MATCH_KEYS = {
 /** Games that keep the run in progress, so a reload or a closed tab resumes it. */
 export const GAMES_SAVE_KEYS = {
   '2048': `${SAVE_PREFIX}2048`,
+  '2048-easy': `${SAVE_PREFIX}2048-easy`,
+  '2048-hard': `${SAVE_PREFIX}2048-hard`,
   solitare: `${SAVE_PREFIX}solitaire`,
+  'solitare-easy': `${SAVE_PREFIX}solitaire-easy`,
+  'solitare-hard': `${SAVE_PREFIX}solitaire-hard`,
   'solitare-today': `${SAVE_PREFIX}solitaire-today`,
   // Not a run: the choices and the album of the bus.
   microbus: `${SAVE_PREFIX}microbus`,
   tawla: `${SAVE_PREFIX}tawla`,
   kahraba: `${SAVE_PREFIX}kahraba`,
+  siniyeh: `${SAVE_PREFIX}siniyeh`,
 } as const;
 
 type GameSlug = keyof typeof GAMES_RECORD_KEYS;
-type SaveSlug = keyof typeof GAMES_SAVE_KEYS;
+export type SaveSlug = keyof typeof GAMES_SAVE_KEYS;
 export type MatchSlug = keyof typeof GAMES_MATCH_KEYS;
 export type MatchOutcome = 'win' | 'loss' | 'draw';
 

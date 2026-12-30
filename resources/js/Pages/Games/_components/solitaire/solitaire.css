@@ -540,3 +540,48 @@
         transition: none !important;
     }
 }
+
+/* ---- The pictures of the guide -------------------------------------------- */
+.sz-solo-how {
+    --sz-card-w: calc(var(--g) * 0.52);
+    --sz-card-radius: calc(var(--sz-card-w) * 0.12);
+    display: flex;
+    flex: none;
+    flex-direction: column;
+}
+
+.sz-solo-how--small {
+    --sz-card-w: calc(var(--g) * 0.39);
+}
+
+.sz-solo-how > .sz-card {
+    flex: none;
+    width: var(--sz-card-w);
+    border-radius: var(--sz-card-radius);
+}
+
+.sz-solo-how:not(.sz-solo-how--across) > .sz-card + .sz-card {
+    margin-top: calc(var(--sz-card-w) * -0.98);
+}
+
+.sz-solo-how--across {
+    flex-direction: row;
+}
+
+.sz-solo-how--across > .sz-card + .sz-card {
+    margin-left: calc(var(--sz-card-w) * -0.52);
+}
+
+.sz-solo-how--empty {
+    width: var(--sz-card-w);
+    height: calc(var(--sz-card-w) * 1.4286);
+    border-radius: var(--sz-card-radius);
+    background: hsl(var(--world-ink) / 0.16);
+    box-shadow: inset 0 0 0 0.12rem hsl(var(--world-ink) / 0.25);
+}
+
+.sz-solo-how__tree {
+    flex: none;
+    width: calc(var(--g) * 0.47);
+    height: calc(var(--g) * 0.62);
+}

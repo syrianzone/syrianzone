@@ -445,3 +445,66 @@
         --row: 4.75rem;
     }
 }
+
+/* ---- The pictures of the guide -------------------------------------------- */
+.sz-ludo-how {
+    display: flex;
+    flex: none;
+    gap: 0.12rem;
+    padding: 0.14rem;
+    border-radius: 0.4rem;
+    background: #05070f;
+}
+
+.sz-ludo-how__pane {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: calc(var(--g) * 0.38);
+    height: calc(var(--g) * 0.38);
+    border-radius: 0.25rem;
+    background: #dfe6f7;
+}
+
+.sz-ludo-how__pane > * {
+    grid-area: 1 / 1;
+}
+
+.sz-ludo-how__pane > b {
+    color: #7d8abf;
+    font-size: calc(var(--g) * 0.42);
+    line-height: 1;
+}
+
+.sz-ludo-how__pane > i {
+    color: #1a1f45;
+    font-size: calc(var(--g) * 0.26);
+    font-style: normal;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.sz-ludo-how__pane > span {
+    display: block;
+    width: 72%;
+}
+
+.sz-ludo-how__pane > b + span {
+    width: 46%;
+}
+
+.sz-ludo-how__pane > .sz-ludo-how__two {
+    width: 56%;
+    translate: -28% -12%;
+}
+
+.sz-ludo-how__pane > .sz-ludo-how__two + .sz-ludo-how__two {
+    translate: 28% 14%;
+}
+
+.sz-ludo-how__die {
+    --die: calc(var(--g) * 0.44);
+    flex: none;
+    width: var(--die);
+    height: var(--die);
+}

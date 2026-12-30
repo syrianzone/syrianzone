@@ -51,8 +51,9 @@ export function roundTalk(declarer: number, made: boolean, swept: boolean): Talk
 export function penaltyTalk({ plays, winner }: FinishedTrick, contract: Contract): Talk[] {
   if (!isAi(winner)) return [];
   const has = (test: (card: Card) => boolean): boolean => plays.some((play) => test(play.card));
-  if (contract === 'kingOfHearts' && has((card) => card.suit === 'H' && card.rank === 13)) return [{ seat: winner, moment: 'sheikh', chance: 1 }];
-  if (contract === 'queens' && has((card) => card.rank === 12)) return [{ seat: winner, moment: 'queen', chance: 0.6 }];
+  const either = (one: Contract): boolean => contract === one || contract === 'complex';
+  if (either('kingOfHearts') && has((card) => card.suit === 'H' && card.rank === 13)) return [{ seat: winner, moment: 'sheikh', chance: 1 }];
+  if (either('queens') && has((card) => card.rank === 12)) return [{ seat: winner, moment: 'queen', chance: 0.6 }];
   return [];
 }
 

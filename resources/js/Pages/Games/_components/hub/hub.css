@@ -423,6 +423,57 @@
     rotate: 18deg;
 }
 
+/* The sweets shop, as wide as the page: who waits outside, and what is on the counter. */
+.sz-hub__tile--siniyeh {
+    grid-column: 1 / -1;
+    grid-row: span 3;
+    background: linear-gradient(#5fbfcd, #86d3dc 60%, #c9eef0);
+}
+
+[data-scheme='dark'] .sz-hub__tile--siniyeh {
+    background: linear-gradient(#0f1c47, #24387a 65%, #4a4f94);
+}
+
+.sz-hub__tile--siniyeh .sz-sin__street {
+    inset: auto 0 12cqh;
+    height: 72cqh;
+}
+
+.sz-hub__tile--siniyeh .sz-sin__awning {
+    --s: clamp(1.4rem, 6.4cqw, 3.4rem);
+    inset: -0.2rem -1rem auto;
+    animation: none;
+}
+
+.sz-hub__customers {
+    inset: auto auto 12cqh 50% !important;
+    width: auto;
+    max-width: none;
+    height: 66cqh;
+    translate: -50% 0;
+    transition: translate 420ms var(--world-spring);
+}
+
+/* A counter of marble, and the sweets on it in one row. */
+.sz-hub__pastry {
+    inset: auto 0 0 !important;
+    display: flex !important;
+    justify-content: center;
+    gap: 0.6cqh;
+    height: 30cqh;
+    padding: 2cqh 0 0;
+    border-top: 0.2rem solid #fff;
+    background: linear-gradient(#efe6d6, #cdbb9c);
+}
+
+.sz-hub__pastry > span {
+    flex: none;
+    width: 25cqh;
+    height: 25cqh;
+    filter: drop-shadow(0 0.15rem 0.12rem rgb(80 45 10 / 0.35));
+    transition: translate 420ms var(--world-spring);
+}
+
 /* A street at night, as wide as the page: the light comes on in all of it. */
 .sz-hub__tile--kahraba {
     grid-column: 1 / -1;
@@ -654,6 +705,14 @@
     .sz-hub__tile:hover .sz-hub__bones > span {
         translate: 0 -9cqh;
         rotate: 340deg;
+    }
+
+    .sz-hub__tile:hover .sz-hub__customers {
+        translate: -50% -4cqh;
+    }
+
+    .sz-hub__tile:hover .sz-hub__pastry > span:nth-child(3n + 1) {
+        translate: 0 -6cqh;
     }
 
     .sz-hub__tile:hover .sz-hub__cars > img:nth-child(odd) {

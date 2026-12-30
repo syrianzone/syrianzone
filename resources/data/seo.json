@@ -933,6 +933,15 @@
             "breadcrumbLabel": "عن وصفاتنا",
             "priority": 0.5,
             "changefreq": "monthly"
+        },
+        {
+            "path": "/alerts",
+            "title": "مركز الإنذار المبكر والتحذيرات الطارئة في سوريا",
+            "description": "مركز الإنذار المبكر في سوريا: متابعة التحذيرات الرسمية الفورية من وزارة الطوارئ وإدارة الكوارث على الخريطة التفاعلية مع تعليمات السلامة والأرشيف.",
+            "card": "alerts",
+            "schema": "CollectionPage",
+            "priority": 0.9,
+            "changefreq": "daily"
         }
     ]
 }

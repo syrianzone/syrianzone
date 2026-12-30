@@ -45,7 +45,7 @@ PUBLIC_ROUTES = [
     "/board",
     "/mishwar", "/transit", "/transit/studio", "/currency",
     "/promises", "/promises/suggest",
-    "/govtcvs", "/govtcvs/movements", "/ministries", "/gov-web", "/wild", "/ghars", "/ghars/advisor", "/ghars/campaigns", "/abroad", "/jobs", "/news-map",
+    "/govtcvs", "/govtcvs/movements", "/ministries", "/gov-web", "/wild", "/ghars", "/ghars/advisor", "/ghars/campaigns", "/abroad", "/jobs", "/alerts", "/news-map",
     "/recipes", "/recipes/about", "/recipes/cities", "/recipes/lists", "/recipes/meal-plans", "/recipes/randomizer",
 ]
 # Sample record pages whose parameterized route pattern is registered in web.php

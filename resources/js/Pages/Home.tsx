@@ -28,9 +28,12 @@ import { saveAccountSettings } from '@/Domain/settings/accountSettings';
 import {
     accountPatchForLocation,
     readLocationPreference,
+    resolvePlaceLabel,
     useLocationPreference,
     type LocationPatch,
 } from '@/Domain/location/preference';
+import { partitionHomeAlerts } from '@/Domain/alerts/locationMatch';
+import { useActiveAlerts } from '@/Domain/alerts/useActiveAlerts';
 import { readStoredMethod } from '@/Domain/settings/prefs';
 import { nextPrayer } from '@/Domain/prayer/nextPrayer';
 import { usePrayerTimes } from '@/Domain/prayer/times';
@@ -47,6 +50,7 @@ import { trackEvent } from '@/Lib/analyticsConsent';
 import { groupSiteLinks, useSiteNavigation, type SiteLink } from '@/Lib/siteLinks';
 
 const F3aliaEvents = React.lazy(() => import('@/Pages/Home/_components/F3aliaEvents'));
+const EmergencyAlertsBanner = React.lazy(() => import('@/Pages/Home/_components/EmergencyAlertsBanner'));
 const HomeSettingsDialog = React.lazy(() => import('@/Pages/Home/_components/HomeSettingsDialog'));
 const AddLinkDialog = React.lazy(() => import('@/Pages/Home/_components/AddLinkDialog'));
 const EditLinkDialog = React.lazy(() => import('@/Pages/Home/_components/EditLinkDialog'));
@@ -103,6 +107,12 @@ export default function Home() {
         timeoutMs: null,
         sessionCache: true,
     });
+    const activeAlertsPayload = useActiveAlerts(mounted);
+    const { urgentTop: urgentLocalAlerts, ticker: compactAlerts } = useMemo(
+        () => partitionHomeAlerts(activeAlertsPayload?.alerts ?? [], location),
+        [activeAlertsPayload, location],
+    );
+    const localPlaceLabel = useMemo(() => resolvePlaceLabel(location), [location]);
 
     useEffect(() => { setLastPage(getLastPage()); }, []);
 
@@ -491,6 +501,17 @@ export default function Home() {
                         )}
                     </div>
 
+                    {/* Top red emergency strip: ONLY when an Extreme alert affects the user's location */}
+                    {mounted && urgentLocalAlerts.length > 0 && (
+                        <React.Suspense fallback={null}>
+                            <EmergencyAlertsBanner
+                                alerts={urgentLocalAlerts}
+                                variant="urgent"
+                                localLabel={localPlaceLabel}
+                            />
+                        </React.Suspense>
+                    )}
+
                     {/* Mobile 1-tap group jump pills */}
                     <nav
                         aria-label="أقسام الأدوات"
@@ -540,12 +561,22 @@ export default function Home() {
                         ))}
                     </div>
 
-                    {/* Demoted lazy upcoming-event ticker (renders null on empty/error) */}
-                    {showEvents && mounted && (
-                        <div className="mt-6">
-                            <React.Suspense fallback={null}>
-                                <F3aliaEvents governorate={eventsGovernorate} />
-                            </React.Suspense>
+                    {/* Compact alerts + upcoming cultural event tickers below the tool grid */}
+                    {mounted && (compactAlerts.length > 0 || showEvents) && (
+                        <div className="mt-6 space-y-2">
+                            {compactAlerts.length > 0 && (
+                                <React.Suspense fallback={null}>
+                                    <EmergencyAlertsBanner
+                                        alerts={compactAlerts}
+                                        variant="compact"
+                                    />
+                                </React.Suspense>
+                            )}
+                            {showEvents && (
+                                <React.Suspense fallback={null}>
+                                    <F3aliaEvents governorate={eventsGovernorate} />
+                                </React.Suspense>
+                            )}
                         </div>
                     )}
 

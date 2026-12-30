@@ -551,7 +551,7 @@ it('reads a Jard deduplicated API feed, skips portal mirrors, and maps governora
     ];
 
     $payload = [
-        'items' => [
+        'data' => [
             [
                 'id' => 101,
                 'title' => 'إعلان وزارة التنمية الإدارية',
@@ -595,7 +595,7 @@ it('reads a Jard deduplicated API feed, skips portal mirrors, and maps governora
                 'is_primary' => true,
             ],
         ],
-        'pagination' => ['current_page' => 1, 'last_page' => 1, 'per_page' => 100, 'total' => 3],
+        'meta' => ['pagination' => ['current_page' => 1, 'last_page' => 1, 'per_page' => 100, 'total' => 3]],
     ];
 
     serveJobPages(['https://jard.chat/api/v1/jobs?status=open&dedup=1&per_page=100' => json_encode($payload, JSON_UNESCAPED_UNICODE)]);
@@ -623,7 +623,7 @@ it('reads a Jard deduplicated API feed, skips portal mirrors, and maps governora
         ]);
 });
 
-it('refuses a Jard feed with negative, object-valued, or incomplete total', function (string $body) {
+it('refuses a Jard feed it cannot trust', function (string $body, string $why) {
     $jardSource = [
         'key' => 'jard',
         'organization' => 'جَرد',
@@ -635,11 +635,12 @@ it('refuses a Jard feed with negative, object-valued, or incomplete total', func
     ];
     serveJobPages(['https://jard.chat/api/v1/jobs?status=open&dedup=1&per_page=100' => $body]);
 
-    expect(fn () => app(JobSourceReader::class)->read($jardSource))->toThrow(JobSourceException::class);
+    expect(fn () => app(JobSourceReader::class)->read($jardSource))->toThrow(JobSourceException::class, $why);
 })->with([
-    'object items instead of list' => ['{"items":{},"pagination":{"total":0}}'],
-    'negative total' => [json_encode(['items' => [['id' => 1, 'title' => 'وظيفة']], 'pagination' => ['total' => -1]])],
-    'fewer items than announced' => [json_encode(['items' => [['id' => 1, 'title' => 'وظيفة']], 'pagination' => ['total' => 5]])],
+    'an object for a list' => ['{"data":{},"meta":{"pagination":{"total":0}}}', 'no longer looks like a job list'],
+    'no total' => ['{"data":[],"meta":{}}', 'no longer looks like a job list'],
+    'negative total' => [json_encode(['data' => [['id' => 1, 'title' => 'وظيفة']], 'meta' => ['pagination' => ['total' => -1]]]), 'no longer looks like a job list'],
+    'fewer items than announced' => [json_encode(['data' => [['id' => 1, 'title' => 'وظيفة']], 'meta' => ['pagination' => ['total' => 5]]]), 'read 1 jobs, the page announces 5'],
 ]);
 
 it('clears a stale single governorate when a Jard job becomes multi-governorate and drops non-Telegram official URLs', function () {
@@ -655,7 +656,7 @@ it('clears a stale single governorate when a Jard job becomes multi-governorate 
 
     $sync = function (array $governorates, string $sourceUrl) use ($jardSource): void {
         $payload = [
-            'items' => [[
+            'data' => [[
                 'id' => 501,
                 'title' => 'إعلان شاغر',
                 'entity' => 'وزارة الصحة',
@@ -666,7 +667,7 @@ it('clears a stale single governorate when a Jard job becomes multi-governorate 
                 'portal_sources' => [],
                 'is_primary' => true,
             ]],
-            'pagination' => ['total' => 1],
+            'meta' => ['pagination' => ['total' => 1]],
         ];
         serveJobPages([$jardSource['fetch_url'] => json_encode($payload, JSON_UNESCAPED_UNICODE)]);
         app(JobSyncService::class)->syncSource($jardSource);

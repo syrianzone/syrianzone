@@ -37205,6 +37205,134 @@
                                 "null"
                             ]
                         }
+                    },
+                    {
+                        "name": "severities[]",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Extreme",
+                                    "Severe",
+                                    "Moderate",
+                                    "Minor",
+                                    "Unknown"
+                                ]
+                            },
+                            "maxItems": 5
+                        }
+                    },
+                    {
+                        "name": "categories[]",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Geo",
+                                    "Met",
+                                    "Safety",
+                                    "Security",
+                                    "Rescue",
+                                    "Fire",
+                                    "Health",
+                                    "Env",
+                                    "Transport",
+                                    "Infra",
+                                    "CBRNE",
+                                    "Other"
+                                ]
+                            },
+                            "maxItems": 12
+                        }
+                    },
+                    {
+                        "name": "governorates[]",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "damascus",
+                                    "aleppo",
+                                    "homs",
+                                    "hama",
+                                    "latakia",
+                                    "tartus",
+                                    "deir-ez-zor",
+                                    "idlib",
+                                    "daraa",
+                                    "quneitra",
+                                    "sweida",
+                                    "rural-damascus",
+                                    "hasakah",
+                                    "raqqa",
+                                    "nationwide"
+                                ]
+                            },
+                            "maxItems": 15
+                        }
+                    },
+                    {
+                        "name": "statuses[]",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "active",
+                                    "upcoming",
+                                    "expired",
+                                    "cancelled",
+                                    "superseded"
+                                ]
+                            },
+                            "maxItems": 5
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "minimum": 1,
+                            "maximum": 50
+                        }
                     }
                 ],
                 "responses": {
@@ -37413,6 +37541,12 @@
                                                 "total": {
                                                     "type": "integer"
                                                 },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
                                                 "counts": {
                                                     "type": "object",
                                                     "properties": {
@@ -37503,6 +37637,8 @@
                                             },
                                             "required": [
                                                 "total",
+                                                "page",
+                                                "per_page",
                                                 "counts",
                                                 "sync"
                                             ]
@@ -37669,6 +37805,80 @@
                                                                     "string",
                                                                     "null"
                                                                 ]
+                                                            },
+                                                            "zones": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "headline": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "severity": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "area_summary": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "governorates": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "string"
+                                                                            }
+                                                                        },
+                                                                        "is_nationwide": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "bbox": {
+                                                                            "type": [
+                                                                                "array",
+                                                                                "null"
+                                                                            ],
+                                                                            "items": {
+                                                                                "type": "number"
+                                                                            }
+                                                                        },
+                                                                        "effective_at": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "onset_at": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "expires_at": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "instruction_excerpt": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "headline",
+                                                                        "severity",
+                                                                        "area_summary",
+                                                                        "governorates",
+                                                                        "is_nationwide",
+                                                                        "bbox",
+                                                                        "effective_at",
+                                                                        "onset_at",
+                                                                        "expires_at",
+                                                                        "instruction_excerpt"
+                                                                    ]
+                                                                }
                                                             }
                                                         },
                                                         "required": [
@@ -37691,7 +37901,8 @@
                                                             "effective_at",
                                                             "onset_at",
                                                             "expires_at",
-                                                            "instruction_excerpt"
+                                                            "instruction_excerpt",
+                                                            "zones"
                                                         ]
                                                     }
                                                 },
@@ -37825,367 +38036,444 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "anyOf": [
-                                                {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "slug": {
-                                                            "type": "string"
-                                                        },
-                                                        "identifier": {
-                                                            "type": "string"
-                                                        },
-                                                        "chain_key": {
-                                                            "type": "string"
-                                                        },
-                                                        "is_latest_in_chain": {
-                                                            "type": "boolean"
-                                                        },
-                                                        "version_count": {
-                                                            "type": "integer"
-                                                        },
-                                                        "msg_type": {
-                                                            "type": "string"
-                                                        },
-                                                        "lifecycle_status": {
-                                                            "type": "string"
-                                                        },
-                                                        "category": {
-                                                            "type": "string"
-                                                        },
-                                                        "categories": {
-                                                            "type": "array",
-                                                            "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "identifier": {
+                                                    "type": "string"
+                                                },
+                                                "chain_key": {
+                                                    "type": "string"
+                                                },
+                                                "is_latest_in_chain": {
+                                                    "type": "boolean"
+                                                },
+                                                "version_count": {
+                                                    "type": "integer"
+                                                },
+                                                "msg_type": {
+                                                    "type": "string"
+                                                },
+                                                "lifecycle_status": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": "string"
+                                                },
+                                                "categories": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "event": {
+                                                    "type": "string"
+                                                },
+                                                "event_code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "response_types": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "severity": {
+                                                    "type": "string"
+                                                },
+                                                "urgency": {
+                                                    "type": "string"
+                                                },
+                                                "certainty": {
+                                                    "type": "string"
+                                                },
+                                                "headline": {
+                                                    "type": "string"
+                                                },
+                                                "description": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "instruction": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "audience": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sender": {
+                                                    "type": "string"
+                                                },
+                                                "sender_name": {
+                                                    "type": "string"
+                                                },
+                                                "contact": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "area_summary": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "areas": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "desc": {
                                                                 "type": "string"
-                                                            }
-                                                        },
-                                                        "event": {
-                                                            "type": "string"
-                                                        },
-                                                        "event_code": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "response_types": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "severity": {
-                                                            "type": "string"
-                                                        },
-                                                        "urgency": {
-                                                            "type": "string"
-                                                        },
-                                                        "certainty": {
-                                                            "type": "string"
-                                                        },
-                                                        "headline": {
-                                                            "type": "string"
-                                                        },
-                                                        "description": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "instruction": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "audience": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "sender": {
-                                                            "type": "string"
-                                                        },
-                                                        "sender_name": {
-                                                            "type": "string"
-                                                        },
-                                                        "contact": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "area_summary": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "areas": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "desc": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "polygon_count": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "circles": {
-                                                                        "type": "array",
-                                                                        "items": {
-                                                                            "type": "object",
-                                                                            "properties": {
-                                                                                "lat": {
-                                                                                    "type": "number"
-                                                                                },
-                                                                                "lng": {
-                                                                                    "type": "number"
-                                                                                },
-                                                                                "radius_km": {
-                                                                                    "type": "number"
-                                                                                }
-                                                                            },
-                                                                            "required": [
-                                                                                "lat",
-                                                                                "lng",
-                                                                                "radius_km"
-                                                                            ]
+                                                            },
+                                                            "polygon_count": {
+                                                                "type": "integer"
+                                                            },
+                                                            "circles": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "lat": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "lng": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "radius_km": {
+                                                                            "type": "number"
                                                                         }
                                                                     },
-                                                                    "geocodes": {
-                                                                        "type": "array",
-                                                                        "items": {
-                                                                            "type": "object",
-                                                                            "properties": {
-                                                                                "name": {
-                                                                                    "type": "string"
-                                                                                },
-                                                                                "value": {
-                                                                                    "type": "string"
-                                                                                }
-                                                                            },
-                                                                            "required": [
-                                                                                "name",
-                                                                                "value"
-                                                                            ]
+                                                                    "required": [
+                                                                        "lat",
+                                                                        "lng",
+                                                                        "radius_km"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "geocodes": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "value": {
+                                                                            "type": "string"
                                                                         }
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "desc",
-                                                                    "polygon_count",
-                                                                    "circles",
-                                                                    "geocodes"
+                                                                    },
+                                                                    "required": [
+                                                                        "name",
+                                                                        "value"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "desc",
+                                                            "polygon_count",
+                                                            "circles",
+                                                            "geocodes"
+                                                        ]
+                                                    }
+                                                },
+                                                "governorates": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "is_nationwide": {
+                                                    "type": "boolean"
+                                                },
+                                                "centroid_lat": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "centroid_lng": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "bbox": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                "geojson": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "description": "Free-form JSON object: its keys are chosen by its author and are not part of this contract.",
+                                                    "x-free-form": true,
+                                                    "additionalProperties": {}
+                                                },
+                                                "info_blocks": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "headline": {
+                                                                "type": "string"
+                                                            },
+                                                            "event": {
+                                                                "type": "string"
+                                                            },
+                                                            "severity": {
+                                                                "type": "string"
+                                                            },
+                                                            "urgency": {
+                                                                "type": "string"
+                                                            },
+                                                            "certainty": {
+                                                                "type": "string"
+                                                            },
+                                                            "description": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "instruction": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "audience": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "area_summary": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "governorates": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "is_nationwide": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "effective_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "onset_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "expires_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
                                                                 ]
                                                             }
                                                         },
-                                                        "governorates": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "is_nationwide": {
-                                                            "type": "boolean"
-                                                        },
-                                                        "centroid_lat": {
-                                                            "type": [
-                                                                "number",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "centroid_lng": {
-                                                            "type": [
-                                                                "number",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "bbox": {
-                                                            "type": [
-                                                                "array",
-                                                                "null"
-                                                            ],
-                                                            "items": {
-                                                                "type": "number"
-                                                            }
-                                                        },
-                                                        "geojson": {
-                                                            "type": [
-                                                                "object",
-                                                                "null"
-                                                            ],
-                                                            "description": "Free-form JSON object: its keys are chosen by its author and are not part of this contract.",
-                                                            "x-free-form": true,
-                                                            "additionalProperties": {}
-                                                        },
-                                                        "source_web_url": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "source_xml_url": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "sent_at": {
-                                                            "type": "string"
-                                                        },
-                                                        "effective_at": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "onset_at": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "expires_at": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "latest_version_slug": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "cancelled_by_slug": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "slug",
-                                                        "identifier",
-                                                        "chain_key",
-                                                        "is_latest_in_chain",
-                                                        "version_count",
-                                                        "msg_type",
-                                                        "lifecycle_status",
-                                                        "category",
-                                                        "categories",
-                                                        "event",
-                                                        "event_code",
-                                                        "response_types",
-                                                        "severity",
-                                                        "urgency",
-                                                        "certainty",
-                                                        "headline",
-                                                        "description",
-                                                        "instruction",
-                                                        "audience",
-                                                        "sender",
-                                                        "sender_name",
-                                                        "contact",
-                                                        "area_summary",
-                                                        "areas",
-                                                        "governorates",
-                                                        "is_nationwide",
-                                                        "centroid_lat",
-                                                        "centroid_lng",
-                                                        "bbox",
-                                                        "geojson",
-                                                        "source_web_url",
-                                                        "source_xml_url",
-                                                        "sent_at",
-                                                        "effective_at",
-                                                        "onset_at",
-                                                        "expires_at",
-                                                        "latest_version_slug",
-                                                        "cancelled_by_slug"
+                                                        "required": [
+                                                            "headline",
+                                                            "event",
+                                                            "severity",
+                                                            "urgency",
+                                                            "certainty",
+                                                            "description",
+                                                            "instruction",
+                                                            "audience",
+                                                            "area_summary",
+                                                            "governorates",
+                                                            "is_nationwide",
+                                                            "effective_at",
+                                                            "onset_at",
+                                                            "expires_at"
+                                                        ]
+                                                    }
+                                                },
+                                                "source_web_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
                                                     ]
                                                 },
-                                                {
+                                                "source_xml_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sent_at": {
                                                     "type": "string"
+                                                },
+                                                "effective_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "onset_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "expires_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "latest_version_slug": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "cancelled_by_slug": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
                                                 }
+                                            },
+                                            "required": [
+                                                "slug",
+                                                "identifier",
+                                                "chain_key",
+                                                "is_latest_in_chain",
+                                                "version_count",
+                                                "msg_type",
+                                                "lifecycle_status",
+                                                "category",
+                                                "categories",
+                                                "event",
+                                                "event_code",
+                                                "response_types",
+                                                "severity",
+                                                "urgency",
+                                                "certainty",
+                                                "headline",
+                                                "description",
+                                                "instruction",
+                                                "audience",
+                                                "sender",
+                                                "sender_name",
+                                                "contact",
+                                                "area_summary",
+                                                "areas",
+                                                "governorates",
+                                                "is_nationwide",
+                                                "centroid_lat",
+                                                "centroid_lng",
+                                                "bbox",
+                                                "geojson",
+                                                "info_blocks",
+                                                "source_web_url",
+                                                "source_xml_url",
+                                                "sent_at",
+                                                "effective_at",
+                                                "onset_at",
+                                                "expires_at",
+                                                "latest_version_slug",
+                                                "cancelled_by_slug"
                                             ]
                                         },
                                         "included": {
                                             "type": "object",
                                             "properties": {
                                                 "timeline": {
-                                                    "anyOf": [
-                                                        {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "slug": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "identifier": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "msg_type": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "lifecycle_status": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "severity": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "urgency": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "headline": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "area_summary": {
-                                                                        "type": [
-                                                                            "string",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "sent_at": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "expires_at": {
-                                                                        "type": [
-                                                                            "string",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "is_current_view": {
-                                                                        "type": "boolean"
-                                                                    },
-                                                                    "is_latest": {
-                                                                        "type": "boolean"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "slug",
-                                                                    "identifier",
-                                                                    "msg_type",
-                                                                    "lifecycle_status",
-                                                                    "severity",
-                                                                    "urgency",
-                                                                    "headline",
-                                                                    "area_summary",
-                                                                    "sent_at",
-                                                                    "expires_at",
-                                                                    "is_current_view",
-                                                                    "is_latest"
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "identifier": {
+                                                                "type": "string"
+                                                            },
+                                                            "msg_type": {
+                                                                "type": "string"
+                                                            },
+                                                            "lifecycle_status": {
+                                                                "type": "string"
+                                                            },
+                                                            "severity": {
+                                                                "type": "string"
+                                                            },
+                                                            "urgency": {
+                                                                "type": "string"
+                                                            },
+                                                            "headline": {
+                                                                "type": "string"
+                                                            },
+                                                            "area_summary": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
                                                                 ]
+                                                            },
+                                                            "sent_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "expires_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "is_current_view": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "is_latest": {
+                                                                "type": "boolean"
                                                             }
                                                         },
-                                                        {
-                                                            "type": "string"
-                                                        }
-                                                    ]
+                                                        "required": [
+                                                            "slug",
+                                                            "identifier",
+                                                            "msg_type",
+                                                            "lifecycle_status",
+                                                            "severity",
+                                                            "urgency",
+                                                            "headline",
+                                                            "area_summary",
+                                                            "sent_at",
+                                                            "expires_at",
+                                                            "is_current_view",
+                                                            "is_latest"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -38196,66 +38484,59 @@
                                             "type": "object",
                                             "properties": {
                                                 "sync": {
-                                                    "anyOf": [
-                                                        {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "source_key": {
-                                                                    "type": "string"
-                                                                },
-                                                                "source_name": {
-                                                                    "type": "string"
-                                                                },
-                                                                "portal_url": {
-                                                                    "type": "string"
-                                                                },
-                                                                "feed_url": {
-                                                                    "type": "string"
-                                                                },
-                                                                "status": {
-                                                                    "type": "string"
-                                                                },
-                                                                "last_attempted_at": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "last_succeeded_at": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "last_failed_at": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "consecutive_failures": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "is_stale": {
-                                                                    "type": "boolean"
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "source_key",
-                                                                "source_name",
-                                                                "portal_url",
-                                                                "feed_url",
-                                                                "status",
-                                                                "last_attempted_at",
-                                                                "last_succeeded_at",
-                                                                "last_failed_at",
-                                                                "consecutive_failures",
-                                                                "is_stale"
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "source_key": {
+                                                            "type": "string"
+                                                        },
+                                                        "source_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "portal_url": {
+                                                            "type": "string"
+                                                        },
+                                                        "feed_url": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "last_attempted_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
                                                             ]
                                                         },
-                                                        {
-                                                            "type": "string"
+                                                        "last_succeeded_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "last_failed_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "consecutive_failures": {
+                                                            "type": "integer"
+                                                        },
+                                                        "is_stale": {
+                                                            "type": "boolean"
                                                         }
+                                                    },
+                                                    "required": [
+                                                        "source_key",
+                                                        "source_name",
+                                                        "portal_url",
+                                                        "feed_url",
+                                                        "status",
+                                                        "last_attempted_at",
+                                                        "last_succeeded_at",
+                                                        "last_failed_at",
+                                                        "consecutive_failures",
+                                                        "is_stale"
                                                     ]
                                                 }
                                             },

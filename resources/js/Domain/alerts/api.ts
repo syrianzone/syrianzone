@@ -11,6 +11,8 @@ import type {
 
 export interface AlertsListMeta {
   total: number;
+  page: number;
+  per_page: number;
   counts: AlertCounts;
   sync: AlertSyncStatus;
 }
@@ -36,25 +38,8 @@ export async function fetchAlerts(
     `${API_V1}/alerts`,
     { params: params ? { ...params } : undefined, signal },
   );
-  return {
-    alerts: res.data,
-    meta: res.meta ?? {
-      total: res.data.length,
-      counts: { active: 0, upcoming: 0, expired: 0, cancelled: 0, archive: 0, total: res.data.length },
-      sync: {
-        source_key: 'climweb_syria',
-        source_name: 'وزارة الطوارئ وإدارة الكوارث',
-        portal_url: 'https://climweb.med.gov.sy/',
-        feed_url: 'https://climweb.med.gov.sy/api/cap/rss.xml',
-        status: 'uninitialized',
-        last_attempted_at: null,
-        last_succeeded_at: null,
-        last_failed_at: null,
-        consecutive_failures: 0,
-        is_stale: false,
-      },
-    },
-  };
+  if (!res.meta) throw new Error('Missing emergency alert directory metadata');
+  return { alerts: res.data, meta: res.meta };
 }
 
 export async function fetchAlertDetail(

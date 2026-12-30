@@ -479,7 +479,8 @@ test('serves /alerts, /alerts/{slug}, public JSON APIs, SEO preview, OG card, an
         ->assertHeader('Cache-Control', 'no-store, private')
         ->assertInertia(fn ($page) => $page
             ->component('Alerts/Index')
-            ->has('alerts', 2)
+            ->has('alerts', 1)
+            ->where('alerts.0.slug', $active['slug'])
             ->where('counts.active', 1)
             ->where('counts.archive', 1)
         );
@@ -523,6 +524,59 @@ test('serves /alerts, /alerts/{slug}, public JSON APIs, SEO preview, OG card, an
         ->toContain('/alerts/'.$expired['slug']);
 
     Carbon::setTestNow();
+});
+
+test('shows all five archive warnings without filters and applies archive filters before paging', function () {
+    $this->travelTo(Carbon::parse('2026-12-30T10:00:00Z'));
+    $service = app(EmergencyAlertSyncService::class);
+    $service->ingestCapXml(sampleCapXml(['identifier' => 'current-warning']));
+    for ($i = 1; $i <= 5; $i++) {
+        $service->ingestCapXml(sampleCapXml([
+            'identifier' => "archive-warning-{$i}",
+            'expires' => '2026-12-28T00:00:00Z',
+            'severity' => $i === 1 ? 'Unknown' : 'Moderate',
+        ]));
+    }
+
+    $this->get('/alerts?scope=archive')->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Alerts/Index')
+            ->where('counts.archive', 5)->where('total', 5)->has('alerts', 5));
+
+    $this->getJson('/api/v1/alerts?scope=archive&include_superseded=false')
+        ->assertOk()->assertJsonCount(5, 'data')->assertJsonPath('meta.total', 5);
+
+    $this->getJson('/api/v1/alerts?scope=archive&page=3&per_page=2')
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.page', 3)
+        ->assertJsonPath('data.0.identifier', 'archive-warning-1');
+
+    $this->getJson('/api/v1/alerts?scope=archive&severities%5B%5D=Unknown&per_page=2')
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 1)
+        ->assertJsonPath('data.0.severity', 'Unknown');
+});
+
+test('keeps preferred-language CAP areas, instructions and severity bands together', function () {
+    $first = sampleCapXml(['event' => str_repeat('A', 256), 'severity' => 'Severe']);
+    $second = <<<'XML'
+<cap:info>
+  <cap:language>ar</cap:language>
+  <cap:category>Met</cap:category>
+  <cap:event>Second band</cap:event>
+  <cap:severity>Moderate</cap:severity>
+  <cap:instruction>Local instruction</cap:instruction>
+  <cap:area><cap:areaDesc>Rural Damascus</cap:areaDesc><cap:circle>33.7,36.4 3</cap:circle></cap:area>
+</cap:info>
+<cap:info><cap:language>en</cap:language><cap:event>Translation</cap:event></cap:info>
+XML;
+    $xml = str_replace('</cap:alert>', $second.'</cap:alert>', $first);
+    $result = app(EmergencyAlertSyncService::class)->ingestCapXml($xml);
+
+    expect($result['action'])->toBe('created');
+    $this->getJson('/api/v1/alerts/'.$result['slug'])->assertOk()
+        ->assertJsonCount(2, 'data.info_blocks')
+        ->assertJsonPath('data.info_blocks.1.instruction', 'Local instruction')
+        ->assertJsonPath('data.info_blocks.1.governorates', ['rural-damascus'])
+        ->assertJsonPath('data.geojson.features.0.properties.severity', 'Severe')
+        ->assertJsonPath('data.geojson.features.1.properties.severity', 'Moderate');
 });
 
 test('alerts:import-cap imports historical CAP XML files from disk', function () {

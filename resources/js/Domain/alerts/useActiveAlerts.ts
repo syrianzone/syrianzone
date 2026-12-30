@@ -1,40 +1,45 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { ageAlert } from './alertLifecycle';
 import { fetchActiveAlerts } from './api';
 import type { ActiveAlertsPayload } from './types';
+import { ALERT_REFRESH_MS, useAlertRefresh } from './useAlertRefresh';
+import { isCurrentLifecycle, severityMeta } from './vocabulary';
 
-const REFRESH_INTERVAL_MS = 60_000;
+const MAX_FALLBACK_AGE_MS = 2 * ALERT_REFRESH_MS;
 
-/** Refresh live warnings while the homepage is visible. */
+/** Keep confirmed warnings briefly during a connection failure without showing expired warnings. */
 export function useActiveAlerts(enabled: boolean) {
-  const [payload, setPayload] = useState<ActiveAlertsPayload | null>(null);
-
-  useEffect(() => {
+  const [snapshot, setSnapshot] = useState<{ payload: ActiveAlertsPayload; receivedAt: number } | null>(null);
+  const read = useCallback(async (signal: AbortSignal) => {
     if (!enabled) return;
-    let currentRequest: AbortController | null = null;
-
-    const refresh = async () => {
-      if (document.hidden || currentRequest !== null) return;
-      const controller = new AbortController();
-      currentRequest = controller;
-      try {
-        const payload = await fetchActiveAlerts(controller.signal);
-        if (!controller.signal.aborted) setPayload(payload);
-      } catch {
-        if (!controller.signal.aborted) setPayload(null);
-      } finally {
-        currentRequest = null;
-      }
-    };
-    const onVisibilityChange = () => void refresh();
-    const timer = window.setInterval(onVisibilityChange, REFRESH_INTERVAL_MS);
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    void refresh();
-    return () => {
-      currentRequest?.abort();
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
+    try {
+      const payload = await fetchActiveAlerts(signal);
+      if (!signal.aborted) setSnapshot({ payload, receivedAt: Date.now() });
+    } catch {
+      if (signal.aborted) return;
+      const now = Date.now();
+      setSnapshot((previous) => {
+        if (!previous || now - previous.receivedAt >= MAX_FALLBACK_AGE_MS) return null;
+        const alerts = previous.payload.alerts.map((alert) => ageAlert(alert, now))
+          .filter((alert) => isCurrentLifecycle(alert.lifecycle_status));
+        const active = alerts.filter((alert) => alert.lifecycle_status === 'active').length;
+        const mostSevere = alerts.reduce<string | null>((best, alert) => (
+          best === null || severityMeta(alert.severity).rank > severityMeta(best).rank ? alert.severity : best
+        ), null);
+        return {
+          receivedAt: previous.receivedAt,
+          payload: {
+            ...previous.payload,
+            active_count: active,
+            upcoming_count: alerts.length - active,
+            total_current: alerts.length,
+            highest_severity: mostSevere,
+            alerts,
+          },
+        };
+      });
+    }
   }, [enabled]);
-
-  return payload;
+  useAlertRefresh(read);
+  return enabled ? snapshot?.payload ?? null : null;
 }

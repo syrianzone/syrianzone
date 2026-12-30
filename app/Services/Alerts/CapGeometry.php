@@ -110,7 +110,7 @@ final class CapGeometry
     /**
      * Build a GeoJSON FeatureCollection plus bounding box and centroid from parsed CAP areas.
      *
-     * @param  list<array{desc: string, polygons: list<list<array{0: float, 1: float}>>, circles: list<array{lat: float, lng: float, radius_km: float, ring: list<array{0: float, 1: float}>}>, geocodes: list<array{name: string, value: string}>}>  $areas
+     * @param  list<array{desc: string, polygons: list<list<array{0: float, 1: float}>>, circles: list<array{lat: float, lng: float, radius_km: float, ring: list<array{0: float, 1: float}>}>, geocodes: list<array{name: string, value: string}>, properties?: array<string, mixed>}>  $areas
      * @param  array<string, mixed>  $baseProperties
      * @return array{geojson: array{type: string, features: list<array<string, mixed>>}, bbox: array{0: float, 1: float, 2: float, 3: float}|null, centroid_lat: float|null, centroid_lng: float|null}
      */
@@ -135,7 +135,7 @@ final class CapGeometry
                         'type' => 'Polygon',
                         'coordinates' => [$ring],
                     ],
-                    'properties' => array_merge($baseProperties, [
+                    'properties' => array_merge($baseProperties, $area['properties'] ?? [], [
                         'area_desc' => $areaDesc,
                         'shape_type' => 'polygon',
                         'area_index' => $areaIndex,
@@ -154,7 +154,7 @@ final class CapGeometry
                         'type' => 'Polygon',
                         'coordinates' => [$ring],
                     ],
-                    'properties' => array_merge($baseProperties, [
+                    'properties' => array_merge($baseProperties, $area['properties'] ?? [], [
                         'area_desc' => $areaDesc,
                         'shape_type' => 'circle',
                         'radius_km' => $circle['radius_km'],

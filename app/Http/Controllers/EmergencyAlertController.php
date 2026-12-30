@@ -17,10 +17,13 @@ class EmergencyAlertController extends Controller
 {
     public function index(Request $request, EmergencyAlertDirectory $directory): Response
     {
+        EmergencyAlertRules::normalizeIndexQuery($request);
         $filters = $request->validate(EmergencyAlertRules::publicIndex());
-        $payload = $directory->list([
-            'include_superseded' => ($filters['status'] ?? null) === 'superseded',
-        ]);
+        $initialFilters = array_intersect_key($filters, array_flip([
+            'scope', 'severity', 'category', 'governorate', 'status', 'from', 'to', 'q',
+            'severities', 'categories', 'governorates', 'statuses', 'include_superseded',
+        ]));
+        $payload = $directory->list($initialFilters, preferCurrent: ! array_filter($initialFilters));
 
         $governorates = array_values(array_map(
             static fn (array $gov): array => [
@@ -32,19 +35,12 @@ class EmergencyAlertController extends Controller
 
         return Inertia::render('Alerts/Index', [
             'alerts' => $payload['alerts'],
+            'total' => $payload['total'],
+            'perPage' => $payload['per_page'],
             'counts' => $payload['counts'],
             'sync' => $payload['sync'],
             'governorates' => $governorates,
-            'initialFilters' => [
-                'scope' => $filters['scope'] ?? null,
-                'severity' => $filters['severity'] ?? null,
-                'category' => $filters['category'] ?? null,
-                'governorate' => $filters['governorate'] ?? null,
-                'status' => $filters['status'] ?? null,
-                'from' => $filters['from'] ?? null,
-                'to' => $filters['to'] ?? null,
-                'q' => $filters['q'] ?? null,
-            ],
+            'initialFilters' => (object) $initialFilters,
         ]);
     }
 

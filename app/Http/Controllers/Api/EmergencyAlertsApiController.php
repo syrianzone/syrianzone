@@ -19,15 +19,18 @@ class EmergencyAlertsApiController extends Controller
      */
     public function index(Request $request, EmergencyAlertDirectory $directory): JsonResponse
     {
+        EmergencyAlertRules::normalizeIndexQuery($request);
         $filters = $request->validate(EmergencyAlertRules::publicIndex());
         $payload = $directory->list($filters);
 
         $response = Envelope::make($payload['alerts'], meta: [
-            'total' => count($payload['alerts']),
+            'total' => $payload['total'],
+            'page' => $payload['page'],
+            'per_page' => $payload['per_page'],
             'counts' => $payload['counts'],
             'sync' => $payload['sync'],
         ]);
-        CachedJson::share($request, $response, maxAge: 60);
+        CachedJson::revalidate($request, $response);
 
         return $response;
     }
@@ -53,17 +56,18 @@ class EmergencyAlertsApiController extends Controller
      */
     public function show(string $slug, Request $request, EmergencyAlertDirectory $directory): JsonResponse
     {
-        $payload = $directory->show($slug);
-        if ($payload === null) {
+        $alert = $directory->find($slug);
+        if ($alert === null) {
             return response()->json(['message' => 'Alert not found.'], 404);
         }
 
+        $payload = $directory->detail($alert);
         $response = Envelope::make($payload['alert'], included: [
             'timeline' => $payload['timeline'],
         ], meta: [
             'sync' => $payload['sync'],
         ]);
-        CachedJson::share($request, $response, maxAge: 60);
+        CachedJson::revalidate($request, $response);
 
         return $response;
     }

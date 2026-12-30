@@ -359,14 +359,18 @@ final class EmergencyAlertSyncService
             $data['audience'],
             $data['description'],
             $data['instruction'],
+            ...array_column($data['info_blocks'], 'headline'),
+            ...array_column($data['info_blocks'], 'description'),
+            ...array_column($data['info_blocks'], 'instruction'),
         ])));
 
         $payload = [
             'slug' => $slug,
             'identifier' => $identifier,
             'source_key' => $resolvedSourceKey,
-            'source_guid' => $sourceGuid ?? $existing?->source_guid ?? $identifier,
-            'source_xml_url' => $sourceXmlUrl ?? $existing?->source_xml_url,
+            'source_guid' => $sourceGuid !== null && mb_strlen($sourceGuid) <= 255
+                ? $sourceGuid : ($existing?->source_guid ?? $identifier),
+            'source_xml_url' => EmergencyAlertRules::sourceUrl($sourceXmlUrl, maxLength: 500) ?? $existing?->source_xml_url,
             'source_web_url' => $data['source_web_url'],
             'content_hash' => $contentHash,
             'chain_key' => $existing?->chain_key ?? $identifier,
@@ -379,6 +383,7 @@ final class EmergencyAlertSyncService
             'references_raw' => $data['references_raw'],
             'referenced_identifiers' => $data['referenced_identifiers'],
             'language' => $data['language'],
+            'info_blocks' => $data['info_blocks'],
             'category' => $data['category'],
             'categories' => $data['categories'],
             'event' => $data['event'],

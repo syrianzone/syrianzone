@@ -20311,7 +20311,7 @@ export interface operations {
     };
     "v1.alerts.index": {
         parameters: {
-            query?: {
+            query: {
                 scope?: "active" | "archive" | "all" | null;
                 severity?: "Extreme" | "Severe" | "Moderate" | "Minor" | "Unknown" | null;
                 category?: "Geo" | "Met" | "Safety" | "Security" | "Rescue" | "Fire" | "Health" | "Env" | "Transport" | "Infra" | "CBRNE" | "Other" | null;
@@ -20321,6 +20321,12 @@ export interface operations {
                 to?: string | null;
                 q?: string | null;
                 include_superseded?: boolean | null;
+                "severities[]": ("Extreme" | "Severe" | "Moderate" | "Minor" | "Unknown")[] | null;
+                "categories[]": ("Geo" | "Met" | "Safety" | "Security" | "Rescue" | "Fire" | "Health" | "Env" | "Transport" | "Infra" | "CBRNE" | "Other")[] | null;
+                "governorates[]": ("damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | "nationwide")[] | null;
+                "statuses[]": ("active" | "upcoming" | "expired" | "cancelled" | "superseded")[] | null;
+                page?: number | null;
+                per_page?: number | null;
             };
             header?: never;
             path?: never;
@@ -20373,6 +20379,8 @@ export interface operations {
                         }[];
                         meta?: {
                             total: number;
+                            page: number;
+                            per_page: number;
                             counts: {
                                 active: number;
                                 upcoming: number;
@@ -20458,6 +20466,18 @@ export interface operations {
                                 onset_at: string | null;
                                 expires_at: string | null;
                                 instruction_excerpt: string | null;
+                                zones: {
+                                    headline: string;
+                                    severity: string;
+                                    area_summary: string | null;
+                                    governorates: string[];
+                                    is_nationwide: boolean;
+                                    bbox: number[] | null;
+                                    effective_at: string | null;
+                                    onset_at: string | null;
+                                    expires_at: string | null;
+                                    instruction_excerpt: string | null;
+                                }[];
                             }[];
                             sync: {
                                 source_key: string;
@@ -20557,6 +20577,22 @@ export interface operations {
                             geojson: {
                                 [key: string]: unknown;
                             } | null;
+                            info_blocks: {
+                                headline: string;
+                                event: string;
+                                severity: string;
+                                urgency: string;
+                                certainty: string;
+                                description: string | null;
+                                instruction: string | null;
+                                audience: string | null;
+                                area_summary: string | null;
+                                governorates: string[];
+                                is_nationwide: boolean;
+                                effective_at: string | null;
+                                onset_at: string | null;
+                                expires_at: string | null;
+                            }[];
                             source_web_url: string | null;
                             source_xml_url: string | null;
                             sent_at: string;
@@ -20565,7 +20601,7 @@ export interface operations {
                             expires_at: string | null;
                             latest_version_slug: string | null;
                             cancelled_by_slug: string | null;
-                        } | string;
+                        };
                         included?: {
                             timeline: {
                                 slug: string;
@@ -20580,7 +20616,7 @@ export interface operations {
                                 expires_at: string | null;
                                 is_current_view: boolean;
                                 is_latest: boolean;
-                            }[] | string;
+                            }[];
                         };
                         meta?: {
                             sync: {
@@ -20594,7 +20630,7 @@ export interface operations {
                                 last_failed_at: string | null;
                                 consecutive_failures: number;
                                 is_stale: boolean;
-                            } | string;
+                            };
                         };
                     };
                 };

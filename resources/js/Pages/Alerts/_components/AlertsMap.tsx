@@ -15,8 +15,9 @@ import {
 import { StatusBadge } from '@/Components/brand/StatusBadge';
 import { Button } from '@/Components/ui/button';
 import type { EmergencyAlertSummary } from '@/Domain/alerts/types';
-import { lifecycleMeta, SEVERITY_OPTIONS, severityMeta } from '@/Domain/alerts/vocabulary';
+import { lifecycleMeta, SEVERITY_OPTIONS, severityColor, severityMeta } from '@/Domain/alerts/vocabulary';
 import { formatSyrianDateTime } from '@/Lib/syrian-date';
+import { useColorScheme } from '@/Lib/theme';
 import { cn } from '@/Lib/utils';
 
 const SYRIA_BOUNDS: Bounds = [
@@ -53,6 +54,7 @@ function alertAreaEstimate(alert: EmergencyAlertSummary): number {
 function buildCombinedCollection(
   alerts: readonly EmergencyAlertSummary[],
   selectedSlug: string | null,
+  palette: ReadonlyMap<string, { fill: string; stroke: string }>,
 ): FeatureCollection {
   // Paint order (bottom -> top):
   // 1. Selected alert ALWAYS last (on top)
@@ -72,21 +74,22 @@ function buildCombinedCollection(
   const features: Feature[] = [];
   for (const alert of ordered) {
     const normalized = normalizeFeatureCollection(alert.geojson);
-    const sev = severityMeta(alert.severity);
     const isSelected = alert.slug === selectedSlug;
     const isCurrent = alert.lifecycle_status === 'active' || alert.lifecycle_status === 'upcoming';
     const dimmedByOtherSelection = selectedSlug !== null && !isSelected;
 
     for (const feature of normalized.features) {
+      const severity = severityMeta(feature.properties?.severity ?? alert.severity).key;
+      const colors = palette.get(severity);
       features.push({
         type: 'Feature',
         geometry: feature.geometry,
         properties: {
           ...(feature.properties ?? {}),
           alert_slug: alert.slug,
-          severity: alert.severity,
-          fill_color: sev.mapFill,
-          stroke_color: sev.mapStroke,
+          severity,
+          fill_color: colors?.fill,
+          stroke_color: colors?.stroke,
           fill_opacity: isSelected
             ? 0.42
             : dimmedByOtherSelection
@@ -109,15 +112,16 @@ function AlertsPolygonLayer({
   selectedSlug,
   onPickSlugs,
   fitBoundsTarget,
-  fitTrigger,
+  focusKey,
 }: {
   collection: FeatureCollection;
   selectedSlug: string | null;
   onPickSlugs?: (slugs: string[]) => void;
   fitBoundsTarget: Bounds | null;
-  fitTrigger: number;
+  focusKey: string;
 }) {
   const map = useMap();
+  const lastFocus = useRef<{ map: typeof map; key: string } | null>(null);
   const collectionRef = useRef(collection);
   collectionRef.current = collection;
   const onPickRef = useRef(onPickSlugs);
@@ -253,7 +257,8 @@ function AlertsPolygonLayer({
 
   // Fit bounds ONLY when explicitly triggered (e.g. "على الخريطة", "تركيز على النطاق", or singleAlertMode).
   useEffect(() => {
-    if (!fitBoundsTarget) return;
+    if (!fitBoundsTarget || (lastFocus.current?.map === map && lastFocus.current.key === focusKey)) return;
+    lastFocus.current = { map, key: focusKey };
     try {
       if (boundsArePoint(fitBoundsTarget)) {
         map.flyTo({
@@ -271,7 +276,7 @@ function AlertsPolygonLayer({
     } catch {
       // Map may be unmounting or style transitioning.
     }
-  }, [map, fitBoundsTarget, fitTrigger]);
+  }, [map, fitBoundsTarget, focusKey]);
 
   return null;
 }
@@ -348,10 +353,17 @@ export function AlertsMap({
     [stackedSlugs, alertsBySlug],
   );
 
-  const collection = useMemo(
-    () => buildCombinedCollection(alerts, selectedSlug),
-    [alerts, selectedSlug],
-  );
+  const scheme = useColorScheme();
+  const palette = useMemo(() => {
+    const style = typeof document === 'undefined' ? null : getComputedStyle(document.documentElement);
+    return new Map(SEVERITY_OPTIONS.map(({ key }) => [key, {
+      fill: style?.getPropertyValue(severityColor(key, 'fill')).trim() ?? '',
+      stroke: style?.getPropertyValue(severityColor(key, 'stroke')).trim() ?? '',
+    }]));
+  // The resolved custom properties change when the document switches schemes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scheme]);
+  const collection = useMemo(() => buildCombinedCollection(alerts, selectedSlug, palette), [alerts, selectedSlug, palette]);
 
   const selectedAlert = useMemo(
     () => (selectedSlug ? alertsBySlug.get(selectedSlug) ?? null : null),
@@ -427,7 +439,7 @@ export function AlertsMap({
               selectedSlug={selectedSlug}
               onPickSlugs={singleAlertMode ? undefined : handlePickSlugs}
               fitBoundsTarget={fitBoundsTarget}
-              fitTrigger={combinedFitTrigger}
+              focusKey={singleAlertMode ? `detail:${alerts[0]?.slug}:${fitBoundsTarget?.flat().join(',')}` : `request:${combinedFitTrigger}`}
             />
           </MapCanvas>
         )}
@@ -465,7 +477,7 @@ export function AlertsMap({
                         <span
                           aria-hidden="true"
                           className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: itemSev.mapFill }}
+                          style={{ backgroundColor: `var(${severityColor(itemSev.key, 'fill')})` }}
                         />
                         <span className="truncate max-w-[140px]">{item.event}</span>
                       </button>
@@ -551,7 +563,7 @@ export function AlertsMap({
               <span
                 aria-hidden="true"
                 className="inline-block h-2.5 w-2.5 rounded-xs border"
-                style={{ backgroundColor: sev.mapFill, borderColor: sev.mapStroke }}
+                style={{ backgroundColor: `var(${severityColor(sev.key, 'fill')})`, borderColor: `var(${severityColor(sev.key, 'stroke')})` }}
               />
               <span>{sev.shortLabel}</span>
             </span>

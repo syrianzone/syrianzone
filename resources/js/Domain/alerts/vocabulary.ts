@@ -11,9 +11,6 @@ export interface SeverityMeta {
   bannerClass: string;
   accentBorderClass: string;
   iconClass: string;
-  /** Data-driven CAP severity colors for MapLibre polygon fill/stroke (not UI chrome). */
-  mapFill: string;
-  mapStroke: string;
   rank: number;
 }
 
@@ -27,8 +24,6 @@ export const SEVERITY_META: Record<AlertSeverity, SeverityMeta> = {
     bannerClass: 'border-destructive/50 bg-destructive/10 text-foreground',
     accentBorderClass: 'border-s-destructive',
     iconClass: 'text-destructive',
-    mapFill: '#dc2626',
-    mapStroke: '#991b1b',
     rank: 4,
   },
   Severe: {
@@ -40,8 +35,6 @@ export const SEVERITY_META: Record<AlertSeverity, SeverityMeta> = {
     bannerClass: 'border-destructive/40 bg-destructive/10 text-foreground',
     accentBorderClass: 'border-s-destructive',
     iconClass: 'text-destructive',
-    mapFill: '#ea580c',
-    mapStroke: '#9a3412',
     rank: 3,
   },
   Moderate: {
@@ -53,8 +46,6 @@ export const SEVERITY_META: Record<AlertSeverity, SeverityMeta> = {
     bannerClass: 'border-warning/50 bg-warning/15 text-foreground',
     accentBorderClass: 'border-s-warning',
     iconClass: 'text-warning',
-    mapFill: '#d97706',
-    mapStroke: '#92400e',
     rank: 2,
   },
   Minor: {
@@ -66,8 +57,6 @@ export const SEVERITY_META: Record<AlertSeverity, SeverityMeta> = {
     bannerClass: 'border-info/40 bg-info/15 text-foreground',
     accentBorderClass: 'border-s-info',
     iconClass: 'text-info',
-    mapFill: '#0284c7',
-    mapStroke: '#075985',
     rank: 1,
   },
   Unknown: {
@@ -79,8 +68,6 @@ export const SEVERITY_META: Record<AlertSeverity, SeverityMeta> = {
     bannerClass: 'border-border bg-muted/40 text-foreground',
     accentBorderClass: 'border-s-muted-foreground',
     iconClass: 'text-muted-foreground',
-    mapFill: '#64748b',
-    mapStroke: '#334155',
     rank: 0,
   },
 };
@@ -90,6 +77,7 @@ export const SEVERITY_OPTIONS: readonly SeverityMeta[] = [
   SEVERITY_META.Severe,
   SEVERITY_META.Moderate,
   SEVERITY_META.Minor,
+  SEVERITY_META.Unknown,
 ];
 
 export function severityMeta(severity: string | null | undefined): SeverityMeta {
@@ -191,7 +179,7 @@ export function parseOfficialLines(text: string | null | undefined): string[] {
     .map((line) =>
       line
         .trim()
-        .replace(/^(?:🔹|🔸|▪️|▪|▫️|•|●|◆|◇|⚠️|⚠|[-–—*]+)\s*/u, '')
+        .replace(/^(?:(?:🔹|🔸|▪️|▪|▫️|•|●|◆|◇|⚠️|⚠)\s*|[-–—*]+\s+)/u, '')
         .trim(),
     )
     .filter((line) => line.length > 0);
@@ -206,4 +194,8 @@ export function safeExternalUrl(raw: string | null | undefined): string | null {
 
 export function isCurrentLifecycle(status: string): boolean {
   return status === 'active' || status === 'upcoming';
+}
+
+export function severityColor(severity: string, usage: 'fill' | 'stroke' | 'badge'): string {
+  return `--alert-${severityMeta(severity).key.toLowerCase()}-${usage}`;
 }

@@ -1,0 +1,34 @@
+import { useCallback, useState } from 'react';
+import { ageAlert } from './alertLifecycle';
+import { fetchAlertDetail } from './api';
+import { useAlertRefresh } from './useAlertRefresh';
+
+type Detail = Awaited<ReturnType<typeof fetchAlertDetail>>;
+
+export function useAlertDetail(initial: Detail) {
+  const slug = initial.alert.slug;
+  const [current, setCurrent] = useState<Detail | null>(null);
+  const read = useCallback(async (signal: AbortSignal) => {
+    try {
+      const detail = await fetchAlertDetail(slug, signal);
+      if (!signal.aborted) setCurrent(detail);
+    } catch {
+      if (signal.aborted) return;
+      const now = Date.now();
+      setCurrent((previous) => {
+        const detail = previous?.alert.slug === slug ? previous : initial;
+        const alert = ageAlert(detail.alert, now);
+        return {
+          ...detail,
+          alert,
+          timeline: detail.timeline.map((version) => version.slug === slug
+            ? { ...version, lifecycle_status: alert.lifecycle_status }
+            : version),
+        };
+      });
+    }
+  }, [slug, initial]);
+
+  useAlertRefresh(read, null);
+  return current?.alert.slug === slug ? current : initial;
+}

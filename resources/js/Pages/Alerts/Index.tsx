@@ -21,20 +21,19 @@ import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import type {
   AlertCounts,
+  AlertFilterParams,
   AlertGovernorateOption,
   AlertSyncStatus,
   EmergencyAlertSummary,
 } from '@/Domain/alerts/types';
 import {
   CATEGORY_OPTIONS,
-  isCurrentLifecycle,
   LIFECYCLE_META,
   SEVERITY_OPTIONS,
 } from '@/Domain/alerts/vocabulary';
-import { normalizeArabic } from '@/Lib/arabic';
+import { useAlertDirectory } from '@/Domain/alerts/useAlertDirectory';
 import type { SmartFilterFacet, SmartFilterValue } from '@/Lib/smartFilterSearch';
 import { syrianTodayIso } from '@/Lib/syrian-date';
-import { useProgressiveList } from '@/Lib/useProgressiveList';
 import { useTabList } from '@/Lib/useTabList';
 import { AlertCard } from './_components/AlertCard';
 import { SyncStatusNotice } from './_components/SyncStatusNotice';
@@ -45,6 +44,8 @@ const AlertsMap = lazy(() =>
 
 interface AlertsIndexProps {
   alerts: EmergencyAlertSummary[];
+  total: number;
+  perPage: number;
   counts: AlertCounts;
   sync: AlertSyncStatus;
   governorates: AlertGovernorateOption[];
@@ -57,12 +58,16 @@ interface AlertsIndexProps {
     from?: string | null;
     to?: string | null;
     q?: string | null;
+    severities?: string[];
+    categories?: string[];
+    governorates?: string[];
+    statuses?: string[];
+    include_superseded?: boolean;
   };
 }
 
 type ScopeTab = 'active' | 'archive' | 'all';
 
-const PAGE_SIZE = 18;
 const SCOPES: readonly ScopeTab[] = ['active', 'archive', 'all'];
 const SCOPE_LABELS = { active: 'النشطة والقادمة', archive: 'الأرشيف', all: 'الكل' };
 const CURRENT_STATUSES = ['active', 'upcoming'];
@@ -90,10 +95,14 @@ function buildInitialSmartValue(
   initialFilters?: AlertsIndexProps['initialFilters'],
 ): SmartFilterValue {
   const filters: Record<string, string[]> = {};
-  if (initialFilters?.governorate) filters.governorate = [initialFilters.governorate];
-  if (initialFilters?.category) filters.category = [initialFilters.category];
-  if (initialFilters?.severity) filters.severity = [initialFilters.severity];
-  if (initialFilters?.status) filters.status = [initialFilters.status];
+  if (initialFilters?.governorates) filters.governorate = initialFilters.governorates;
+  else if (initialFilters?.governorate) filters.governorate = [initialFilters.governorate];
+  if (initialFilters?.categories) filters.category = initialFilters.categories;
+  else if (initialFilters?.category) filters.category = [initialFilters.category];
+  if (initialFilters?.severities) filters.severity = initialFilters.severities;
+  else if (initialFilters?.severity) filters.severity = [initialFilters.severity];
+  if (initialFilters?.statuses) filters.status = initialFilters.statuses;
+  else if (initialFilters?.status) filters.status = [initialFilters.status];
 
   return {
     search: initialFilters?.q ?? '',
@@ -103,9 +112,11 @@ function buildInitialSmartValue(
 }
 
 export default function AlertsIndex({
-  alerts,
-  counts,
-  sync,
+  alerts: initialAlerts,
+  counts: initialCounts,
+  sync: initialSync,
+  total: initialTotal,
+  perPage,
   governorates,
   initialFilters,
 }: AlertsIndexProps) {
@@ -114,7 +125,7 @@ export default function AlertsIndex({
     initialFilters?.scope === 'archive' ||
     initialFilters?.scope === 'all'
       ? initialFilters.scope
-      : !Object.values(initialFilters ?? {}).some(Boolean) && counts.active + counts.upcoming > 0
+      : !Object.values(initialFilters ?? {}).some(Boolean) && initialCounts.active + initialCounts.upcoming > 0
         ? 'active'
         : 'all';
 
@@ -125,7 +136,7 @@ export default function AlertsIndex({
   const [fromDate, setFromDate] = useState(initialFilters?.from ?? '');
   const [toDate, setToDate] = useState(initialFilters?.to ?? '');
   const [datePopoverOpen, setDatePopoverOpen] = useState(false);
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [requestedSlug, setSelectedSlug] = useState<string | null>(null);
   const [fitTrigger, setFitTrigger] = useState(0);
 
   const mapSectionRef = useRef<HTMLDivElement>(null);
@@ -136,21 +147,36 @@ export default function AlertsIndex({
     return map;
   }, [governorates]);
 
-  const activeCurrentTotal = counts.active + counts.upcoming;
-  const scopeCounts = { active: activeCurrentTotal, archive: counts.archive, all: counts.total };
+  const period = smartValue.filters.period?.[0];
+  const search = smartValue.search.trim();
+  const query = useMemo<AlertFilterParams>(() => {
+    const today = syrianTodayIso();
+    const periodStart = period === 'today' ? today
+      : period === '7d' ? shiftIsoDate(today, -6)
+      : period === '30d' ? shiftIsoDate(today, -29)
+      : '';
+    return {
+      scope,
+      severities: smartValue.filters.severity,
+      categories: smartValue.filters.category,
+      governorates: smartValue.filters.governorate,
+      statuses: smartValue.filters.status,
+      include_superseded: initialFilters?.include_superseded,
+      from: [fromDate, periodStart].sort().at(-1) || undefined,
+      to: toDate || undefined,
+      q: search || undefined,
+      per_page: perPage,
+    };
+  }, [scope, smartValue.filters, search, period, fromDate, toDate, initialFilters?.include_superseded, perPage]);
+  const { alerts, meta, loading, failed, remaining, showMore, retry } = useAlertDirectory(query, {
+    alerts: initialAlerts,
+    meta: { total: initialTotal, page: 1, per_page: perPage, counts: initialCounts, sync: initialSync },
+  });
+  const { counts, sync, total } = meta;
+  const scopeCounts = { active: counts.active + counts.upcoming, archive: counts.archive, all: counts.total };
   const feedIsCurrent = sync.status === 'healthy';
-  const includesSuperseded = smartValue.filters.status?.includes('superseded') ?? false;
-
-  const scopeBaseAlerts = useMemo(() => {
-    return alerts.filter((alert) => {
-      if (!alert.is_latest_in_chain && !includesSuperseded) return false;
-      if (scope === 'all') return true;
-      const current = isCurrentLifecycle(alert.lifecycle_status);
-      return scope === 'active' ? current : !current;
-    });
-  }, [alerts, scope, includesSuperseded]);
-
-  const validStatusesForScope = useMemo(() => statusesForScope(scope), [scope]);
+  const selectedSlug = alerts.some((alert) => alert.slug === requestedSlug) ? requestedSlug : null;
+  if (requestedSlug !== selectedSlug) setSelectedSlug(selectedSlug);
 
   const handleScopeChange = (nextScope: ScopeTab) => {
     setScope(nextScope);
@@ -172,31 +198,12 @@ export default function AlertsIndex({
   const tabs = useTabList({ ids: SCOPES, active: scope, onChange: handleScopeChange });
 
   const facets = useMemo<SmartFilterFacet[]>(() => {
-    const selectedCats = smartValue.filters.category ?? [];
-    const selectedSevs = smartValue.filters.severity ?? [];
-    const selectedStatuses = smartValue.filters.status ?? [];
-
-    const categoryOptions = CATEGORY_OPTIONS.map((opt) => ({
-      value: opt.value,
-      label: opt.label,
-      count: scopeBaseAlerts.filter(
-        (a) => a.category === opt.value || a.categories.includes(opt.value),
-      ).length,
-    })).filter((opt) => opt.count > 0 || selectedCats.includes(opt.value));
-
-    const severityOptions = SEVERITY_OPTIONS.map((sev) => ({
-      value: sev.key,
-      label: sev.label,
-      count: scopeBaseAlerts.filter((a) => a.severity === sev.key).length,
-    })).filter((opt) => opt.count > 0 || selectedSevs.includes(opt.value));
-
-    const statusOptions = validStatusesForScope
-      .map((key) => ({
-        value: key,
-        label: LIFECYCLE_META[key as keyof typeof LIFECYCLE_META].label,
-        count: scopeBaseAlerts.filter((a) => a.lifecycle_status === key).length,
-      }))
-      .filter((opt) => opt.count > 0 || selectedStatuses.includes(opt.value));
+    const categoryOptions = CATEGORY_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }));
+    const severityOptions = SEVERITY_OPTIONS.map((sev) => ({ value: sev.key, label: sev.label }));
+    const statusOptions = statusesForScope(scope).map((key) => ({
+      value: key,
+      label: LIFECYCLE_META[key as keyof typeof LIFECYCLE_META].label,
+    }));
 
     const list: SmartFilterFacet[] = [
       {
@@ -208,48 +215,38 @@ export default function AlertsIndex({
           {
             value: 'nationwide',
             label: 'عموم المناطق السورية',
-            count: scopeBaseAlerts.filter((a) => a.is_nationwide).length,
           },
           ...governorates.map((gov) => ({
             value: gov.id,
             label: gov.name_ar,
-            count: scopeBaseAlerts.filter(
-              (a) => a.is_nationwide || a.governorates.includes(gov.id),
-            ).length,
           })),
         ],
       },
     ];
 
-    if (categoryOptions.length > 1 || selectedCats.length > 0) {
-      list.push({
-        key: 'category',
-        label: 'نوع الخطر',
-        aliases: ['خطر', 'تصنيف', 'النوع'],
-        selectionMode: 'multiple',
-        options: categoryOptions,
-      });
-    }
+    list.push({
+      key: 'category',
+      label: 'نوع الخطر',
+      aliases: ['خطر', 'تصنيف', 'النوع'],
+      selectionMode: 'multiple',
+      options: categoryOptions,
+    });
 
-    if (severityOptions.length > 1 || selectedSevs.length > 0) {
-      list.push({
-        key: 'severity',
-        label: 'الخطورة',
-        aliases: ['مستوى', 'المستوى'],
-        selectionMode: 'multiple',
-        options: severityOptions,
-      });
-    }
+    list.push({
+      key: 'severity',
+      label: 'الخطورة',
+      aliases: ['مستوى', 'المستوى'],
+      selectionMode: 'multiple',
+      options: severityOptions,
+    });
 
-    if (statusOptions.length > 1 || selectedStatuses.length > 0) {
-      list.push({
-        key: 'status',
-        label: 'الحالة',
-        aliases: ['الوضع'],
-        selectionMode: 'multiple',
-        options: statusOptions,
-      });
-    }
+    list.push({
+      key: 'status',
+      label: 'الحالة',
+      aliases: ['الوضع'],
+      selectionMode: 'multiple',
+      options: statusOptions,
+    });
 
     list.push({
       key: 'period',
@@ -263,7 +260,7 @@ export default function AlertsIndex({
     });
 
     return list;
-  }, [scopeBaseAlerts, governorates, validStatusesForScope, smartValue.filters]);
+  }, [scope, governorates]);
 
   const hasFilters =
     smartValue.search.trim() !== '' ||
@@ -276,80 +273,6 @@ export default function AlertsIndex({
     setFromDate('');
     setToDate('');
   };
-
-  const filteredAlerts = useMemo(() => {
-    const needle = normalizeArabic(smartValue.search);
-    const govs = smartValue.filters.governorate ?? [];
-    const cats = smartValue.filters.category ?? [];
-    const sevs = smartValue.filters.severity ?? [];
-    const statuses = smartValue.filters.status ?? [];
-    const period = smartValue.filters.period?.[0] ?? null;
-
-    let periodMinDate: string | null = null;
-    if (period) {
-      const today = syrianTodayIso();
-      if (period === 'today') periodMinDate = today;
-      else if (period === '7d') periodMinDate = shiftIsoDate(today, -6);
-      else if (period === '30d') periodMinDate = shiftIsoDate(today, -29);
-    }
-
-    return scopeBaseAlerts.filter((alert) => {
-      if (statuses.length > 0 && !statuses.includes(alert.lifecycle_status)) {
-        return false;
-      }
-
-      if (sevs.length > 0 && !sevs.includes(alert.severity)) {
-        return false;
-      }
-
-      if (cats.length > 0) {
-        const alertCats = alert.categories.length > 0 ? alert.categories : [alert.category];
-        if (!cats.some((c) => alert.category === c || alertCats.includes(c))) {
-          return false;
-        }
-      }
-
-      if (govs.length > 0) {
-        const matchesGov = govs.some((g) =>
-          g === 'nationwide'
-            ? alert.is_nationwide
-            : alert.is_nationwide || alert.governorates.includes(g),
-        );
-        if (!matchesGov) return false;
-      }
-
-      if (periodMinDate || fromDate || toDate) {
-        const sentDay = syrianTodayIso(new Date(alert.sent_at));
-        if (periodMinDate && sentDay && sentDay < periodMinDate) return false;
-        if (fromDate && sentDay && sentDay < fromDate) return false;
-        if (toDate && sentDay && sentDay > toDate) return false;
-      }
-
-      if (needle !== '') {
-        const haystack = normalizeArabic(
-          [
-            alert.headline,
-            alert.event,
-            alert.area_summary ?? '',
-            alert.sender_name,
-            alert.audience ?? '',
-            alert.description ?? '',
-            alert.instruction ?? '',
-          ].join(' '),
-        );
-        if (!haystack.includes(needle)) return false;
-      }
-
-      return true;
-    });
-  }, [scopeBaseAlerts, smartValue, fromDate, toDate]);
-
-  const resetKey = `${scope}|${smartValue.search}|${JSON.stringify(smartValue.filters)}|${fromDate}|${toDate}`;
-  const { visibleItems, hasMore, remaining, showMore } = useProgressiveList(filteredAlerts, {
-    initial: PAGE_SIZE,
-    step: PAGE_SIZE,
-    resetKey,
-  });
 
   const handleFocusOnMap = (slug: string) => {
     setSelectedSlug(slug);
@@ -417,7 +340,7 @@ export default function AlertsIndex({
                 }
               >
                 <AlertsMap
-                  alerts={filteredAlerts}
+                  alerts={alerts}
                   selectedSlug={selectedSlug}
                   onSelectAlert={setSelectedSlug}
                   fitTrigger={fitTrigger}
@@ -470,12 +393,17 @@ export default function AlertsIndex({
             {/* Compact status bar: count + optional custom date-range popover + reset */}
             <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
               <DirectoryResultCount>
-                {hasFilters
-                  ? `${filteredAlerts.length} من أصل ${scopeBaseAlerts.length} تحذير`
-                  : `${filteredAlerts.length} تحذير`}
+                {loading && alerts.length === 0
+                  ? 'جارٍ تحميل التحذيرات…'
+                  : failed
+                    ? 'تعذّر تحديث التحذيرات حالياً'
+                    : `${total} تحذير`}
               </DirectoryResultCount>
 
               <div className="flex flex-wrap items-center gap-1.5">
+                {failed && (
+                  <Button type="button" variant="outline" size="sm" onClick={retry}>إعادة المحاولة</Button>
+                )}
                 <Popover open={datePopoverOpen} onOpenChange={setDatePopoverOpen}>
                   <PopoverTrigger asChild>
                     <Button
@@ -537,10 +465,10 @@ export default function AlertsIndex({
             </div>
 
             {/* Results list or thoughtful empty states */}
-            {visibleItems.length > 0 ? (
+            {alerts.length > 0 ? (
               <>
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                  {visibleItems.map((alert) => (
+                  {alerts.map((alert) => (
                     <AlertCard
                       key={alert.slug}
                       alert={alert}
@@ -550,14 +478,14 @@ export default function AlertsIndex({
                     />
                   ))}
                 </div>
-                {hasMore && (
+                {remaining > 0 && !loading && (
                   <DirectoryLoadMore
                     onClick={showMore}
                     label={`عرض المزيد (${remaining} متبقٍ)`}
                   />
                 )}
               </>
-            ) : (
+            ) : loading || failed ? null : (
               <div className="rounded-xl border border-border/70 bg-muted/20 px-6 py-10 text-center">
                 {scope === 'active' && !hasFilters ? (
                   !feedIsCurrent ? (
@@ -596,15 +524,19 @@ export default function AlertsIndex({
                   <div className="mx-auto max-w-md space-y-2.5">
                     <Search className="mx-auto h-7 w-7 text-muted-foreground" aria-hidden="true" />
                     <h3 className="font-display text-base font-bold text-foreground">
-                      لا توجد تحذيرات مطابقة لمعايير التصفية
+                      {hasFilters
+                        ? 'لا توجد تحذيرات مطابقة لمعايير التصفية'
+                        : scope === 'archive' ? 'لا توجد تحذيرات مؤرشفة' : 'لا توجد تحذيرات منشورة'}
                     </h3>
-                    <p className="text-sm text-muted-foreground">
-                      جرّب توسيع نطاق التاريخ أو إزالة أحد الفلاتر أو التبديل إلى تبويب «الكل».
-                    </p>
                     {hasFilters && (
-                      <Button type="button" variant="outline" size="sm" onClick={resetFilters}>
-                        مسح التصفية
-                      </Button>
+                      <>
+                        <p className="text-sm text-muted-foreground">
+                          جرّب توسيع نطاق التاريخ أو إزالة أحد الفلاتر أو التبديل إلى تبويب «الكل».
+                        </p>
+                        <Button type="button" variant="outline" size="sm" onClick={resetFilters}>
+                          مسح التصفية
+                        </Button>
+                      </>
                     )}
                   </div>
                 )}

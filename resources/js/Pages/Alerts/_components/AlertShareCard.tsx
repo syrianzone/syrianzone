@@ -8,7 +8,7 @@ import BrandShareFrame, {
 } from '@/Components/share/BrandShareFrame';
 import type { ShareFormatChoice, ShareThemeChoice } from '@/Components/share/ShareImageDialog';
 import type { AlertGovernorateOption, EmergencyAlertDetail } from '@/Domain/alerts/types';
-import { isCurrentLifecycle, lifecycleMeta, severityMeta } from '@/Domain/alerts/vocabulary';
+import { isCurrentLifecycle, lifecycleMeta, severityColor, severityMeta } from '@/Domain/alerts/vocabulary';
 import type { ShareBrandTokens } from '@/Lib/theme';
 import syriaMap from '../../../../og/syria.json';
 
@@ -371,12 +371,12 @@ export function AlertShareCard({
                   padding: isStory ? '5px 12px' : '4px 12px',
                   fontSize: 12,
                   fontWeight: 700,
-                  backgroundColor: sev.mapFill,
-                  color: '#ffffff',
+                  backgroundColor: `var(${severityColor(sev.key, 'badge')})`,
+                  color: 'var(--alert-badge-foreground)',
                   flexShrink: 0,
                 }}
               >
-                <ShareNode size={6} color="#ffffff" />
+                <ShareNode size={6} color="var(--alert-badge-foreground)" />
                 <span>{sev.label}</span>
               </span>
 
@@ -436,8 +436,8 @@ export function AlertShareCard({
               >
                 <SyriaHazardMap
                   alert={alert}
-                  severityFill={sev.mapFill}
-                  severityStroke={sev.mapStroke}
+                  severityFill={`var(${severityColor(sev.key, 'fill')})`}
+                  severityStroke={`var(${severityColor(sev.key, 'stroke')})`}
                   tokens={tokens}
                   maxWidth={isStory ? 132 : 168}
                   maxHeight={isStory ? 116 : 142}
@@ -472,7 +472,7 @@ export function AlertShareCard({
               border: `1px solid ${tokens.border}`,
             }}
           >
-            <ShareNode size={8} color={sev.mapFill} style={{ marginTop: 5 }} />
+            <ShareNode size={8} color={`var(${severityColor(sev.key, 'fill')})`} style={{ marginTop: 5 }} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
               <span style={{ fontSize: isStory ? 13 : 12.5, fontWeight: 700, lineHeight: 1.4, color: tokens.ink }}>
                 {ctaHeading}

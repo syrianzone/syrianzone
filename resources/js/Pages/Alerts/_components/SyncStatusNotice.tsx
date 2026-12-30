@@ -53,8 +53,8 @@ export function SyncStatusNotice({ sync, compact = false }: SyncStatusNoticeProp
       dir="rtl"
       className={
         compact
-          ? 'flex flex-col gap-1.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-3'
-          : 'flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 py-2.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-2'
+          ? 'flex flex-col gap-1.5 text-xs text-muted-foreground sm:flex-wrap sm:flex-row sm:items-center sm:justify-between sm:gap-3'
+          : 'flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 py-2.5 text-xs text-muted-foreground sm:flex-wrap sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-2'
       }
     >
       {/* Mobile top row: icon + status title on right, official portal link on left */}
@@ -95,9 +95,9 @@ export function SyncStatusNotice({ sync, compact = false }: SyncStatusNoticeProp
 
       {/* Mobile secondary line (timestamp + honest caveat) */}
       {(lastSuccessText || statusDetail) && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] leading-relaxed text-muted-foreground sm:hidden">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] leading-relaxed text-muted-foreground sm:order-last sm:w-full lg:hidden">
           {lastSuccessText && (
-            <span>
+            <span className="sm:hidden">
               آخر تحديث: <span className="tabular-nums text-foreground">{lastSuccessText}</span>
             </span>
           )}

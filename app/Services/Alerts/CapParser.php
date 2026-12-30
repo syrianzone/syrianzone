@@ -91,6 +91,10 @@ final class CapParser
             return ['accepted' => false, 'reason' => 'missing_identifier', 'identifier' => null];
         }
 
+        if (mb_strlen($identifier) > 255) {
+            return ['accepted' => false, 'reason' => 'identifier_too_long', 'identifier' => null];
+        }
+
         $status = self::text($children->status ?? null) ?? '';
         if (strcasecmp($status, EmergencyAlert::STATUS_ACTUAL) !== 0) {
             return ['accepted' => false, 'reason' => 'non_actual_status:'.$status, 'identifier' => $identifier];
@@ -108,7 +112,7 @@ final class CapParser
 
         $sender = self::text($children->sender ?? null);
         $sentAt = self::parseTimestamp(self::text($children->sent ?? null));
-        if ($sender === null || $sentAt === null) {
+        if ($sender === null || mb_strlen($sender) > 255 || $sentAt === null) {
             return ['accepted' => false, 'reason' => 'invalid_sender_or_sent', 'identifier' => $identifier];
         }
 
@@ -120,15 +124,92 @@ final class CapParser
 
         $referencedIdentifiers = array_values(array_unique(array_column($references, 'identifier')));
 
-        // Select preferred <info> block (Arabic first, else first available).
-        $infoNode = self::selectPreferredInfo($children->info ?? null, $ns);
-
-        if ($infoNode === null && $msgType !== EmergencyAlert::MSG_CANCEL) {
+        $infos = self::preferredInfos($children->info ?? null, $ns);
+        if ($infos === [] && $msgType !== EmergencyAlert::MSG_CANCEL) {
             return ['accepted' => false, 'reason' => 'missing_info_block', 'identifier' => $identifier];
         }
 
-        $info = $infoNode !== null ? ($ns !== null ? $infoNode->children($ns) : $infoNode->children()) : null;
+        $blocks = [];
+        $shapes = [];
+        foreach ($infos === [] ? [null] : $infos as $index => $info) {
+            $block = self::parseInfo($info, $ns, $identifier, $msgType, $index);
+            if (! $block['accepted']) {
+                return $block;
+            }
 
+            $blocks[] = $block['data'];
+            array_push($shapes, ...$block['shapes']);
+        }
+
+        $primary = $blocks[0];
+        $geometry = CapGeometry::buildFeatureCollection($shapes, ['identifier' => $identifier]);
+        $data = array_replace($primary, $geometry, [
+            'identifier' => $identifier,
+            'sender' => $sender,
+            'sent_at' => $sentAt,
+            'status' => EmergencyAlert::STATUS_ACTUAL,
+            'msg_type' => $msgType,
+            'scope' => EmergencyAlert::SCOPE_PUBLIC,
+            'references_raw' => $referencesRaw,
+            'referenced_identifiers' => $referencedIdentifiers,
+            'info_blocks' => [],
+        ]);
+        if (count($blocks) > 1) {
+            $data = array_replace($data, self::combineInfoBlocks($blocks, $sentAt));
+        }
+
+        if ($data['area_summary'] !== null) {
+            $data['area_summary'] = mb_substr($data['area_summary'], 0, 500);
+        }
+
+        return ['accepted' => true, 'identifier' => $identifier, 'data' => $data];
+    }
+
+    /** @param list<array<string, mixed>> $blocks */
+    private static function combineInfoBlocks(array $blocks, Carbon $sentAt): array
+    {
+        $starts = [];
+        $ends = [];
+        $publicBlocks = [];
+        $highest = EmergencyAlert::SEVERITY_UNKNOWN;
+        foreach ($blocks as $block) {
+            $starts[] = max($sentAt, $block['effective_at'] ?? $sentAt, $block['onset_at'] ?? $sentAt);
+            $ends[] = $block['expires_at'] ?? $sentAt->copy()->addHours(72);
+            if (EmergencyAlert::SEVERITY_ORDER[$block['severity']] > EmergencyAlert::SEVERITY_ORDER[$highest]) {
+                $highest = $block['severity'];
+            }
+
+            foreach (['effective_at', 'onset_at', 'expires_at'] as $field) {
+                $block[$field] = $block[$field]?->toIso8601String();
+            }
+            $publicBlocks[] = $block;
+        }
+
+        $flatten = static fn (string $field): array => array_values(array_unique(array_merge(...array_column($blocks, $field))));
+        $summaries = array_unique(array_filter(array_column($blocks, 'area_summary')));
+
+        return [
+            'info_blocks' => $publicBlocks,
+            'severity' => $highest,
+            'categories' => $flatten('categories'),
+            'response_types' => $flatten('response_types'),
+            'governorates' => $flatten('governorates'),
+            'is_nationwide' => in_array(true, array_column($blocks, 'is_nationwide'), true),
+            'areas' => array_merge(...array_column($blocks, 'areas')),
+            'area_summary' => $summaries === [] ? null : implode('، ', $summaries),
+            'effective_at' => null,
+            'onset_at' => min($starts),
+            'expires_at' => max($ends),
+        ];
+    }
+
+    private static function parseInfo(
+        ?SimpleXMLElement $info,
+        ?string $ns,
+        string $identifier,
+        string $msgType,
+        int $index,
+    ): array {
         $language = $info !== null ? (self::text($info->language ?? null) ?? 'ar') : 'ar';
         $categories = [];
         if ($info !== null && isset($info->category)) {
@@ -249,11 +330,18 @@ final class CapParser
             }
         }
 
-        $geometry = CapGeometry::buildFeatureCollection($areas, [
-            'identifier' => $identifier,
-            'severity' => $severity,
-            'category' => $primaryCategory,
-        ]);
+        foreach ($areas as &$area) {
+            $area['properties'] = [
+                'info_index' => $index,
+                'severity' => $severity,
+                'category' => $primaryCategory,
+                'effective_at' => $timing['effective']?->toIso8601String(),
+                'onset_at' => $timing['onset']?->toIso8601String(),
+                'expires_at' => $timing['expires']?->toIso8601String(),
+            ];
+        }
+        unset($area);
+        $geometry = CapGeometry::buildFeatureCollection($areas);
 
         $govMatch = GovernorateMatcher::match(
             $areaDescs,
@@ -281,16 +369,9 @@ final class CapParser
         return [
             'accepted' => true,
             'identifier' => $identifier,
+            'shapes' => $areas,
             'data' => [
-                'identifier' => $identifier,
-                'sender' => $sender,
                 'sender_name' => $senderName ?? (string) config('alerts.source_name', 'وزارة الطوارئ وإدارة الكوارث'),
-                'sent_at' => $sentAt,
-                'status' => EmergencyAlert::STATUS_ACTUAL,
-                'msg_type' => $msgType,
-                'scope' => EmergencyAlert::SCOPE_PUBLIC,
-                'references_raw' => $referencesRaw,
-                'referenced_identifiers' => $referencedIdentifiers,
                 'language' => $language,
                 'category' => $primaryCategory,
                 'categories' => $categories !== [] ? $categories : ['Other'],
@@ -310,12 +391,9 @@ final class CapParser
                 'onset_at' => $timing['onset'],
                 'expires_at' => $timing['expires'],
                 'areas' => $compactAreas,
-                'geojson' => $geometry['geojson'],
                 'governorates' => $govMatch['governorates'],
                 'is_nationwide' => $govMatch['is_nationwide'],
-                'area_summary' => $areaSummary !== null ? mb_substr($areaSummary, 0, 500) : null,
-                'centroid_lat' => $geometry['centroid_lat'],
-                'centroid_lng' => $geometry['centroid_lng'],
+                'area_summary' => $areaSummary,
                 'bbox' => $geometry['bbox'],
             ],
         ];
@@ -403,23 +481,22 @@ final class CapParser
         return null;
     }
 
-    private static function selectPreferredInfo(?SimpleXMLElement $infos, ?string $ns): ?SimpleXMLElement
+    /** @return list<SimpleXMLElement> */
+    private static function preferredInfos(?SimpleXMLElement $infos, ?string $ns): array
     {
-        if ($infos === null) {
-            return null;
-        }
-
-        $fallback = null;
-        foreach ($infos as $info) {
-            $fallback ??= $info;
+        $languages = [];
+        $preferred = null;
+        foreach ($infos ?? [] as $info) {
             $children = $ns !== null ? $info->children($ns) : $info->children();
-            $lang = strtolower(self::text($children->language ?? null) ?? '');
-            if ($lang === 'ar' || str_starts_with($lang, 'ar-')) {
-                return $info;
+            // CAP 1.2 defaults an omitted language to en-US.
+            $language = strtolower(self::text($children->language ?? null) ?? 'en-US');
+            $languages[$language][] = $children;
+            if ($preferred === null && ($language === 'ar' || str_starts_with($language, 'ar-'))) {
+                $preferred = $language;
             }
         }
 
-        return $fallback;
+        return $languages[$preferred ?? array_key_first($languages)] ?? [];
     }
 
     private static function text(?SimpleXMLElement $node): ?string

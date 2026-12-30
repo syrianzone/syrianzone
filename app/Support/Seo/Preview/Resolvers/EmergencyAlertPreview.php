@@ -129,7 +129,7 @@ final class EmergencyAlertPreview implements CardSource, PreviewResolver
             'meta' => [
                 'glyph' => 'Calendar',
                 'label' => 'تاريخ الإصدار',
-                'value' => Arabic::date($alert->sent_at),
+                'value' => Arabic::date($alert->sent_at->copy()->timezone('Asia/Damascus')),
             ],
         ];
 

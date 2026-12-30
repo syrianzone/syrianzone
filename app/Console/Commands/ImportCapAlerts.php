@@ -65,7 +65,11 @@ class ImportCapAlerts extends Command
                 $rejected = 0;
 
                 foreach ($files as $file) {
-                    $content = file_get_contents($file, false, null, 0, CapParser::MAX_DOCUMENT_BYTES + 1);
+                    try {
+                        $content = file_get_contents($file, false, null, 0, CapParser::MAX_DOCUMENT_BYTES + 1);
+                    } catch (\ErrorException) {
+                        $content = false;
+                    }
                     if (! is_string($content) || trim($content) === '') {
                         $rejected++;
 

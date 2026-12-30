@@ -1,33 +1,14 @@
-import { GOVERNORATES } from '@/Domain/geography/governorates';
+import { locateAlertPoint, type AlertBoundaries } from './locationBoundaries';
 import {
   isDeviceLocation,
   usesCustomCoordinates,
   type LocationPreference,
 } from '@/Domain/location/preference';
 import type { ActiveBannerAlert } from './types';
-import { severityMeta } from './vocabulary';
+import { ageAlert } from './alertLifecycle';
+import { isCurrentLifecycle, severityMeta } from './vocabulary';
 
-/** Distance threshold (~80 km in squared degrees) for mapping GPS/IP coords to a Syrian governorate. */
-const NEAREST_GOV_MAX_DEG_SQ = 0.75 * 0.75;
-
-function nearestGovernorateId(lat: number, lon: number): string | null {
-  let bestId: string | null = null;
-  let bestDistSq = Infinity;
-
-  for (const gov of GOVERNORATES) {
-    const dLat = lat - gov.lat;
-    const dLon = lon - gov.lng;
-    const distSq = dLat * dLat + dLon * dLon;
-    if (distSq < bestDistSq) {
-      bestDistSq = distSq;
-      bestId = gov.id;
-    }
-  }
-
-  return bestDistSq <= NEAREST_GOV_MAX_DEG_SQ ? bestId : null;
-}
-
-function resolveUserCoordinates(location: LocationPreference): { lat: number; lon: number } | null {
+export function resolveUserCoordinates(location: LocationPreference): { lat: number; lon: number } | null {
   if (isDeviceLocation(location) && location.geo) {
     return { lat: location.geo.lat, lon: location.geo.lon };
   }
@@ -47,51 +28,38 @@ function resolveUserCoordinates(location: LocationPreference): { lat: number; lo
  * - `1`: Nationwide alert while the user is in Syria.
  * - `0`: Outside the user's location (or visitor is outside Syria).
  */
-export function alertLocationMatchRank(
-  alert: ActiveBannerAlert,
-  location: LocationPreference,
-): 0 | 1 | 2 {
+type AlertPlace = ReturnType<typeof resolveAlertPlace>;
+
+function resolveAlertPlace(location: LocationPreference, boundaries?: AlertBoundaries) {
   const coords = resolveUserCoordinates(location);
-
-  if (coords) {
-    const insideBbox =
-      alert.bbox !== null &&
-      alert.bbox.length === 4 &&
-      coords.lon >= alert.bbox[0] &&
-      coords.lon <= alert.bbox[2] &&
-      coords.lat >= alert.bbox[1] &&
-      coords.lat <= alert.bbox[3];
-
-    if (insideBbox) {
-      return alert.is_nationwide ? 1 : 2;
-    }
-
-    const nearestGov = nearestGovernorateId(coords.lat, coords.lon);
-    if (nearestGov) {
-      if (!alert.is_nationwide && alert.governorates.includes(nearestGov)) return 2;
-      if (alert.is_nationwide) return 1;
-    }
-    // User is outside Syria (e.g. diaspora IP): do not elevate red domestic alerts to the top bar.
-    return 0;
+  if (!coords) {
+    const city = location.mode === 'city' && !usesCustomCoordinates(location) ? location.city : null;
+    return { coords, inSyria: Boolean(city), governorate: city };
   }
+  const resolved = boundaries ? locateAlertPoint([coords.lon, coords.lat], boundaries) : null;
+  return { coords, inSyria: resolved?.inSyria ?? false, governorate: resolved?.governorate ?? null };
+}
 
-  if (!alert.is_nationwide && location.city && alert.governorates.includes(location.city)) {
-    return 2;
-  }
+function matchRank(alert: ActiveBannerAlert, place: AlertPlace): 0 | 1 | 2 {
+  if (!place.inSyria) return 0;
   if (alert.is_nationwide) return 1;
+  if (place.governorate && alert.governorates.includes(place.governorate)) return 2;
 
+  const { coords } = place;
+  const { bbox } = alert;
+  if (coords && bbox && alert.governorates.length === 0) {
+    const [west, south, east, north] = bbox;
+    if (coords.lon >= west && coords.lon <= east && coords.lat >= south && coords.lat <= north) return 2;
+  }
   return 0;
 }
 
-/**
- * Checks whether an official alert affects the visitor's configured location
- * (selected governorate, or GPS/IP/custom coordinates).
- */
 export function alertMatchesUserLocation(
   alert: ActiveBannerAlert,
   location: LocationPreference,
+  boundaries?: AlertBoundaries,
 ): boolean {
-  return alertLocationMatchRank(alert, location) > 0;
+  return matchRank(alert, resolveAlertPlace(location, boundaries)) > 0;
 }
 
 /**
@@ -104,19 +72,29 @@ export function alertMatchesUserLocation(
 export function partitionHomeAlerts(
   alerts: readonly ActiveBannerAlert[],
   location: LocationPreference,
+  boundaries?: AlertBoundaries,
 ): {
   urgentTop: ActiveBannerAlert[];
   ticker: ActiveBannerAlert[];
 } {
+  const place = resolveAlertPlace(location, boundaries);
+  const now = Date.now();
   const urgentTop: ActiveBannerAlert[] = [];
   const ticker: ActiveBannerAlert[] = [];
 
   for (const alert of alerts) {
-    const isLocal = alertMatchesUserLocation(alert, location);
-    if (alert.severity === 'Extreme' && isLocal) {
-      urgentTop.push(alert);
-    } else {
-      ticker.push(alert);
+    const zones = alert.zones?.length
+      ? alert.zones.map((zone) => ageAlert({ ...alert, ...zone }, now))
+        .filter((zone) => isCurrentLifecycle(zone.lifecycle_status))
+      : [alert];
+    const localExtreme = zones.find((zone) => zone.severity === 'Extreme' && matchRank(zone, place) > 0);
+    if (localExtreme) {
+      urgentTop.push(localExtreme);
+    } else if (zones.length > 0) {
+      const highest = zones.reduce((best, zone) => (
+        severityMeta(zone.severity).rank > severityMeta(best.severity).rank ? zone : best
+      ));
+      ticker.push({ ...alert, severity: highest.severity });
     }
   }
 
@@ -124,7 +102,7 @@ export function partitionHomeAlerts(
     const severityDiff = severityMeta(b.severity).rank - severityMeta(a.severity).rank;
     if (severityDiff !== 0) return severityDiff;
 
-    const locationDiff = alertLocationMatchRank(b, location) - alertLocationMatchRank(a, location);
+    const locationDiff = matchRank(b, place) - matchRank(a, place);
     if (locationDiff !== 0) return locationDiff;
 
     const aActive = a.lifecycle_status === 'active' ? 0 : 1;

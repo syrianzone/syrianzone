@@ -38,6 +38,7 @@ import {
   severityMeta,
   urgencyLabel,
 } from '@/Domain/alerts/vocabulary';
+import { useAlertDetail } from '@/Domain/alerts/useAlertDetail';
 import { notify } from '@/Lib/notify';
 import { formatSyrianDateTime } from '@/Lib/syrian-date';
 import { isShareCancelled, useCanShare } from '@/Lib/webShare';
@@ -57,13 +58,18 @@ interface AlertShowProps {
   governorates: AlertGovernorateOption[];
 }
 
-export default function AlertShow({ alert, timeline, sync, governorates }: AlertShowProps) {
+export default function AlertShow({ alert: initialAlert, timeline: initialTimeline, sync: initialSync, governorates }: AlertShowProps) {
+  const initialDetail = useMemo(() => ({
+    alert: initialAlert, timeline: initialTimeline, sync: initialSync,
+  }), [initialAlert, initialTimeline, initialSync]);
+  const { alert, timeline, sync } = useAlertDetail(initialDetail);
   const { seo } = usePage().props as { seo?: { canonical?: string } };
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const canWebShare = useCanShare(() => ({ url: 'https://syrian.zone/alerts' }));
 
   const sev = severityMeta(alert.severity);
   const life = lifecycleMeta(alert.lifecycle_status);
+  const regionalInfo = alert.info_blocks ?? [];
   const descriptionLines = useMemo(() => parseOfficialLines(alert.description), [alert.description]);
   const instructionLines = useMemo(() => parseOfficialLines(alert.instruction), [alert.instruction]);
   const { instructionIntro, instructionSteps } = useMemo(() => {
@@ -233,7 +239,34 @@ export default function AlertShow({ alert, timeline, sync, governorates }: Alert
             {/* Main content column */}
             <div className="space-y-6 lg:col-span-8">
               {/* Safety Instructions — clean editorial numbered checklist */}
-              {instructionLines.length > 0 && (
+              {regionalInfo.length > 1 && (
+                <section
+                  aria-labelledby="alert-regions-heading"
+                  className="space-y-4 rounded-xl border border-border bg-card p-5 sm:p-6"
+                >
+                  <SectionHeading id="alert-regions-heading">تفاصيل التحذير حسب المنطقة</SectionHeading>
+                  {regionalInfo.map((block, index) => (
+                    <div key={index} className="space-y-2 border-t border-border/60 pt-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold text-foreground">{block.area_summary || block.headline}</h3>
+                        <StatusBadge tone={severityMeta(block.severity).tone}>
+                          {severityMeta(block.severity).label}
+                        </StatusBadge>
+                      </div>
+                      {block.onset_at && <p className="text-sm text-muted-foreground">بداية التأثير {formatSyrianDateTime(block.onset_at)}</p>}
+                      {block.expires_at && <p className="text-sm text-muted-foreground">ينتهي {formatSyrianDateTime(block.expires_at)}</p>}
+                      {block.description && <p className="whitespace-pre-line text-sm leading-7">{block.description}</p>}
+                      {block.instruction && (
+                        <div className="space-y-1 text-sm leading-7">
+                          <h4 className="font-semibold">تعليمات السلامة</h4>
+                          <p className="whitespace-pre-line">{block.instruction}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </section>
+              )}
+              {regionalInfo.length <= 1 && instructionLines.length > 0 && (
                 <section
                   aria-labelledby="alert-instructions-heading"
                   className="rounded-xl border border-border bg-card p-5 sm:p-6"
@@ -279,7 +312,7 @@ export default function AlertShow({ alert, timeline, sync, governorates }: Alert
               )}
 
               {/* Official Description */}
-              {descriptionLines.length > 0 && (
+              {regionalInfo.length <= 1 && descriptionLines.length > 0 && (
                 <section
                   aria-labelledby="alert-description-heading"
                   className="rounded-xl border border-border bg-card p-4 sm:p-5"

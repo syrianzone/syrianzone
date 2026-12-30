@@ -82,12 +82,14 @@ final class GovernorateMatcher
 
         $governorates = Facts::governorates();
 
-        // Check Rural Damascus first and strip it from the text before checking Damascus
-        // so "ريف دمشق" alone does not spuriously tag Damascus city.
+        // Consume whole rural aliases before looking for an independent city mention.
         $textForDamascus = $fullText;
-        if (self::matchesGovernorate($fullText, 'rural-damascus', $governorates)) {
-            $matched['rural-damascus'] = true;
-            $textForDamascus = str_replace(ArabicSearch::fold('ريف دمشق'), ' ', $textForDamascus);
+        foreach (self::governorateTerms('rural-damascus', $governorates) as $term) {
+            $pattern = self::termPattern($term);
+            if ($pattern !== null && preg_match($pattern, $fullText) === 1) {
+                $matched['rural-damascus'] = true;
+                $textForDamascus = preg_replace($pattern, ' ', $textForDamascus) ?? $textForDamascus;
+            }
         }
 
         foreach ($governorates as $gov) {
@@ -140,6 +142,25 @@ final class GovernorateMatcher
      */
     private static function matchesGovernorate(string $foldedText, string $id, array $governorates): bool
     {
+        if ($id === 'damascus') {
+            $foldedText = str_replace(ArabicSearch::fold('بتوقيت دمشق'), ' ', $foldedText);
+        }
+        foreach (self::governorateTerms($id, $governorates) as $term) {
+            $pattern = self::termPattern($term);
+            if ($pattern !== null && preg_match($pattern, $foldedText) === 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $governorates
+     * @return list<string>
+     */
+    private static function governorateTerms(string $id, array $governorates): array
+    {
         $terms = self::EXTRA_ALIASES[$id] ?? [];
         foreach ($governorates as $gov) {
             if (($gov['id'] ?? null) === $id) {
@@ -157,30 +178,18 @@ final class GovernorateMatcher
             }
         }
 
-        foreach (array_unique($terms) as $term) {
-            $folded = ArabicSearch::fold($term);
-            if ($folded === '' || mb_strlen($folded) < 3) {
-                continue;
-            }
-            // Allow Arabic attached prefixes (و، ب، ف، ل، ك) + optional definite article (ال)
-            // so forms like "والرقة", "باللاذقية", "لحلب", "ودير الزور" match accurately.
-            $stem = str_starts_with($folded, 'ال') ? mb_substr($folded, 2) : $folded;
-            $pattern = '/(?<![\p{L}\p{N}])(?:[وف])?(?:[بلك])?(?:ال)?'.preg_quote($stem, '/').'(?![\p{L}\p{N}])/u';
+        return array_values(array_unique($terms));
+    }
 
-            // Avoid matching "بتوقيت دمشق" (Damascus time) as an affected area.
-            if ($id === 'damascus' && $folded === ArabicSearch::fold('دمشق')) {
-                $cleaned = str_replace(ArabicSearch::fold('بتوقيت دمشق'), ' ', $foldedText);
-                if (preg_match($pattern, $cleaned) === 1) {
-                    return true;
-                }
-
-                continue;
-            }
-            if (preg_match($pattern, $foldedText) === 1) {
-                return true;
-            }
+    private static function termPattern(string $term): ?string
+    {
+        $folded = ArabicSearch::fold($term);
+        if (mb_strlen($folded) < 3) {
+            return null;
         }
+        // Allow the attached Arabic conjunctions, prepositions and definite article.
+        $stem = str_starts_with($folded, 'ال') ? mb_substr($folded, 2) : $folded;
 
-        return false;
+        return '/(?<![\p{L}\p{N}])(?:[وف])?(?:[بلك])?(?:ال)?'.preg_quote($stem, '/').'(?![\p{L}\p{N}])/u';
     }
 }

@@ -1,7 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { LocationPreference } from '@/Domain/location/preference';
 import { alertMatchesUserLocation, partitionHomeAlerts } from './locationMatch';
 import type { ActiveBannerAlert } from './types';
+import type { AlertBoundaries } from './locationBoundaries';
+import { parseOfficialLines } from './vocabulary';
+
+const boundaries: AlertBoundaries = {
+  country: JSON.parse(readFileSync('public/assets/population/syria_border.geojson', 'utf8')),
+  provinces: JSON.parse(readFileSync('public/assets/population/syria_provinces_opt.geojson', 'utf8')),
+};
 
 function makeAlert(overrides: Partial<ActiveBannerAlert> = {}): ActiveBannerAlert {
   return {
@@ -57,7 +65,7 @@ describe('alerts homepage location matching & two-tier partitioning', () => {
     expect(ticker.map((a) => a.slug)).toEqual(['red-alp', 'sev-dam', 'mod-dam', 'mod-all', 'mod-lat']);
   });
 
-  it('matches GPS/IP coordinates against alert bbox and avoids elevating for diaspora coordinates', () => {
+  it('matches GPS/IP coordinates using the country and governorate boundaries', () => {
     const latakiaAlert = makeAlert({
       severity: 'Extreme',
       governorates: ['latakia'],
@@ -76,7 +84,23 @@ describe('alerts homepage location matching & two-tier partitioning', () => {
       geo: { lat: 52.52, lon: 13.4, label: 'Berlin', source: 'ip', at: Date.now() },
     };
 
-    expect(alertMatchesUserLocation(latakiaAlert, gpsInLatakia)).toBe(true);
-    expect(alertMatchesUserLocation(latakiaAlert, ipInBerlin)).toBe(false);
+    expect(alertMatchesUserLocation(latakiaAlert, gpsInLatakia, boundaries)).toBe(true);
+    expect(alertMatchesUserLocation(latakiaAlert, ipInBerlin, boundaries)).toBe(false);
+  });
+
+  it('distinguishes Damascus from its countryside and checks national warnings near the border', () => {
+    const gps = (lat: number, lon: number): LocationPreference => ({
+      ...damascusCity, mode: 'gps', geo: { lat, lon, label: '', source: 'gps', at: Date.now() },
+    });
+    const rural = makeAlert({ governorates: ['rural-damascus'], bbox: null });
+    const nationwide = makeAlert({ is_nationwide: true, bbox: null });
+    expect(alertMatchesUserLocation(rural, gps(33.51, 36.29), boundaries)).toBe(false);
+    expect(alertMatchesUserLocation(rural, gps(33.72, 36.10), boundaries)).toBe(true);
+    expect(alertMatchesUserLocation(nationwide, gps(34.46, 40.91), boundaries)).toBe(true);
+    expect(alertMatchesUserLocation(nationwide, gps(34, 35.90), boundaries)).toBe(false);
+  });
+
+  it('strips list markers while retaining negative values in official instructions', () => {
+    expect(parseOfficialLines('-5 درجات\n- ابتعد عن مجرى النهر')).toEqual(['-5 درجات', 'ابتعد عن مجرى النهر']);
   });
 });

@@ -32,6 +32,7 @@ import {
     useLocationPreference,
     type LocationPatch,
 } from '@/Domain/location/preference';
+import { useHomeAlertLocation } from '@/Domain/alerts/useHomeAlertLocation';
 import { partitionHomeAlerts } from '@/Domain/alerts/locationMatch';
 import { useActiveAlerts } from '@/Domain/alerts/useActiveAlerts';
 import { readStoredMethod } from '@/Domain/settings/prefs';
@@ -108,9 +109,10 @@ export default function Home() {
         sessionCache: true,
     });
     const activeAlertsPayload = useActiveAlerts(mounted);
+    const alertBoundaries = useHomeAlertLocation(location, Boolean(activeAlertsPayload?.alerts.length));
     const { urgentTop: urgentLocalAlerts, ticker: compactAlerts } = useMemo(
-        () => partitionHomeAlerts(activeAlertsPayload?.alerts ?? [], location),
-        [activeAlertsPayload, location],
+        () => partitionHomeAlerts(activeAlertsPayload?.alerts ?? [], location, alertBoundaries),
+        [activeAlertsPayload, location, alertBoundaries],
     );
     const localPlaceLabel = useMemo(() => resolvePlaceLabel(location), [location]);
 

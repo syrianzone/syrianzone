@@ -3,6 +3,7 @@
 namespace App\Services\Alerts;
 
 use App\Support\Facts;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 final class EmergencyAlertRules
@@ -37,6 +38,14 @@ final class EmergencyAlertRules
 
     public const LIFECYCLE_STATUSES = ['active', 'upcoming', 'expired', 'cancelled', 'superseded'];
 
+    public static function normalizeIndexQuery(Request $request): void
+    {
+        $value = $request->query('include_superseded');
+        if ($value === 'true' || $value === 'false') {
+            $request->merge(['include_superseded' => $value === 'true']);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -57,6 +66,16 @@ final class EmergencyAlertRules
             'to' => ['nullable', 'date_format:Y-m-d'],
             'q' => ['nullable', 'string', 'max:120'],
             'include_superseded' => ['nullable', 'boolean'],
+            'severities' => ['nullable', 'array', 'max:5'],
+            'severities.*' => ['required', 'string', Rule::in(self::SEVERITIES)],
+            'categories' => ['nullable', 'array', 'max:12'],
+            'categories.*' => ['required', 'string', Rule::in(self::CATEGORIES)],
+            'governorates' => ['nullable', 'array', 'max:15'],
+            'governorates.*' => ['required', 'string', Rule::in([...$governorateIds, 'nationwide'])],
+            'statuses' => ['nullable', 'array', 'max:5'],
+            'statuses.*' => ['required', 'string', Rule::in(self::LIFECYCLE_STATUSES)],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ];
     }
 }

@@ -78,7 +78,13 @@ export interface ActiveBannerAlert {
   onset_at: string | null;
   expires_at: string | null;
   instruction_excerpt: string | null;
+  zones?: AlertBannerZone[];
 }
+
+type AlertBannerZone = Pick<ActiveBannerAlert,
+  'headline' | 'severity' | 'area_summary' | 'governorates' | 'is_nationwide' |
+  'bbox' | 'effective_at' | 'onset_at' | 'expires_at' | 'instruction_excerpt'
+>;
 
 export interface ActiveAlertsPayload {
   active_count: number;
@@ -129,6 +135,10 @@ export interface EmergencyAlertDetail extends EmergencyAlertSummary {
   contact: string | null;
   response_types: string[];
   areas: AlertAreaItem[];
+  info_blocks: Array<Pick<EmergencyAlertSummary,
+    'headline' | 'event' | 'severity' | 'urgency' | 'certainty' | 'description' | 'instruction' |
+    'audience' | 'area_summary' | 'governorates' | 'is_nationwide' | 'effective_at' | 'onset_at' | 'expires_at'
+  >>;
   latest_version_slug: string | null;
   cancelled_by_slug: string | null;
 }
@@ -172,4 +182,10 @@ export interface AlertFilterParams {
   to?: string;
   q?: string;
   include_superseded?: boolean;
+  severities?: string[];
+  categories?: string[];
+  governorates?: string[];
+  statuses?: string[];
+  page?: number;
+  per_page?: number;
 }

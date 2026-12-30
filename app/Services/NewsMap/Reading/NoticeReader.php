@@ -10,6 +10,10 @@ namespace App\Services\NewsMap\Reading;
  */
 final class NoticeReader
 {
+    /** Pupils and their certificates. «التاسع» alone may be a day of the month, «الثانوية» alone where a teacher is to work. */
+    private const PUPILS = 'طلاب|طلبه|(?<!\w)(?:ال)?طالب|تلاميذ|بكالوريا|تعليم (?:ال)?اساسي|شهاد(?:ه|ات|تين|تي) (?:ال)?(?:ثانوي|اعدادي)|ثانويه (?:ال)?(?:عامه|مهنيه|شرعيه)'
+        .'|(?:صف|مرحله|شهاده|اوراق|نتائج|امتحان\w*) (?:ال)?تاسع';
+
     public function __construct(private readonly Towns $towns, private readonly Abroad $abroad) {}
 
     /**
@@ -18,8 +22,9 @@ final class NoticeReader
      */
     public function read(string $text, ?string $governorate = null): ?array
     {
-        foreach (self::leads(Sentences::of($text)) as $sentence) {
-            if ($reading = $this->told($text, $sentence, $governorate)) {
+        $sentences = Sentences::of($text);
+        foreach (self::leads($sentences) as $i => $sentence) {
+            if ($reading = $this->told($text, $sentence, $sentences[$i + 1] ?? '', $governorate)) {
                 return $reading;
             }
         }
@@ -72,7 +77,7 @@ final class NoticeReader
     }
 
     /** @return Reading|null */
-    private function told(string $text, string $s, ?string $governorate): ?array
+    private function told(string $text, string $s, string $next, ?string $governorate): ?array
     {
         $explains = Rx::ar(Words::of('notices.explains'));
         if (Rx::has($explains, $s)) {
@@ -95,7 +100,7 @@ final class NoticeReader
 
             return $its ? self::shape($text, $lead, $s, $reading, 'abroad', []) : null;
         }
-        $reading = self::forStudents($s);
+        $reading = self::forStudents($s, $next);
         if (! $reading) {
             return null;
         }
@@ -171,17 +176,19 @@ final class NoticeReader
     }
 
     /** @return Reading|null */
-    private static function forStudents(string $s): ?array
+    private static function forStudents(string $s, string $next): ?array
     {
         $comma = Rx::find('^.{45,}?(?=،)', $s);
         $start = $comma->text ?? $s;
-        if (! Rx::has(Rx::ar(Words::of('notices.pupils')), $s) || ! self::isToldToPupils($s)
+        $objects = Rx::has(Rx::ar('باب (?:ال)?اعتراض'), $s);
+        if (! Rx::has(Rx::ar(Words::of('notices.pupils').($objects ? '|'.self::PUPILS : '')), $s) || ! self::isToldToPupils($s)
             || (self::isDecided($start) ? Rx::has(Rx::ar(Words::of('notices.never for pupils')), $start) : Rx::has(Rx::ar(Words::of('notices.not for pupils')), $s))) {
             return null;
         }
         // «التربية: يفتح باب الاعتراض»: also for those who applied to become teachers. The ministry's name alone says nothing about pupils
         $others = Rx::sub(Rx::ar('(?:ال)?تربيه(?: والتعليم)?'), ' ', $s);
-        if (Rx::has(Rx::ar('باب (?:ال)?اعتراض'), $s) && ! Rx::has(Rx::ar(Words::of('notices.pupils').'|ثانوي|تلاميذ|قبول|نتائج|نتيجه|علامات|علامه'), $others)) {
+        if ($objects && ! Rx::has(Rx::ar(Words::of('notices.pupils').'|'.self::PUPILS.'|ثانوي|اعدادي|قبول|نتائج|نتيجه|علامات|علامه'), $others)
+            && ! (Rx::has(Rx::ar(self::PUPILS), $next) && ! Rx::has(Rx::ar(Words::of('notices.never for pupils').'|تدريس'), $next))) {
             return null;
         }
         if (Rx::has(Rx::ar('لا صحه|تنفي(?!ذ)|ينفي|مزور'), $s) && ! Rx::has(Rx::ar(Words::of('notices.exams or schools')), $s)) {

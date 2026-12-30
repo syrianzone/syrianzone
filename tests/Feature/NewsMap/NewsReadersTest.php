@@ -153,6 +153,78 @@ test('the city is added only where the post counts for it, and pupils keep their
         ->and($notice('التعليم العالي: فتح باب الاعتراض على القبول الموازي في الجامعات السورية حتى نهاية الأسبوع'))->toBe('tell');
 });
 
+/*
+| What the review of these rules found, and what the first repair broke on the
+| stored posts: real posts where there was one, else the shortest line that
+| shows the fault.
+*/
+test('an opening that is only spoken of, or still to come, does not open the place', function () {
+    $read = fn (string $channel, string $text, string $headline, array $places, array $governorates): ?array => app(HintedReader::class)->read($channel, $text, ['headline' => $headline, 'places' => $places, 'governorates' => $governorates, 'works' => true]);
+
+    // a line that says what an opening is not tells no news at all
+    expect($read('SyrGACA', 'الحصري: افتتاح الصالة الثانية ليس مشروعاً منفصلاً، بل جزء من خطة متكاملة لإعادة تأهيل وتحديث مطار دمشق الدولي، وتحسين مستوى الخدمات فيه', 'افتتاح الصالة الثانية في مطار دمشق الدولي', ['مطار دمشق الدولي', 'دمشق'], ['damascus', 'rif_damascus']))->toBeNull()
+        ->and($read('DeirezZorGov1', "كهرباء دير الزور تبدأ بتركيب 800 جهاز إنارة شمسية في أحياء المدينة\n\n#محافظة_ديرالزور", 'تركيب 800 جهاز إنارة شمسية بدير الزور', ['حي الحويقة', 'دير الزور'], ['deir_ez_zor'])['act'])->toBe('begin')
+        ->and($read('RDamascusGov1', "ضمن حملة \"ريفنا بيستاهل\" محافظة ريف دمشق تعمل على تركيب منظومة طاقة شمسية في مركز خدمة المواطن في منطقة الكسوة، لتسهيل الحصول المواطنين على أفضل الخدمات وتجنب انقطاع التيار الكهربائي أثناء أوقات الدوام الرسمي .\n\n#محافظة_ريف_دمشق", 'تركيب منظومة طاقة شمسية بمركز خدمة مواطن بالكسوة', ['الكسوة'], ['rif_damascus'])['act'])->toBe('begin')
+        ->and($read('RDamascusGov1', "شارفت مراحل تأهيل وترميم \"مسجد الشكر\" الواقع على طريق دوما حرستا بالغوطة الشرقية على الانتهاء حيث تتم الأعمال من قبل المجتمع المحلي بالتعاون مع مديرية أوقاف ريف دمشق\n\n#محافظة_ريف_دمشق", 'انتهاء ترميم مسجد الشكر بالغوطة الشرقية', ['حرستا', 'الغوطة الشرقية', 'دوما'], ['rif_damascus'])['act'])->toBe('begin')
+        // a minister who tells that the water is back tells news
+        ->and($read('SyrMOfE', "السيد وزير الطاقة المهندس \"محمد البشير\" على حسابه في منصة X: \"بالتزامن مع الذكرى الثانية للتحرير، وبعد سنوات من الانقطاع، عادت المياه اليوم إلى خمس قرى في ريف حلب الجنوبي\".\n\n#وزارة_الطاقة", 'وزير الطاقة محمد البشير يعلن عودة المياه إلى خمس قرى في ريف حلب الجنوبي وافتتاح محطات مياه', ['كسيبية', 'تل حدية', 'ريف حلب الجنوبي'], ['aleppo'])['act'])->toBe('open');
+});
+
+test('what is expected, studied or only set out for is not open', function (string $text, string $headline) {
+    $reading = app(HintedReader::class)->read('HomsGov1', $text, ['headline' => $headline, 'places' => ['تلبيسة'], 'governorates' => ['homs'], 'works' => true]);
+
+    expect($reading['act'] ?? null)->not->toBe('open');
+})->with([
+    'words stand between' => ['من المتوقع أن يتم تشغيل بئر مياه الشرب في تلبيسة', 'تشغيل بئر مياه الشرب في تلبيسة'],
+    'in the coming days' => ['سيتم خلال الأيام القادمة تشغيل بئر مياه الشرب في تلبيسة', 'تشغيل بئر مياه الشرب في تلبيسة'],
+    'a study' => ['دراسة لإعادة تشغيل بئر مياه الشرب في تلبيسة', 'تشغيل بئر مياه الشرب في تلبيسة'],
+    'whether it can be' => ['المحافظ يطلع على إمكانية إعادة تشغيل بئر مياه الشرب في تلبيسة', 'تشغيل بئر مياه الشرب في تلبيسة'],
+    'works on houses set out' => ['انطلقت أعمال ترميم المنازل المتضررة في تلبيسة', 'انتهاء ترميم المنازل في تلبيسة'],
+    'so does what they are built with' => ['وصلت مواد البناء إلى تلبيسة لترميم المنازل المتضررة', 'انتهاء ترميم المنازل في تلبيسة'],
+]);
+
+test('a place that began to serve is open, and families on their way are going home', function (string $channel, string $text, string $headline, array $places, array $governorates) {
+    expect(app(HintedReader::class)->read($channel, $text, ['headline' => $headline, 'places' => $places, 'governorates' => $governorates, 'works' => true])['act'])->toBe('open');
+})->with([
+    'a crossing receives people' => ['SyrGABC', "بدأ منفذ العريضة الحدودي اليوم استقبال أهلنا السوريين العائدين إلى أرض الوطن قادمين من لبنان، وذلك في إطار الجهود المستمرة التي تبذلها الهيئة العامة للمنافذ والجمارك لتسهيل عودة المواطنين وتخفيف معاناتهم.\n\n#الهيئة_العامة_للمنافذ_والجمارك", 'افتتاح منفذ العريضة لاستقبال العائدين من لبنان', ['معبر العريضة', 'منفذ العريضة'], ['tartus']],
+    'buses run' => ['AleppoGov1', "مديرية نقل حلب تبدأ تشغيل الحافلات المقدمة من بلدية غازي عنتاب ضمن اتفاقية التوأمة على خط الدائري الجنوبي لتخفيف الازدحام.\n\n#محافظة_حلب", 'تشغيل حافلات النقل المقدمة من بلدية غازي عنتاب في حلب لتخفيف الازدحام', ['حلب'], ['aleppo']],
+    'water comes back' => ['HomsGov1', 'بدأت عودة المياه إلى أحياء تلبيسة بعد انقطاع دام أشهراً', 'عودة المياه إلى تلبيسة', ['تلبيسة'], ['homs']],
+    'the first train leaves' => ['SyrGABC', "انطلق من مرفأ اللاذقية اليوم أول قطار شحن محمّل بالحبوب باتجاه مدينة حلب، في خطوةٍ تُعدّ الأولى من نوعها بعد انقطاع دام نحو خمسة عشر عاماً، وذلك في إطار الجهود المبذولة لإعادة تفعيل منظومة النقل السككي وربط المرافئ البحرية بالمراكز الاستهلاكية والإنتاجية في المحافظات.\n\n#الهيئة_العامة_للمنافذ_والجمارك", 'إعادة تفعيل قطار الشحن بين اللاذقية وحلب لتعزيز الأمن الغذائي', ['مرفأ اللاذقية', 'اللاذقية', 'حلب'], ['latakia', 'aleppo']],
+    'a well gives water' => ['DaraaGov1', "لتزويد ما لا يقل عن 5000 نسمة في بلدة محجة في ريف درعا.. نجاح تجربة ضخ بئر مياه في البلدة ضمن حملة \"أبشري حوران\"\n\n#وزارة_الطاقة", 'نجاح ضخ بئر مياه في بلدة محجة بريف درعا لتزويد خمسة آلاف نسمة ضمن حملة أبشري حوران', ['سهل حوران', 'محجة'], ['daraa']],
+    'families come home' => ['AleppoGov1', "وصلت صباح اليوم الثلاثاء نحو 400 عائلة من أهالي منطقة عفرين، كانت تقيم في محافظة الحسكة، إلى منازلها في ريف حلب بعد سنوات من النزوح.\n\nوكان في استقبال العائلات العائدة مسؤول منطقة عفرين خيرو العلي الداوود، في إطار الجهود المبذولة لإعادة الأهالي إلى مناطقهم وتهيئة الظروف اللازمة لاستقرارهم.\n\n#محافظة_حلب", 'عودة 400 عائلة من عفرين إلى ريف حلب بعد سنوات نزوح', ['عفرين', 'ريف حلب', 'الحسكة'], ['aleppo', 'hasakah']],
+]);
+
+test('what the channel says is finished, and each number it gives, is kept beside a hint', function () {
+    $read = fn (string $text, string $headline, array $places = ['تلبيسة']): ?array => app(HintedReader::class)->read('HomsGov1', $text, ['headline' => $headline, 'places' => $places, 'governorates' => ['homs'], 'works' => true]);
+
+    expect($read("جهود تطوير الإنارة في تلبيسة\nانتهت أعمال إنارة شوارع مدينة تلبيسة", 'انتهاء أعمال إنارة شوارع مدينة تلبيسة')['act'])->toBe('open')
+        ->and($read("جهود تطوير الإنارة في تلبيسة\nتركيب 20 مصباحا و 30 مصباح إنارة في شوارع مدينة تلبيسة", 'تركيب 30 مصباح إنارة في مدينة تلبيسة')['num'])->toBe([30, 'lamp'])
+        // 25 engineers met in the city: the road is in the town
+        ->and(array_column($read('بدء تأهيل طريق تلبيسة الرئيسي بعد اجتماع 25 مهندسا في مدينة حمص مع مديرية الخدمات الفنية', 'بدء تأهيل طريق تلبيسة الرئيسي', ['تلبيسة', 'حمص'])['places'], 'name'))->toBe(['تلبيسة'])
+        ->and(array_column($read('تركيب محولات كهرباء في تلبيسة، و12 محولة جديدة في مدينة حمص', 'تركيب محولات كهربائية في تلبيسة وحمص', ['تلبيسة', 'حمص'])['places'], 'name'))->toBe(['تلبيسة', 'حمص']);
+});
+
+test('an objection notice is for pupils when it, or the sentence after it, names them', function (string $text, bool $told) {
+    expect(app(NoticeReader::class)->read($text) !== null)->toBe($told);
+})->with([
+    'the preparatory certificate' => ['التربية: فتح باب الاعتراض على أوراق الشهادة الإعدادية اعتباراً من يوم الأحد القادم', true],
+    'without the name of the ministry' => ['فتح باب الاعتراض على أوراق الشهادة الإعدادية اعتباراً من يوم الأحد القادم', true],
+    'the ninth class' => ['التربية: فتح باب الاعتراض على أوراق الصف التاسع اعتباراً من يوم الأحد القادم', true],
+    'the ninth of the month is no class' => ['التربية: فتح باب الاعتراض لمدة ثلاثة أيام اعتباراً من يوم السبت التاسع من كانون الثاني', false],
+    'nor is the ninth part of a survey' => ['إعلان نتائج المرحلة التاسعة من مسح الأمن الغذائي الأسري في سوريا لعام 2025', false],
+    'pupils in the next sentence' => ["التربية: يُفتح باب الاعتراض لمدة ثلاثة أيام، اعتباراً من صباح يوم الأحد القادم.\nيشمل القرار طلاب الشهادة الثانوية العامة.", true],
+    'teachers in the next sentence' => ["التربية: يُفتح باب الاعتراض لمدة ثلاثة أيام، اعتباراً من صباح يوم الأحد القادم.\nيشمل القرار المتقدمين إلى مسابقة تعيين معلمي المرحلة الثانوية.", false],
+    'people who want to teach' => ["التربية: يُفتح باب الاعتراض لمدة ثلاثة أيام، اعتباراً من صباح يوم الأحد القادم.\nيشمل القرار المتقدمين لمهنة التدريس في المرحلة الثانوية.", false],
+    'only the ministry in the next sentence' => ["التربية: يُفتح باب الاعتراض لمدة ثلاثة أيام، اعتباراً من صباح يوم الأحد القادم.\nتقدم الطلبات في مديريات التربية والتعليم.", false],
+]);
+
+test('«in the factories» is no village; «the village of the factories» is one', function () {
+    $names = fn (string $text): array => array_column(app(GovernorateReader::class)->read($text, 'aleppo')['places'] ?? [], 'name');
+
+    expect($names('بدء صيانة شبكة الكهرباء في المعامل'))->not->toContain('المعامل')
+        ->and($names('بدء صيانة شبكة الكهرباء في قرية المعامل'))->toBe(['المعامل']);
+});
+
 test('a number keeps its own unit, or none is told', function (string $line, ?array $number) {
     expect(SanaReader::number(Arabic::norm($line)))->toBe($number);
 })->with([
@@ -166,6 +238,11 @@ test('a number keeps its own unit, or none is told', function (string $line, ?ar
     'nor in short' => ['منطقة صناعية وسكنية على مساحة 1.5 مليون م²', null],
     'half a kilometre is told' => ['استبدال شبكات الصرف الصحي في مدينة الميادين بطول إجمالي يقارب 5.5 كم', [5.5, 'km']],
     'a length' => ['تمديد خط صرف صحي بطول 950 متراً طولياً', [950, 'm']],
+    'the length, not the width of the pipe' => ['بأنابيب بولي إيثيلين قطر 60 سم وبطول 650 متراً', [650, 'm']],
+    'a width is no length' => ['إسفلت طريق حيوي بطول 1 كم وعرض 12 متراً', null],
+    'nor is what a well gives in an hour an amount' => ['تجربة بئر مزرعة الرماح بعمق 220 م، وغزارة 35 م³/سا لإرواء نحو 1500 نسمة', [1500, 'people']],
+    'from one number to another, nobody can say which' => ['استبدال نحو 2000 إلى 2500 متر من شبكات الصرف الصحي', null],
+    'nor between two' => ['بإنتاج يومي يتراوح بين 200 و 285 طناً من الدقيق', null],
     'the size of a transformer in a village' => ['تركيب محولة كهرباء ٤٠٠ في قرية كفير الزيت', null],
     'fifty thousand thousand' => ['حملة لغرس 50,000 ألف غرسة وشتلة', null],
     'fifty thousand' => ['حملة لتشجير 50 ألف شجرة', [50000, 'tree']],

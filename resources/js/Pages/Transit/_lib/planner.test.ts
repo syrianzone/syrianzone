@@ -68,6 +68,14 @@ describe('planTrips', () => {
     expect(planTrips(buildNetwork([eastWest, free], []), at(0.5, 0), at(6, 4.5))[0].fare).toBeNull()
   })
 
+  it('does not add a fare in old pounds to one in new pounds', () => {
+    const old = { ...northSouth, properties: { ...northSouth.properties, priceNew: 3500 } }
+    const bothOld = { ...eastWest, properties: { ...eastWest.properties, priceNew: 4000 } }
+
+    expect(planTrips(buildNetwork([eastWest, old], []), at(0.5, 0), at(6, 4.5))[0].fare).toBeNull()
+    expect(planTrips(buildNetwork([bothOld, old], []), at(0.5, 0), at(6, 4.5))[0].fare).toBe(7500)
+  })
+
   it('offers another line beside the best one, and names the nearest places', () => {
     const parallel = route('par', [at(0, 0.3), at(6, 0.3)])
     const place: StopPlace = { id: 's1', nameAr: 'محطة شورى', coordinates: at(0.5, 0), stopIds: ['s1'], routeIds: ['ew'] }

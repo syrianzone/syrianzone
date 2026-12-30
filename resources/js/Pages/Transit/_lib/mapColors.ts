@@ -50,6 +50,9 @@ export const TRANSIT_MAP_COLORS = {
   userLocationHalo: 'rgba(74, 143, 168, 0.15)',
   poiMarker: '#8b5cf6',
   markerStroke: '#ffffff',
+  ground: { variable: '--card', fallback: '#ffffff' },
+  ink: { variable: '--foreground', fallback: '#1f2937' },
+  muted: { variable: '--muted-foreground', fallback: '#6b7280' },
 } satisfies Record<string, MapColorEntry>
 
 export type TransitMapColors = typeof TRANSIT_MAP_COLORS

@@ -1,134 +1,156 @@
-import React, { Suspense, useMemo, useEffect, useRef, lazy } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from '@inertiajs/react'
+import { BottomSheet } from '@/Components/BottomSheet'
 import type { Bounds } from '@/Components/map/geo'
-import { useMapData } from '../../_hooks/useMapData'
-import { useMapStore } from '../../_store/useMapStore'
-import type { FeatureCollection, RouteProperties, StopProperties } from '../../_types'
+import { Button } from '@/Components/ui/button'
 import type { TransitCity } from '@/Domain/transit/types'
-import TransitLayout from '../../layout'
+import MainLayout from '@/Layouts/MainLayout'
+import { useIsMobile } from '@/Lib/useIsMobile'
+import { TransitPanel } from '../../_components/panel/TransitPanel'
+import { useMapData, useRoutes } from '../../_hooks/useMapData'
+import { useUserLocation } from '../../_hooks/useUserLocation'
+import { CityContext, type CityData } from '../../_lib/city'
+import { buildNetwork, planTrips } from '../../_lib/planner'
+import { readQuery, writeQuery } from '../../_lib/url'
+import { useTransitStore } from '../../_store/useTransitStore'
+import type { FeatureCollection, RouteProperties, StopPlace } from '../../_types'
+import '../../transit.css'
 
-// The map chunk only renders once the city data has arrived; starting its
-// download on mount lets the two load in parallel instead of one after the other.
-const loadMapView = () => import('../../_components/citymap/MapView')
-const MapView = lazy(loadMapView)
+// The map only renders once the city's data is in; starting its download with
+// the page lets the two load side by side.
+const loadMap = () => import('../../_components/map/TransitMap')
+const TransitMap = lazy(loadMap)
+
+const NO_LINES: FeatureCollection<RouteProperties> = { type: 'FeatureCollection', features: [] }
+const NO_PLACES: StopPlace[] = []
 
 interface CityPageProps {
   id: string
-  /** The city, from the same cached list the API serves (sent with the page). */
   city?: TransitCity
-  /** The whole list, for the names of a shared map's other cities. */
   cities?: TransitCity[]
+  routes?: RouteProperties[]
+  lastUpdated?: string | null
 }
 
-export default function CityPage({ id, city, cities = [] }: CityPageProps) {
-  const { data, loading, error } = useMapData(city?.id)
-  const { selectedRouteId, setSelectedRouteId } = useMapStore()
-  const mapGroup = city?.mapGroup ?? [id]
-  const isComposite = mapGroup.length > 1
-  const groupNames = mapGroup.map((groupId) => cities.find((c) => c.id === groupId)?.nameAr ?? groupId)
-  const didSyncUrlRef = useRef(false)
-  const prevCityIdRef = useRef(id)
-
-  useEffect(() => {
-    // a failure here resurfaces when lazy() imports it for real
-    loadMapView().catch(() => {})
-  }, [])
-
-  // A route selection must not leak across cities.
-  useEffect(() => {
-    if (prevCityIdRef.current !== id) {
-      prevCityIdRef.current = id
-      setSelectedRouteId(null)
-    }
-  }, [id, setSelectedRouteId])
-
-  // Shareable selection URL: /transit/city/:id?route=:routeId. The URL is
-  // authoritative on mount; afterwards selection changes push real history
-  // entries and popstate restores the selection so Back/Forward walk it.
-  useEffect(() => {
-    const urlRoute = new URLSearchParams(window.location.search).get('route')
-    if (!didSyncUrlRef.current) {
-      didSyncUrlRef.current = true
-      if (urlRoute !== selectedRouteId) setSelectedRouteId(urlRoute)
-      return
-    }
-    const target = selectedRouteId ? `/transit/city/${id}?route=${selectedRouteId}` : `/transit/city/${id}`
-    if (window.location.pathname + window.location.search !== target) {
-      window.history.pushState({ ...window.history.state }, '', target)
-    }
-  }, [id, selectedRouteId, setSelectedRouteId])
-
-  useEffect(() => {
-    const onPop = () => {
-      setSelectedRouteId(new URLSearchParams(window.location.search).get('route'))
-    }
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [setSelectedRouteId])
-
-  const bounds = useMemo(() => {
-    if (!city?.bounds) return null
-    return city.bounds as Bounds
-  }, [city?.bounds])
-
-  const routes: FeatureCollection<RouteProperties> = useMemo(() => {
-    return data?.routes ?? { type: 'FeatureCollection', features: [] }
-  }, [data])
-
-  const stops: FeatureCollection<StopProperties> = useMemo(() => {
-    return data?.stops ?? { type: 'FeatureCollection', features: [] }
-  }, [data])
-
-  if (!city || !city.bounds) {
+export default function CityPage(props: CityPageProps) {
+  const { id, city } = props
+  if (!city?.bounds) {
     return (
-      <TransitLayout>
-        <h1 className="sr-only">خريطة المدينة</h1>
-        <div className="flex h-full items-center justify-center text-muted-foreground">
-          المدينة غير موجودة
+      <MainLayout>
+        <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
+          <h1 className="text-lg font-bold text-foreground">لا خريطة لهذه المدينة بعد</h1>
+          <Button asChild variant="outline">
+            <Link href="/transit">كل المحافظات</Link>
+          </Button>
         </div>
-      </TransitLayout>
+      </MainLayout>
     )
   }
+  // Keyed by city: nothing of one city's page may survive into another's.
+  return <CityMapPage key={id} {...props} city={city} bounds={city.bounds} />
+}
+
+/** The page's state and its query string, kept saying the same thing. */
+function useUrl(cityId: string, mine: CityData['location']['point']) {
+  const { view, from, to, restore } = useTransitStore()
+  const ready = useRef(false)
+  const mineRef = useRef(mine)
+  mineRef.current = mine
+
+  useEffect(() => {
+    const read = () => {
+      const point = mineRef.current
+      restore(readQuery(window.location.search, point ? { coordinates: point, label: 'موقعي الحالي', mine: true } : null))
+    }
+    read()
+    window.addEventListener('popstate', read)
+    return () => window.removeEventListener('popstate', read)
+  }, [cityId, restore])
+
+  useEffect(() => {
+    // The first pass sees the state from before the URL was read.
+    if (!ready.current) {
+      ready.current = true
+      return
+    }
+    const target = `/transit/city/${cityId}${writeQuery({ view, from, to })}`
+    if (window.location.pathname + window.location.search !== target) window.history.pushState({ ...window.history.state }, '', target)
+  }, [cityId, view, from, to])
+}
+
+function CityMapPage({ id, city, bounds, cities = [], routes: sentRoutes, lastUpdated = null }: CityPageProps & { city: TransitCity; bounds: Bounds }) {
+  const { data, loading, error } = useMapData(id)
+  const { data: routes = [] } = useRoutes(id, sentRoutes)
+  const location = useUserLocation()
+  const { from, to, tripId } = useTransitStore()
+  useUrl(id, location.point)
+
+  useEffect(() => {
+    // A failure here shows again when lazy() imports it for real.
+    loadMap().catch(() => {})
+  }, [])
+
+  const network = useMemo(() => (data ? buildNetwork(data.routes.features, data.places ?? NO_PLACES) : null), [data])
+  const trips = useMemo(() => (network && from && to ? planTrips(network, from.coordinates, to.coordinates) : null), [network, from, to])
+
+  const value = useMemo<CityData>(
+    () => ({
+      city,
+      cities,
+      routes,
+      lastUpdated,
+      lines: data?.routes ?? NO_LINES,
+      places: data?.places ?? NO_PLACES,
+      network,
+      loading,
+      error,
+      location,
+      trips,
+      trip: trips?.find((trip) => trip.id === tripId) ?? trips?.[0] ?? null,
+    }),
+    [city, cities, routes, lastUpdated, data, network, loading, error, location, trips, tripId],
+  )
+
+  // The server renders the wide layout; the sheet takes the panel over after
+  // mount, so there is only ever one copy of it on the page.
+  const narrow = useIsMobile('sm')
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const sheet = mounted && narrow
 
   return (
-    <TransitLayout>
-      <h1 className="sr-only">خطوط السرافيس في {city.nameAr} — خريطة ومسارات وأجرة</h1>
-      <div className="relative h-full overflow-hidden">
-        {isComposite && city.mapGroupLabel && (
-          // Below the search box (top-3 + a 36px field) so the two never overlap.
-          <div className="pointer-events-none absolute inset-x-3 top-16 z-10 mx-auto max-w-md rounded-xl border border-border bg-card/90 px-3 py-1.5 text-center text-[11px] text-muted-foreground shadow-sm">
-            تعرض هذه الخريطة خطوط {city.mapGroupLabel}: {groupNames.join(' و')} معاً.
+    <MainLayout>
+      <CityContext.Provider value={value}>
+        <h1 className="sr-only">خطوط السرافيس في {city.nameAr}: خريطة ومسارات وأجرة</h1>
+        <div className="transit-root flex h-full">
+          {sheet ? (
+            <BottomSheet>
+              <TransitPanel />
+            </BottomSheet>
+          ) : (
+            <aside aria-label="خطوط المدينة" className="hidden w-96 shrink-0 overflow-y-auto border-e [scrollbar-width:thin] border-border bg-card sm:block">
+              <TransitPanel />
+            </aside>
+          )}
+          <div className="relative min-w-0 flex-1 overflow-hidden bg-muted">
+            {data ? (
+              <Suspense fallback={<MapNote>جاري تحميل الخريطة…</MapNote>}>
+                <TransitMap bounds={bounds} saved={null} />
+              </Suspense>
+            ) : (
+              <MapNote>{error ?? 'جاري تحميل الخريطة…'}</MapNote>
+            )}
           </div>
-        )}
-        {loading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-background">
-            <div className="text-muted-foreground">جاري تحميل الخريطة...</div>
-          </div>
-        )}
+        </div>
+      </CityContext.Provider>
+    </MainLayout>
+  )
+}
 
-        {error && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-background">
-            <div className="text-center text-destructive">
-              <p className="mb-2">تعذر تحميل بيانات المدينة</p>
-              <p className="text-sm text-muted-foreground">{error}</p>
-            </div>
-          </div>
-        )}
-
-        {data && bounds && (
-          <Suspense fallback={
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background">
-              <div className="text-muted-foreground">جاري تحميل الخريطة...</div>
-            </div>
-          }>
-            <MapView
-              cityId={id}
-              bounds={bounds}
-              routes={routes}
-              stops={stops}
-            />
-          </Suspense>
-        )}
-      </div>
-    </TransitLayout>
+function MapNote({ children }: { children: string }) {
+  return (
+    <div role="status" className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground">
+      {children}
+    </div>
   )
 }

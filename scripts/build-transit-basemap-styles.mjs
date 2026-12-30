@@ -22,8 +22,8 @@ const current = (file, id) => {
 const flat = (value) => (typeof value === 'string' ? value : value?.stops?.at(-1)?.[1]);
 
 const SCHEMES = {
-  light: { flavor: 'white', file: 'light-vector.json' },
-  dark: { flavor: 'black', file: 'dark-matter-vector.json' },
+  light: { flavor: 'white', file: 'light-vector.json', roads: { highway: '#d9dcdf', major: '#e2e4e6', highway_casing_late: '#d9dcdf', bridges_highway: '#d9dcdf', bridges_major: '#e2e4e6' } },
+  dark: { flavor: 'black', file: 'dark-matter-vector.json', roads: { highway: '#3d3d40', major: '#303033', highway_casing_late: '#3d3d40', bridges_highway: '#3d3d40', bridges_major: '#303033' } },
 };
 
 // Transit lines carry the colour on this map; these would compete with them.
@@ -31,7 +31,9 @@ const DROPPED = new Set(['address_label', 'roads_shields', 'pois', 'roads_oneway
 
 // Every label in Arabic, falling back to the local name. The country rule is the
 // one the site's other basemaps carry (see place_country_* in light-vector.json).
-const NAME = ['coalesce', ['get', 'name:ar'], ['get', 'name']];
+// Hebrew names have no glyphs in the map font, so those places fall back to Latin.
+const LOCAL = ['case', ['==', ['get', 'script'], 'Hebrew'], ['coalesce', ['get', 'name:en'], ''], ['get', 'name']];
+const NAME = ['coalesce', ['get', 'name:ar'], LOCAL];
 const COUNTRY = ['case', ['in', ['get', 'wikidata'], ['literal', ['Q801', 'Q219060', 'Q23792']]], 'فلسطين', NAME];
 
 const relabel = (layer) => {
@@ -41,12 +43,15 @@ const relabel = (layer) => {
   return { ...layer, layout: { ...layout, 'text-field': layer.id === 'places_country' ? COUNTRY : NAME } };
 };
 
-for (const [scheme, { flavor, file }] of Object.entries(SCHEMES)) {
+for (const [scheme, { flavor, file, roads }] of Object.entries(SCHEMES)) {
   const colours = { ...namedFlavor(flavor), regular: REGULAR, bold: BOLD, italic: REGULAR };
   const background = flat(current(file, 'background')['background-color']);
   const water = flat(current(file, 'water')['fill-color']);
   if (background) Object.assign(colours, { background, earth: background });
   if (water) colours.water = water;
+  // Main roads one step stronger than the flavour has them: they are what a
+  // rider orients by when the whole city is in view.
+  Object.assign(colours, roads);
 
   // Our own border file, as on every other map of the site.
   const border = JSON.parse(readFileSync(join(root, 'public/styles/styles', file), 'utf8')).layers.find((l) => l.id === 'syria_border');

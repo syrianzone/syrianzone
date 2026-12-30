@@ -1,20 +1,12 @@
-import React from 'react'
-import './transit.css'
+import type { ReactNode } from 'react'
 import MainLayout from '@/Layouts/MainLayout'
-import TransitSidebarLayout from './TransitSidebarLayout'
+import './transit.css'
 
-// The React Query client is mounted once for the whole app (app.tsx / ssr.tsx),
-// so Transit shares the global cache instead of forking its own.
-export default function TransitLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+/** The full-height shell of the studio: `transit-root` is what transit.css themes. */
+export default function TransitLayout({ children }: { children: ReactNode }) {
   return (
     <MainLayout>
-      <TransitSidebarLayout>
-        {children}
-      </TransitSidebarLayout>
+      <div className="transit-root flex h-full flex-col overflow-hidden">{children}</div>
     </MainLayout>
   )
 }

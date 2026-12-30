@@ -31,6 +31,12 @@ const TRANSFER_COST = 800
 const REVERSE_COST = 1500
 const DIRECT_WALK_M = 1200
 const MAX_OPTIONS = 4
+/**
+ * Fares recorded before the redenomination (100 old pounds = 1 new) are still
+ * among the published ones, in the same column. No servees costs this much in
+ * new pounds, so a fare above it is in old ones and must not be added to others.
+ */
+const OLD_POUND_FARE = 1000
 /** An option this much worse than the best one is noise. */
 const WORST_RATIO = 1.8
 
@@ -66,7 +72,7 @@ export interface Trip {
   legs: TripLeg[]
   rides: number
   walkMeters: number
-  /** Sum of the known fares; null when any line of the trip has none. */
+  /** Sum of the fares; null when a line has none, or when old and new pounds are mixed. */
   fare: number | null
   checkDirection: boolean
   cost: number
@@ -290,19 +296,23 @@ function trace(network: Network, rounds: Round[], last: number, end: number, fro
   legs.unshift({ kind: 'walk', from, to: walkTo, meters: metersBetween(from, walkTo) })
 
   const rides = legs.filter((leg): leg is RideLeg => leg.kind === 'ride')
-  const fares = rides.map((leg) => leg.route.priceNew)
   return {
     id: rides.map((leg) => leg.route.id).join('>'),
     // A few metres on foot is not a step worth telling anyone about.
     legs: legs.filter((leg) => leg.kind === 'ride' || leg.meters >= 15),
     rides: rides.length,
     walkMeters: legs.reduce((sum, leg) => (leg.kind === 'walk' ? sum + leg.meters : sum), 0),
-    fare: fares.every((fare): fare is number => typeof fare === 'number' && fare > 0)
-      ? fares.reduce((sum, fare) => sum + fare, 0)
-      : null,
+    fare: totalFare(rides.map((leg) => leg.route.priceNew)),
     checkDirection: rides.some((leg) => leg.checkDirection),
     cost,
   }
+}
+
+function totalFare(fares: Array<number | null>): number | null {
+  const known = fares.filter((fare): fare is number => typeof fare === 'number' && fare > 0)
+  const old = known.filter((fare) => fare >= OLD_POUND_FARE).length
+  if (known.length < fares.length || (old > 0 && old < known.length)) return null
+  return known.reduce((sum, fare) => sum + fare, 0)
 }
 
 /** Trips from one point to another, best first. Empty when no line serves both ends. */

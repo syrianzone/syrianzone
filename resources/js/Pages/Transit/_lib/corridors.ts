@@ -16,7 +16,7 @@ const SAMPLE_M = 40
 const SHARED_M = 22
 const PARALLEL = Math.cos((30 * Math.PI) / 180)
 /** A shorter run is drawn with its neighbour: a lane change every few metres is noise. */
-const MIN_RUN = 5
+const MIN_RUN = 8
 /** Lanes either side of the centre. A busier street is squeezed into them. */
 export const MAX_LANE = 2.5
 

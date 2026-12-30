@@ -7,14 +7,8 @@
   --border: var(--color-border);
   --border-hover: hsl(var(--primary));
   --pomegranate: hsl(var(--destructive));
-  --tile-blue: #4a8fa8;
-  --terracotta: #d4956a;
   --text: hsl(var(--foreground));
   --muted: hsl(var(--muted-foreground));
-
-  --banner-bg: hsl(var(--muted));
-  --banner-text: hsl(var(--primary));
-  --banner-border: hsl(var(--border));
 
   --font-ar: var(--site-font, inherit);
   --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', monospace;
@@ -62,46 +56,28 @@
   .transit-root .city-card.is-ready:hover { transform: none; }
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-.transit-root .loading-map {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100svh;
-  background: var(--bg);
+/* MapLibre's own controls, in the site's surfaces. They sit on the map, which
+   follows the theme, and ship white. */
+.transit-root .maplibregl-ctrl-group,
+.transit-root .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: var(--surface);
   color: var(--text);
-  font-family: var(--font-ar);
-  font-size: 1.125rem;
+}
+.transit-root .maplibregl-ctrl-group button + button {
+  border-color: var(--border);
+}
+.transit-root .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+[data-scheme='dark'] .transit-root .maplibregl-ctrl-icon,
+[data-scheme='dark'] .transit-root .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
 }
 
-/* Performance: skip off-screen layout for long lists */
-.transit-root .content-visibility-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 80px;
-}
-
-.transit-sidebar {
-  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.transit-shell {
-  height: 100%;
-}
-
-.transit-shell main > .flex-1 {
-  height: 100%;
-}
-
-/* Mobile bottom sheet offset for MapLibre controls */
-@media (max-width: 767px) {
+/* Clear of the bottom sheet, which publishes its own height. */
+@media (max-width: 639px) {
   .transit-root .maplibregl-ctrl-bottom-left,
   .transit-root .maplibregl-ctrl-bottom-right {
-    bottom: 260px !important;
-  }
-
-  .transit-sidebar {
-    box-shadow: 0 0 40px rgba(0,0,0,0.3);
+    bottom: var(--sz-sheet-h, 0px);
   }
 }

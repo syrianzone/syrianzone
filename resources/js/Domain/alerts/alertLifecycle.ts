@@ -9,6 +9,11 @@ interface AlertTiming extends AlertValidityWindow {
   validity_windows?: readonly AlertValidityWindow[];
 }
 
+export function alertWindowHasEnded(window: AlertValidityWindow, sentAt: number, now: number): boolean {
+  const end = window.expires_at ? Date.parse(window.expires_at) : sentAt + DEFAULT_LIFETIME_MS;
+  return now >= end;
+}
+
 /** Advance a known CAP warning according to time alone when the feed is unreachable. */
 export function ageAlert<T extends AlertTiming>(alert: T, now: number, windows = alert.validity_windows): T {
   if (alert.lifecycle_status !== 'active' && alert.lifecycle_status !== 'upcoming') return alert;
@@ -17,8 +22,7 @@ export function ageAlert<T extends AlertTiming>(alert: T, now: number, windows =
   let status: string = 'expired';
   let severity: string | undefined;
   for (const window of windows?.length ? windows : [alert]) {
-    const end = window.expires_at ? Date.parse(window.expires_at) : sent + DEFAULT_LIFETIME_MS;
-    if (now >= end) continue;
+    if (alertWindowHasEnded(window, sent, now)) continue;
 
     const start = Math.max(
       sent,
@@ -33,6 +37,13 @@ export function ageAlert<T extends AlertTiming>(alert: T, now: number, windows =
     }
     if (window.severity && (severity === undefined || severityMeta(window.severity).rank > severityMeta(severity).rank)) {
       severity = window.severity;
+    }
+  }
+  if (status === 'expired') {
+    for (const window of alert.validity_windows ?? []) {
+      if (window.severity && (severity === undefined || severityMeta(window.severity).rank > severityMeta(severity).rank)) {
+        severity = window.severity;
+      }
     }
   }
   if (status === alert.lifecycle_status && (severity === undefined || severity === alert.severity)) return alert;

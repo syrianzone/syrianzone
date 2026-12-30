@@ -39,6 +39,7 @@ import {
   urgencyLabel,
 } from '@/Domain/alerts/vocabulary';
 import { useAlertDetail } from '@/Domain/alerts/useAlertDetail';
+import { alertShareSnapshot } from '@/Domain/alerts/shareSnapshot';
 import { notify } from '@/Lib/notify';
 import { formatSyrianDateTime } from '@/Lib/syrian-date';
 import { isShareCancelled, useCanShare } from '@/Lib/webShare';
@@ -62,13 +63,15 @@ export default function AlertShow({ alert: initialAlert, timeline: initialTimeli
   const initialDetail = useMemo(() => ({
     alert: initialAlert, timeline: initialTimeline, sync: initialSync,
   }), [initialAlert, initialTimeline, initialSync]);
-  const { alert, timeline, sync, refreshFailed } = useAlertDetail(initialDetail);
+  const detail = useAlertDetail(initialDetail);
+  const { alert, timeline, sync, refreshFailed } = detail;
   const { seo } = usePage().props as { seo?: { canonical?: string } };
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
-  const shareCardRevision = useMemo(
-    () => shareDialogOpen ? JSON.stringify(alert) : undefined,
-    [alert, shareDialogOpen],
-  );
+  const shareSnapshot = useMemo(() => {
+    if (!shareDialogOpen) return null;
+    const shareAlert = alertShareSnapshot(detail.alert, Date.now());
+    return { alert: shareAlert, revision: JSON.stringify(shareAlert) };
+  }, [detail, shareDialogOpen]);
   const canWebShare = useCanShare(() => ({ url: 'https://syrian.zone/alerts' }));
 
   const sev = severityMeta(alert.severity);
@@ -617,7 +620,7 @@ export default function AlertShow({ alert: initialAlert, timeline: initialTimeli
         </div>
       </PageBody>
 
-      {shareDialogOpen && (
+      {shareSnapshot && (
         <Suspense fallback={null}>
           <ShareImageDialog
             open={shareDialogOpen}
@@ -625,7 +628,7 @@ export default function AlertShow({ alert: initialAlert, timeline: initialTimeli
             title="صورة للمشاركة"
             description="بطاقة مختصرة بخريطة النطاق المتأثر لتوجيه المتابعين إلى تعليمات السلامة."
             filename={`syrianzone-alert-${alert.slug}.png`}
-            cardRevision={shareCardRevision}
+            cardRevision={shareSnapshot.revision}
             shareTitle={alert.headline}
             allowThemeToggle
             allowFormatToggle
@@ -634,7 +637,7 @@ export default function AlertShow({ alert: initialAlert, timeline: initialTimeli
             analyticsModule="alerts"
             renderCard={({ themeId, format, cardRef }) => (
               <AlertShareCard
-                alert={alert}
+                alert={shareSnapshot.alert}
                 governorates={governorates}
                 shareUrl={shareCardUrl}
                 themeId={themeId}

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ageAlert } from './alertLifecycle';
 import { fetchAlertDetail } from './api';
 import { useAlertRefresh } from './useAlertRefresh';
@@ -24,7 +24,7 @@ export function useAlertDetail(initial: Detail) {
           alert,
           refreshFailed: true,
           timeline: detail.timeline.map((version) => version.slug === slug
-            ? { ...version, lifecycle_status: alert.lifecycle_status }
+            ? { ...version, lifecycle_status: alert.lifecycle_status, severity: alert.severity }
             : version),
         };
       });
@@ -32,5 +32,8 @@ export function useAlertDetail(initial: Detail) {
   }, [slug, initial]);
 
   useAlertRefresh(read, null);
-  return current?.alert.slug === slug ? current : { ...initial, refreshFailed: false };
+  return useMemo(
+    () => (current?.alert.slug === slug ? current : { ...initial, refreshFailed: false }),
+    [current, slug, initial],
+  );
 }

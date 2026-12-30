@@ -53242,6 +53242,7 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "route" | "stop";
                                         nameAr?: string;
+                                        stopId?: string;
                                     };
                                     geometry: {
                                         type: string;

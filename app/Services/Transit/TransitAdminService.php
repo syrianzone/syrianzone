@@ -4,9 +4,11 @@ namespace App\Services\Transit;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Transit\TransitActionException;
+use App\Models\City;
 use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Models\TransitRouteLog;
+use App\Services\Places\PlaceAuditService;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use Illuminate\Database\Eloquent\Collection;
@@ -41,6 +43,9 @@ use Illuminate\Support\Str;
  */
 class TransitAdminService
 {
+    /** Rounding a coordinate moves a stop by less than this. */
+    private const SAME_STOP_M = 5;
+
     /**
      * Above these stored sizes a draft is listed without its geometry. Twice
      * what a new submission may be (TransitRules), since the database stores
@@ -614,6 +619,9 @@ class TransitAdminService
     /**
      * Replace a route's stops with the points carried by the draft, and remove
      * the previous stops that nothing else references any more.
+     *
+     * A point may name an existing stop (`properties.stopId`). It is attached
+     * instead of copied, so lines that meet at a stop share one record.
      */
     protected function replaceStopsFromDraft(Route $route, RouteDraft $draft): void
     {
@@ -625,15 +633,20 @@ class TransitAdminService
 
         $order = 1;
         $citySlug = Str::slug($draft->city->name_en ?? $draft->city->name_ar);
+        $existing = $this->namedStops($stopFeatures, $draft->city_id);
 
         foreach ($stopFeatures as $stopFeature) {
             $nameAr = trim($stopFeature['properties']['nameAr'] ?? '') ?: ('محطة '.$order);
-            $stopId = 'stop-'.$citySlug.'-'.Str::uuid();
+            $named = $existing[$this->namedStopId($stopFeature)] ?? null;
+            $stopId = $named !== null && $this->isSameStop($named, $nameAr, $stopFeature['geometry']['coordinates']) ? $named->id : null;
 
-            DB::statement(
-                'INSERT INTO stops (id, city_id, name_ar, geometry, created_at, updated_at) VALUES (?, ?, ?, ST_GeomFromGeoJSON(?), ?, ?)',
-                [$stopId, $draft->city_id, $nameAr, json_encode($stopFeature['geometry']), now(), now()]
-            );
+            if ($stopId === null) {
+                $stopId = 'stop-'.$citySlug.'-'.Str::uuid();
+                DB::statement(
+                    'INSERT INTO stops (id, city_id, name_ar, name_ar_fold, geometry, created_at, updated_at) VALUES (?, ?, ?, ?, ST_GeomFromGeoJSON(?), ?, ?)',
+                    [$stopId, $draft->city_id, $nameAr, ArabicSearch::fold($nameAr), json_encode($stopFeature['geometry']), now(), now()]
+                );
+            }
 
             DB::table('route_stop')->insert([
                 'route_id' => $route->id,
@@ -645,6 +658,55 @@ class TransitAdminService
         }
 
         $this->pruneOrphanStops($previousStopIds);
+    }
+
+    /** @param  array<string, mixed>  $feature */
+    private function namedStopId(array $feature): string
+    {
+        $id = $feature['properties']['stopId'] ?? null;
+
+        return is_string($id) ? $id : '';
+    }
+
+    /**
+     * The stops the draft's points name, by id. Only those on the draft's own
+     * map: a contributor writes these ids, so one from elsewhere is ignored.
+     *
+     * @param  array<int, array<string, mixed>>  $stopFeatures
+     * @return array<string, object{id: string, name_ar: string, geojson: string|null}>
+     */
+    private function namedStops(array $stopFeatures, string $cityId): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map($this->namedStopId(...), $stopFeatures))));
+        if ($ids === []) {
+            return [];
+        }
+
+        return DB::table('stops')
+            ->whereIn('id', $ids)
+            ->whereIn('city_id', City::mapGroup($cityId))
+            ->select('id', 'name_ar')
+            ->selectRaw('ST_AsGeoJSON(geometry) as geojson')
+            ->get()
+            ->keyBy('id')
+            ->all();
+    }
+
+    /**
+     * Whether a named stop is still what the reviewer saw: the point's own name
+     * and place. Attaching never edits the stop, so a point that was renamed or
+     * moved becomes a stop of its own.
+     *
+     * @param  object{id: string, name_ar: string, geojson: string|null}  $stop
+     * @param  array{0: float, 1: float}  $at
+     */
+    private function isSameStop(object $stop, string $nameAr, array $at): bool
+    {
+        $where = json_decode((string) $stop->geojson, true)['coordinates'] ?? null;
+
+        return is_array($where)
+            && ArabicSearch::fold((string) $stop->name_ar) === ArabicSearch::fold($nameAr)
+            && PlaceAuditService::haversineKm($where[1], $where[0], $at[1], $at[0]) * 1000 <= self::SAME_STOP_M;
     }
 
     /**

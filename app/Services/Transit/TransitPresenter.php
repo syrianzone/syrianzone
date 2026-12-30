@@ -27,7 +27,7 @@ class TransitPresenter
      * its line (when it has geometry) then its stops in route order.
      * Geometries are GeoJSON positions, `[longitude, latitude]`.
      *
-     * @return list<array{type: 'Feature', properties: array{type: 'route'|'stop', nameAr?: string}, geometry: array{type: string, coordinates: list<float>|list<list<float>>|list<list<list<float>>>}}>
+     * @return list<array{type: 'Feature', properties: array{type: 'route'|'stop', nameAr?: string, stopId?: string}, geometry: array{type: string, coordinates: list<float>|list<list<float>>|list<list<list<float>>>}}>
      */
     public function editableFeatures(Route $route): array
     {
@@ -47,7 +47,7 @@ class TransitPresenter
             if (is_array($geometry)) {
                 $features[] = [
                     'type' => 'Feature',
-                    'properties' => ['type' => 'stop', 'nameAr' => (string) $stop->name_ar],
+                    'properties' => ['type' => 'stop', 'nameAr' => (string) $stop->name_ar, 'stopId' => (string) $stop->id],
                     'geometry' => $geometry,
                 ];
             }

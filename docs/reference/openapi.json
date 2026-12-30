@@ -143512,6 +143512,9 @@
                                                                             },
                                                                             "nameAr": {
                                                                                 "type": "string"
+                                                                            },
+                                                                            "stopId": {
+                                                                                "type": "string"
                                                                             }
                                                                         },
                                                                         "required": [

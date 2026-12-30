@@ -1,0 +1,102 @@
+<?php
+
+use App\Models\Route;
+use App\Models\Stop;
+use App\Models\User;
+use App\Services\Transit\TransitAdminService;
+use App\Services\Transit\TransitPresenter;
+use App\Support\ArabicSearch;
+use App\Support\Auth\Actor;
+use Illuminate\Support\Facades\DB;
+
+/*
+ * A contributor may put an existing stop on their line instead of drawing a
+ * second one beside it. The draft only names the stop; approval decides.
+ */
+
+beforeEach(function () {
+    if (DB::connection()->getDriverName() === 'sqlite') {
+        $pdo = DB::connection()->getPdo();
+        $pdo->sqliteCreateFunction('ST_AsGeoJSON', fn ($value) => $value, 1);
+        $pdo->sqliteCreateFunction('ST_GeomFromGeoJSON', fn ($value) => $value, 1);
+    }
+
+    seedCity('homs', ['name_ar' => 'حمص', 'name_en' => 'Homs']);
+    seedCity('hama', ['name_ar' => 'حماة', 'name_en' => 'Hama']);
+    $this->service = app(TransitAdminService::class);
+    $this->actor = Actor::system(User::factory()->create());
+
+    sharedStop('stop-clock', 'homs', 'الساعة', [36.7132, 34.7308]);
+    transitRoute('route-old', 'homs');
+    DB::table('route_stop')->insert(['route_id' => 'route-old', 'stop_id' => 'stop-clock', 'order' => 1]);
+});
+
+function sharedStop(string $id, string $cityId, string $name, array $at): void
+{
+    DB::table('stops')->insert([
+        'id' => $id, 'city_id' => $cityId, 'name_ar' => $name,
+        'geometry' => spatialValue(['type' => 'Point', 'coordinates' => $at]),
+    ]);
+}
+
+/** @param  list<array{0: string, 1: array{0: float, 1: float}, 2?: mixed}>  $stops */
+function draftWithStops(array $stops, array $overrides = [])
+{
+    return transitDraft('homs', $overrides + ['geojson' => ['type' => 'FeatureCollection', 'features' => array_map(fn (array $stop) => [
+        'type' => 'Feature',
+        'properties' => ['nameAr' => $stop[0]] + (isset($stop[2]) ? ['stopId' => $stop[2]] : []),
+        'geometry' => ['type' => 'Point', 'coordinates' => $stop[1]],
+    ], $stops)]]);
+}
+
+function stopIdsOf(string $routeId): array
+{
+    return DB::table('route_stop')->where('route_id', $routeId)->orderBy('order')->pluck('stop_id')->all();
+}
+
+test('approval attaches the stop a draft names and creates the others', function () {
+    $route = $this->service->approveDraft($this->actor, draftWithStops([
+        ['الجامعة', [36.71, 34.72]],
+        ['الساعة', [36.7132, 34.7308], 'stop-clock'],
+    ]), null);
+
+    [$new, $shared] = stopIdsOf($route->id);
+    expect($shared)->toBe('stop-clock')
+        ->and($new)->toStartWith('stop-homs-')
+        ->and(Stop::count())->toBe(2)
+        ->and(stopIdsOf('route-old'))->toBe(['stop-clock'])
+        // Search reads the folded name, so a new stop must have one.
+        ->and(Stop::find($new)->name_ar_fold)->toBe(ArabicSearch::fold('الجامعة'));
+});
+
+test('a point that no longer matches the stop it names becomes a new stop', function (string $name, array $at, mixed $id) {
+    sharedStop('stop-hama', 'hama', 'العاصي', [36.7132, 34.7308]);
+
+    $route = $this->service->approveDraft($this->actor, draftWithStops([[$name, $at, $id]]), null);
+
+    expect(stopIdsOf($route->id)[0])->toStartWith('stop-homs-')
+        ->and(Stop::find('stop-clock')->name_ar)->toBe('الساعة');
+})->with([
+    'renamed' => ['ساحة أخرى', [36.7132, 34.7308], 'stop-clock'],
+    'moved' => ['الساعة', [36.7200, 34.7308], 'stop-clock'],
+    'on another map' => ['العاصي', [36.7132, 34.7308], 'stop-hama'],
+    'unknown' => ['الساعة', [36.7132, 34.7308], 'stop-none'],
+    'not an id' => ['الساعة', [36.7132, 34.7308], ['stop-clock']],
+]);
+
+test('editing a line keeps the stops it shares with others', function () {
+    $draft = draftWithStops([], ['route_id' => 'route-old']);
+    transitRoute('route-other', 'homs');
+    DB::table('route_stop')->insert(['route_id' => 'route-other', 'stop_id' => 'stop-clock', 'order' => 1]);
+
+    // What the editor opens is what it sends back.
+    $features = app(TransitPresenter::class)->editableFeatures(Route::find('route-old'));
+    expect($features[0]['properties']['stopId'])->toBe('stop-clock');
+    $draft->update(['geojson' => ['type' => 'FeatureCollection', 'features' => $features]]);
+
+    $this->service->approveDraft($this->actor, $draft->fresh(), null);
+
+    expect(stopIdsOf('route-old'))->toBe(['stop-clock'])
+        ->and(stopIdsOf('route-other'))->toBe(['stop-clock'])
+        ->and(Stop::count())->toBe(1);
+});

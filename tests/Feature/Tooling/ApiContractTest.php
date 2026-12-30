@@ -406,7 +406,7 @@ describe('Transit', function () {
 
         expect($res->json('data.geojson.features'))->toBe([
             ['type' => 'Feature', 'properties' => ['type' => 'route'], 'geometry' => ['type' => 'LineString', 'coordinates' => [[36.7, 34.72], [36.74, 34.75]]]],
-            ['type' => 'Feature', 'properties' => ['type' => 'stop', 'nameAr' => 'موقف الساعة'], 'geometry' => ['type' => 'Point', 'coordinates' => [36.72, 34.73]]],
+            ['type' => 'Feature', 'properties' => ['type' => 'stop', 'nameAr' => 'موقف الساعة', 'stopId' => 'stop-homs-1'], 'geometry' => ['type' => 'Point', 'coordinates' => [36.72, 34.73]]],
         ]);
         assertMatchesContract($res, 'GET', '/v1/transit/studio/routes/{routeId}/from-route');
     });

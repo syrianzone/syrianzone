@@ -124,7 +124,7 @@ function CityMapPage({ id, city, bounds, cities = [], routes: sentRoutes, lastUp
   return (
     <MainLayout>
       <CityContext.Provider value={value}>
-        <h1 className="sr-only">خطوط السرافيس في {city.nameAr}: خريطة ومسارات وأجرة</h1>
+        <h1 className="sr-only">خطوط السرافيس في {city.nameAr} — خريطة ومسارات وأجرة</h1>
         <div className="transit-root flex h-full">
           {sheet ? (
             <BottomSheet>

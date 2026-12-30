@@ -30,16 +30,22 @@ test('it uploads the country and one file per map, cutting the cities from the l
         return Process::result();
     });
 
+    $this->travelTo('2026-01-02 09:30:05');
     $this->artisan('transit:basemap', ['--build' => '20260101'])
-        ->expectsOutputToContain('maps/transit/20260101/syria.pmtiles')
+        ->expectsOutputToContain('maps/transit/20260101-093005/syria.pmtiles')
         ->assertSuccessful();
 
     // Damascus and its countryside are one map, so they are one file.
-    expect(Storage::disk('r2')->allFiles('maps/transit/20260101'))->toEqualCanonicalizing([
-        'maps/transit/20260101/syria.pmtiles',
-        'maps/transit/20260101/cities/damascus.pmtiles',
-        'maps/transit/20260101/cities/homs.pmtiles',
+    expect(Storage::disk('r2')->allFiles('maps/transit'))->toEqualCanonicalizing([
+        'maps/transit/20260101-093005/syria.pmtiles',
+        'maps/transit/20260101-093005/cities/damascus.pmtiles',
+        'maps/transit/20260101-093005/cities/homs.pmtiles',
     ])->and(File::exists(storage_path('app/basemap/20260101')))->toBeFalse();
+
+    // The files are cached for a year: a second run of a build leaves the first alone.
+    $this->travelTo('2026-01-02 10:00:00');
+    $this->artisan('transit:basemap', ['--build' => '20260101'])->assertSuccessful();
+    expect(Storage::disk('r2')->allFiles('maps/transit'))->toHaveCount(6);
 
     Process::assertRan(fn ($process) => str_starts_with($process->command[2], 'https://build.protomaps.com/20260101'));
     Process::assertRan(fn ($process) => str_ends_with($process->command[2], '20260101/syria.pmtiles') && str_ends_with($process->command[3], 'homs.pmtiles'));

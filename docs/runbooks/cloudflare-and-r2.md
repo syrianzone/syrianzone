@@ -173,10 +173,10 @@ step 5 below.
 
    ```bash
    curl -sI -H 'Origin: https://syrian.zone' -H 'Range: bytes=0-126' \
-     "$R2_URL/maps/transit/<date>/syria.pmtiles"
+     "$R2_URL/maps/transit/<build>-<time>/syria.pmtiles"
    ```
 5. **Set `basemap_archive`** in `resources/data/transit.json` and deploy.
 
-To refresh the map, repeat from step 3: each run writes a new dated folder, so
+To refresh the map, repeat from step 3: each run writes a new folder, so
 pages open on the old one keep working. Delete an old folder only some weeks
 later. To go back to CARTO, set `basemap_archive` to `null` and deploy.

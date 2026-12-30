@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
  *
  * Two kinds of file: one of the whole country, read tile by tile over range
  * requests, and one small file per map, which a visitor may keep on the device.
- * Each run writes a new dated folder, so a map open on the old one keeps
+ * Each run writes a new folder, named by build and time, so a map open on the old one keeps
  * working; `basemap_archive` in resources/data/transit.json then names the
  * folder the site reads.
  *
@@ -63,7 +63,9 @@ class PublishTransitBasemap extends Command
             $files["cities/{$id}.pmtiles"] = [$box, self::CITY_ZOOM];
         }
 
-        $folder = "maps/transit/{$build}";
+        // The files are cached for a year, so a second run of the same build
+        // must not write over the first: its city boxes may differ.
+        $folder = "maps/transit/{$build}-".now('UTC')->format('His');
         $local = storage_path("app/basemap/{$build}");
         File::ensureDirectoryExists("{$local}/cities");
 

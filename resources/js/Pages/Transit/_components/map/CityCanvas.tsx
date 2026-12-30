@@ -9,13 +9,13 @@ interface CityCanvasProps {
   bounds: Bounds
   /** The city's own map file, when the visitor saved it. */
   saved?: Blob | null
-  /** How far out the map may go. A map of the whole country needs more room. */
-  minZoom?: number
+  /** Hold the map to `bounds`. Off for the admin's map of the whole country. */
+  held?: boolean
   children: ReactNode
 }
 
 /** The map every transit page draws on: our basemap, held to one city. */
-export default function CityCanvas({ bounds, saved = null, minZoom = 8, children }: CityCanvasProps) {
+export default function CityCanvas({ bounds, saved = null, held = true, children }: CityCanvasProps) {
   // Our archive could not be reached: draw the shared basemap instead of none.
   const [fallback, setFallback] = useState(false)
   // Read once: a city saved while its map is open is used from the next visit.
@@ -26,15 +26,17 @@ export default function CityCanvas({ bounds, saved = null, minZoom = 8, children
   const maxBounds = useMemo<maplibregl.LngLatBoundsLike>(() => {
     const lng = (east - west) * 0.6
     const lat = (north - south) * 0.6
-    return [[west - lng, south - lat], [east + lng, north + lat]]
+    // The phone's sheet covers the lower half of the map: without room to the
+    // south, a city could not be brought up into the half that shows.
+    return [[west - lng, south - lat * 3], [east + lng, north + lat]]
   }, [west, south, east, north])
 
   return (
     <MapCanvas
       key={fallback ? 'shared' : 'own'}
       bounds={bounds}
-      maxBounds={maxBounds}
-      minZoom={minZoom}
+      maxBounds={held ? maxBounds : undefined}
+      minZoom={held ? 8 : 3}
       maxZoom={18}
       controls="bottom-right"
       styles={styles}

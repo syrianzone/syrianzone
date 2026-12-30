@@ -34,7 +34,7 @@ export default function AdminMap({ shape, network }: { shape: AdminShape | null;
   }, [shape])
 
   return (
-    <CityCanvas bounds={SYRIA} minZoom={5}>
+    <CityCanvas bounds={SYRIA} held={false}>
       <LinesLayer lines={lines} focus={shape ? NONE : null} />
       <PlacesLayer places={network?.places ?? []} focus={shape ? NONE : null} selectedId={null} />
       {shape && <ShapeLayer shape={shape.data} colorIndex={shape.colorIndex} />}

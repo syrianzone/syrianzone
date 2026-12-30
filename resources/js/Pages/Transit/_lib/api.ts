@@ -1,5 +1,5 @@
 import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api'
-import type { FeatureCollection, RouteProperties, StopProperties } from '../_types'
+import type { FeatureCollection, RouteProperties, StopPlace, StopProperties } from '../_types'
 import type { ActivityLog, Draft, PublishedRoute, RouteStop, StudioDraftPayload } from '../_types/admin'
 
 /** One search row: a route or a stop from our own tables. */
@@ -34,6 +34,7 @@ export interface NearbyStop {
 export interface MapDataResponse {
   routes: FeatureCollection<RouteProperties>
   stops: FeatureCollection<StopProperties>
+  places: StopPlace[]
 }
 
 export interface ImportCandidate {

@@ -101,6 +101,33 @@ test('editing a line keeps the stops it shares with others', function () {
         ->and(Stop::count())->toBe(1);
 });
 
+test('moving a line leaves behind the stops a line of a sibling city calls at', function () {
+    seedCity('damascus', ['name_ar' => 'دمشق', 'name_en' => 'Damascus']);
+    seedCity('rif-dimashq', ['name_ar' => 'ريف دمشق', 'name_en' => 'Rif Dimashq']);
+    sharedStop('stop-shared', 'damascus', 'البرامكة', [36.29, 33.51]);
+    sharedStop('stop-own', 'damascus', 'المزة', [36.25, 33.5]);
+    $moved = transitRoute('route-damascus', 'damascus');
+    transitRoute('route-rif', 'rif-dimashq');
+    DB::table('route_stop')->insert([
+        ['route_id' => 'route-damascus', 'stop_id' => 'stop-shared', 'order' => 1],
+        ['route_id' => 'route-damascus', 'stop_id' => 'stop-own', 'order' => 2],
+        ['route_id' => 'route-rif', 'stop_id' => 'stop-shared', 'order' => 1],
+    ]);
+
+    // Inside the shared map there is nothing to copy.
+    $this->service->moveRoute($this->actor, $moved, 'rif-dimashq');
+    expect(stopIdsOf('route-damascus'))->toBe(['stop-shared', 'stop-own'])
+        ->and(Stop::find('stop-shared')->city_id)->toBe('damascus');
+
+    $this->service->moveRoute($this->actor, $moved, 'homs');
+    [$copy, $own] = stopIdsOf('route-damascus');
+    expect($own)->toBe('stop-own')
+        ->and($copy)->not->toBe('stop-shared')
+        ->and(Stop::find($copy)->city_id)->toBe('homs')
+        ->and(Stop::find('stop-shared')->city_id)->toBe('damascus')
+        ->and(stopIdsOf('route-rif'))->toBe(['stop-shared']);
+});
+
 test('editing a published line opens in its own colour', function () {
     Route::whereKey('route-old')->update(['color_index' => 5]);
 

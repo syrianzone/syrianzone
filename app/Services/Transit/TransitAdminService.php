@@ -489,16 +489,20 @@ class TransitAdminService
 
             foreach ($stops as $stop) {
                 $sharedWithOthers = DB::table('route_stop')
-                    ->join('routes', 'route_stop.route_id', '=', 'routes.id')
-                    ->where('route_stop.stop_id', $stop->id)
-                    ->where('route_stop.route_id', '!=', $route->id)
-                    ->where('routes.city_id', $oldCityId)
+                    ->where('stop_id', $stop->id)
+                    ->where('route_id', '!=', $route->id)
                     ->exists();
 
                 if (! $sharedWithOthers) {
                     $stop->city_id = $targetCityId;
                     $stop->save();
 
+                    continue;
+                }
+
+                // Cities of one map share their stops, so this one is already
+                // where the route is going.
+                if (in_array($stop->city_id, City::mapGroup($targetCityId), true)) {
                     continue;
                 }
 

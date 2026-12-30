@@ -20,7 +20,7 @@ test('transit reads answer under /api/v1/transit', function () {
     seedCity('homs', ['name_ar' => 'حمص', 'name_en' => 'Homs']);
     Cache::forget('transit:cities:api');
     Cache::forget('transit:routes:homs');
-    Cache::forget('transit:map-data:homs');
+    Cache::forget(app(\App\Services\Transit\TransitCache::class)->mapDataKey('homs'));
 
     $this->getJson('/api/v1/transit/cities')->assertOk()->assertJsonFragment(['id' => 'homs']);
     $this->getJson('/api/v1/transit/cities/homs/routes')->assertOk();

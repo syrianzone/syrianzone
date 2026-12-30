@@ -139782,11 +139782,51 @@
                                                         "type",
                                                         "features"
                                                     ]
+                                                },
+                                                "places": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "nameAr": {
+                                                                "type": "string"
+                                                            },
+                                                            "coordinates": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "number"
+                                                                }
+                                                            },
+                                                            "stopIds": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "routeIds": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "nameAr",
+                                                            "coordinates",
+                                                            "stopIds",
+                                                            "routeIds"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
                                                 "routes",
-                                                "stops"
+                                                "stops",
+                                                "places"
                                             ]
                                         }
                                     },

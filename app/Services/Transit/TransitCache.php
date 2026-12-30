@@ -35,7 +35,7 @@ class TransitCache
     /** One city's map payload, as requested by its own page or the API. */
     public function mapDataKey(string $cityId): string
     {
-        return "transit:map-data:{$cityId}";
+        return "transit:map-data:v2:{$cityId}";
     }
 
     /**

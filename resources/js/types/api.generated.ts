@@ -51617,6 +51617,13 @@ export interface operations {
                                     };
                                 }[];
                             };
+                            places: {
+                                id: string;
+                                nameAr: string;
+                                coordinates: number[];
+                                stopIds: string[];
+                                routeIds: string[];
+                            }[];
                         };
                     };
                 };

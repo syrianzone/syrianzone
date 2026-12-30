@@ -2,6 +2,7 @@
   "color_index_max": 20,
   "nearby_stops_radius_m": 500,
   "nearby_stops_radius_max_m": 5000,
+  "basemap_archive": null,
   "route_palette": [
     "#e8a838",
     "#c44b4b",

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { LngLat } from './metric'
-import { fromGeoJson, joinLine, nearestOnLine, openingCity, resembles, snapTo, toFeatureCollection } from './studio'
+import { nearestOnLine, type LngLat } from './metric'
+import { fromGeoJson, hasGaps, joinLine, openingCity, resembles, snapTo, toFeatureCollection } from './studio'
 import { useStudioStore } from '../_store/useStudioStore'
 
 const at = (x: number, y: number): LngLat => [36 + x / 100, 33 + y / 100]
@@ -107,6 +107,15 @@ describe('the studio document', () => {
     expect(colorIndex).toBe(4)
     expect(doc.line).toEqual(line)
     expect(doc.stops.map((stop) => stop.stopId)).toEqual(['stop-1', null])
+  })
+
+  it('joins parts that meet and tells a line with gaps apart', () => {
+    const stored = (...coordinates: LngLat[][]) => ({ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates } })
+    const whole = stored([at(0, 0), at(1, 0)], [at(1, 0), at(2, 0)])
+    expect(hasGaps(whole)).toBe(false)
+    expect(fromGeoJson(whole).doc.line).toEqual(line)
+    expect(hasGaps(stored([at(0, 0), at(1, 0)], [at(1.5, 0), at(2, 0)]))).toBe(true)
+    expect(hasGaps(toFeatureCollection({ line, stops: [] }, 0))).toBe(false)
   })
 
   it('sends a change made after submitting to the same draft', () => {

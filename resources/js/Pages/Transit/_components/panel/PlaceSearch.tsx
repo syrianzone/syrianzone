@@ -44,7 +44,7 @@ interface PlaceSearchProps {
  * geocoder when there is a connection.
  */
 export function PlaceSearch({ label, placeholder, onFound, lines = false, ends = false, value = '', className }: PlaceSearchProps) {
-  const { city, routes, places } = useCity()
+  const { city, routes, places, stopNames } = useCity()
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(false)
   const [active, setActive] = useState(0)
@@ -105,16 +105,16 @@ export function PlaceSearch({ label, placeholder, onFound, lines = false, ends =
           found: { kind: 'line', id: r.id },
         }))
       : []
-    const placeRows: Row[] = searchPlaces(places, text).map((place) => ({
+    const placeRows: Row[] = searchPlaces(places, stopNames, text).map(({ place, alias }) => ({
       key: `place:${place.id}`,
       group: 'مواقف',
       icon: <MapPin aria-hidden="true" className="size-4 text-muted-foreground" />,
       title: place.nameAr,
-      note: linesText(place.routeIds.length),
+      note: [alias, linesText(place.routeIds.length)].filter(Boolean).join(' · '),
       found: { kind: 'place', place },
     }))
     return [...lineRows, ...placeRows, ...spots]
-  }, [text, ends, lines, routes, places, spots])
+  }, [text, ends, lines, routes, places, stopNames, spots])
 
   useEffect(() => setActive(0), [text])
 

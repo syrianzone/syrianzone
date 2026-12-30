@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { RouteProperties, StopPlace } from '../_types'
+import { placesAlong } from './order'
 import { searchLines, searchPlaces } from './search'
-import { readQuery, writeQuery, type PageState } from './url'
+import { endsAtMe, readQuery, writeQuery, type PageState } from './url'
 import { distanceText, ridesText, stopsText } from './words'
 
 const line = (id: string, nameAr: string, nameEn: string | null = null): RouteProperties => ({ id, nameAr, nameEn, colorIndex: 0, priceOld: null, priceNew: null })
@@ -29,6 +30,14 @@ describe('page state in the URL', () => {
     expect(readQuery(query, mine).from).toBe(mine)
   })
 
+  it('keeps an end at the visitor in the address until the location is known', () => {
+    const state: PageState = { view: { kind: 'trip' }, from: null, to: { coordinates: [36.32, 33.52], label: 'البرامكة' } }
+    const waiting = endsAtMe('?view=trip&from=me')
+    expect(waiting).toEqual({ from: true, to: false })
+    expect(writeQuery(state, waiting)).toMatch(/^\?view=trip&from=me&to=/)
+    expect(writeQuery({ ...state, from: state.to }, waiting)).not.toContain('from=me')
+  })
+
   it('keeps old line links working and ignores broken points', () => {
     expect(readQuery('?route=homs-1').view).toEqual({ kind: 'line', id: 'homs-1' })
     expect(readQuery('?from=abc,def&to=95,36')).toEqual({ view: { kind: 'lines' }, from: null, to: null })
@@ -41,8 +50,24 @@ describe('local search', () => {
     expect(searchLines(lines, 'مزه').map((l) => l.id)).toEqual(['3', '1', '2'])
     expect(searchLines(lines, 'مزة اوتوستراد').map((l) => l.id)).toEqual(['2'])
     expect(searchLines(lines, 'barz').map((l) => l.id)).toEqual(['4'])
-    expect(searchPlaces([place('a', 'دوار العمارة')], 'العماره')).toHaveLength(1)
-    expect(searchPlaces([place('a', 'دوار العمارة')], '  ')).toEqual([])
+    expect(searchPlaces([place('a', 'دوار العمارة')], new Map(), 'العماره')).toHaveLength(1)
+    expect(searchPlaces([place('a', 'دوار العمارة')], new Map(), '  ')).toEqual([])
+  })
+
+  it('finds a place by the name any of its stops was recorded under', () => {
+    const grouped = { ...place('a', 'الجمارك'), stopIds: ['a', 'b'] }
+    const names = new Map([['a', 'الجمارك'], ['b', 'كلية الهندسة']])
+    expect(searchPlaces([grouped], names, 'الهندسه')).toEqual([{ place: grouped, alias: 'كلية الهندسة' }])
+    expect(searchPlaces([grouped], names, 'الجمارك')[0].alias).toBeNull()
+  })
+})
+
+describe('the stops of a line', () => {
+  it('come in riding order, also when several stand along one long segment', () => {
+    const stop = (id: string, lng: number) => ({ ...place(id, id), coordinates: [lng, 33.5] as [number, number] })
+    const path = { type: 'LineString' as const, coordinates: [[36.3, 33.5], [36.4, 33.5]] }
+    expect(placesAlong(path, [stop('c', 36.34), stop('a', 36.31), stop('b', 36.32)]).map((p) => p.id)).toEqual(['a', 'b', 'c'])
+    expect(placesAlong(null, [stop('c', 36.34)])).toHaveLength(1)
   })
 })
 

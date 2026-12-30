@@ -33,15 +33,22 @@ function readEnd(raw: string | null, mine: Endpoint | null): Endpoint | null {
   return { coordinates, label: label.join(',').slice(0, 120) || 'نقطة على الخريطة' }
 }
 
-export function writeQuery({ view, from, to }: PageState): string {
+/** The ends a query string gives as the visitor's own location. */
+export function endsAtMe(search: string): { from: boolean; to: boolean } {
+  const query = new URLSearchParams(search)
+  return { from: query.get('from') === ME, to: query.get('to') === ME }
+}
+
+/** `waiting` keeps `me` in the address for an end whose location is not known yet. */
+export function writeQuery({ view, from, to }: PageState, waiting = { from: false, to: false }): string {
   const query = new URLSearchParams()
   if (view.kind === 'line') query.set('route', view.id)
   if (view.kind === 'place') query.set('stop', view.id)
   if (view.kind === 'nearby') query.set('view', 'nearby')
   if (view.kind === 'trip') {
     query.set('view', 'trip')
-    if (from) query.set('from', writeEnd(from))
-    if (to) query.set('to', writeEnd(to))
+    if (from || waiting.from) query.set('from', from ? writeEnd(from) : ME)
+    if (to || waiting.to) query.set('to', to ? writeEnd(to) : ME)
   }
   const text = query.toString()
   return text ? `?${text}` : ''

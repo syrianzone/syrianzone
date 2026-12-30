@@ -15,6 +15,8 @@ export interface CityData {
   /** The map payload; empty until it arrives. */
   lines: FeatureCollection<RouteProperties>
   places: StopPlace[]
+  /** The name each stop was recorded under, by stop id. */
+  stopNames: ReadonlyMap<string, string>
   network: Network | null
   loading: boolean
   error: string | null

@@ -5,7 +5,7 @@ import type { TransitCity } from '@/Domain/transit/types'
 import { canModule } from '@/Lib/capabilities'
 import { notify } from '@/Lib/notify'
 import { transitApi } from '../_lib/api'
-import { openingCity } from '../_lib/studio'
+import { hasGaps, openingCity } from '../_lib/studio'
 import { useStudioStore, type PendingStudio } from '../_store/useStudioStore'
 import type { StudioDraftPayload } from '../_types/admin'
 
@@ -93,6 +93,8 @@ export function useStudioSession(): StudioSession {
       } else if (!cities.some((city) => city.id === draft.city_id)) {
         // Never open it under a city it does not belong to: sending would move it there.
         notify.error(allowed ? 'هذا الخط خارج المحافظات المسموح لك بها' : 'لا خريطة لمدينة هذا الخط بعد')
+      } else if (hasGaps(draft.geojson)) {
+        notify.error('مسار هذا الخط من أجزاء منفصلة، ولا يمكن تعديله في الاستوديو')
       } else {
         useStudioStore.getState().open(draft, String(draft.city_id))
       }

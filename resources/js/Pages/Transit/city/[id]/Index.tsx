@@ -11,9 +11,10 @@ import { useMapData, useRoutes } from '../../_hooks/useMapData'
 import { useSavedCity } from '../../_hooks/useSavedCity'
 import { useUserLocation } from '../../_hooks/useUserLocation'
 import { CityContext, type CityData } from '../../_lib/city'
+import type { LngLat } from '../../_lib/metric'
 import { buildNetwork, planTrips } from '../../_lib/planner'
-import { readQuery, writeQuery } from '../../_lib/url'
-import { useTransitStore } from '../../_store/useTransitStore'
+import { endsAtMe, readQuery, writeQuery } from '../../_lib/url'
+import { useTransitStore, type Endpoint } from '../../_store/useTransitStore'
 import type { FeatureCollection, RouteProperties, StopPlace } from '../../_types'
 import '../../transit.css'
 
@@ -51,17 +52,24 @@ export default function CityPage(props: CityPageProps) {
   return <CityMapPage key={id} {...props} city={city} bounds={city.bounds} />
 }
 
+const NOT_WAITING = { from: false, to: false }
+const me = (coordinates: LngLat): Endpoint => ({ coordinates, label: 'موقعي الحالي', mine: true })
+
 /** The page's state and its query string, kept saying the same thing. */
 function useUrl(cityId: string, mine: CityData['location']['point']) {
   const { view, from, to, restore } = useTransitStore()
   const ready = useRef(false)
   const mineRef = useRef(mine)
   mineRef.current = mine
+  // The ends the address gives as the visitor's location while it is not known
+  // yet: it is read after mount, and may take a fix.
+  const waiting = useRef(NOT_WAITING)
 
   useEffect(() => {
     const read = () => {
       const point = mineRef.current
-      restore(readQuery(window.location.search, point ? { coordinates: point, label: 'موقعي الحالي', mine: true } : null))
+      waiting.current = point ? NOT_WAITING : endsAtMe(window.location.search)
+      restore(readQuery(window.location.search, point ? me(point) : null))
     }
     read()
     window.addEventListener('popstate', read)
@@ -69,12 +77,21 @@ function useUrl(cityId: string, mine: CityData['location']['point']) {
   }, [cityId, restore])
 
   useEffect(() => {
+    const ends = waiting.current
+    if (!mine || !(ends.from || ends.to)) return
+    waiting.current = NOT_WAITING
+    const now = useTransitStore.getState()
+    // An end chosen in the meantime stays.
+    restore({ view: now.view, from: now.from ?? (ends.from ? me(mine) : null), to: now.to ?? (ends.to ? me(mine) : null) })
+  }, [mine, restore])
+
+  useEffect(() => {
     // The first pass sees the state from before the URL was read.
     if (!ready.current) {
       ready.current = true
       return
     }
-    const target = `/transit/city/${cityId}${writeQuery({ view, from, to })}`
+    const target = `/transit/city/${cityId}${writeQuery({ view, from, to }, waiting.current)}`
     if (window.location.pathname + window.location.search !== target) window.history.pushState({ ...window.history.state }, '', target)
   }, [cityId, view, from, to])
 }
@@ -92,6 +109,7 @@ function CityMapPage({ id, city, bounds, cities = [], routes: sentRoutes, lastUp
     loadMap().catch(() => {})
   }, [])
 
+  const stopNames = useMemo(() => new Map(data?.stops.features.map(({ properties }) => [properties.id, properties.nameAr])), [data])
   const network = useMemo(() => (data ? buildNetwork(data.routes.features, data.places ?? NO_PLACES) : null), [data])
   const trips = useMemo(() => (network && from && to ? planTrips(network, from.coordinates, to.coordinates) : null), [network, from, to])
 
@@ -103,6 +121,7 @@ function CityMapPage({ id, city, bounds, cities = [], routes: sentRoutes, lastUp
       lastUpdated,
       lines: data?.routes ?? NO_LINES,
       places: data?.places ?? NO_PLACES,
+      stopNames,
       network,
       loading,
       error,
@@ -111,7 +130,7 @@ function CityMapPage({ id, city, bounds, cities = [], routes: sentRoutes, lastUp
       trips,
       trip: trips?.find((trip) => trip.id === tripId) ?? trips?.[0] ?? null,
     }),
-    [city, cities, routes, lastUpdated, data, network, loading, error, location, saved, trips, tripId],
+    [city, cities, routes, lastUpdated, data, stopNames, network, loading, error, location, saved, trips, tripId],
   )
 
   // The server renders the wide layout; the sheet takes the panel over after

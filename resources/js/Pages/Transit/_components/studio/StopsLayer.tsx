@@ -4,7 +4,8 @@ import { useMap } from '@/Components/map/MapContext'
 import { notify } from '@/Lib/notify'
 import { getRouteColor } from '../../_lib/mapColors'
 import type { LngLat } from '../../_lib/metric'
-import { nearestOnLine, type KnownStop } from '../../_lib/studio'
+import { nearestOnLine } from '../../_lib/metric'
+import type { KnownStop } from '../../_lib/studio'
 import { useStudioStore } from '../../_store/useStudioStore'
 
 /** Pressing this close to a published stop, in pixels, means that stop. */

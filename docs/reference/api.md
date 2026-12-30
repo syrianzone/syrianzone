@@ -388,7 +388,7 @@ Public, unauthenticated read API over published transit data (cities, routes, st
 |---|---|---|---|---|
 | `GET /api/v1/transit/cities` | `api.v1.transit.cities.index` | Public | `60/min` | All cities with published route counts, bounds, and SVG governorate icon |
 | `GET /api/v1/transit/cities/{id}/routes` | `api.v1.transit.cities.routes.index` | Public | `60/min` | Published routes for a city (`stopsCount` is always an integer) |
-| `GET /api/v1/transit/cities/{id}/map-data` | `api.v1.transit.cities.map-data` | Public | `60/min` | Full GeoJSON `FeatureCollection`s for `routes` (`LineString`) and `stops` (`Point`), and `places`: stops of the same name that stand together, grouped |
+| `GET /api/v1/transit/cities/{id}/map-data` | `api.v1.transit.cities.map-data` | Public | `60/min` | Full GeoJSON `FeatureCollection`s for `routes` (`LineString`) and `stops` (`Point`), and `places`: stops that stand together, grouped under the name most of them carry |
 | `GET /api/v1/transit/stops/nearby` | `api.v1.transit.stops.nearby` | Public | `60/min` | Stops within `radius` (`1..5000`m, default `500`) of `lat` & `lng` |
 | `GET /api/v1/transit/search` | `api.v1.transit.search` | Public | `60/min` | Search routes and stops by `q` and optional `city_id` |
 | `GET /api/v1/transit/pois` | `api.v1.transit.pois.index` | Public | `60/min` | Nearby points of interest (Photon OSM + Google Places fallback, 24h cache) |

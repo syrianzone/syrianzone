@@ -104,7 +104,7 @@ Finds all bus stops within $R$ meters (default: 500m) of the user's location coo
 ### C. GeoJSON Rendering (Map Data Load)
 Instead of retrieving raw columns, Laravel converts database geometric fields into GeoJSON-compliant strings at query time, and `TransitPresenter` turns each row into its Feature.
 *   **API**: `GET /api/v1/transit/cities/{id}/map-data`
-*   **Places**: the payload also has `places`, made by `StopPlaces`: stops that share a name and stand together (60 m from one to the next, 100 m across) are shown as one. Nothing is merged in the database, and `stops` stays as it was for the mobile app.
+*   **Places**: the payload also has `places`, made by `StopPlaces`: stops that stand together (60 m from one to the next, 100 m across) are shown as one, under the name most of them carry; the search also finds the others. Nothing is merged in the database, and `stops` stays as it was for the mobile app.
 *   **SQL Logic** (`TransitController@getMapData`):
     ```sql
     -- Load route paths

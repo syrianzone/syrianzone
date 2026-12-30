@@ -32,6 +32,26 @@ export function densify(line: readonly LngLat[], step: number): LngLat[] {
   return out
 }
 
+/** The closest point of the line, how far it is, and how far along the line it lies. */
+export function nearestOnLine(line: readonly LngLat[], point: LngLat): { point: LngLat; meters: number; along: number } {
+  const squash = Math.cos((point[1] * Math.PI) / 180)
+  let best = { point: line[0], meters: metersBetween(line[0], point), along: 0 }
+  let walked = 0
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1]
+    const b = line[i]
+    const dx = (b[0] - a[0]) * squash
+    const dy = b[1] - a[1]
+    const length = dx * dx + dy * dy
+    const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((point[0] - a[0]) * squash * dx + (point[1] - a[1]) * dy) / length))
+    const at: LngLat = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+    const meters = metersBetween(at, point)
+    if (meters < best.meters) best = { point: at, meters, along: walked + metersBetween(a, at) }
+    walked += metersBetween(a, b)
+  }
+  return best
+}
+
 /** Points bucketed by square cells, for "what lies within `cell` metres of here". */
 export class PointGrid {
   private readonly cells = new Map<string, number[]>()

@@ -1,6 +1,6 @@
-import type { Feature, FeatureCollection } from 'geojson'
-import { geometryPositions, normalizeFeatureCollection, normalizePosition } from '@/Components/map/geo'
-import { densify, metersBetween, PointGrid, type LngLat } from './metric'
+import type { Feature, FeatureCollection, Geometry } from 'geojson'
+import { normalizeFeatureCollection, normalizePosition } from '@/Components/map/geo'
+import { densify, metersBetween, nearestOnLine, PointGrid, type LngLat } from './metric'
 
 /**
  * What a contributor draws, and the plain functions that change it. The map and
@@ -30,26 +30,6 @@ export interface KnownStop {
 
 let lastKey = 0
 export const nextKey = (): number => ++lastKey
-
-/** The closest point of the line, how far it is, and how far along the line it lies. */
-export function nearestOnLine(line: readonly LngLat[], point: LngLat): { point: LngLat; meters: number; along: number } {
-  const squash = Math.cos((point[1] * Math.PI) / 180)
-  let best = { point: line[0], meters: metersBetween(line[0], point), along: 0 }
-  let walked = 0
-  for (let i = 1; i < line.length; i++) {
-    const a = line[i - 1]
-    const b = line[i]
-    const dx = (b[0] - a[0]) * squash
-    const dy = b[1] - a[1]
-    const length = dx * dx + dy * dy
-    const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((point[0] - a[0]) * squash * dx + (point[1] - a[1]) * dy) / length))
-    const at: LngLat = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-    const meters = metersBetween(at, point)
-    if (meters < best.meters) best = { point: at, meters, along: walked + metersBetween(a, at) }
-    walked += metersBetween(a, b)
-  }
-  return best
-}
 
 const hasLine = (line: LngLat[] | null): line is LngLat[] => line !== null && line.length >= 2
 
@@ -142,7 +122,29 @@ export function toFeatureCollection(doc: StudioDoc, colorIndex: number): Feature
   return { type: 'FeatureCollection', features }
 }
 
-/** A stored draft or published line, opened for editing. */
+/** The parts of a stored line, with those that carry on from one another joined. */
+function linePieces(geometry: Geometry): LngLat[][] {
+  const parts = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.type === 'MultiLineString' ? geometry.coordinates : []
+  const pieces: LngLat[][] = []
+  for (const part of parts) {
+    const points = part.map(normalizePosition).filter((position): position is LngLat => position !== null)
+    if (points.length === 0) continue
+    const last = pieces.at(-1)
+    if (last && metersBetween(last[last.length - 1], points[0]) < 1) last.push(...points.slice(1))
+    else pieces.push(points)
+  }
+  return pieces
+}
+
+/**
+ * Whether a stored line has gaps in it, as an imported one may. The studio draws
+ * one unbroken line, so opening it would fill the gaps with streets nobody drew.
+ */
+export function hasGaps(raw: unknown): boolean {
+  return normalizeFeatureCollection(raw).features.some(({ geometry }) => linePieces(geometry).length > 1)
+}
+
+/** A stored draft or published line, opened for editing. One that `hasGaps` must not be. */
 export function fromGeoJson(raw: unknown): { doc: StudioDoc; colorIndex: number | null } {
   let line: LngLat[] | null = null
   let colorIndex: number | null = null
@@ -153,8 +155,8 @@ export function fromGeoJson(raw: unknown): { doc: StudioDoc; colorIndex: number 
     if (color !== undefined && color !== null && Number.isFinite(Number(color))) colorIndex = Number(color)
 
     if (geometry.type === 'LineString' || geometry.type === 'MultiLineString') {
-      const positions = geometryPositions(geometry).map(normalizePosition).filter((position): position is LngLat => position !== null)
-      if (positions.length > 0) line = positions
+      line = linePieces(geometry).flat()
+      if (line.length === 0) line = null
     } else if (geometry.type === 'Point') {
       const coordinates = normalizePosition(geometry.coordinates)
       if (coordinates) {

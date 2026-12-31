@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
-    Settings, Globe, Plus, Edit, X, History, Search,
+    Settings, Globe, Plus, Edit, X, Search,
 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import MainLayout, { prefetchCommandPalette } from '@/Layouts/MainLayout';
@@ -43,8 +43,12 @@ import { formatHijriDate } from '@/Domain/prayer/hijri';
 import { confirmDialog } from '@/Lib/confirm';
 import { notify } from '@/Lib/notify';
 import { consumeQueryParams, signInErrorMessage } from '@/Lib/authRedirect';
-import { trackEvent } from '@/Lib/analyticsConsent';
-import { groupSiteLinks, useSiteNavigation, type SiteLink } from '@/Lib/siteLinks';
+import HomeDirectory from './Home/_components/HomeDirectory';
+import DamascusSkyline from './Home/_components/DamascusSkyline';
+import SkyClock from './Home/_components/SkyClock';
+import { defaultDirectory, readDirectory, saveDirectory, type DirectoryPrefs } from './Home/_lib/directory';
+import { damascusSky, type Preview } from './Home/_lib/sky';
+import { groupSiteLinks, useSiteNavigation } from '@/Lib/siteLinks';
 
 const F3aliaEvents = React.lazy(() => import('@/Pages/Home/_components/F3aliaEvents'));
 const HomeSettingsDialog = React.lazy(() => import('@/Pages/Home/_components/HomeSettingsDialog'));
@@ -90,6 +94,10 @@ export default function Home() {
     // client render match.
     const [lastPage, setLastPage] = useState<string | null>(null);
     const location = useLocationPreference();
+    const [directory, setDirectory] = useState(defaultDirectory);
+    const [preview, setPreview] = useState<Preview>('auto');
+    const [now, setNow] = useState<Date | null>(null);
+    const sky = useMemo(() => now && damascusSky(now, preview), [now, preview]);
     const [mounted, setMounted] = useState(false);
 
     const [eventsGovernorate, setEventsGovernorateState] = useState('all');
@@ -104,7 +112,24 @@ export default function Home() {
         sessionCache: true,
     });
 
-    useEffect(() => { setLastPage(getLastPage()); }, []);
+    useEffect(() => {
+        setLastPage(getLastPage());
+        setDirectory(readDirectory());
+        const tick = () => setNow(new Date());
+        tick();
+        const timer = window.setInterval(tick, 30_000);
+        document.addEventListener('visibilitychange', tick);
+        return () => {
+            window.clearInterval(timer);
+            document.removeEventListener('visibilitychange', tick);
+        };
+    }, []);
+
+    const updateDirectory = (patch: Partial<DirectoryPrefs>) => {
+        const updated = { ...directory, ...patch };
+        setDirectory(updated);
+        saveDirectory(updated);
+    };
 
     // A refused Google sign-in comes back here with its reason in `?error=`.
     useEffect(() => {
@@ -164,7 +189,7 @@ export default function Home() {
         saveCustomLinks(updated, Boolean(user));
     };
 
-    const prayerMini = showPrayerTimes ? nextPrayer(prayerTimes, new Date(), { timeZone: prayerTimeZone }) : null;
+    const prayerMini = showPrayerTimes && now ? nextPrayer(prayerTimes, now, { timeZone: prayerTimeZone }) : null;
     const weatherMini = showWeather && weather ? weather : null;
     const groupedLinks = useMemo(() => groupSiteLinks(homeLinks, groups), [homeLinks, groups]);
 
@@ -187,107 +212,11 @@ export default function Home() {
         setSearchOpen(true);
     };
 
-    const renderTile = (link: SiteLink) => {
-        const Icon = link.icon;
-        const hasCustomImage =
-            Boolean(link.image) && !link.image!.includes('/assets/icons/modules/');
-        const showInlineIcon = Boolean(Icon) && !hasCustomImage;
-        const tileClass =
-            'group relative flex min-h-[44px] h-full flex-col items-center justify-start gap-1.5 rounded-xl px-1.5 py-2 text-center transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-        const body = (
-            <>
-                {showInlineIcon && Icon ? (
-                    <Icon
-                        className="h-8 w-8 shrink-0 text-foreground transition-transform group-hover:scale-105 group-hover:text-primary"
-                        aria-hidden="true"
-                    />
-                ) : link.image && link.imageDark ? (
-                    <>
-                        <img
-                            src={link.image}
-                            alt=""
-                            width={32}
-                            height={32}
-                            loading="lazy"
-                            decoding="async"
-                            className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105 dark:hidden"
-                        />
-                        <img
-                            src={link.imageDark}
-                            alt=""
-                            width={32}
-                            height={32}
-                            loading="lazy"
-                            decoding="async"
-                            className="hidden h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105 dark:block"
-                        />
-                    </>
-                ) : link.image ? (
-                    <img
-                        src={link.image}
-                        alt=""
-                        width={32}
-                        height={32}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105"
-                    />
-                ) : null}
-                {lastPage === link.href && (
-                    <span
-                        title="آخر صفحة زرتها"
-                        className="absolute top-1 end-1 rounded-full border border-border bg-background p-0.5 text-primary shadow-2xs"
-                    >
-                        <History className="h-3 w-3" aria-hidden="true" />
-                    </span>
-                )}
-                <span className="line-clamp-2 text-[11.5px] sm:text-xs font-medium leading-tight text-foreground transition-colors group-hover:text-primary">
-                    {link.text}
-                </span>
-            </>
-        );
-
-        const handleTileClick = () => {
-            const moduleSlug = link.id || link.href.replace(/^\/+/, '').split(/[?#]/)[0] || 'home';
-            trackEvent('nav_select', {
-                module: moduleSlug,
-                surface: 'home_grid',
-                is_external: Boolean(link.external),
-            });
-        };
-
-        return (
-            <li key={link.id || link.href}>
-                {link.external ? (
-                    <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={handleTileClick}
-                        className={tileClass}
-                    >
-                        {body}
-                    </a>
-                ) : (
-                    <Link
-                        href={link.href}
-                        prefetch={!link.href.startsWith('/muslim/qibla')}
-                        cacheFor="30s"
-                        onClick={handleTileClick}
-                        className={tileClass}
-                    >
-                        {body}
-                    </Link>
-                )}
-            </li>
-        );
-    };
-
-    const todayHijri = mounted ? formatHijriDate(new Date(), prayerTimeZone, 'latn') : '';
+    const todayHijri = now ? formatHijriDate(now, prayerTimeZone, 'latn') : '';
+    const clock = <SkyClock sky={sky} preview={preview} onChange={setPreview} />;
 
     return (
         <MainLayout>
-            <h1 className="sr-only">المساحة السورية</h1>
             <div className="text-foreground transition-colors" dir="rtl">
                 {/* Single Unified Top Bar — Desktop + Mobile. Its rows and logo
                     match the shared Navbar (h-16 row + border = `--sz-navbar-h`,
@@ -301,27 +230,7 @@ export default function Home() {
                                 <Logo className="h-10 w-auto" title="المساحة السورية" />
                             </Link>
 
-                            {/* Lightweight search trigger — opens GlobalCommandPalette lazily */}
-                            <button
-                                type="button"
-                                onClick={openSearch}
-                                onMouseEnter={prefetchCommandPalette}
-                                onFocus={prefetchCommandPalette}
-                                aria-label={`ابحث في المساحة السورية (${shortcutLabel})`}
-                                className="flex h-9 w-full max-w-xs xl:max-w-sm items-center justify-between gap-2 rounded-lg border border-input bg-muted/35 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            >
-                                <span className="flex min-w-0 items-center gap-2">
-                                    <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                    <span className="truncate">ابحث في المساحة السورية…</span>
-                                </span>
-                                <kbd
-                                    dir="ltr"
-                                    translate="no"
-                                    className="inline-flex h-5 shrink-0 select-none items-center rounded border border-border bg-background/80 px-1.5 font-mono text-[10px] font-medium text-muted-foreground"
-                                >
-                                    {shortcutLabel}
-                                </kbd>
-                            </button>
+                            {clock}
 
                             {/* Live Status Chip: Date · Weather · Next Prayer */}
                             {mounted && (
@@ -400,145 +309,67 @@ export default function Home() {
                         </div>
                     </div>
 
-                    {/* Mobile row: [Settings] · [Logo] · [AppearanceMenu · UserNav] */}
-                    <div className="relative mx-auto flex h-16 items-center justify-between px-4 md:px-8 lg:hidden">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-9 w-9 sm:h-10 sm:w-10"
-                            onClick={() => setSettingsOpen(true)}
-                            title="الإعدادات"
-                            aria-label="الإعدادات"
-                        >
-                            <Settings className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
-                        </Button>
-
-                        <div className="pointer-events-none absolute inset-x-0 flex justify-center">
-                            <Link
-                                href="/"
-                                className="pointer-events-auto flex items-center"
-                            >
-                                <Logo className="h-8 w-auto sm:h-10" title="المساحة السورية" />
-                            </Link>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 sm:gap-2">
+                    {/* Mobile keeps the same actions within the shared header height. */}
+                    <div className="mx-auto flex h-16 items-center justify-between gap-1 px-3 md:px-8 lg:hidden">
+                        <Link href="/" className="shrink-0">
+                            <Logo className="h-8 w-auto sm:h-10" title="المساحة السورية" />
+                        </Link>
+                        {clock}
+                        <div className="flex items-center gap-0.5 sm:gap-2">
                             <AppearanceMenu />
-                            <div className="h-6 w-px shrink-0 bg-border" aria-hidden="true" />
-                            {user ? (
-                                <UserNav />
-                            ) : (
-                                <Button variant="outline" size="icon" asChild className="h-9 w-9 sm:h-10 sm:w-10">
-                                    <a href="/auth/google" aria-label="تسجيل الدخول">
-                                        <GoogleMark />
-                                    </a>
+                            <Button variant="ghost" size="icon" className="size-9"
+                                onClick={() => setSettingsOpen(true)} aria-label="الإعدادات">
+                                <Settings aria-hidden="true" />
+                            </Button>
+                            {user ? <UserNav /> : (
+                                <Button variant="outline" size="icon" asChild className="size-9">
+                                    <a href="/auth/google" aria-label="تسجيل الدخول"><GoogleMark /></a>
                                 </Button>
                             )}
                         </div>
                     </div>
                 </header>
 
-                <div className="mx-auto w-full max-w-[76rem] px-4 pt-3 pb-8 sm:pt-5 sm:pb-10 md:px-8">
-                    {/* Mobile compact 1-line strip: [Search trigger] + [Temp° · Next Prayer] */}
-                    <div className="mb-3 flex items-center gap-2 lg:hidden">
-                        <button
-                            type="button"
-                            onClick={openSearch}
-                            onFocus={prefetchCommandPalette}
-                            aria-label="ابحث في المساحة السورية"
-                            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input bg-muted/35 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                            <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span className="truncate">ابحث في المساحة السورية…</span>
-                        </button>
+                <div className="home-hero border-b" data-scene={sky?.scene ?? 'day'}>
+                    <div className="relative isolate mx-auto flex max-w-[76rem] flex-col overflow-hidden px-4 pb-4 md:min-h-[clamp(10rem,18vw,13.5rem)] md:justify-center md:px-8 md:pb-0">
+                        <div className="pt-5 md:w-1/2 md:py-6">
+                            <h1 className="font-display text-[clamp(1.35rem,6.5vw,2rem)] leading-9 font-bold md:text-[clamp(2rem,4vw,3rem)] md:leading-tight">
+                                <span className="sr-only">المساحة السورية · </span>ماذا تحتاج اليوم؟
+                            </h1>
+                            <button type="button" onClick={openSearch} onMouseEnter={prefetchCommandPalette}
+                                onFocus={prefetchCommandPalette} aria-label={`ابحث في المساحة السورية (${shortcutLabel})`}
+                                className="mt-5 flex min-h-12 w-full md:mt-3 items-center gap-2 rounded-xl border border-input bg-card px-3.5 text-sm text-muted-foreground shadow-xs hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+                                <Search className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                                <span className="truncate">ابحث عن خدمة أو مكان أو موضوع…</span>
+                                <kbd dir="ltr" translate="no" className="ms-auto hidden rounded-md border bg-background px-1.5 py-0.5 font-mono text-xs sm:inline">
+                                    {shortcutLabel}
+                                </kbd>
+                            </button>
+                        </div>
+                        <DamascusSkyline sky={sky} motion={sky !== null && directory.motion} />
+                    </div>
+                </div>
 
-                        {mounted && (weatherMini || prayerMini || todayHijri) && (
-                            <div className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-border/60 bg-muted/25 px-2.5 text-xs text-muted-foreground">
-                                {weatherMini && (
-                                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                                        <span className="[&>svg]:h-3.5 [&>svg]:w-3.5" aria-hidden="true">
-                                            <WeatherIcon code={weatherMini.icon} />
-                                        </span>
-                                        <span className="font-semibold tabular-nums text-foreground">
-                                            {weatherMini.temp}°
-                                        </span>
-                                    </span>
-                                )}
-                                {weatherMini && prayerMini && (
-                                    <span aria-hidden="true" className="text-border">·</span>
-                                )}
-                                {prayerMini ? (
-                                    <Link
-                                        href="/muslim/prayer"
-                                        prefetch
-                                        cacheFor="30s"
-                                        className="inline-flex items-center gap-1 whitespace-nowrap transition-colors hover:text-primary"
-                                    >
-                                        <span className="font-semibold text-foreground">{prayerMini.label}</span>
-                                        <span dir="ltr" className="font-mono tabular-nums">{prayerMini.time}</span>
-                                    </Link>
-                                ) : !weatherMini && todayHijri ? (
-                                    <Link
-                                        href="/roznama"
-                                        prefetch
-                                        cacheFor="30s"
-                                        className="whitespace-nowrap font-medium text-foreground"
-                                    >
-                                        {todayHijri}
-                                    </Link>
-                                ) : null}
-                            </div>
+                <div className="mx-auto max-w-[76rem] px-4 pb-8 md:px-8">
+                    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2 text-xs lg:hidden">
+                        {todayHijri && <Link href="/roznama" prefetch cacheFor="30s">{todayHijri}</Link>}
+                        {weatherMini && (
+                            <span className="inline-flex items-center gap-1" title={weatherMini.description}>
+                                <span className="[&>svg]:size-4" aria-hidden="true"><WeatherIcon code={weatherMini.icon} /></span>
+                                <bdi dir="ltr" translate="no" className="tabular-nums">{weatherMini.temp}°</bdi>
+                            </span>
+                        )}
+                        {prayerMini && (
+                            <Link href="/muslim/prayer" prefetch cacheFor="30s" className="inline-flex items-center gap-1">
+                                {prayerMini.label}<bdi dir="ltr" translate="no" className="tabular-nums">{prayerMini.time}</bdi>
+                            </Link>
                         )}
                     </div>
-
-                    {/* Mobile 1-tap group jump pills */}
-                    <nav
-                        aria-label="أقسام الأدوات"
-                        className="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar lg:hidden"
-                    >
-                        {groupedLinks.map((group) => (
-                            <a
-                                key={group.id}
-                                href={`#home-group-${group.id}`}
-                                className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full border border-border/60 bg-muted/25 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
-                            >
-                                <Node size="xs" />
-                                {group.title}
-                            </a>
-                        ))}
-                    </nav>
-
-                    {/* Borderless Startpage Grid: all 6 groups separated by crisp hairlines */}
-                    <div className="space-y-5 sm:space-y-6">
-                        {groupedLinks.map((group, index) => (
-                            <React.Fragment key={group.id}>
-                                <section
-                                    id={`home-group-${group.id}`}
-                                    aria-labelledby={`home-group-heading-${group.id}`}
-                                    className="scroll-mt-16"
-                                >
-                                    <div className="mb-2 flex items-center gap-2.5">
-                                        <h2
-                                            id={`home-group-heading-${group.id}`}
-                                            className="flex shrink-0 items-center gap-1.5 font-display text-sm font-bold tracking-tight text-foreground"
-                                        >
-                                            <Node size="xs" />
-                                            {group.title}
-                                        </h2>
-                                        <div className="h-px flex-1 border-t border-border/60" aria-hidden="true" />
-                                    </div>
-
-                                    <ul
-                                        role="list"
-                                        className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-9 gap-1.5 sm:gap-2"
-                                    >
-                                        {group.links.map(renderTile)}
-                                    </ul>
-                                </section>
-                                {index === 2 && <InstallBand surface="home" />}
-                            </React.Fragment>
-                        ))}
+                    <div className="lg:pt-5">
+                        <HomeDirectory groups={groupedLinks} prefs={directory} lastPage={lastPage}
+                            onSave={pins => updateDirectory({ pins })} />
                     </div>
+                    <InstallBand surface="home" className="mt-6" />
 
                     {/* Demoted lazy upcoming-event ticker (renders null on empty/error) */}
                     {showEvents && mounted && (
@@ -749,6 +580,8 @@ export default function Home() {
                             onOpenChange={setSettingsOpen}
                             eventsGovernorate={eventsGovernorate}
                             onEventsGovernorateChange={handleEventsGovernorateChange}
+                            directory={directory}
+                            onDirectoryChange={updateDirectory}
                             displayPrefs={displayPrefs}
                             onToggleChange={handleToggleChange}
                             onLocationChange={handleLocationChange}

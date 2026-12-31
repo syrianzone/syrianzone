@@ -1,0 +1,115 @@
+.home-hero {
+    --paper: hsl(var(--background));
+    --gold: hsl(var(--tile-saffron));
+    --light: color-mix(in srgb, var(--gold) 38%, white);
+    --sun: hsl(from var(--gold) h s 67%);
+    --sky-tint: color-mix(in srgb, hsl(var(--sz-orbit)) 5%, var(--paper));
+    background: linear-gradient(var(--paper), var(--sky-tint));
+}
+
+.home-hero:is([data-scene="dawn"], [data-scene="dusk"]) {
+    --sun: hsl(from var(--gold) calc(h - 9) s 68%);
+    background: radial-gradient(ellipse 52% 105% at 24% 92%, color-mix(in srgb, var(--sun) 42%, transparent), transparent),
+                linear-gradient(var(--paper), var(--sky-tint));
+}
+
+.home-hero[data-scene="dusk"] {
+    --sun: hsl(from var(--gold) calc(h - 20) s 64%);
+}
+
+.home-hero[data-scene="night"] {
+    --paper: color-mix(in srgb, hsl(var(--tile-indigo)) 28%, black);
+    --gold: color-mix(in srgb, hsl(var(--tile-saffron)) 45%, white);
+    --sky-tint: color-mix(in srgb, hsl(var(--sz-bowl)) 34%, var(--paper));
+    background: radial-gradient(ellipse 60% 140% at 25% 100%, var(--sky-tint), transparent), var(--paper);
+}
+
+.home-hero[data-scene="night"] h1 { color: white; }
+
+.home-sky {
+    --hill: color-mix(in srgb, currentColor 12%, var(--paper));
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 4rem;
+    width: min(52%, 13.875rem);
+    z-index: -1;
+    color: hsl(var(--sz-orbit));
+    pointer-events: none;
+    mask-image: linear-gradient(to right, black 76%, transparent);
+}
+
+.home-sky[data-scene="night"] {
+    color: color-mix(in srgb, hsl(var(--sz-bowl)) 43%, white);
+}
+
+.home-sky:is([data-scene="night"], [data-scene="dusk"]) .home-drum {
+    fill: var(--light);
+}
+
+@media (min-width: 48rem) {
+    .home-sky { inset-block-end: 0; width: 51%; }
+}
+
+@media (min-width: 76rem) {
+    .home-sky { mask-image: linear-gradient(to right, transparent, black 8%, black 76%, transparent); }
+}
+
+.home-meteor > g { opacity: 0; }
+.home-clouds { opacity: 0.4; }
+.home-flock { transform: translate(35px, 42px); }
+.home-flock.distant { transform: translate(367px, 35px); opacity: 0.76; }
+
+.home-sky[data-motion="true"] {
+    .home-sun { transition: transform 1.6s ease, opacity 0.7s ease; }
+    .home-glint { animation: home-spark 4.4s ease-in-out infinite; }
+    .home-meteor > g { animation: home-streak 29s 1.4s linear infinite; }
+    .home-second > g { animation-delay: 17s; }
+    .home-window {
+        transition: opacity 1.3s ease;
+        animation: home-light 1.5s backwards;
+    }
+    .home-flock { animation: home-glide 30s linear -6s infinite; }
+    .home-flock.distant { animation: home-return 42s linear -9s infinite; }
+    .home-bird path {
+        transform-origin: 0 0;
+        animation: home-wing 1.5s ease-in-out infinite;
+    }
+    .home-bird path:first-child { --angle: -32deg; }
+    .home-flock > g:nth-child(2) path { animation-delay: -0.5s; animation-duration: 1.36s; }
+    .home-flock > g:nth-child(3) path { animation-delay: -1s; animation-duration: 1.71s; }
+    .home-drift { animation: home-cloud 60s -10s linear infinite; }
+    .home-high { --altitude: 25px; animation-delay: -38s; animation-duration: 74s; }
+    .home-low { --altitude: 67px; animation-delay: -34s; animation-duration: 47s; }
+}
+
+@keyframes home-glide {
+    0% { transform: translate(-68px, 47px); }
+    52% { transform: translate(221px, 21px); }
+    100% { transform: translate(530px, 28px); }
+}
+@keyframes home-return {
+    0% { transform: translate(530px, 42px); }
+    65% { transform: translate(143px, 49px); }
+    100% { transform: translate(-68px, 27px); }
+}
+@keyframes home-wing {
+    0%, 52%, 100% { transform: skewY(0deg); }
+    20% { transform: skewY(var(--angle, 32deg)); }
+}
+@keyframes home-spark {
+    0%, 100% { opacity: 0.2; }
+    40% { opacity: 1; }
+}
+@keyframes home-cloud {
+    from { transform: translate(-115px, var(--altitude, 48px)); }
+    to { transform: translate(511px, var(--altitude, 48px)); }
+}
+@keyframes home-streak {
+    0% { opacity: 0; transform: translateX(0) scaleX(.3); }
+    1.15% { opacity: .94; transform: translateX(-44px) scaleX(.85); }
+    2.9% { opacity: .72; transform: translateX(-110px); }
+    4.5%, 100% { opacity: 0; transform: translateX(-158px) scaleX(.4); }
+}
+@keyframes home-light {
+    from { opacity: 0; }
+}

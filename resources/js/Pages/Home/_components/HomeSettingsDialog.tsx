@@ -7,8 +7,11 @@ import PrayerSettingsFields from '@/Domain/prayer/PrayerSettingsFields';
 import ResponsiveSettingsDialog from '@/Domain/prayer/ResponsiveSettingsDialog';
 import { GOVERNORATES, getGovernorateNameAr } from '@/Domain/geography/governorates';
 import type { HomeDisplayPrefs, HomeToggleKey } from '../_lib/homePrefs';
+import type { DirectoryPrefs } from '../_lib/directory';
 
 interface HomeSettingsFields {
+    directory: DirectoryPrefs;
+    onDirectoryChange: (patch: Partial<DirectoryPrefs>) => void;
     eventsGovernorate: string;
     onEventsGovernorateChange: (gov: string) => void;
     displayPrefs: HomeDisplayPrefs;
@@ -66,6 +69,17 @@ function HomeSettingsBody(props: HomeSettingsFields) {
                         />
                     </div>
                 </div>
+            </div>
+
+            <div className="space-y-3">
+                <h3 className="text-sm font-semibold">على هذا الجهاز</h3>
+                {([['shortcuts', 'اختصاراتي'], ['captions', 'وصف الأدوات'], ['motion', 'حركة السماء']] as const).map(([key, label]) => (
+                    <div key={key} className="flex items-center justify-between text-sm">
+                        {label}
+                        <Switch aria-label={label} checked={props.directory[key]}
+                            onCheckedChange={value => props.onDirectoryChange({ [key]: value })} />
+                    </div>
+                ))}
             </div>
 
             <div className="h-[1px] bg-border w-full" />

@@ -13,7 +13,6 @@ export function alertShareSnapshot(alert: EmergencyAlertDetail, now: number): Em
   windows.forEach((window, index) => {
     if (alertWindowHasEnded(window, sentAt, now)) endedRegions.add(index);
   });
-  if (endedRegions.size === 0) return snapshot;
 
   const infoBlocks = snapshot.info_blocks ?? [];
   const hasAlignedBlocks = infoBlocks.length === windows.length;
@@ -22,7 +21,6 @@ export function alertShareSnapshot(alert: EmergencyAlertDetail, now: number): Em
       .map((region, index) => ({ region, window: windows[index] }))
       .filter((_, index) => !endedRegions.has(index))
     : [];
-  const areaNames = remaining.flatMap(({ region }) => region.area_summary ? [region.area_summary] : []);
 
   let headline = snapshot.headline;
   let bestActive = false;
@@ -39,6 +37,11 @@ export function alertShareSnapshot(alert: EmergencyAlertDetail, now: number): Em
     }
   }
 
+  if (endedRegions.size === 0) {
+    return headline === snapshot.headline ? snapshot : { ...snapshot, headline };
+  }
+
+  const areaNames = remaining.flatMap(({ region }) => region.area_summary ? [region.area_summary] : []);
   const geometry = snapshot.geojson;
   return {
     ...snapshot,

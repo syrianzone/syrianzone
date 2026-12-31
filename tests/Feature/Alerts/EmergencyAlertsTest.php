@@ -664,7 +664,8 @@ test('does not match ordinary Arabic prose words as governorates and falls back 
         ->and(GovernorateMatcher::match(['منطقة الباب'], 'تحذير', null, null)['governorates'])->toBe(['aleppo'])
         ->and(GovernorateMatcher::match(['مدينة الميادين'], 'تحذير', null, null)['governorates'])->toBe(['deir-ez-zor'])
         ->and(GovernorateMatcher::match(['خلال وقت قصير'], 'تحذير', null, null)['governorates'])->toBe([])
-        ->and(GovernorateMatcher::match(['للاذقية وللرقة'], 'تحذير', null, null)['governorates'])->toBe(['latakia', 'raqqa']);
+        ->and(GovernorateMatcher::match(['للاذقية وللرقة'], 'تحذير', null, null)['governorates'])->toBe(['latakia', 'raqqa'])
+        ->and(GovernorateMatcher::match(['دمشق وريفها'], 'تحذير', null, null)['governorates'])->toBe(['damascus', 'rural-damascus']);
 });
 
 test('keeps sync healthy and saves validators when the RSS feed exceeds max_items_per_sync', function () {
@@ -749,6 +750,16 @@ test('keeps EmergencyAlertPreview immutable card independent of live alert lifec
     $expiredCard = $preview->card($result['slug']);
     expect($expiredCard?->version())->toBe($activeCard->version())
         ->and($expiredCard?->url())->toBe($activeCard->url());
+
+    // A nationwide warning mentioning a single governorate still uses neutral nationwide artwork.
+    $nationwide = app(EmergencyAlertSyncService::class)->ingestCapXml(sampleCapXml([
+        'identifier' => 'urn:oid:2.49.0.1.760.1.2026.12.30.15.00.0',
+        'areaDesc' => 'جميع المحافظات',
+        'headline' => 'تحذير عام في جميع المحافظات',
+        'description' => 'تأثير أشد في حلب.',
+    ]), reconcileImmediately: true);
+    $nationwideCard = $preview->card($nationwide['slug']);
+    expect($nationwideCard?->model['art'])->toBe(['type' => 'icon', 'icon' => 'alerts']);
 });
 
 test('alerts:import-cap imports historical CAP XML files from disk', function () {

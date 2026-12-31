@@ -128,7 +128,9 @@ final class EmergencyAlertPreview implements CardSource, PreviewResolver
         ];
 
         $govs = is_array($alert->governorates) ? array_values($alert->governorates) : [];
-        if ($alert->centroid_lat !== null && $alert->centroid_lng !== null) {
+        if ($alert->is_nationwide) {
+            $model['art'] = ['type' => 'icon', 'icon' => 'alerts'];
+        } elseif ($alert->centroid_lat !== null && $alert->centroid_lng !== null) {
             $art = [
                 'type' => 'map',
                 'point' => [(float) $alert->centroid_lat, (float) $alert->centroid_lng],

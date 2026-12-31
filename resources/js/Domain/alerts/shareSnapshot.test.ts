@@ -132,6 +132,27 @@ describe('alertShareSnapshot', () => {
     expect(snapshot.severity).toBe('Severe');
   });
 
+  it('selects the highest-severity active headline even when no region has ended', () => {
+    const alert = makeDetail({
+      headline: 'تنبيه ضباب خفيف',
+      severity: 'Extreme',
+      validity_windows: [
+        { effective_at: '2026-12-30T06:00:00Z', onset_at: null, expires_at: '2026-12-30T14:00:00Z', severity: 'Minor' },
+        { effective_at: '2026-12-30T06:00:00Z', onset_at: null, expires_at: '2026-12-30T14:00:00Z', severity: 'Extreme' },
+      ],
+      info_blocks: [
+        { ...makeDetail().info_blocks[0], headline: 'تنبيه ضباب خفيف', severity: 'Minor', expires_at: '2026-12-30T14:00:00Z' },
+        { ...makeDetail().info_blocks[1], headline: 'تحذير فيضان بالغ الخطورة', severity: 'Extreme', expires_at: '2026-12-30T14:00:00Z' },
+      ],
+    });
+
+    const snapshot = alertShareSnapshot(alert, Date.parse('2026-12-30T08:00:00Z'));
+    expect(snapshot.headline).toBe('تحذير فيضان بالغ الخطورة');
+    expect(snapshot.severity).toBe('Extreme');
+    expect(snapshot.geojson?.features).toHaveLength(2);
+    expect(snapshot.centroid_lat).toBe(34.5);
+  });
+
   it('keeps the original headline for historical snapshots and unaligned info blocks', () => {
     const expired = alertShareSnapshot(makeDetail(), Date.parse('2026-12-30T14:00:00Z'));
     expect(expired.lifecycle_status).toBe('expired');

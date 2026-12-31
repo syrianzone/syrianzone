@@ -219,7 +219,7 @@ function SyriaHazardMap({
       <g strokeLinejoin="round">
         {SYRIA_GOVERNORATES.map(([govId, pathData]) => {
           const isAffected =
-            affectedGovs.has(govId) || (alert.is_nationwide && !hasPolygons && affectedGovs.size === 0);
+            affectedGovs.has(govId) || (alert.is_nationwide && !hasPolygons);
           return (
             <path
               key={govId}

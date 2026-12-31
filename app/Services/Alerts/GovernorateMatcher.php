@@ -107,6 +107,13 @@ final class GovernorateMatcher
 
         $governorates = Facts::governorates();
 
+        // Compound phrase "دمشق وريفها" explicitly refers to both Damascus and Rural Damascus.
+        $damascusAndRural = '/(?<![\p{L}\p{N}])(?:[وف])?(?:[بلك])?دمشق\s+وريفها(?![\p{L}\p{N}])/u';
+        if (preg_match($damascusAndRural, $fullText) === 1) {
+            $matched['damascus'] = true;
+            $matched['rural-damascus'] = true;
+        }
+
         // Consume whole rural aliases before looking for an independent city mention.
         $textForDamascus = $fullText;
         foreach (self::governorateTerms('rural-damascus', $governorates) as $term) {

@@ -9,6 +9,7 @@ import {
     Compass,
     ExternalLink,
     Globe2,
+    GraduationCap,
     Landmark,
     MapPin,
     MessageSquare,
@@ -32,6 +33,7 @@ import { Card, CardContent } from '@/Components/ui/card';
 import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
 import { PRAYER_KEYS, PRAYER_LABELS } from '@/Domain/prayer/methods';
 import { CARE_LEVEL_LABELS, CATEGORY_LABEL_ONE } from '@/Domain/ghars/ghars';
+import { SECTOR_LABELS } from '@/Domain/universities/helpers';
 import { GROUP_LABEL_ONE, STATUS_LABELS } from '@/Domain/wildlife/wildlife';
 import { ReturnedTowns } from './_components/ReturnedTowns';
 import type { GovernorateShowProps } from './_types';
@@ -58,6 +60,7 @@ export default function GovernorateShow({
     places,
     wildlife = [],
     ghars = [],
+    universities = [],
     nationalEmergency = [],
     phonebook,
     govWeb = null,
@@ -87,6 +90,7 @@ export default function GovernorateShow({
         ...(transit ? [{ id: 'transit', label: 'المواصلات' }] : []),
         ...(hasCrossings ? [{ id: 'crossings', label: 'المعابر والمرافئ' }] : []),
         ...(places ? [{ id: 'places', label: 'الأماكن' }] : []),
+        ...(universities.length > 0 ? [{ id: 'universities', label: 'الجامعات' }] : []),
         ...(wildlife.length > 0 ? [{ id: 'wildlife', label: 'الحياة البرية' }] : []),
         ...(ghars.length > 0 ? [{ id: 'ghars', label: 'نباتات غرس' }] : []),
     ];
@@ -915,6 +919,49 @@ export default function GovernorateShow({
                                             <span className="font-bold text-foreground">{p.nameAr}</span>
                                             <p className="text-xs text-muted-foreground">
                                                 {CATEGORY_LABEL_ONE[p.category]} · {CARE_LEVEL_LABELS[p.careLevel]}
+                                            </p>
+                                        </div>
+                                        <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+
+                {/* 8c. Universities & Higher Institutes in this governorate */}
+                {universities.length > 0 && (
+                    <section id="universities" aria-labelledby="universities-heading" className="space-y-4 border-t border-border pt-6">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h2
+                                id="universities-heading"
+                                className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
+                            >
+                                <GraduationCap className="h-5 w-5 text-primary" aria-hidden="true" />
+                                <span>الجامعات والمعاهد في محافظة {governorate.name_ar}</span>
+                            </h2>
+                            <div className="flex flex-wrap items-center gap-4 text-sm">
+                                <Link href={`/universities?gov=${governorate.id}`} className="font-semibold text-primary hover:underline">
+                                    عرض على الخريطة
+                                </Link>
+                                <Link href="/universities" className="text-muted-foreground hover:text-primary hover:underline">
+                                    دليل الجامعات
+                                </Link>
+                            </div>
+                        </div>
+
+                        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            {universities.map((u) => (
+                                <li key={u.campus_slug}>
+                                    <Link
+                                        href={u.url}
+                                        className="flex items-start justify-between gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-primary/40"
+                                    >
+                                        <div className="min-w-0 space-y-1">
+                                            <span className="block font-bold text-foreground">{u.name_ar}</span>
+                                            <p className="text-xs text-muted-foreground">
+                                                {SECTOR_LABELS[u.sector]}
+                                                {u.campus_label_ar ? ` · ${u.campus_label_ar}` : ` · ${u.city_ar}`}
                                             </p>
                                         </div>
                                         <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />

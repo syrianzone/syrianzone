@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\NewsStoriesApiController;
 use App\Http\Controllers\Api\PhonebookApiController;
 use App\Http\Controllers\Api\PromisesPublicApiController;
 use App\Http\Controllers\Api\SyOfficialApiController;
+use App\Http\Controllers\Api\UniversitiesApiController;
 use App\Http\Controllers\Api\WildlifeApiController;
 use Illuminate\Support\Facades\Route;
 
@@ -87,6 +88,13 @@ Route::middleware('throttle:public-api')->group(function () {
     // Jobs announced on the official pages of Syrian institutions (/jobs).
     Route::get('/jobs', [JobsApiController::class, 'index'])
         ->name('api.v1.jobs.index');
+
+    // Syrian universities directory & campus map (/universities).
+    Route::get('/universities', [UniversitiesApiController::class, 'index'])
+        ->name('api.v1.universities.index');
+    Route::get('/universities/{slug}', [UniversitiesApiController::class, 'show'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('api.v1.universities.show');
 
     // What official channels announced that changes a place (the news map).
     Route::get('/news-stories', [NewsStoriesApiController::class, 'index'])

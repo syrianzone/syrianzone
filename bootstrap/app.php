@@ -117,6 +117,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'martyrs_admin'   => \App\Http\Middleware\ModuleCapabilityGuard::class,
             // Transitional justice: visitor suggestions and issue reports.
             'justice_admin'   => \App\Http\Middleware\ModuleCapabilityGuard::class,
+            // Syrian universities directory: visitor suggestions and edits.
+            'universities_admin' => \App\Http\Middleware\ModuleCapabilityGuard::class,
             // General user moderation (banning). Not a content module: this is
             // application-wide, so it is authorised by its own capability.
             'users_admin'     => \App\Http\Middleware\ModuleCapabilityGuard::class,

@@ -63,6 +63,7 @@ export const ContributorsIcon = projectIcon('contributors');
 export const CrossingsIcon = projectIcon('crossings');
 export const AbroadIcon = projectIcon('abroad');
 export const JobsIcon = projectIcon('jobs');
+export const UniversitiesIcon = projectIcon('universities');
 export const FakeNewsTestIcon = projectIcon('fakenews');
 export const CurrencyIcon = projectIcon('currency');
 export const GovernoratesIcon = projectIcon('governorates');

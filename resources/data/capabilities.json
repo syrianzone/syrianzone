@@ -69,6 +69,7 @@
     "transit.edit_routes": true,
     "transit.reject": true,
     "transit.review_drafts": true,
+    "universities.edit": true,
     "users.ban": true,
     "wildlife.delete": true,
     "wildlife.edit": true,

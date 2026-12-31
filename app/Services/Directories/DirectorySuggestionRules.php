@@ -200,6 +200,11 @@ final class DirectorySuggestionRules
                 'payload.court' => ['nullable', 'string', 'max:200'],
                 'payload.verdict_date' => ['nullable', 'date_format:Y-m-d'],
             ],
+            'universities' => [
+                'payload.url' => ['nullable', 'url:http,https', 'max:2048'],
+                'payload.governorate' => ['nullable', 'string', 'max:64'],
+                'payload.category' => ['nullable', 'string', 'max:64'],
+            ],
             default => [],
         };
     }

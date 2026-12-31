@@ -1,3 +1,5 @@
+import type { MinistryUniversitiesSummary } from '@/Domain/universities/types';
+
 export type MinistryKind = 'ministry' | 'sovereign';
 
 export type MinistryStatus = 'current' | 'merged' | 'split' | 'abolished';
@@ -229,6 +231,7 @@ export interface MinistryShowProps {
     promises: MinistryPromise[];
     sources: MinistrySource[];
     siblings: MinistryRef[];
+    universities_summary?: MinistryUniversitiesSummary | null;
 }
 
 export const MINISTRY_STATUS_LABELS: Record<MinistryStatus, string> = {

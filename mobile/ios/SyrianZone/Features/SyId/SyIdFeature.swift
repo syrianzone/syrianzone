@@ -36,6 +36,7 @@ struct SyIdFeature: Sendable {
     "symbolism-heading": "symbolism",
     "usage-rules-heading": "usage-rules",
     "related-syid-heading": "related",
+    "logo-faq-heading": "faq",
     "flag-copy-status": "emoji",
     "flag-downloads-heading": "downloads",
     "flag-proportions-heading": "proportions",

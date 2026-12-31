@@ -90,6 +90,7 @@ struct SyIdData: Decodable, Sendable {
     let variants: [LogoVariant]
     let symbolism: [SourcedItem]
     let usageRules: [SourcedItem]
+    let faq: [Question]
   }
 
   struct FlagSpecs: Decodable, Sendable {

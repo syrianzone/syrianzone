@@ -52,6 +52,7 @@ syid/logo
 syid/flag
 syid#icons
 syid/logo#symbolism-heading
+syid/logo#logo-faq-heading
 syid/flag#flag-colors-heading
 muslim/quran
 muslim/quran?page=106

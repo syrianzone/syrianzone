@@ -128,10 +128,12 @@ describe('drawing', () => {
     expect(dayAtPoint(0, 0, range)).toBeNull();
   });
 
-  it('never lets a name become markup', () => {
-    const state = parseState({ p: [{ ...wedding, n: '<img src=x onerror=a>' }] });
+  it('never lets a name become markup or invalid XML', () => {
+    const state = parseState({ p: [{ ...wedding, n: '<img src=x onerror=a>\u0000' }] });
     const events = wheelEvents(state);
-    expect(posterMarkup(state, events, true)).not.toContain('<img');
+    const poster = posterMarkup(state, events, true);
+    expect(poster).not.toContain('<img');
+    expect(poster).not.toContain('\u0000');
     expect(wheelMarkup(state, events, { ramadan: true })).not.toContain('onerror');
   });
 });

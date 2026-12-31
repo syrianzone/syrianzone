@@ -57,7 +57,7 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
   const [chosen, setChosen] = useState<number | null>(null);
   const [hidden, setHidden] = useState<ReadonlySet<CategoryId>>(new Set());
   const [tab, setTab] = useState<TabId>('all');
-  const [editing, setEditing] = useState<number | null>(null);
+  const [editing, setEditing] = useState<{ index: number; baseline: string } | null>(null);
   const [form, setForm] = useState<{ key: number; draft: DateDraft; focus: boolean }>(() => ({
     key: 0, draft: draftForDay(openingDay('y', dayOf(serverToday.iso)), 0), focus: false,
   }));
@@ -121,8 +121,8 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
     return next;
   });
 
-  const openForm = (draft: DateDraft, index: number | null, focus = true) => {
-    setEditing(index);
+  const openForm = (draft: DateDraft, target: { index: number; baseline: string } | null, focus = true) => {
+    setEditing(target);
     setForm((current) => ({ key: current.key + 1, draft, focus }));
   };
   const addHere = () => {
@@ -130,19 +130,30 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
     openForm(draftForDay(selected, state.off), null);
   };
   const save = (date: PersonalDate) => {
-    let overLimit = false;
+    let outcome = 'saved' as 'saved' | 'overLimit' | 'stale';
     updateOwn((current) => {
-      if (editing === null && current.p.length >= MAX_PERSONAL_DATES) {
-        overLimit = true;
+      if (editing === null) {
+        if (current.p.length >= MAX_PERSONAL_DATES) {
+          outcome = 'overLimit';
+          return current;
+        }
+        return { ...current, p: [...current.p, date] };
+      }
+      const directMatch = current.p[editing.index] && JSON.stringify(current.p[editing.index]) === editing.baseline
+        ? editing.index
+        : current.p.findIndex((p) => JSON.stringify(p) === editing.baseline);
+      if (directMatch === -1) {
+        outcome = 'stale';
         return current;
       }
-      const nextDates = editing === null
-        ? [...current.p, date]
-        : current.p.map((p, i) => (i === editing ? date : p));
-      return { ...current, p: nextDates };
+      return { ...current, p: current.p.map((p, i) => (i === directMatch ? date : p)) };
     });
-    if (overLimit) {
+    if (outcome === 'overLimit') {
       return void notify.error(`تتسع الدائرة لـ${MAX_PERSONAL_DATES} موعداً. احذف موعداً لتضيف غيره.`);
+    }
+    if (outcome === 'stale') {
+      setEditing(null);
+      return void notify.warning('تغيّر هذا الموعد في تبويب آخر. يمكنك حفظ المسودة كموعد جديد.');
     }
     const shown = personalStarts(date, state.off).find((s) => s + date.l > from && s <= to);
     if (shown !== undefined) setChosen(Math.max(from, shown));
@@ -182,7 +193,11 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
         return;
       }
       const insertedIndex = restoredAt;
-      setEditing((currentEdit) => (currentEdit !== null && insertedIndex <= currentEdit ? currentEdit + 1 : currentEdit));
+      setEditing((currentEdit) => (
+        currentEdit !== null && insertedIndex <= currentEdit.index
+          ? { ...currentEdit, index: currentEdit.index + 1 }
+          : currentEdit
+      ));
     };
   });
 
@@ -270,7 +285,7 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
                   <div className="grid gap-7">
                     <PersonalDates
                       dates={state.p} off={state.off} from={from} to={to} readOnly={isShared} onSelect={showOnWheel} onDelete={remove}
-                      onEdit={(i) => openForm(draftFromDate(state.p[i], selected, state.off), i)}
+                      onEdit={(i) => openForm(draftFromDate(state.p[i], selected, state.off), { index: i, baseline: JSON.stringify(state.p[i]) })}
                     />
                     {!isShared && (
                       <div className={cn(state.p.length > 0 && 'border-t border-border pt-6')}>

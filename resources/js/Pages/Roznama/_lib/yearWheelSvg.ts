@@ -23,7 +23,9 @@ const degrees = (angle: number) => (angle * 180) / Math.PI;
 const point = (r: number, angle: number) => `${(500 + r * Math.sin(angle)).toFixed(2)} ${(500 - r * Math.cos(angle)).toFixed(2)}`;
 
 export function escapeXml(text: string): string {
-  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  // Strip XML 1.0 disallowed control characters (e.g. NUL) so serialized SVG stays well-formed.
+  // eslint-disable-next-line no-control-regex
+  return text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
 /** A ring segment between two radii and two angles. */

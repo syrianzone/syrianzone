@@ -9,6 +9,7 @@ use App\Models\University;
 use App\Support\ArabicSearch;
 use App\Support\CanonicalHost;
 use App\Support\Facts;
+use App\Support\JsonMap;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -107,9 +108,16 @@ final class UniversityDirectory
             foreach ($universities as $uni) {
                 /** @var OfficialEntity|null $entity */
                 $entity = $uni->official_entity_id ? $officialById->get($uni->official_entity_id) : null;
-                $socials = is_array($entity?->socials) ? $entity->socials : [];
+                $socials = [];
+                if (is_array($entity?->socials)) {
+                    foreach ($entity->socials as $k => $v) {
+                        if (is_string($k) && is_string($v) && trim($v) !== '') {
+                            $socials[$k] = trim($v);
+                        }
+                    }
+                }
 
-                $websiteUrl = $uni->website_url ?: (is_string($socials['website'] ?? null) ? $socials['website'] : null);
+                $websiteUrl = $uni->website_url ?: ($socials['website'] ?? null);
                 $host = is_string($websiteUrl) ? CanonicalHost::extract($websiteUrl) : '';
 
                 $logo = $this->cleanLogo($entity?->image);
@@ -170,7 +178,7 @@ final class UniversityDirectory
                     'founded_year' => $uni->founded_year,
                     'website_url' => $websiteUrl,
                     'logo_url' => $logo,
-                    'socials' => $socials,
+                    'socials' => JsonMap::of($socials),
                     'gov_web' => $govWeb,
                     'jobs_portal_url' => $host !== '' ? ($jobPortalByHost[$host] ?? null) : null,
                     'briefing_ar' => (string) $uni->briefing_ar,

@@ -1,0 +1,219 @@
+name: bench
+
+# The PHP app versus the Laravel Rust port: same runner, same data, same CPU limits, one target at a time.
+# rust/bench/README.md explains the method. Trigger a run by editing rust/bench/RUN.
+on:
+  # workflow_dispatch only works once this file is on the default branch; until then a change under rust/bench runs it.
+  pull_request:
+    paths:
+      - 'rust/bench/**'
+      - '.github/workflows/bench.yml'
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: comma-separated targets to load test (php, rust); empty means rust/bench/targets.json
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # rust/.cargo/config.toml points build-dir at a shared local cache. rust-cache needs it in the workspace.
+  CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+  RESULTS: ${{ github.workspace }}/rust/bench/results
+  HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+  # NOTE: the paths filter of a pull request looks at the whole pull request diff, not at the last push. Once the
+  # harness is in the branch the filter is true for every push, so this job asks what the push itself changed.
+  # Without it every push to the branch would start a benchmark and cancel the one in progress.
+  gate:
+    name: does this push ask for a run
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - name: look at what this push changed
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          run=true
+          why="event $EVENT ${ACTION:-}"
+          if [[ $EVENT == pull_request && ${ACTION:-} == synchronize ]]; then
+            if files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$AFTER" --jq '.files[].filename'); then
+              count=$(grep -c . <<< "$files" || true)
+              # The compare API lists 300 files at most, and none for a diff it finds too large: both mean "unknown".
+              if ((count == 0 || count >= 300)); then
+                why="the compare API listed $count files for this push, so its answer is not complete"
+              elif grep -qE '^(rust/bench/|\.github/workflows/bench\.yml$)' <<< "$files"; then
+                why="the push changed the harness"
+              else
+                run=false
+                why="the push changed nothing under rust/bench; edit rust/bench/RUN to ask for a run"
+              fi
+            else
+              why="cannot compare $BEFORE with $AFTER (a force push?), so the run is not skipped"
+            fi
+          fi
+          echo "run=$run: $why"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "bench run=$run: $why" >> "$GITHUB_STEP_SUMMARY"
+
+  bench:
+    name: php versus rust
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    # On the job, not on the workflow: only a run that really benchmarks may cancel the one in progress. The group of
+    # a skipped job is unique, so it cancels nothing whichever of `if` and `concurrency` GitHub evaluates first.
+    concurrency:
+      group: ${{ needs.gate.outputs.run == 'true' && format('bench-{0}', github.ref) || format('bench-skip-{0}', github.run_id) }}
+      cancel-in-progress: true
+    steps:
+      # The head commit, not the merge commit GitHub builds for a pull request: results name the commit they measured.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ env.HEAD_SHA }}
+
+      - name: choose targets
+        id: targets
+        env:
+          INPUT_TARGETS: ${{ inputs.targets }}
+        run: bash rust/bench/bench.sh targets
+
+      - name: install k6
+        run: bash rust/bench/bench.sh install-k6
+
+      - name: record the runner
+        run: bash rust/bench/bench.sh env
+
+      - name: start mysql 8.4
+        run: bash rust/bench/bench.sh mysql-up
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      # The production Dockerfile with no Sentry values: the DSN build args stay empty and the upload token secret is
+      # not passed, so the bundle build skips the source map upload. GIT_SHA only names the Sentry release; a fixed
+      # value keeps the cached frontend layers valid across bench runs (.dockerignore drops rust/, so they hit the cache).
+      # The second cache-from line reads the layers the deploy workflow cached on main, for the first run of a branch.
+      - name: build the production php image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: sz-php:bench
+          cache-from: |
+            type=gha,scope=bench-php
+            type=gha
+          cache-to: type=gha,scope=bench-php,mode=max
+          build-args: |
+            GIT_SHA=bench
+
+      - name: boot php in production mode, migrate and seed sz_php
+        run: bash rust/bench/bench.sh php-seed
+
+      - name: resolve the endpoint list against php
+        id: prepare
+        run: bash rust/bench/bench.sh prepare
+
+      # Without rust/bench/RUST_READY only PHP is load tested, so no order has to be fair to a second target. PHP runs
+      # here, before the Rust build: the baseline does not wait for the port and does not depend on it.
+      - name: load test php (the rust target is not ready)
+        id: php_load_early
+        if: steps.targets.outputs.php == 'true' && steps.targets.outputs.rust_load != 'true'
+        run: bash rust/bench/bench.sh scenarios php
+
+      # The rust steps run even after a failed PHP load test (the port check is still worth having), and they continue
+      # on error: a broken port must not cost the PHP numbers. The last step turns their failures red again.
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        if: "!cancelled() && steps.prepare.outcome == 'success' && steps.targets.outputs.rust == 'true'"
+        continue-on-error: true
+
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        if: "!cancelled() && steps.prepare.outcome == 'success' && steps.targets.outputs.rust == 'true'"
+        continue-on-error: true
+        with:
+          workspaces: rust
+          key: release
+          cache-on-failure: true
+
+      - name: build the rust port in release mode
+        id: rust_build
+        if: "!cancelled() && steps.prepare.outcome == 'success' && steps.targets.outputs.rust == 'true'"
+        continue-on-error: true
+        working-directory: rust
+        run: |
+          set -o pipefail
+          cargo build --release --locked 2>&1 | tee "$RESULTS/rust/build.log"
+
+      - name: migrate sz_rust, diff the schemas and copy the data
+        id: rust_db
+        if: "!cancelled() && steps.rust_build.outcome == 'success'"
+        continue-on-error: true
+        run: bash rust/bench/bench.sh rust-db
+
+      - name: note a rust target that cannot run
+        if: steps.targets.outputs.rust_load == 'true' && (steps.rust_build.outcome != 'success' || steps.rust_db.outcome != 'success')
+        run: bash rust/bench/bench.sh skip rust "the release build or the migrations failed; see rust/build.log and rust/migrate.log"
+
+      - name: compare responses (parity)
+        id: parity
+        if: steps.targets.outputs.php == 'true' && steps.targets.outputs.rust_load == 'true' && steps.rust_db.outcome == 'success'
+        continue-on-error: true
+        run: bash rust/bench/bench.sh parity
+
+      # With both targets the two load tests run back to back, after every build, so both see the same runner state.
+      - name: load test php
+        id: php_load
+        if: steps.targets.outputs.php == 'true' && steps.targets.outputs.rust_load == 'true'
+        run: bash rust/bench/bench.sh scenarios php
+
+      - name: load test rust
+        id: rust_load
+        if: "!cancelled() && steps.targets.outputs.rust_load == 'true' && steps.rust_db.outcome == 'success'"
+        run: bash rust/bench/bench.sh scenarios rust
+
+      - name: write the summary
+        if: always()
+        run: bash rust/bench/bench.sh report
+
+      - name: upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-results
+          path: rust/bench/results/
+          if-no-files-found: warn
+          retention-days: 14
+
+      # The rust steps continue on error so the PHP numbers always land. Fail here, after the upload, so a broken port is
+      # still red. Before rust/bench/RUST_READY exists a broken build is only a warning.
+      - name: report rust step failures
+        if: always() && steps.targets.outputs.rust == 'true'
+        env:
+          READY: ${{ steps.targets.outputs.rust_load }}
+          BUILD: ${{ steps.rust_build.outcome }}
+          DB: ${{ steps.rust_db.outcome }}
+          PARITY: ${{ steps.parity.outcome }}
+        run: |
+          set -euo pipefail
+          problems=""
+          [[ $BUILD == failure ]] && problems+=" release build failed (rust/build.log);"
+          [[ $DB == failure ]] && problems+=" migrations or data copy failed (rust/migrate.log, rust/schema-diff.md);"
+          [[ $PARITY == failure ]] && problems+=" parity script failed;"
+          if [[ -z $problems ]]; then echo "rust steps ok"; exit 0; fi
+          if [[ $READY == true ]]; then echo "::error::rust:$problems"; exit 1; fi
+          echo "::warning::rust (not ready yet):$problems"

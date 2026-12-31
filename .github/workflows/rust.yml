@@ -1,0 +1,135 @@
+name: rust
+
+# The Laravel Rust port in rust/. The PHP gate in tests.yml still runs on the same pull request.
+on:
+  pull_request:
+    paths:
+      - 'rust/**'
+      - '.github/workflows/rust.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# NOTE: do not cancel a run in progress. The port has no local compiler, so an agent waits for the run of its own
+# push, and a second push must not take that answer away. A newer push still replaces a run that is only queued.
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # rust/.cargo/config.toml points build-dir at a shared local cache. rust-cache needs it in the workspace.
+  CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+
+jobs:
+  test:
+    name: check and test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          workspaces: rust
+          cache-on-failure: true
+
+      # JSON diagnostics keep every note and suggestion. The script prints the counts and the first errors.
+      - name: check
+        run: |
+          status=0
+          cargo check --all-targets --message-format=json > "$RUNNER_TEMP/check.json" || status=$?
+          python3 scripts/ci/diagnostics.py "$RUNNER_TEMP/check.json" "$RUNNER_TEMP/check.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: upload check diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-check
+          path: |
+            ${{ runner.temp }}/check.json
+            ${{ runner.temp }}/check.txt
+          retention-days: 3
+
+      - name: test
+        id: test
+        run: |
+          set -o pipefail
+          cargo test --no-fail-fast 2>&1 | tee "$RUNNER_TEMP/test.log"
+
+      # The same test binaries again, on the production database. The Pest suite ran on SQLite only, so this step
+      # finds what it could not: a SUM that is a decimal, a JSON column, a collation, a strict mode error.
+      # The server flags give each database the charset and collation of the PHP tables.
+      - name: start mysql 8.4
+        if: "!cancelled() && steps.test.outcome != 'skipped'"
+        run: |
+          docker run -d --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=password mysql:8.4 \
+            --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci > /dev/null
+          for _ in $(seq 1 120); do
+            docker exec mysql mysql -uroot -ppassword -h127.0.0.1 -e 'SELECT 1' > /dev/null 2>&1 && break
+            sleep 1
+          done
+          docker exec mysql mysql -uroot -ppassword -h127.0.0.1 -e 'CREATE DATABASE sz_test'
+
+      - name: test on mysql
+        if: "!cancelled() && steps.test.outcome != 'skipped'"
+        env:
+          TEST_DATABASE_URL: mysql://root:password@127.0.0.1:3306/sz_test
+        run: |
+          set -o pipefail
+          cargo test --no-fail-fast 2>&1 | tee "$RUNNER_TEMP/test-mysql.log"
+
+      - name: upload test logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-test
+          path: |
+            ${{ runner.temp }}/test.log
+            ${{ runner.temp }}/test-mysql.log
+          retention-days: 3
+
+  lint:
+    name: format and lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: rustfmt, clippy
+
+      - name: check formatting
+        run: cargo fmt --check
+
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          workspaces: rust
+          cache-on-failure: true
+
+      - name: lint
+        run: |
+          status=0
+          cargo clippy --all-targets --message-format=json -- -D warnings > "$RUNNER_TEMP/clippy.json" || status=$?
+          python3 scripts/ci/diagnostics.py "$RUNNER_TEMP/clippy.json" "$RUNNER_TEMP/clippy.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: upload lint diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-clippy
+          path: |
+            ${{ runner.temp }}/clippy.json
+            ${{ runner.temp }}/clippy.txt
+          retention-days: 3

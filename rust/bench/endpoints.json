@@ -1,0 +1,124 @@
+{
+  "comment": "The read-only workload. prepare.py fills {params} from list endpoints at run time and drops candidates whose response fails `expect` (a dotted JSON path that must be a non-empty list or object). Weights sum to 100. kind: api = JSON API, inertia = X-Inertia page JSON, html = full document with SSR off.",
+  "endpoints": [
+    {
+      "name": "api_places_list",
+      "kind": "api",
+      "path": "/api/v1/places",
+      "expect": "data",
+      "weight": 14,
+      "why": "The mishwar directory list: a paginated query with photos eager-loaded and a count, the heaviest public list."
+    },
+    {
+      "name": "api_place_show",
+      "kind": "api",
+      "path": "/api/v1/places/{id}",
+      "params": {"id": {"from": "/api/v1/places", "pick": "data[].id"}},
+      "expect": "data",
+      "weight": 12,
+      "why": "One place with photos, guide level and moderation state: the most common detail read of the mobile app and the map."
+    },
+    {
+      "name": "api_poll_leaderboard",
+      "kind": "api",
+      "path": "/api/v1/polls/{slug}/leaderboard",
+      "params": {"slug": {"from": "/api/v1/polls", "pick": "data[].slug"}},
+      "expect": "data",
+      "weight": 8,
+      "why": "Tier list leaderboard, the hot read after a tier list post on X: the ballot aggregation is cached for 60 s, so most requests read one large cache row and hash it for the ETag."
+    },
+    {
+      "name": "api_transit_cities",
+      "kind": "api",
+      "path": "/api/v1/transit/cities",
+      "expect": "data",
+      "weight": 5,
+      "why": "Transit landing data, served from the cache store: measures the cached-read path."
+    },
+    {
+      "name": "api_transit_routes",
+      "kind": "api",
+      "path": "/api/v1/transit/cities/{id}/routes",
+      "params": {"id": {"from": "/api/v1/transit/cities", "pick": "data[].id"}},
+      "expect": "data",
+      "weight": 8,
+      "why": "Published routes of one city with their stop counts, the list behind the transit map: cached for 10 minutes per city, so it measures a keyed cache read after a city lookup."
+    },
+    {
+      "name": "api_search_global",
+      "kind": "api",
+      "path": "/api/v1/search/global?q={q}",
+      "params": {"q": {"from": "/api/v1/places", "pick": "data[].name", "transform": "first_word"}},
+      "expect": "data.places",
+      "weight": 8,
+      "why": "The site-wide search box: six LIKE queries over folded Arabic columns, the most expensive public query per request."
+    },
+    {
+      "name": "api_contributors",
+      "kind": "api",
+      "path": "/api/v1/contributors",
+      "expect": "data",
+      "weight": 5,
+      "why": "A plain paginated table read with a total count, the baseline cost of a list endpoint."
+    },
+    {
+      "name": "api_abroad_country",
+      "kind": "api",
+      "path": "/api/v1/abroad/countries/{slug}",
+      "params": {"slug": {"from": "/api/v1/abroad/countries", "pick": "data[].slug"}},
+      "expect": "data",
+      "weight": 5,
+      "why": "One host country with its resources from the Syrians-abroad directory: a detail read filtered out of a snapshot cached for 5 minutes, with an ETag."
+    },
+    {
+      "name": "api_phonebook",
+      "kind": "api",
+      "path": "/api/v1/phonebook",
+      "expect": "data.entries",
+      "weight": 5,
+      "why": "The whole phonebook directory in one large cached JSON body: measures serialization of a big payload."
+    },
+    {
+      "name": "api_crossings",
+      "kind": "api",
+      "path": "/api/v1/crossings",
+      "expect": "data",
+      "weight": 4,
+      "why": "Border crossings list: a cached dataset filtered in application code, a CPU-bound read."
+    },
+    {
+      "name": "inertia_mishwar",
+      "kind": "inertia",
+      "path": "/mishwar",
+      "expect": "props.initialPlaces.data",
+      "weight": 10,
+      "why": "The mishwar page as an Inertia visit: shared props (site settings, navigation, SEO) plus the first page of places."
+    },
+    {
+      "name": "inertia_place_show",
+      "kind": "inertia",
+      "path": "{url}",
+      "params": {"url": {"from": "/api/v1/places", "pick": "data[].url"}},
+      "expect": "props.place",
+      "weight": 8,
+      "why": "A place page as an Inertia visit: the detail plus a nearby-places distance query and SEO metadata."
+    },
+    {
+      "name": "inertia_poll_show",
+      "kind": "inertia",
+      "path": "/polls/{slug}",
+      "params": {"slug": {"from": "/api/v1/polls", "pick": "data[].slug"}},
+      "expect": "props.candidates",
+      "weight": 5,
+      "why": "A poll page as an Inertia visit: candidates, groups and the vote day."
+    },
+    {
+      "name": "html_home",
+      "kind": "html",
+      "path": "/",
+      "expect": "component",
+      "weight": 3,
+      "why": "The home page as a full HTML document with SSR off: root view, asset tags and server-rendered SEO meta."
+    }
+  ]
+}

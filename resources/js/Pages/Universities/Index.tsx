@@ -272,13 +272,19 @@ export default function UniversitiesIndex({
         search.trim() !== '' ||
         savedOnly;
 
-    const sectorCounts: Record<SectorTab, number> = {
-        all: stats.campuses,
-        public: stats.public,
-        private: stats.private,
-        higher_institute: stats.higher_institute,
-        virtual: stats.virtual,
-    };
+    const sectorCounts = useMemo<Record<SectorTab, number>>(() => {
+        const counts: Record<SectorTab, number> = {
+            all: campuses.length,
+            public: 0,
+            private: 0,
+            higher_institute: 0,
+            virtual: 0,
+        };
+        for (const campus of campuses) {
+            counts[campus.sector] = (counts[campus.sector] ?? 0) + 1;
+        }
+        return counts;
+    }, [campuses]);
 
     return (
         <MainLayout>

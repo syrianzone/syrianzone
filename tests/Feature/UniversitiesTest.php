@@ -88,6 +88,12 @@ test('university detail page renders multi-campus data and inherits live SyOffic
             ->has('related_by_governorate.damascus')
             ->has('related_by_governorate.daraa')
         );
+
+    // Multi-campus related links preserve the matched non-primary campus in that governorate
+    $latakiaPayload = app(UniversityDirectory::class)->forUniversity('latakia-university');
+    $aspuRelated = collect($latakiaPayload['related'] ?? [])->firstWhere('slug', 'al-sham-private-university');
+    expect($aspuRelated)->not->toBeNull()
+        ->and($aspuRelated['url'])->toContain('?campus=');
 });
 
 test('campus slug redirects permanently to parent university page with campus query param', function () {

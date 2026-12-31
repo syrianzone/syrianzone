@@ -347,9 +347,13 @@ final class UniversityDirectory
                         break;
                     }
                 }
+                $relatedUrl = $other['url'];
+                if ($other['campuses_count'] > 1 && $matchingCampus !== null && ! $matchingCampus['is_primary']) {
+                    $relatedUrl .= '?campus='.$matchingCampus['slug'];
+                }
                 $govRelated[] = [
                     'slug' => $other['slug'],
-                    'url' => $other['url'],
+                    'url' => $relatedUrl,
                     'name_ar' => $other['name_ar'],
                     'short_name' => $other['short_name'],
                     'sector' => $other['sector'],

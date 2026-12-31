@@ -37,6 +37,7 @@ import {
 } from '@/Domain/geography/governorates';
 import { daysBetweenIso } from '@/Domain/prayer/ramadan';
 import { daysLeftLabel, daysUntil, holidaysForYear, nextHolidayFrom } from './_lib/holidays';
+import YearWheelMark from './_components/YearWheelMark';
 import { CelestialObservatory, type RoznamaServerToday } from './_components/CelestialObservatory';
 
 interface EventCategory {
@@ -484,6 +485,22 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                 </Link>
                             </div>
                         </div>
+                    </section>
+
+                    <section
+                        aria-labelledby="year-wheel-heading"
+                        className="flex flex-wrap items-center gap-4 border-b border-border py-7"
+                    >
+                        <YearWheelMark />
+                        <div className="min-w-0 flex-1 basis-56">
+                            <h2 id="year-wheel-heading" className="font-display text-xl font-extrabold text-foreground">دائرة السنة السورية</h2>
+                            <p className="mt-0.5 text-sm text-muted-foreground">
+                                العطل والعام الدراسي ورمضان والفصول في دائرة واحدة. أضف مواعيدك ثم اطبعها أو شاركها.
+                            </p>
+                        </div>
+                        <Button asChild className="h-11 px-5 font-bold">
+                            <Link href="/roznama/year">افتح الدائرة</Link>
+                        </Button>
                     </section>
 
                     {/* Band 3: Open Two-Column Editorial Lists — Official Holidays & Upcoming F3alia Events */}

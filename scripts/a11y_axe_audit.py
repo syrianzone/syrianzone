@@ -36,7 +36,7 @@ PUBLIC_ROUTES = [
     "/", "/about", "/changelog", "/notifications", "/privacy", "/terms", "/stats",
     "/syofficial", "/phonebook", "/govapps", "/house",
     "/justice", "/on-this-day", "/liberation", "/sites", "/codex", "/codex/projects", "/codex/explore", "/syid", "/syid/logo", "/syid/flag", "/museum", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town", "/atlas/vegetation",
-    "/crossings", "/governorates", "/shawarma", "/roznama", "/priorities", "/alignment",
+    "/crossings", "/governorates", "/shawarma", "/roznama", "/roznama/year", "/priorities", "/alignment",
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",
     "/muslim/prayer", "/muslim/ramadan", "/muslim/quran", "/muslim/radio", "/muslim/qibla", "/muslim/adhkar", "/muslim/sham",

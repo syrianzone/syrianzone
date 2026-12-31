@@ -29,7 +29,7 @@ class LlmsTxt
         ],
         'خدمات يومية' => [
             '/recipes', '/recipes/cities', '/recipes/lists', '/recipes/meal-plans', '/recipes/randomizer',
-            '/transit', '/transit/studio', '/mishwar', '/currency', '/roznama',
+            '/transit', '/transit/studio', '/mishwar', '/currency', '/roznama', '/roznama/year',
             '/muslim', '/muslim/prayer', '/muslim/ramadan', '/muslim/qibla', '/muslim/adhkar', '/muslim/sham',
             '/aman', '/aman/reels', '/aman/simulator', '/aman/fakenews', '/aman/checklist',
         ],

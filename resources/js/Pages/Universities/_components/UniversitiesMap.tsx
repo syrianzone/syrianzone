@@ -47,6 +47,40 @@ const PIN_HALO_LAYER = 'universities-pin-halo';
 const PIN_LAYER = 'universities-pins';
 const PIN_LABEL_LAYER = 'universities-pin-labels';
 
+const LAYER_IDS = [
+    PIN_LABEL_LAYER,
+    PIN_LAYER,
+    PIN_HALO_LAYER,
+    CLUSTER_COUNT_LAYER,
+    CLUSTER_LAYER,
+] as const;
+
+function hasLiveStyle(target: maplibregl.Map): boolean {
+    try {
+        return Boolean(target.getStyle());
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Remove the universities layers and GeoJSON source when the map style is
+ * still live. React runs parent `MapCanvas` unmount cleanup (`map.remove()`)
+ * before child `useMapLayer` cleanups, leaving `map.style === undefined`, so
+ * calling `map.getLayer()` unguarded throws a TypeError in MapLibre.
+ */
+export function cleanupUniversityMapLayers(target: maplibregl.Map): void {
+    if (!hasLiveStyle(target)) return;
+    try {
+        for (const id of LAYER_IDS) {
+            if (target.getLayer(id)) target.removeLayer(id);
+        }
+        if (target.getSource(SOURCE_ID)) target.removeSource(SOURCE_ID);
+    } catch {
+        /* map or style may have been removed or reloaded already */
+    }
+}
+
 function UniversityPinLayer({
     pins,
     selectedSlug,
@@ -100,6 +134,9 @@ function UniversityPinLayer({
 
     const attach = useCallback(
         (target: maplibregl.Map) => {
+            if (!hasLiveStyle(target)) return;
+            cleanupUniversityMapLayers(target);
+
             target.addSource(SOURCE_ID, {
                 type: 'geojson',
                 data: dataRef.current,
@@ -204,6 +241,7 @@ function UniversityPinLayer({
                 const src = target.getSource(SOURCE_ID) as maplibregl.GeoJSONSource | undefined;
                 if (!src || Number.isNaN(clusterId)) return;
                 void src.getClusterExpansionZoom(clusterId).then((zoom) => {
+                    if (!hasLiveStyle(target)) return;
                     target.easeTo({ center: coords, zoom: Math.min(zoom + 0.5, 14), duration: 450 });
                 });
             };
@@ -237,10 +275,7 @@ function UniversityPinLayer({
                 target.off('mouseleave', CLUSTER_LAYER, clearPointer);
                 target.off('mouseenter', PIN_LAYER, setPointer);
                 target.off('mouseleave', PIN_LAYER, clearPointer);
-                for (const id of [PIN_LABEL_LAYER, PIN_LAYER, PIN_HALO_LAYER, CLUSTER_COUNT_LAYER, CLUSTER_LAYER]) {
-                    if (target.getLayer(id)) target.removeLayer(id);
-                }
-                if (target.getSource(SOURCE_ID)) target.removeSource(SOURCE_ID);
+                cleanupUniversityMapLayers(target);
             };
         },
         [cluster, colors, labelColor, labelHalo, strokeColor],
@@ -249,13 +284,17 @@ function UniversityPinLayer({
     useMapLayer(attach);
 
     useEffect(() => {
-        if (!map) return;
-        const src = map.getSource(SOURCE_ID) as maplibregl.GeoJSONSource | undefined;
-        src?.setData(geojson);
+        if (!map || !hasLiveStyle(map)) return;
+        try {
+            const src = map.getSource(SOURCE_ID) as maplibregl.GeoJSONSource | undefined;
+            src?.setData(geojson);
+        } catch {
+            /* map or style may be reloading */
+        }
     }, [map, geojson]);
 
     useEffect(() => {
-        if (!map || !focus) return;
+        if (!map || !focus || !hasLiveStyle(map)) return;
         map.flyTo({
             center: [focus.lng, focus.lat],
             zoom: focus.zoom ?? 12.5,
@@ -264,7 +303,7 @@ function UniversityPinLayer({
     }, [map, focus]);
 
     useEffect(() => {
-        if (!map || resetKey === 0) return;
+        if (!map || resetKey === 0 || !hasLiveStyle(map)) return;
         map.fitBounds(SYRIA_FIT_BOUNDS, { padding: 36, duration: 500 });
     }, [map, resetKey]);
 

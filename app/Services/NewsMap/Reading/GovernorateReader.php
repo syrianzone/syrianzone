@@ -189,7 +189,8 @@ final class GovernorateReader
         // 'the school Mubarakiya in Homs': the name of the building is not a village of the same name
         $said = $this->respell(Rx::sub(Rx::ar(Words::of('posts.building')), '\1 ', $this->splitKafr($said)), $governorate);
         $last = Rx::find('(?<!\w)(في|ب)\s?([\w ]{3,20})$', $said);
-        if ($last && $this->towns->named(Arabic::words((string) $last->group(2)), [$governorate]) !== [] && ! $this->towns->isGovernorate(Arabic::words((string) $last->group(2)))) {
+        $towns = $last ? $this->towns->named(Arabic::words((string) $last->group(2)), [$governorate]) : [];
+        if ($towns !== [] && ! $this->isOnlyAWord($towns[0], (string) $last->group(2)) && ! $this->towns->isGovernorate(Arabic::words((string) $last->group(2)))) {
             $said = substr($said, 0, $last->start).'في مدينة '.$last->group(2);
         }
 
@@ -330,7 +331,7 @@ final class GovernorateReader
         if ($is('road') && $says(Words::of('posts.plants'))) {
             $reading['thing'] = 'trees';   // 'sixty seedlings planted in Intilaq Street'
         }
-        if ($roadwork) {
+        if ($roadwork && ! $is('rubble')) {
             $reading['thing'] = 'road';   // 'repairs of the road Mashquq - Bir al-Mukarrama' is not about a well
         }
         if ($is('light', 'water') && $has(Words::of('posts.water company'))) {
@@ -542,7 +543,7 @@ final class GovernorateReader
             foreach ([3, 2, 1] as $size) {
                 $name = array_slice($words, $i, $size);
                 $towns = array_values(array_filter($this->towns->named($name, [$governorate]), fn (array $town): bool => $town['pop'] >= self::BIG));
-                if (count($towns) === 1 && mb_strlen(implode('', $name)) > 3 && ! isset($this->everyday[implode(' ', $name)]) && ! self::isCountedOrMonth($words, $i) && ! $this->isTheCity($towns[0]['name'], $governorate)
+                if (count($towns) === 1 && mb_strlen(implode('', $name)) > 3 && ! isset($this->everyday[implode(' ', $name)]) && ! $this->isOnlyAWord($towns[0], implode(' ', $name)) && ! self::isCountedOrMonth($words, $i) && ! $this->isTheCity($towns[0]['name'], $governorate)
                     && ! isset($out[$towns[0]['id']]) && ! Rx::has(Rx::ar(Words::of('posts.named after a town')), implode(' ', array_slice($words, 0, $i)).' ')) {
                     $out[$towns[0]['id']] = $towns[0];
                     $i += $size - 1;
@@ -552,6 +553,16 @@ final class GovernorateReader
         }
 
         return array_slice(array_values($out), 0, 3);
+    }
+
+    /**
+     * A town's second name that is also an everyday word: «في المعامل» is in the factories.
+     *
+     * @param  array<string, mixed>  $town
+     */
+    private function isOnlyAWord(array $town, string $name): bool
+    {
+        return isset($town['second']) && $this->towns->isEveryday(implode(' ', Arabic::words($name)));
     }
 
     /**

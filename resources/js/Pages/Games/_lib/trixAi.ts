@@ -9,7 +9,7 @@
 import { SUITS, type Card } from '@/Domain/games/cards';
 import { groupBySuit, highest, lowest, power } from './cardGames/hand';
 import { hasSuit, trickWinner, type Seat } from './cardGames/trick';
-import { CONTRACTS, canDouble, doublable, doubleCards, isPenalty, legalPlays, TRIX_PLAYERS, type Contract, type TrixDeal, type TrixOptions } from './trix';
+import { CONTRACTS, canDouble, cardCost, doublable, doubleCards, isPenalty, legalPlays, TRIX_PLAYERS, type Contract, type TrixDeal, type TrixOptions } from './trix';
 
 type AvoidDeal = Exclude<TrixDeal, { contract: 'trix' }>;
 type ShedDeal = Extract<TrixDeal, { contract: 'trix' }>;
@@ -23,6 +23,7 @@ export function choosePlay(deal: TrixDeal, seat: Seat, options: TrixOptions): Ca
 
   if (deal.contract === 'trix') return shedPlay(deal, legal);
   if (deal.round.trick.length === 0) return leadAvoid(legal, deal.contract);
+  if (deal.contract === 'complex') return followComplex(deal, seat, legal, options.teams);
   return followAvoid(deal, seat, legal, options.teams);
 }
 
@@ -44,6 +45,28 @@ function followAvoid(deal: AvoidDeal, seat: Seat, legal: Card[], teams: boolean)
 
   const ducks = legal.filter((card) => !(card.suit === led && power(card) > power(current.card)));
   return lowest(ducks.length > 0 ? ducks : legal);
+}
+
+/** The card with the most of something. */
+const most = (cards: Card[], of: (card: Card) => number): Card => cards.reduce((best, card) => (of(card) > of(best) ? card : best));
+
+/**
+ * الكومبلكس: every trick costs, and some cards cost far more, so a card is worth
+ * giving away for its price and for its height. A partner who has the trick is
+ * spared both the price and a trick they would not have had to take.
+ */
+function followComplex(deal: AvoidDeal, seat: Seat, legal: Card[], teams: boolean): Card {
+  const { trick, players } = deal.round;
+  const led = trick[0].card.suit;
+  const current = trickWinner(trick, null);
+  const price = (card: Card): number => -cardCost(card, 'complex');
+  const cheap = (card: Card): number => power(card) - 10 * price(card);
+  const spared = teams && current.seat === partnerOf(seat);
+
+  const under = legal.filter((card) => card.suit !== led || power(card) < power(current.card));
+  if (under.length > 0) return most(under, spared ? cheap : (card) => price(card) + 3 * power(card));
+  // It has to go over. The last to play has the trick whatever goes in, so the highest is spent.
+  return most(legal, trick.length === players - 1 ? cheap : (card) => -power(card) - price(card));
 }
 
 function shedPlay(deal: ShedDeal, legal: Card[]): Card {
@@ -112,7 +135,8 @@ const ORDINARY_HAND = 104;
  */
 export function fit(hand: Card[], contract: Contract): number {
   const above = hand.reduce((sum, card) => sum + power(card), 0) - ORDINARY_HAND;
-  const doubled = hand.filter((card) => canDouble(card, contract) && worthDoubling(hand, card)).length;
+  const safe = hand.filter((card) => canDouble(card, contract) && worthDoubling(hand, card));
+  const doubled = safe.length;
 
   switch (contract) {
     case 'queens':
@@ -123,6 +147,14 @@ export function fit(hand: Card[], contract: Contract): number {
       return -2 * above;
     case 'kingOfHearts':
       return -1.1 * above + (hand.some((card) => card.id === 'H13') ? 8 + 88 * doubled : -19);
+    case 'complex': {
+      // The same cards at once, measured over 60,000 deals. The king and the queens count apart: he is worth three of them.
+      const king = safe.some((card) => card.id === 'H13');
+      const queens = hand.filter((card) => card.rank === 12).length;
+      const diamonds = hand.filter((card) => card.suit === 'D').length;
+      const held = hand.some((card) => card.id === 'H13') ? -21 : 0;
+      return -34 - 5.5 * above - 13 * (queens - 1) + 16 * (diamonds - 3.25) + held + (king ? 109 : 0) + 43 * (doubled - (king ? 1 : 0));
+    }
     default:
       return 32 * (2 - smallCards(hand));
   }

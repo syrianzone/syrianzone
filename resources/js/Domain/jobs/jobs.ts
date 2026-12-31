@@ -1,5 +1,6 @@
 import { governorateById } from '@/Domain/geography/governorates';
 import { normalizeArabic } from '@/Lib/arabic';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
 
 /** One open job as `JobDirectory` publishes it. Dates are Syrian calendar days. */
@@ -16,6 +17,8 @@ export interface Job {
     place: string | null;
     country: string | null;
     is_remote: boolean;
+    /** How many people the announcement asks for; null when it does not say. */
+    vacancies: number | null;
     url: string;
     /** Direct official Telegram/channel post URL when `url` is an aggregator archive page (e.g. Jard). */
     official_url?: string | null;
@@ -156,6 +159,29 @@ export function groupJobs(jobs: readonly Job[]): JobGroup[] {
     }
 
     return groups;
+}
+
+const ANNOUNCEMENTS = { one: 'إعلان واحد', two: 'إعلانين', few: 'إعلانات', many: 'إعلاناً', hundred: 'إعلان' };
+const VACANCIES = { one: 'شاغر واحد', two: 'شاغران', few: 'شواغر', many: 'شاغراً', hundred: 'شاغر' };
+
+/**
+ * «285 وظيفة في 627 إعلاناً (7673 شاغراً على الأقل)». A job is announced once
+ * per governorate, each with its own number of vacancies; «على الأقل» says that
+ * some announcements give none.
+ */
+export function openingsLabel(groups: readonly JobGroup[]): string {
+    const announcements = groups.flatMap((group) => group.variants);
+    const stated = announcements.map((job) => job.vacancies).filter((count) => count !== null);
+    const vacancies = stated.reduce((sum, count) => sum + count, 0);
+
+    return [
+        jobCountLabel(groups.length),
+        announcements.length > groups.length && `في ${formatArabicCount(announcements.length, ANNOUNCEMENTS)}`,
+        stated.length > 0 &&
+            `(${formatArabicCount(vacancies, VACANCIES)}${stated.length < announcements.length ? ' على الأقل' : ''})`,
+    ]
+        .filter(Boolean)
+        .join(' ');
 }
 
 /** The Latin titles some companies publish read left to right. */

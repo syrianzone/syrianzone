@@ -284,3 +284,27 @@
         display: none;
     }
 }
+
+/* A corner of the tin, in the pictures of the guide. */
+.sz-arbaa-how {
+    --w: calc(var(--g) * 0.8 / var(--rows));
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(var(--n), var(--w));
+    padding: 0.2rem;
+    border-radius: 0.6rem;
+    background: hsl(var(--world-raised));
+}
+
+.sz-arbaa-how__window {
+    display: block;
+    height: var(--w);
+    padding: 0.07rem;
+    border-radius: 50%;
+    background: hsl(var(--world-deep));
+    box-shadow: inset 0 0 0 0.09rem hsl(var(--world-raised));
+}
+
+.sz-arbaa-how__window--line {
+    box-shadow: 0 0 0 0.12rem hsl(var(--world-lamp));
+}

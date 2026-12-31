@@ -86,15 +86,25 @@ final class SanaReader
         }
         $talk = Rx::starts('([^:]{4,130}):\s*(.+)', $title);
         if ($talk && (Rx::has($role, Arabic::norm((string) $talk->group(1))) || count(Rx::words((string) $talk->group(1))) <= 3)) {
-            return Rx::starts(Words::of('sana.action first'), Arabic::norm((string) $talk->group(2))) ? $talk->group(2).' ، '.$talk->group(1) : null;
+            $what = Arabic::norm((string) $talk->group(2));
+
+            // «افتتاح الصالة ليس مشروعاً منفصلاً» speaks about an opening
+            return Rx::starts(Words::of('sana.action first'), $what) && ! Rx::has('(?<!\w)ليست?(?!\w)', $what) ? $talk->group(2).' ، '.$talk->group(1) : null;
         }
 
         return $title;
     }
 
-    /** @return array{0: int, 1: string}|null How many, and of what */
+    /** @return array{0: int|float, 1: string}|null How many, and of what */
     public static function number(string $t): ?array
     {
+        return self::numbers($t)[0] ?? null;
+    }
+
+    /** @return list<array{0: int|float, 1: string}> */
+    public static function numbers(string $t): array
+    {
+        $out = [];
         foreach (Rx::all(Words::of('sana.number'), $t) as $found) {
             $told = (float) Arabic::digits((string) $found->group(1));
             if ($told >= 1000 && $found->group(2) !== null) {   // «50,000 ألف غرسة»: nobody can say which was meant
@@ -110,13 +120,14 @@ final class SanaReader
             for ($i = 0; $i < min($near, count($words)); $i++) {
                 foreach (Words::list('units') as [$unit, $names]) {
                     if ($value >= 2 && Rx::starts("(?:{$names})ا?(?!\w)", implode(' ', array_slice($words, $i)))) {
-                        return [(int) $value, $unit];
+                        $out[] = [$value === floor($value) ? (int) $value : $value, $unit];
+                        break 2;
                     }
                 }
             }
         }
 
-        return null;
+        return $out;
     }
 
     /**
@@ -212,7 +223,10 @@ final class SanaReader
             return 'trees';
         }
 
-        return self::firstThing($rest) ?? self::firstThing($t);
+        $thing = self::firstThing($rest) ?? self::firstThing($t);
+
+        // a warning to the farmers beside a river is about the river
+        return $thing === 'farm' && Rx::has('منسوب|فيضان', $t) && Rx::has('(?<!\w)(?:[تي]حذر|تحذير|[تي]نبه|تنبيه|[تي]نوه|تنويه)(?!\w)', $t) ? 'river' : $thing;
     }
 
     private static function firstThing(string $text): ?string

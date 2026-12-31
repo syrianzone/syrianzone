@@ -8,6 +8,7 @@ import { TARNEEB_HAND, tarneebScore, teamOf } from '../../_lib/tarneeb';
 import { useSoundOn } from '../../_lib/useSoundOn';
 import Bidding from '../table/Bidding';
 import ContractPicker from '../table/ContractPicker';
+import { CONTRACTS } from '../../_lib/trix';
 import DealScores from '../table/DealScores';
 import { SettledDoubles } from '../table/Doubling';
 import TrumpPicker from '../table/TrumpPicker';
@@ -74,7 +75,7 @@ export function KingPanel({ table, busy, timeLeft, send, king }: PanelProps & { 
         أنت الملك، اختر الطلب
         <TurnClock ms={timeLeft} />
       </p>
-      <ContractPicker available={contracts} disabled={busy} onPick={(contract) => send({ type: 'contract', contract })} />
+      <ContractPicker contracts={CONTRACTS} available={contracts} disabled={busy} onPick={(contract) => send({ type: 'contract', contract })} />
     </>
   );
 }

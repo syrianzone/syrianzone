@@ -726,6 +726,17 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         }
     });
 
+    it('renders the year wheel with its dates before any script runs', async () => {
+        const html = (await renderOnServer('Roznama/Year', { serverToday: { iso: '2027-03-09' } }, '/roznama/year')).replace(/<!-- -->/g, '');
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('role="slider"');
+        expect(html).toContain('الثلاثاء 9 آذار 2027');
+        expect(html).toContain('1 شوال 1448');
+        expect(html).toContain('العطلة الانتصافية');
+        expect(html).toContain('href="/roznama"');
+    });
+
     it('says on each movement card whether the post was taken or left, and marks an estimated date', async () => {
         const movement = {
             id: 't1:appointed',

@@ -96,6 +96,9 @@
 
 /* ---- The tray ------------------------------------------------------------- */
 .sz-soap__tray {
+    /* A rim, `--n` bars and what is between them. A tray of four has bars of 21.55. */
+    --side: calc((92.8 - (var(--n) - 1) * 2.2) / var(--n));
+    --bar-u: calc(var(--tray) / 100 * var(--side) / 21.55);
     grid-area: tray;
     justify-self: center;
     position: relative;
@@ -123,9 +126,26 @@
     position: absolute;
     top: calc(var(--u) * 3.6);
     left: calc(var(--u) * 3.6);
-    width: calc(var(--u) * 21.55);
-    height: calc(var(--u) * 21.55);
-    transform: translate(calc(var(--x) * var(--u) * 23.75), calc(var(--y) * var(--u) * 23.75));
+    width: calc(var(--u) * var(--side));
+    height: calc(var(--u) * var(--side));
+    transform: translate(calc(var(--x) * var(--u) * (var(--side) + 2.2)), calc(var(--y) * var(--u) * (var(--side) + 2.2)));
+}
+
+/* A bar is drawn in its own measure, so it is the same bar in every tray. */
+.sz-soap__cell > * {
+    --u: var(--bar-u);
+}
+
+.sz-soap__bed,
+.sz-soap__stone {
+    position: absolute;
+    inset: 0;
+}
+
+.sz-soap__stone {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 calc(var(--u) * 0.8) calc(var(--u) * 0.8) rgb(14 6 0 / 0.5));
 }
 
 .sz-soap__bed {
@@ -152,7 +172,7 @@
 
 @keyframes sz-soap-into {
     to {
-        transform: translate(calc(var(--to-x) * var(--u) * 23.75), calc(var(--to-y) * var(--u) * 23.75));
+        transform: translate(calc(var(--to-x) * var(--u) * (var(--side) + 2.2)), calc(var(--to-y) * var(--u) * (var(--side) + 2.2)));
     }
 }
 
@@ -520,10 +540,66 @@
     height: calc(var(--u) * 21.55);
 }
 
+/* ---- The pictures of the guide -------------------------------------------- */
+.sz-soap-how__bar {
+    --u: calc(var(--g) * 0.36 / 21.55);
+    position: relative;
+    flex: none;
+    width: calc(var(--g) * 0.36);
+    height: calc(var(--g) * 0.36);
+}
+
+.sz-soap-how__bar:only-child {
+    --u: calc(var(--g) * 0.8 / 21.55);
+    width: calc(var(--g) * 0.8);
+    height: calc(var(--g) * 0.8);
+}
+
+.sz-soap-how__sign {
+    margin-inline: -0.3rem;
+    font-size: 0.9375rem;
+}
+
+.sz-soap-how__tray {
+    --cell: calc(var(--g) * 0.8 / var(--side));
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(var(--side), var(--cell));
+    padding: 0.2rem;
+    border-radius: 0.5rem;
+    background: #6b4526;
+}
+
+.sz-soap-how__place {
+    --u: calc(var(--cell) / 23.75);
+    position: relative;
+    height: calc(var(--cell) - 0.12rem);
+    margin: 0.06rem;
+    border-radius: calc(var(--u) * 3);
+    background: #3b2410;
+}
+
+/* The finger goes the way the bars go. */
+.sz-soap-how__pushed .sz-guide__finger {
+    animation: sz-soap-how-push 1.6s ease-in-out infinite;
+}
+
+@keyframes sz-soap-how-push {
+    0%,
+    15% {
+        transform: translateX(-90%);
+    }
+    60%,
+    100% {
+        transform: translateX(40%);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sz-soap *,
     .sz-soap *::after,
-    .sz-soap__gain * {
+    .sz-soap__gain *,
+    .sz-soap-how__pushed .sz-guide__finger {
         animation: none !important;
         transition: none !important;
     }

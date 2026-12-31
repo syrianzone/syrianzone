@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Undo2 } from 'lucide-react';
-import { canMove } from '../../_lib/engine2048';
+import { TRAYS, canMove } from '../../_lib/engine2048';
 import { playSound } from '../../_lib/gameSounds';
 import type { SoapTable } from '../../_lib/use2048';
 import { GameAppAtEnd } from '../match/GameApp';
@@ -16,7 +16,7 @@ export default function SoapEnd({ table }: { table: SoapTable }): React.ReactEle
   const made = stage === 'made';
   const glad = made || newBest;
   /** The bar that made 2048 can also be the one that fills the tray. */
-  const goesOn = made && run !== null && canMove(run.tiles);
+  const goesOn = made && run !== null && canMove(run.tiles, TRAYS[run.level]);
   const score = run?.score ?? 0;
   const go = useRef<HTMLButtonElement>(null);
   useEffect(() => go.current?.focus({ preventScroll: true }), []);
@@ -66,7 +66,7 @@ export default function SoapEnd({ table }: { table: SoapTable }): React.ReactEle
               question: 'مين بيوصل لأكتر؟',
             }}
             mark={<Wreath />}
-            scene={(story) => <SoapPicture tiles={run?.tiles ?? []} size={story ? 180 : 132} />}
+            scene={(story) => <SoapPicture tiles={run?.tiles ?? []} level={run?.level} size={story ? 180 : 132} />}
           />
         </div>
         <GameAppAtEnd />

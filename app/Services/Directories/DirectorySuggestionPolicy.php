@@ -26,6 +26,7 @@ final class DirectorySuggestionPolicy
         'codex' => PermissionCatalogue::CODEX_EDIT,
         'martyrs' => PermissionCatalogue::MARTYRS_EDIT,
         'justice' => PermissionCatalogue::JUSTICE_EDIT,
+        'universities' => PermissionCatalogue::UNIVERSITIES_EDIT,
     ];
 
     /**

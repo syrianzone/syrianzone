@@ -94,8 +94,8 @@ walk(if type == "object" and (.enum | type) == "array"
     |= (del(.properties.hierarchy, .properties.gov_web)
         | if has("required") then .required -= ["hierarchy", "gov_web"] else . end)
 | .paths["/v1/governorates/{id}"].get.responses["200"].content["application/json"].schema.properties.data
-    |= (del(.properties.govWeb)
-        | if has("required") then .required -= ["govWeb"] else . end)
+    |= (del(.properties.govWeb, .properties.universities)
+        | if has("required") then .required -= ["govWeb", "universities"] else . end)
 
 # The iOS app does not render directory SSoT link/projection provenance fields
 # yet and ignores unknown JSON keys via Codable. Strip these additive fields

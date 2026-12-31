@@ -1,7 +1,7 @@
 /* What only تركس puts on the card table (`table.css`): the contracts, the four
    lanes and the points of a deal. Imported by Trix.tsx and Cards/Online.tsx. */
 
-/* ---- The king and five contracts, in the band --------------------------- */
+/* ---- The king and the contracts, in the band --------------------------- */
 /* The scores beside it grow during a match, so the row measures the room they
    leave: the name of the contract stands whenever five circles of 1.25rem and the
    longest name fit, and the circles take what is left. */
@@ -91,6 +91,43 @@
     .sz-bar__contract-name {
         font-size: 0.9375rem;
     }
+}
+
+/* الكومبلكس has two: there is always room for a name. */
+.sz-bar__contracts.sz-bar__contracts--few > * {
+    --chip: min(2.25rem, (100cqw - 7rem) / 2);
+}
+
+.sz-bar__contracts--few .sz-bar__contract--now {
+    padding-inline: 0.6rem;
+}
+
+.sz-bar__contracts--few .sz-bar__contract-name {
+    display: inline;
+}
+
+/* The four things that cost, as one mark. */
+.sz-all-marks {
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 12%;
+    place-items: center;
+    aspect-ratio: 1;
+}
+
+.sz-all-marks > svg {
+    width: 100%;
+    height: auto;
+}
+
+.sz-bar__contract > .sz-all-marks {
+    width: calc(var(--chip) * 0.62);
+}
+
+.sz-tbl__emblem > .sz-all-marks {
+    height: 100%;
+    animation: sz-tbl-emblem 620ms var(--world-spring) both;
 }
 
 @media (max-width: 429px), (min-width: 560px) and (max-width: 767px) and (max-height: 479px) {
@@ -218,71 +255,7 @@
     }
 }
 
-/* ---- With whom ---------------------------------------------------------- */
-.sz-ways {
-    display: grid;
-    grid-auto-flow: row;
-    gap: 1rem;
-    width: min(100%, 21rem);
-}
-
-.sz-ways__key {
-    --face: min(11cqw, max(2.5rem, 9cqh), 3.5rem);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 1.1rem 1rem 0.9rem;
-    border-radius: 1.4rem;
-    background: hsl(var(--world-deep) / 0.6);
-    font-family: var(--font-display);
-    font-size: 1.375rem;
-    font-weight: 800;
-    line-height: 1.2;
-    animation: sz-tbl-pop 380ms var(--world-spring) backwards;
-    transition: transform 160ms var(--world-ease), background-color 160ms;
-}
-
-.sz-ways__key:nth-child(2) {
-    animation-delay: 80ms;
-}
-
-.sz-ways__sides {
-    display: flex;
-    gap: min(3cqw, 0.75rem);
-}
-
-.sz-ways__side {
-    display: flex;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border-radius: 999px;
-    background: hsl(var(--world-ink) / 0.14);
-}
-
-.sz-ways__side:first-child {
-    box-shadow: 0 0 0 0.15rem hsl(var(--world-lamp));
-}
-
-.sz-ways__key:active {
-    transform: scale(0.97);
-}
-
-@media (hover: hover) {
-    .sz-ways__key:hover {
-        background: hsl(var(--world-deep));
-    }
-}
-
-/* Wide or short: side by side, and a new king beside their name. */
-@container (min-aspect-ratio: 1/1) {
-    .sz-ways {
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(0, 1fr);
-        width: min(100%, 46rem);
-    }
-}
-
+/* Short and wide: a new king beside their name. */
 @container (max-height: 22rem) and (min-aspect-ratio: 3/2) {
     .sz-crowning {
         flex-direction: row;
@@ -503,7 +476,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     .sz-pick *,
-    .sz-ways *,
     .sz-crowning,
     .sz-crowning *,
     .sz-lanes * {

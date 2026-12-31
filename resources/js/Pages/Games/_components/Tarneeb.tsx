@@ -20,14 +20,19 @@ import {
   teamOf,
   type TarneebRound,
 } from '../_lib/tarneeb';
-import { chooseBid, choosePlay, chooseTrump } from '../_lib/tarneebAi';
+import { actAt } from '../_lib/tarneebLevels';
+import { LEVELS, partnerLevel } from '../_lib/levels';
 import MatchEnd from './match/MatchEnd';
 import Bidding from './table/Bidding';
 import DealScores from './table/DealScores';
 import Face, { type Mood } from './table/Face';
 import { CardGhost, SEAT_POSITIONS, TableHand, TableSeat } from './table/TableParts';
+import ModeSwitch from './table/ModeSwitch';
+import GuideSteps from './start/GuideSteps';
+import StartGuide from './start/StartGuide';
 import TableMenu from './table/TableMenu';
 import TableTrick from './table/TableTrick';
+import { AUCTION_STEPS, STEPS_41 } from './table/tarneebSteps';
 import TrickBar from './table/TrickBar';
 import TrumpPicker from './table/TrumpPicker';
 import WinBurst from './table/WinBurst';
@@ -38,6 +43,7 @@ import { TABLE_NAMES, bothNames } from '../_lib/cast';
 import { describeTarneeb } from '../_lib/describeTarneeb';
 import { useShownTrick } from '../_lib/useShownTrick';
 import { useSoundOn } from '../_lib/useSoundOn';
+import { useStart } from '../_lib/useStart';
 import { points } from '../_lib/points';
 import { useBanter, useImpatience } from '../_lib/useBanter';
 import { useFocusRescue } from '../_lib/useFocusRescue';
@@ -48,6 +54,7 @@ import { cn } from '@/Lib/utils';
 
 /** Seat 0 is the player; 1 on the right, 2 opposite (the partner), 3 on the left: a turn passes to the right. */
 const HUMAN = 0;
+const PARTNER = 2;
 /** "of X", with the second person for the player ("من أنت" is wrong). */
 const from = (seat: number): string => (seat === HUMAN ? 'منك' : `من ${TABLE_NAMES[seat]}`);
 /** Black and red take turns, so two suits never run into each other in the hand. */
@@ -77,11 +84,16 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
   const announced = useRef<TarneebRound | null>(null);
   const recorded = useRef<MatchState | null>(null);
 
+  const start = useStart('tarneeb', 'tarneeb-auction');
+  const { held, level } = start;
+
+  // Dealt once the guide is closed.
   useEffect(() => {
+    if (held) return;
     const fresh = createFreshMatch();
     setMatch(fresh);
     setRound(createRound(DEFAULT_TARNEEB, fresh.dealer));
-  }, []);
+  }, [held]);
 
   // One effect drives the whole table: the next AI seat acts after a beat.
   useEffect(() => {
@@ -89,19 +101,11 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
     const seat = round.turn;
     if (seat === null || seat === HUMAN) return;
     const timer = window.setTimeout(() => {
-      setRound((current) => {
-        if (!current || current !== round) return current;
-        if (current.phase === 'bidding') {
-          const value = chooseBid(current, seat);
-          return value === null ? pass(current, seat) : bid(current, seat, value);
-        }
-        if (current.phase === 'trump') return engineChooseTrump(current, seat, chooseTrump(current, seat));
-        if (current.phase === 'playing') return playCard(current, seat, choosePlay(current, seat));
-        return current;
-      });
+      const next = actAt(seat === PARTNER ? partnerLevel(level) : level, round, seat);
+      setRound((current) => (current === round ? next : current));
     }, AI_DELAY);
     return () => window.clearTimeout(timer);
-  }, [round, trick.clear]);
+  }, [round, level, trick.clear]);
 
   useEffect(() => {
     if (!round) return;
@@ -148,8 +152,18 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
   // this puts focus back on the table instead of <body>.
   const tableRef = useFocusRescue<HTMLDivElement>(['.sz-tbl__actions', '.sz-tbl__hand']);
 
+  const guide = (
+    <StartGuide start={start} steps={AUCTION_STEPS}>
+      {menu}
+    </StartGuide>
+  );
   if (!match || !round) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">جاري التوزيع…</div>;
+    return (
+      <div ref={tableRef} className="flex h-full select-none flex-col">
+        {guide}
+        <div className="py-16 text-center text-sm text-muted-foreground">{!start.open && 'جاري التوزيع…'}</div>
+      </div>
+    );
   }
 
   const humanTurn = round.turn === HUMAN;
@@ -199,6 +213,7 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
 
   return (
     <div ref={tableRef} className="flex h-full select-none flex-col">
+      {guide}
       {/* One persistent polite region for everything the other seats do. */}
       <div role="status" className="sr-only">{announcement}</div>
       <TableMenu
@@ -214,6 +229,7 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
         onNew={newGame}
       >
         {menu}
+        <ModeSwitch label="الصعوبة" options={LEVELS} value={level} onChange={start.setLevel} />
       </TableMenu>
 
       <TrickBar
@@ -367,6 +383,7 @@ export function TarneebRules() {
   return (
     <>
       <h3 className="text-base font-bold">سوري 41</h3>
+      <GuideSteps steps={STEPS_41} />
       <ul className="list-disc space-y-1 ps-5">
         <li>أربعة لاعبين، وشريكك قبالك. يمشي الدور إلى اليمين، ولكل لاعب 13 ورقة.</li>
         <li>
@@ -379,6 +396,7 @@ export function TarneebRules() {
         <li>لكل لاعب نقاطه، ويفوز الفريق حين يصل أحد الشريكين إلى 41 والآخر فوق الصفر.</li>
       </ul>
       <h3 className="text-base font-bold">طرنيب المزايدة، والطاولات الأونلاين</h3>
+      <GuideSteps steps={AUCTION_STEPS} />
       <ul className="list-disc space-y-1 ps-5">
         <li>أربعة لاعبين في فريقين، وشريكك قبالك. يمشي الدور إلى اليمين.</li>
         <li>تُوزَّع الأوراق كلها، 13 ورقة لكل لاعب.</li>

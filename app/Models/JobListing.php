@@ -36,6 +36,7 @@ class JobListing extends Model
         'place',
         'country',
         'is_remote',
+        'vacancies',
         'url',
         'official_url',
         'posted_at',
@@ -48,6 +49,7 @@ class JobListing extends Model
 
     protected $casts = [
         'is_remote' => 'boolean',
+        'vacancies' => 'integer',
         'posted_at' => 'date:Y-m-d',
         'deadline' => 'date:Y-m-d',
         'closed_at' => 'datetime',

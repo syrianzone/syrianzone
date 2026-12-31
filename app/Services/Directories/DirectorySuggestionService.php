@@ -15,6 +15,7 @@ use App\Models\SyrianSite;
 use App\Models\User;
 use App\Services\Civic\JusticeData;
 use App\Services\Martyrs\MartyrService;
+use App\Services\Universities\UniversityDirectory;
 use App\Support\Auth\Actor;
 use App\Support\JsonMap;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,7 @@ final class DirectorySuggestionService
         private readonly DirectorySuggestionPolicy $policy,
         private readonly MartyrService $martyrs,
         private readonly JusticeData $justice,
+        private readonly UniversityDirectory $universities,
     ) {}
 
     /**
@@ -231,6 +233,7 @@ final class DirectorySuggestionService
             'codex' => $this->resolveCodex($targetId),
             'martyrs' => $this->resolveMartyr($targetId),
             'justice' => $this->justice->resolveTarget($targetId),
+            'universities' => $this->universities->resolveSuggestionTarget($targetId),
             default => null,
         };
     }
@@ -428,6 +431,7 @@ final class DirectorySuggestionService
             'martyrs' => str_starts_with($targetId, 'added-') ? '/admin/martyrs?edit='.rawurlencode($targetId) : null,
             // The curated records change in resources/data/justice.json, not in the admin.
             'justice' => null,
+            'universities' => '/universities/'.rawurlencode($targetId),
             default => null,
         };
     }
@@ -451,6 +455,7 @@ final class DirectorySuggestionService
             'codex' => ['github_url', 'homepage_url', 'category', 'primary_language', 'license'],
             'martyrs' => ['role', 'governorate', 'died_on', 'bio'],
             'justice' => ['section', 'role', 'verdict_status', 'court', 'verdict_date'],
+            'universities' => ['url', 'governorate', 'category'],
             default => [],
         };
 

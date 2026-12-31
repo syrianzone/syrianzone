@@ -103,7 +103,7 @@ final class JobsPreview implements PreviewResolver
     /**
      * Build a valid Schema.org `JobPosting` node, omitting empty optional fields.
      *
-     * @param  array{slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}  $job
+     * @param  array{slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, vacancies: int|null, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}  $job
      * @return array<string, mixed>
      */
     private function jobPosting(array $job): array

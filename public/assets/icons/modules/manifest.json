@@ -1,5 +1,5 @@
 {
-  "version": "7de72786",
+  "version": "21b7d966",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -229,6 +229,10 @@
       "light": "e46f92b4",
       "dark": "f0b6ad38"
     },
+    "siniyeh": {
+      "light": "7b2b0155",
+      "dark": "19faae0e"
+    },
     "site": {
       "light": "f2b3c144",
       "dark": "92b96be8"
@@ -272,6 +276,10 @@
     "trix": {
       "light": "ceebb09d",
       "dark": "bdd6f1ae"
+    },
+    "universities": {
+      "light": "390df073",
+      "dark": "ea120370"
     },
     "users": {
       "light": "629a7e98",

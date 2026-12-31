@@ -1,0 +1,3162 @@
+{
+  "meta": {
+    "version": 1,
+    "lastReviewed": "2026-12-31",
+    "feesAcademicYear": "2025–2026",
+    "feesDisclaimerAr": "الرسوم والأقساط المذكورة استرشادية وفق قرارات وزارة التعليم العالي والبحث العلمي المعلنة، وتخضع للتحديث السنوي؛ يُرجى دائماً التحقق من الأرقام النهائية عبر الموقع الرسمي للجامعة أو إعلانات المفاضلة.",
+    "attribution": {
+      "project": "EduSyria",
+      "authorHandle": "@xSnipy",
+      "repoUrl": "https://github.com/xSnipy/edusyria",
+      "liveUrl": "https://xsnipy.github.io/edusyria/",
+      "noteAr": "البيانات الأساسية للجامعات والكليات والأقساط ومواقع الأحرم الجامعية مُعدّة بالتعاون وبإذن من مشروع EduSyria المفتوح المصدر."
+    },
+    "sources": [
+      {
+        "label": "وزارة التعليم العالي والبحث العلمي",
+        "url": "https://mohe.gov.sy"
+      },
+      {
+        "label": "EduSyria — دليل وخريطة الجامعات السورية",
+        "url": "https://github.com/xSnipy/edusyria"
+      }
+    ]
+  },
+  "universities": [
+    {
+      "slug": "damascus-university",
+      "official_entity_id": "uni-damascus",
+      "sector": "public",
+      "name_ar": "جامعة دمشق",
+      "name_en": "Damascus University",
+      "short_name": "DU",
+      "aliases": [
+        "الجامعة السورية",
+        "دمشق",
+        "البرامكة",
+        "الهمك"
+      ],
+      "founded_year": 1923,
+      "website_url": "https://www.damascusuniversity.edu.sy",
+      "briefing_ar": "أقدم وأكبر جامعة حكومية في سوريا، تأسست عام 1923 وتمتد كلياتها ومجمعاتها عبر البرامكة والمزة والهمك وأبو جرش إلى جانب فروعها في درعا والسويداء.",
+      "briefing_en": "The oldest and largest public university in Syria, spanning major complexes across Damascus alongside branches in Daraa and As-Sweida.",
+      "highlights": [
+        "رئاسة جامعة دمشق والمكتبة المركزية",
+        "تجمع كليات الأسنان والمدنية والعمارة والحقوق والاقتصاد",
+        "تعليم عام مجاني وتعليم موازٍ ومفتوح"
+      ],
+      "fee_tier": "free",
+      "fees_summary_ar": "مجاني (عام) / رسوم موازي ومفتوح حكومية",
+      "fees_annual_range_syp": "عام: رمزي · موازٍ: 20–40 ألف ل.س جديدة / سنة",
+      "fees_annual_range_usd": null,
+      "fees_notes_ar": "التعليم العام مجاني برسوم تسجيل رمزية، ورسوم الموازي السنوية الرسمية للمستجدين: 40,000 ل.س جديدة (طب الأسنان)، 30,000 (الهندسات والفنون الجميلة)، و20,000 (الحقوق والاقتصاد والعلوم والآداب).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en",
+        "fr"
+      ],
+      "admission_note_ar": "القبول عبر المفاضلة العامة لشهادة البكالوريا، مع فحص قدرات عملي لكلية الهندسة المعمارية والفنون الجميلة.",
+      "data_status": "official-info",
+      "order_column": 0,
+      "campuses": [
+        {
+          "slug": "damascus-university-baramkeh",
+          "is_primary": true,
+          "campus_label_ar": "المجمع الرئيسي (البرامكة)",
+          "campus_label_en": "Main Campus (Baramkeh)",
+          "name_ar": "جامعة دمشق – المجمع الرئيسي (البرامكة)",
+          "name_en": "Damascus University — Baramkeh Main Campus",
+          "governorate_id": "damascus",
+          "city_ar": "دمشق (البرامكة)",
+          "city_en": "Damascus (Al-Baramkeh)",
+          "lat": 33.5111,
+          "lng": 36.2886,
+          "google_maps_query_ar": "جامعة دمشق البرامكة، دمشق، سوريا",
+          "address_ar": "البرامكة، دمشق، سوريا",
+          "phones": [
+            "+963 11 3392 3000"
+          ],
+          "email": null,
+          "briefing_ar": "المقر المركزي ورئاسة جامعة دمشق في البرامكة، ويضم كليات طب الأسنان والهندسة المدنية والمعمارية والحقوق والاقتصاد والعلوم والشريعة والتربية والإعلام والسياحة والفنون الجميلة.",
+          "highlights": [
+            "رئاسة جامعة دمشق والمكتبة المركزية",
+            "تجمع كليات الأسنان والمدنية والعمارة والحقوق والاقتصاد",
+            "تعليم عام مجاني وتعليم موازٍ ومفتوح"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان",
+              "name_en": "Dentistry",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المدنية",
+              "name_en": "Civil Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المعمارية",
+              "name_en": "Architectural Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العلوم (رياضيات، فيزياء، كيمياء، علم أحياء، جيولوجيا)",
+              "name_en": "Sciences (Math, Physics, Chemistry, Biology, Geology)",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الحقوق والعلوم السياسية",
+              "name_en": "Law & Political Science",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الاقتصاد (محاسبة، إدارة، مصارف)",
+              "name_en": "Economics (Accounting, Management, Banking)",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الشريعة، التربية، الإعلام، السياحة",
+              "name_en": "Sharia, Education, Media & Tourism",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الفنون الجميلة",
+              "name_en": "Fine Arts",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "المكتبة المركزية",
+            "عيادات كلية طب الأسنان",
+            "شؤون الطلاب والخدمات الجامعية"
+          ],
+          "fees_notes_ar": "التعليم العام مجاني برسوم تسجيل رمزية، ورسوم الموازي السنوية الرسمية للمستجدين: 40,000 ل.س جديدة (طب الأسنان)، 30,000 (الهندسات والفنون الجميلة)، و20,000 (الحقوق والاقتصاد والعلوم والآداب).",
+          "order_column": 0
+        },
+        {
+          "slug": "damascus-university-medical-mazzeh",
+          "is_primary": false,
+          "campus_label_ar": "المجمع الطبي والآداب (المزة / المواساة)",
+          "campus_label_en": "Medical & Arts Complex (Mazzeh / Mouwasat)",
+          "name_ar": "جامعة دمشق – كلية الطب البشري والمجمع الطبي (المزة / قرب كفرسوسة)",
+          "name_en": "Damascus University — Faculty of Medicine & Medical Complex (Al-Mazzeh)",
+          "governorate_id": "damascus",
+          "city_ar": "دمشق (أوتوستراد المزة / المواساة)",
+          "city_en": "Damascus (Al-Mazzeh Autostrad / Mouwasat)",
+          "lat": 33.50716,
+          "lng": 36.26703,
+          "google_maps_query_ar": "كلية الطب البشري جامعة دمشق، دمشق، سوريا",
+          "address_ar": "أوتوستراد المزة، قرب مشفى المواساة، دمشق",
+          "phones": [
+            "+963 11 3392 3000"
+          ],
+          "email": null,
+          "briefing_ar": "مجمع الكليات الطبية والآداب التابع لجامعة دمشق على أوتوستراد المزة (محاذاة كفرسوسة)، ويضم كلية الطب البشري، الصيدلة، العلوم الصحية، التمريض، وكلية الآداب والعلوم الإنسانية بجوار مشفى المواساة والمشفى الوطني الجامعي.",
+          "highlights": [
+            "بجوار مشفى المواساة والمشفى الوطني الجامعي ومشفى الأطفال الجامعي",
+            "يضم الطب البشري والصيدلة والعلوم الصحية والآداب",
+            "ملاصق للمدينة الجامعية (السكن الطلابي في المزة)"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري (سنة تحضيرية + 5 سنوات)",
+              "name_en": "Human Medicine (Preparatory Year + 5 yrs)",
+              "degree_ar": "إجازة دكتوراه في الطب",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الصيدلة",
+              "name_en": "Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العلوم الصحية (علاج فيزيائي، مخابر، تغذية)",
+              "name_en": "Health Sciences (Physiotherapy, Lab, Nutrition)",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "التمريض",
+              "name_en": "Nursing",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الآداب والعلوم الإنسانية (لغات، تاريخ، جغرافيا، علم نفس)",
+              "name_en": "Arts & Humanities (Arabic, English, French, History, Sociology)",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مشافٍ تعليمية (المواساة والمشفى الوطني الجامعي والأطفال)",
+            "المدينة الجامعية للسكن الطلابي في المزة",
+            "مخابر التشريح والصيدلة"
+          ],
+          "fees_notes_ar": "التعليم العام مجاني؛ ورسوم الموازي السنوية الرسمية للمستجدين: 40,000 ل.س جديدة للطب والصيدلة والسنة التحضيرية، 30,000 للعلوم الصحية، و20,000 للآداب.",
+          "order_column": 1
+        },
+        {
+          "slug": "damascus-university-hamak-engineering",
+          "is_primary": false,
+          "campus_label_ar": "تجمع الهمك والمعلوماتية (طريق المطار)",
+          "campus_label_en": "Al-Hamak & IT Engineering (Airport Rd)",
+          "name_ar": "جامعة دمشق – كلية الهندسة الميكانيكية والكهربائية (الهمك) والهندسة المعلوماتية",
+          "name_en": "Damascus University — Mechanical, Electrical & IT Engineering (Al-Hamak)",
+          "governorate_id": "damascus",
+          "city_ar": "دمشق (بداية طريق المطار – الهمك)",
+          "city_en": "Damascus (Airport Road / Al-Hamak)",
+          "lat": 33.4943,
+          "lng": 36.3212,
+          "google_maps_query_ar": "كلية الهندسة الميكانيكية والكهربائية جامعة دمشق، دمشق، سوريا",
+          "address_ar": "بداية طريق المطار الدولي، دمشق، سوريا",
+          "phones": [
+            "+963 11 3392 3000"
+          ],
+          "email": null,
+          "briefing_ar": "أكبر تجمع هندسي تابع لجامعة دمشق في بداية طريق المطار، يضم كلية الهندسة الميكانيكية والكهربائية الشهيرة باسم (الهمك) إضافة إلى كلية الهندسة المعلوماتية.",
+          "highlights": [
+            "حرم جامعي واسع يضم الورش والمخابر الهندسية",
+            "يضم كلية الهمك بأقسامها وكلية الهندسة المعلوماتية",
+            "وحدات سكن جامعي مخصصة داخل التجمع"
+          ],
+          "majors": [
+            {
+              "name_ar": "الهندسة المعلوماتية (برمجيات، ذكاء صنعي، شبكات)",
+              "name_en": "Informatics Engineering (Software, AI, Networks)",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الحواسيب والأتمتة",
+              "name_en": "Computer & Automation Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الاتصالات والإلكترونيات",
+              "name_en": "Communications & Electronics Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الميكاترونكس والهندسة الطبية",
+              "name_en": "Mechatronics & Biomedical Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الطاقة الكهربائية والطاقات المتجددة",
+              "name_en": "Electrical Power & Renewable Energy Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة الميكانيكية (تصميم، إنتاج، ميكانيك عام)",
+              "name_en": "Mechanical Design, Production & Automotive",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "ورشات الميكانيك والكهرباء والمخابر",
+            "السكن الجامعي في الهمك",
+            "مخابر الحاسوب والشبكات"
+          ],
+          "fees_notes_ar": "التعليم العام مجاني؛ ورسم الموازي السنوي الرسمي لكليات الهندسة للمستجدين 30,000 ل.س جديدة.",
+          "order_column": 2
+        },
+        {
+          "slug": "damascus-university-agriculture-abu-jarash",
+          "is_primary": false,
+          "campus_label_ar": "كلية الهندسة الزراعية (أبو جرش)",
+          "campus_label_en": "Faculty of Agriculture (Abu Jarash)",
+          "name_ar": "جامعة دمشق – كلية الهندسة الزراعية (أبو جرش / برزة)",
+          "name_en": "Damascus University — Faculty of Agricultural Engineering (Abu Jarash)",
+          "governorate_id": "damascus",
+          "city_ar": "دمشق (أبو جرش / مساكن برزة)",
+          "city_en": "Damascus (Abu Jarash / Masaken Barzeh)",
+          "lat": 33.5395,
+          "lng": 36.319,
+          "google_maps_query_ar": "كلية الهندسة الزراعية جامعة دمشق، دمشق، سوريا",
+          "address_ar": "أبو جرش، مساكن برزة، دمشق",
+          "phones": [
+            "+963 11 3392 3000"
+          ],
+          "email": null,
+          "briefing_ar": "كلية الهندسة الزراعية في جامعة دمشق وتقع في منطقة أبو جرش بمساكن برزة، وتضم أقسام وقاية النبات وعلوم الأغذية والبساتين والإنتاج الحيواني.",
+          "highlights": [
+            "محطات بحثية وبيوت بلاستيكية تجريبية",
+            "تخصصات علوم الأغذية والتقانة الحيوية الزراعية"
+          ],
+          "majors": [
+            {
+              "name_ar": "علوم الأغذية",
+              "name_en": "Food Sciences & Technology",
+              "degree_ar": "إجازة في الهندسة الزراعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "البساتين والمحاصيل الحقلية",
+              "name_en": "Horticulture & Field Crops",
+              "degree_ar": "إجازة في الهندسة الزراعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "وقاية النبات وعلوم التربة",
+              "name_en": "Plant Protection & Soil Sciences",
+              "degree_ar": "إجازة في الهندسة الزراعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الإنتاج الحيواني والاقتصاد الزراعي",
+              "name_en": "Animal Production & Agricultural Economics",
+              "degree_ar": "إجازة في الهندسة الزراعية",
+              "duration_years": 5,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مخابر الأبحاث الزراعية والبيوت المحمية"
+          ],
+          "fees_notes_ar": "التعليم العام مجاني، ورسم الموازي الهندسي للمستجدين 30,000 ل.س جديدة سنوياً.",
+          "order_column": 3
+        },
+        {
+          "slug": "damascus-university-daraa-branch",
+          "is_primary": false,
+          "campus_label_ar": "فرع درعا",
+          "campus_label_en": "Daraa Branch",
+          "name_ar": "جامعة دمشق – فرع درعا",
+          "name_en": "Damascus University — Daraa Branch",
+          "governorate_id": "daraa",
+          "city_ar": "مدينة درعا",
+          "city_en": "Daraa City",
+          "lat": 32.6252,
+          "lng": 36.106,
+          "google_maps_query_ar": null,
+          "address_ar": "مدينة درعا، محافظة درعا، سوريا",
+          "phones": [
+            "+963 11 3392 3000"
+          ],
+          "email": null,
+          "briefing_ar": "فرع جامعة دمشق في مدينة درعا، ويضم كليات الطب البيطري والحقوق والاقتصاد والتربية والآداب والعلوم إضافة إلى معاهد تقانية.",
+          "highlights": [
+            "يخدم طلاب محافظة درعا والمنطقة الجنوبية",
+            "يضم معاهد تقانية (حاسوب، مالية، هندسي، زراعي)"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البيطري",
+              "name_en": "Veterinary Medicine",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الحقوق الثانية والاقتصاد الثانية",
+              "name_en": "Law II & Economics II",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "التربية الثالثة، الآداب الثالثة، العلوم الثانية",
+              "name_en": "Education III, Arts III & Sciences II",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مكتبات ومخابر المعاهد التقانية"
+          ],
+          "fees_notes_ar": "التعليم العام مجاني؛ والموازي للمستجدين 30,000 ل.س جديدة (الطب البيطري) و20,000 (الحقوق والاقتصاد والعلوم والتربية والآداب).",
+          "order_column": 4
+        },
+        {
+          "slug": "damascus-university-sweida-branch",
+          "is_primary": false,
+          "campus_label_ar": "فرع السويداء",
+          "campus_label_en": "As-Sweida Branch",
+          "name_ar": "جامعة دمشق – فرع السويداء",
+          "name_en": "Damascus University — As-Sweida Branch",
+          "governorate_id": "sweida",
+          "city_ar": "السويداء",
+          "city_en": "As-Sweida",
+          "lat": 32.712,
+          "lng": 36.564,
+          "google_maps_query_ar": null,
+          "address_ar": "مدينة السويداء، سوريا",
+          "phones": [
+            "+963 11 3392 3000"
+          ],
+          "email": null,
+          "briefing_ar": "فرع جامعة دمشق في السويداء، ويضم الهندسة الميكانيكية والكهربائية الثانية، الزراعة الثانية، الفنون الجميلة الثانية، الآداب، التربية، الاقتصاد، والعلوم.",
+          "highlights": [
+            "يضم 7 كليات تخدم أبناء محافظة السويداء"
+          ],
+          "majors": [
+            {
+              "name_ar": "الهندسة الميكانيكية والكهربائية الثانية",
+              "name_en": "Mechanical & Electrical Engineering II",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة الزراعية الثانية",
+              "name_en": "Agricultural Engineering II",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الفنون الجميلة الثانية",
+              "name_en": "Fine Arts II",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الآداب، التربية، الاقتصاد، العلوم",
+              "name_en": "Arts II, Education II, Economics IV & Sciences IV",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مخابر ومراسم الكليات"
+          ],
+          "fees_notes_ar": "التعليم العام مجاني؛ والموازي للمستجدين 30,000 ل.س جديدة (الهندسات والفنون) و20,000 (الآداب والعلوم والاقتصاد).",
+          "order_column": 5
+        }
+      ]
+    },
+    {
+      "slug": "aleppo-university",
+      "official_entity_id": "uni-aleppo",
+      "sector": "public",
+      "name_ar": "جامعة حلب",
+      "name_en": "University of Aleppo",
+      "short_name": "AU",
+      "aliases": [],
+      "founded_year": 1958,
+      "website_url": "https://www.alepuniv.edu.sy",
+      "briefing_ar": "الجامعة الحكومية الرئيسية في شمال سوريا، وتشتهر بكليات الهندسة المدنية والكهربائية والميكانيكية والمعلوماتية والطب البشري وطب الأسنان والصيدلة والاقتصاد.",
+      "briefing_en": "Northern Syria’s flagship public university, renowned for Civil, Electrical, Mechanical, and Informatics Engineering alongside Human Medicine, Dentistry, Pharmacy, and Economics.",
+      "highlights": [
+        "عراقة متميزة في الهندسات والعلوم التطبيقية",
+        "حرم جامعي واسع ومتكامل في حي الفرقان",
+        "مشفى حلب الجامعي وعيادات طب الأسنان"
+      ],
+      "fee_tier": "free",
+      "fees_summary_ar": "مجاني (عام) / رسوم موازي حكومية",
+      "fees_annual_range_syp": "عام: رمزي · موازٍ: 20–40 ألف ل.س جديدة / سنة",
+      "fees_annual_range_usd": null,
+      "fees_notes_ar": "التعليم العام مجاني؛ والموازي للمستجدين 40,000 ل.س جديدة (الطب/الأسنان/الصيدلة)، 30,000 (الهندسات)، و20,000 (الحقوق والاقتصاد والعلوم والآداب).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "القبول عبر المفاضلة العامة، مع فحص قدرات لكلية الهندسة المعمارية.",
+      "data_status": "official-info",
+      "order_column": 1,
+      "campuses": [
+        {
+          "slug": "aleppo-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة حلب",
+          "name_en": "University of Aleppo",
+          "governorate_id": "aleppo",
+          "city_ar": "حلب (الفرقان)",
+          "city_en": "Aleppo (Al-Forqan)",
+          "lat": 36.2085,
+          "lng": 37.1194,
+          "google_maps_query_ar": null,
+          "address_ar": "حي الفرقان، حلب، سوريا",
+          "phones": [
+            "+963 21 267 0400",
+            "+963 21 222 9184"
+          ],
+          "email": "inter-rel@alepuniv.edu.sy",
+          "briefing_ar": "الجامعة الحكومية الرئيسية في شمال سوريا، وتشتهر بكليات الهندسة المدنية والكهربائية والميكانيكية والمعلوماتية والطب البشري وطب الأسنان والصيدلة والاقتصاد.",
+          "highlights": [
+            "عراقة متميزة في الهندسات والعلوم التطبيقية",
+            "حرم جامعي واسع ومتكامل في حي الفرقان",
+            "مشفى حلب الجامعي وعيادات طب الأسنان"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري وطب الأسنان والصيدلة",
+              "name_en": "Human Medicine, Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المدنية والمعمارية",
+              "name_en": "Civil & Architectural Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة الكهربائية والإلكترونية والميكانيكية",
+              "name_en": "Electrical, Electronic & Mechanical Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المعلوماتية",
+              "name_en": "Informatics Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الاقتصاد والحقوق والعلوم والآداب",
+              "name_en": "Economics, Law, Sciences & Humanities",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "السكن الجامعي",
+            "ورش ومخابر الهندسة",
+            "المكتبة المركزية والمشفى الجامعي"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "latakia-university",
+      "official_entity_id": "uni-lattakia",
+      "sector": "public",
+      "name_ar": "جامعة اللاذقية",
+      "name_en": "Latakia University",
+      "short_name": "TU",
+      "aliases": [
+        "جامعة تشرين",
+        "تشرين",
+        "Tishreen University",
+        "Lattakia"
+      ],
+      "founded_year": 1971,
+      "website_url": "https://latakia-univ.edu.sy",
+      "briefing_ar": "الجامعة الحكومية الرئيسية على الساحل السوري، تضم كليات الطب والهندسات والزراعة وبحوث البحار بجانب المشفى الجامعي.",
+      "briefing_en": "Major coastal public university featuring strong medical, marine sciences, agriculture, and engineering faculties beside the University Teaching Hospital.",
+      "highlights": [
+        "المعهد العالي للبحوث البحرية",
+        "المشفى الجامعي التعليمي باللاذقية"
+      ],
+      "fee_tier": "free",
+      "fees_summary_ar": "مجاني (عام) / تعليم موازٍ",
+      "fees_annual_range_syp": "عام: رمزي · موازٍ: 20–40 ألف ل.س جديدة / سنة",
+      "fees_annual_range_usd": null,
+      "fees_notes_ar": "التعليم العام مجاني؛ والموازي للمستجدين 40,000 ل.س جديدة (الطب/الأسنان/الصيدلة)، 30,000 (الهندسات والزراعة)، و20,000 (الاقتصاد والحقوق والآداب).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "القبول عبر المفاضلة العامة والموازي.",
+      "data_status": "official-info",
+      "order_column": 2,
+      "campuses": [
+        {
+          "slug": "latakia-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة اللاذقية",
+          "name_en": "Latakia University",
+          "governorate_id": "latakia",
+          "city_ar": "اللاذقية (المدخل الجنوبي)",
+          "city_en": "Latakia (Southern Entrance)",
+          "lat": 35.5248,
+          "lng": 35.8058,
+          "google_maps_query_ar": null,
+          "address_ar": "المدخل الجنوبي، بجانب المشفى الجامعي، اللاذقية",
+          "phones": [
+            "+963 41 422 200"
+          ],
+          "email": null,
+          "briefing_ar": "الجامعة الحكومية الرئيسية على الساحل السوري، تضم كليات الطب والهندسات والزراعة وبحوث البحار بجانب المشفى الجامعي.",
+          "highlights": [
+            "المعهد العالي للبحوث البحرية",
+            "المشفى الجامعي التعليمي باللاذقية"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري وطب الأسنان والصيدلة",
+              "name_en": "Human Medicine, Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المعلوماتية والاتصالات",
+              "name_en": "Informatics & Communications Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المدنية والميكانيكية والمعمارية",
+              "name_en": "Civil, Mechanical & Architectural Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "علوم البحار والهندسة الزراعية",
+              "name_en": "Marine Sciences & Agriculture",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "السياحة والاقتصاد والحقوق والآداب",
+              "name_en": "Tourism, Economics, Law & Arts",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "المشفى الجامعي",
+            "السكن الجامعي ومخابر البحوث البحرية"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "homs-university",
+      "official_entity_id": "uni-homs",
+      "sector": "public",
+      "name_ar": "جامعة حمص",
+      "name_en": "Homs University",
+      "short_name": "HU",
+      "aliases": [
+        "جامعة البعث",
+        "البعث",
+        "Al-Baath University"
+      ],
+      "founded_year": 1979,
+      "website_url": "https://homs-univ.edu.sy",
+      "briefing_ar": "أكبر جامعة حكومية في وسط سوريا، وتنفرد على مستوى القطر بهندسة البترول والكيمياء إلى جانب الطب والطب البيطري والموسيقا.",
+      "briefing_en": "Central Syria’s largest public university, distinguished nationally by Chemical & Petroleum Engineering alongside Medicine, Veterinary Medicine, and Music.",
+      "highlights": [
+        "تميز خاص في الهندسة الكيميائية والبترولية",
+        "موقع وسطي يخدم طلاب مختلف المحافظات"
+      ],
+      "fee_tier": "free",
+      "fees_summary_ar": "مجاني (عام) / تعليم موازٍ",
+      "fees_annual_range_syp": "عام: رمزي · موازٍ: 20–40 ألف ل.س جديدة / سنة",
+      "fees_annual_range_usd": null,
+      "fees_notes_ar": "التعليم العام مجاني؛ والموازي للمستجدين 40,000 ل.س جديدة (الطب/الأسنان/الصيدلة)، 30,000 (الهندسات والبيطرة)، و20,000 (الحقوق والتربية والآداب).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "القبول وفق مفاضلة وزارة التعليم العالي.",
+      "data_status": "official-info",
+      "order_column": 3,
+      "campuses": [
+        {
+          "slug": "homs-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة حمص",
+          "name_en": "Homs University",
+          "governorate_id": "homs",
+          "city_ar": "حمص (طريق دمشق - حلب)",
+          "city_en": "Homs (Damascus–Aleppo Rd)",
+          "lat": 34.7126,
+          "lng": 36.7094,
+          "google_maps_query_ar": null,
+          "address_ar": "طريق دمشق - حلب الدولي، حمص، سوريا",
+          "phones": [
+            "+963 31 9910"
+          ],
+          "email": null,
+          "briefing_ar": "أكبر جامعة حكومية في وسط سوريا، وتنفرد على مستوى القطر بهندسة البترول والكيمياء إلى جانب الطب والطب البيطري والموسيقا.",
+          "highlights": [
+            "تميز خاص في الهندسة الكيميائية والبترولية",
+            "موقع وسطي يخدم طلاب مختلف المحافظات"
+          ],
+          "majors": [
+            {
+              "name_ar": "الهندسة الكيميائية والبترولية",
+              "name_en": "Chemical & Petroleum Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الطب البشري وطب الأسنان والصيدلة",
+              "name_en": "Human Medicine, Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المعلوماتية والمدنية والميكانيكية",
+              "name_en": "Informatics, Civil & Mechanical Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الطب البيطري والهندسة الزراعية",
+              "name_en": "Veterinary Medicine & Agriculture",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الموسيقا والتربية والحقوق والآداب",
+              "name_en": "Music, Education, Law & Arts",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "المدينة الجامعية",
+            "مخابر البتروكيمياء والمشفى الجامعي"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "hiast",
+      "official_entity_id": null,
+      "sector": "higher_institute",
+      "name_ar": "المعهد العالي للعلوم التطبيقية والتكنولوجيا",
+      "name_en": "Higher Institute for Applied Sciences & Technology (HIAST)",
+      "short_name": "HIAST",
+      "aliases": [
+        "المعهد العالي",
+        "HIAST"
+      ],
+      "founded_year": 1983,
+      "website_url": "https://www.hiast.edu.sy",
+      "briefing_ar": "المؤسسة الهندسية والبحثية الأبرز لمتفوقي البكالوريا في مساكن برزة بدمشق (وله فرع في حلب)، ويتميز بمناهج علمية صارمة في المعلوماتية والاتصالات والميكاترونيكس والطيران.",
+      "briefing_en": "Syria’s premier elite engineering & research institute in Masaken Barzeh (with an Aleppo branch), known for rigorous math/physics foundations and robotics, AI, telecom, and avionics research.",
+      "highlights": [
+        "قبول تنافسي للمتفوقين مع دراسة مجانية",
+        "ريادة في الذكاء الاصطناعي والاتصالات والميكاترونيكس"
+      ],
+      "fee_tier": "free",
+      "fees_summary_ar": "معهد حكومي مجاني بالكامل",
+      "fees_annual_range_syp": "مجاني بالكامل (مموّل حكومياً)",
+      "fees_annual_range_usd": null,
+      "fees_notes_ar": "بدون أقساط دراسية للمقبولين مع تفرغ كامل للدراسة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en",
+        "fr"
+      ],
+      "admission_note_ar": "يشترط مجموعاً متفوقاً في البكالوريا العلمية واجتياز مسابقة القبول في الرياضيات والفيزياء.",
+      "data_status": "official-info",
+      "order_column": 4,
+      "campuses": [
+        {
+          "slug": "hiast",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "المعهد العالي للعلوم التطبيقية والتكنولوجيا",
+          "name_en": "Higher Institute for Applied Sciences & Technology (HIAST)",
+          "governorate_id": "damascus",
+          "city_ar": "دمشق (مساكن برزة)",
+          "city_en": "Damascus (Masaken Barzeh)",
+          "lat": 33.5488,
+          "lng": 36.3106,
+          "google_maps_query_ar": null,
+          "address_ar": "مساكن برزة، دمشق (فرع حلب: سيف الدولة)",
+          "phones": [
+            "+963 11 512 3819",
+            "+963 11 514 0520"
+          ],
+          "email": null,
+          "briefing_ar": "المؤسسة الهندسية والبحثية الأبرز لمتفوقي البكالوريا في مساكن برزة بدمشق (وله فرع في حلب)، ويتميز بمناهج علمية صارمة في المعلوماتية والاتصالات والميكاترونيكس والطيران.",
+          "highlights": [
+            "قبول تنافسي للمتفوقين مع دراسة مجانية",
+            "ريادة في الذكاء الاصطناعي والاتصالات والميكاترونيكس"
+          ],
+          "majors": [
+            {
+              "name_ar": "هندسة المعلوماتية والذكاء الاصطناعي",
+              "name_en": "Informatics & AI Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الاتصالات والإلكترونيات",
+              "name_en": "Communications & Electronics",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الميكاترونيكس والتحكم",
+              "name_en": "Mechatronics & Control Systems",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الطيران والمواد",
+              "name_en": "Aeronautical & Materials Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مخابر الروبوتيك والبصريات والاتصالات المتقدمة",
+            "مكتبة تقنية متخصصة"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "hiba",
+      "official_entity_id": null,
+      "sector": "higher_institute",
+      "name_ar": "المعهد العالي لإدارة الأعمال (HIBA)",
+      "name_en": "Higher Institute of Business Administration (HIBA)",
+      "short_name": "HIBA",
+      "aliases": [
+        "المعهد العالي لإدارة الأعمال",
+        "HIBA"
+      ],
+      "founded_year": 2001,
+      "website_url": "https://www.hiba.edu.sy",
+      "briefing_ar": "معهد عالٍ حكومي متخصص بعلوم الإدارة في مساكن برزة بدمشق، يقدم الإجازة وبرامج الماجستير في التسويق والمالية والمصارف والموارد البشرية وإدارة العمليات.",
+      "briefing_en": "Specialized public business institute in Masaken Barzeh offering competitive undergraduate and MBA/Master tracks in Marketing, Finance & Banking, HR, and Operations & Information Management.",
+      "highlights": [
+        "تخصص نوعي في الإدارة وماجستير التأهيل والتخصص",
+        "قبول تنافسي ومخرجات مطلوبة في سوق العمل"
+      ],
+      "fee_tier": "free",
+      "fees_summary_ar": "معهد حكومي (مجاني للإجازة)",
+      "fees_annual_range_syp": "رسوم رمزية للإجازة · رسوم حكومية للماجستير",
+      "fees_annual_range_usd": null,
+      "fees_notes_ar": "الدراسة في المرحلة الجامعية الأولى مجانية، وتخضع برامج الماجستير لرسوم الدراسات العليا.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "يتطلب معدلاً جيداً في البكالوريا واجتياز امتحان القبول الخاص بالمعهد.",
+      "data_status": "official-info",
+      "order_column": 5,
+      "campuses": [
+        {
+          "slug": "hiba",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "المعهد العالي لإدارة الأعمال (HIBA)",
+          "name_en": "Higher Institute of Business Administration (HIBA)",
+          "governorate_id": "damascus",
+          "city_ar": "دمشق (مساكن برزة)",
+          "city_en": "Damascus (Masaken Barzeh)",
+          "lat": 33.5462,
+          "lng": 36.3145,
+          "google_maps_query_ar": null,
+          "address_ar": "مساكن برزة، مسبقة الصنع جانب حي المنارة، دمشق",
+          "phones": [
+            "+963 11 514 2601",
+            "+963 11 9818"
+          ],
+          "email": null,
+          "briefing_ar": "معهد عالٍ حكومي متخصص بعلوم الإدارة في مساكن برزة بدمشق، يقدم الإجازة وبرامج الماجستير في التسويق والمالية والمصارف والموارد البشرية وإدارة العمليات.",
+          "highlights": [
+            "تخصص نوعي في الإدارة وماجستير التأهيل والتخصص",
+            "قبول تنافسي ومخرجات مطلوبة في سوق العمل"
+          ],
+          "majors": [
+            {
+              "name_ar": "المالية والمصارف",
+              "name_en": "Finance & Banking",
+              "degree_ar": "إجازة / ماجستير",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "التسويق",
+              "name_en": "Marketing",
+              "degree_ar": "إجازة / ماجستير",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "إدارة الموارد البشرية",
+              "name_en": "Human Resources Management",
+              "degree_ar": "إجازة / ماجستير",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "إدارة العمليات والمعلومات",
+              "name_en": "Operations & Information Management",
+              "degree_ar": "إجازة / ماجستير",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مخابر حاسوب وقاعات محاكاة إدارية",
+            "مكتبة متخصصة في علوم الإدارة"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "syrian-virtual-university",
+      "official_entity_id": "uni-virtual",
+      "sector": "virtual",
+      "name_ar": "الجامعة الافتراضية السورية",
+      "name_en": "Syrian Virtual University (SVU)",
+      "short_name": "SVU",
+      "aliases": [
+        "الافتراضية",
+        "SVU"
+      ],
+      "founded_year": 2002,
+      "website_url": "https://www.svuonline.org",
+      "briefing_ar": "الجامعة الحكومية الأولى للتعليم الإلكتروني في سوريا، توفر دراسة مرنة عبر الإنترنت باختصاصات هندسة تكنولوجيا المعلومات وتقانة المعلومات والإدارة والحقوق والإعلام مع مراكز نفاذ بالمحافظات.",
+      "briefing_en": "Syria’s accredited public e-learning university offering online degrees in Information Technology Engineering (ITE), BAIT/BIST, Business Administration, Law, and Media with proctored exam centers inside and outside Syria.",
+      "highlights": [
+        "محاضرات تفاعلية إلكترونية بالكامل",
+        "مثالية للطلاب العاملين والمقيمين خارجياً",
+        "دفع الرسوم حسب المواد المسجلة فصلياً"
+      ],
+      "fee_tier": "low",
+      "fees_summary_ar": "رسوم عامة حسب المقررات",
+      "fees_annual_range_syp": "نحو 50 ألف ل.س للمقرر (إجازة) · 80 ألفاً (ماجستير)",
+      "fees_annual_range_usd": "للطلاب خارج سوريا: 150–250 دولاراً / مقرر",
+      "fees_notes_ar": "تُحتسب الرسوم حسب المقررات: نحو 50,000 ل.س للمقرر في الإجازة والمعاهد، 80,000 للماجستير، و100,000 للدكتوراه أو مستويات اللغة؛ وللطلاب خارج سوريا نحو 150–250$ للمقرر إضافة لرسوم مركز النفاذ.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "قبول مرن لحملة الشهادة الثانوية مع اختبار تحديد مستوى باللغة الإنجليزية.",
+      "data_status": "official-info",
+      "order_column": 6,
+      "campuses": [
+        {
+          "slug": "syrian-virtual-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "الجامعة الافتراضية السورية",
+          "name_en": "Syrian Virtual University (SVU)",
+          "governorate_id": "damascus",
+          "city_ar": "دمشق (أوتوستراد المزة) + مراكز نفاذ بالمحافظات",
+          "city_en": "Damascus HQ + Nationwide Exam Centers",
+          "lat": 33.5056,
+          "lng": 36.2998,
+          "google_maps_query_ar": null,
+          "address_ar": "مبنى وزارة التعليم العالي، أوتوستراد المزة، دمشق",
+          "phones": [
+            "+963 11 211 3469"
+          ],
+          "email": "info@svuonline.org",
+          "briefing_ar": "الجامعة الحكومية الأولى للتعليم الإلكتروني في سوريا، توفر دراسة مرنة عبر الإنترنت باختصاصات هندسة تكنولوجيا المعلومات وتقانة المعلومات والإدارة والحقوق والإعلام مع مراكز نفاذ بالمحافظات.",
+          "highlights": [
+            "محاضرات تفاعلية إلكترونية بالكامل",
+            "مثالية للطلاب العاملين والمقيمين خارجياً",
+            "دفع الرسوم حسب المواد المسجلة فصلياً"
+          ],
+          "majors": [
+            {
+              "name_ar": "هندسة تكنولوجيا المعلومات (ITE)",
+              "name_en": "Information Technology Engineering (ITE)",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "تقانة المعلومات ونظم المعلومات",
+              "name_en": "Information Technology & Systems (BAIT / BIST)",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "علوم الإدارة والماجستير",
+              "name_en": "Business Administration (BSc / MBA)",
+              "degree_ar": "إجازة / ماجستير",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الحقوق والإعلام والاتصال",
+              "name_en": "Law & Media Studies",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "منصة تعلم إلكتروني متكاملة",
+            "مراكز نفاذ وامتحانات في المحافظات"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "hama-university",
+      "official_entity_id": "uni-hama",
+      "sector": "public",
+      "name_ar": "جامعة حماة",
+      "name_en": "Hama University",
+      "short_name": "HMU",
+      "aliases": [],
+      "founded_year": 2014,
+      "website_url": "https://www.hama-univ.edu.sy",
+      "briefing_ar": "جامعة حكومية في وسط سوريا، تتميز بكلية الطب البيطري العريقة وطب الأسنان والطب البشري والعمارة والتمريض والاقتصاد.",
+      "briefing_en": "Public university in central Syria known for Veterinary Medicine, Dentistry, Human Medicine, Architecture, Nursing, and Economics.",
+      "highlights": [
+        "كلية طب بيطري رائدة على مستوى سوريا"
+      ],
+      "fee_tier": "free",
+      "fees_summary_ar": "مجاني (عام) / تعليم موازٍ",
+      "fees_annual_range_syp": "عام: رمزي · موازٍ: 20–40 ألف ل.س جديدة / سنة",
+      "fees_annual_range_usd": null,
+      "fees_notes_ar": "التعليم العام مجاني؛ والموازي للمستجدين 40,000 ل.س جديدة (الطب/الأسنان/الصيدلة)، 30,000 (الهندسات والبيطرة)، و20,000 (الاقتصاد والعلوم والآداب).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "القبول عبر المفاضلة العامة.",
+      "data_status": "official-info",
+      "order_column": 7,
+      "campuses": [
+        {
+          "slug": "hama-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة حماة",
+          "name_en": "Hama University",
+          "governorate_id": "hama",
+          "city_ar": "حماة",
+          "city_en": "Hama",
+          "lat": 35.1342,
+          "lng": 36.7379,
+          "google_maps_query_ar": null,
+          "address_ar": "مدينة حماة، سوريا",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "جامعة حكومية في وسط سوريا، تتميز بكلية الطب البيطري العريقة وطب الأسنان والطب البشري والعمارة والتمريض والاقتصاد.",
+          "highlights": [
+            "كلية طب بيطري رائدة على مستوى سوريا"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البيطري",
+              "name_en": "Veterinary Medicine",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الطب البشري وطب الأسنان والصيدلة",
+              "name_en": "Human Medicine, Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المدنية والميكانيكية والكهربائية والمعلوماتية",
+              "name_en": "Civil, Electrical/Mechanical & Informatics Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المعمارية والزراعية",
+              "name_en": "Architecture & Agricultural Engineering",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الاقتصاد والعلوم والتمريض والتربية والآداب والشريعة",
+              "name_en": "Economics, Sciences, Nursing, Education & Arts",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات الطب البيطري والمكتبة الجامعية"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "tartus-university",
+      "official_entity_id": "uni-tartous",
+      "sector": "public",
+      "name_ar": "جامعة طرطوس",
+      "name_en": "Tartus University",
+      "short_name": "TRU",
+      "aliases": [],
+      "founded_year": 2015,
+      "website_url": "https://www.tartous-univ.edu.sy",
+      "briefing_ar": "جامعة حكومية ساحلية تضم الطب البشري وطب الأسنان والصيدلة وهندسة تكنولوجيا المعلومات والاتصالات والعمارة والهندسة التقنية والعلوم والسياحة والاقتصاد.",
+      "briefing_en": "Public coastal university offering Human Medicine, Dentistry, Pharmacy, Information & Communications Technology Engineering, Architecture, Technical Engineering, Sciences, Tourism, and Economics.",
+      "highlights": [
+        "كلية هندسة تكنولوجيا المعلومات والاتصالات"
+      ],
+      "fee_tier": "free",
+      "fees_summary_ar": "مجاني (عام) / تعليم موازٍ",
+      "fees_annual_range_syp": "عام: رمزي · موازٍ: 20–40 ألف ل.س جديدة / سنة",
+      "fees_annual_range_usd": null,
+      "fees_notes_ar": "التعليم العام مجاني؛ والموازي للمستجدين 40,000 ل.س جديدة (الكليات الطبية)، 30,000 (الهندسات)، و20,000 (السياحة والاقتصاد والعلوم والآداب).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "القبول عبر المفاضلة العامة.",
+      "data_status": "official-info",
+      "order_column": 8,
+      "campuses": [
+        {
+          "slug": "tartus-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة طرطوس",
+          "name_en": "Tartus University",
+          "governorate_id": "tartus",
+          "city_ar": "طرطوس",
+          "city_en": "Tartus",
+          "lat": 34.8962,
+          "lng": 35.8995,
+          "google_maps_query_ar": null,
+          "address_ar": "مدينة طرطوس، سوريا",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "جامعة حكومية ساحلية تضم الطب البشري وطب الأسنان والصيدلة وهندسة تكنولوجيا المعلومات والاتصالات والعمارة والهندسة التقنية والعلوم والسياحة والاقتصاد.",
+          "highlights": [
+            "كلية هندسة تكنولوجيا المعلومات والاتصالات"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري وطب الأسنان والصيدلة",
+              "name_en": "Human Medicine, Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة تكنولوجيا المعلومات والعمارة والهندسة التقنية",
+              "name_en": "ICT, Architecture & Technical Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العلوم والسياحة والاقتصاد والآداب والتربية",
+              "name_en": "Sciences, Tourism, Economics, Arts & Education",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مخابر الطب والمركز الثقافي الطلابي"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "idlib-university",
+      "official_entity_id": "uni-idlib",
+      "sector": "public",
+      "name_ar": "جامعة إدلب",
+      "name_en": "Idlib University",
+      "short_name": "IU",
+      "aliases": [],
+      "founded_year": 2015,
+      "website_url": "https://idlib.edu.sy",
+      "briefing_ar": "جامعة حكومية شاملة في شمال غرب سوريا تأسست عام 2015، وتضم كليات الطب البشري وطب الأسنان والصيدلة والطب البيطري والمعلوماتية والمدنية والعمارة والميكاترونيكس والآداب.",
+      "briefing_en": "Comprehensive public university in northwestern Syria established in 2015, offering Medicine, Dentistry, Pharmacy, Veterinary Medicine, Informatics, Civil, Architecture, Mechatronics, and Humanities.",
+      "highlights": [
+        "تضم أكثر من 15 كلية ومعهداً تقنياً في إدلب",
+        "المشفى الجامعي التعليمي في إدلب"
+      ],
+      "fee_tier": "free",
+      "fees_summary_ar": "مجاني / رسمي عام (ليرة سورية) وتعليم موازٍ",
+      "fees_annual_range_syp": "عام: رمزي · موازٍ: 20–40 ألف ل.س جديدة / سنة",
+      "fees_annual_range_usd": null,
+      "fees_notes_ar": "جامعة حكومية رسمية بموجب المرسوم 193 لعام 2025؛ تسجيل التعليم العام رمزي (~67 ألف ل.س قديمة)، والموازي 1–3 مليون قديمة / 20–40 ألف جديدة حسب الكلية.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "القبول عبر مفاضلة الجامعة وفق درجات الشهادة الثانوية.",
+      "data_status": "official-info",
+      "order_column": 9,
+      "campuses": [
+        {
+          "slug": "idlib-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة إدلب",
+          "name_en": "Idlib University",
+          "governorate_id": "idlib",
+          "city_ar": "إدلب",
+          "city_en": "Idlib",
+          "lat": 35.9325,
+          "lng": 36.6275,
+          "google_maps_query_ar": null,
+          "address_ar": "مدينة إدلب، سوريا",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "جامعة حكومية شاملة في شمال غرب سوريا تأسست عام 2015، وتضم كليات الطب البشري وطب الأسنان والصيدلة والطب البيطري والمعلوماتية والمدنية والعمارة والميكاترونيكس والآداب.",
+          "highlights": [
+            "تضم أكثر من 15 كلية ومعهداً تقنياً في إدلب",
+            "المشفى الجامعي التعليمي في إدلب"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري وطب الأسنان والصيدلة",
+              "name_en": "Human Medicine, Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المعلوماتية والمدنية والمعمارية والميكاترونيكس",
+              "name_en": "Informatics, Civil, Architecture & Mechatronics",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الطب البيطري والعلوم الصحية",
+              "name_en": "Veterinary Medicine & Health Sciences",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الاقتصاد والشريعة والحقوق والتربية والآداب",
+              "name_en": "Economics, Sharia, Law, Education & Arts",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مشفى إدلب الجامعي",
+            "المخابر الهندسية والمعاهد التقنية"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "al-furat-university",
+      "official_entity_id": "uni-furat",
+      "sector": "public",
+      "name_ar": "جامعة الفرات",
+      "name_en": "Al-Furat University",
+      "short_name": "AFU",
+      "aliases": [],
+      "founded_year": 2006,
+      "website_url": "https://www.alfuratuniv.edu.sy",
+      "briefing_ar": "الجامعة الحكومية الرئيسية في المنطقة الشرقية (دير الزور والحسكة والرقة)، وتضم كليات الطب والزراعة والهندسة البترولية والبتروكيميائية والحقوق والآداب.",
+      "briefing_en": "Eastern Syria’s public university serving Deir ez-Zor, Hasakah, and Raqqa across Medicine, Petrochemical & Petroleum Engineering, Agriculture, Law, and Humanities.",
+      "highlights": [
+        "تخصصات الهندسة البترولية والبتروكيميائية"
+      ],
+      "fee_tier": "free",
+      "fees_summary_ar": "مجاني (عام) / موازٍ",
+      "fees_annual_range_syp": "عام: رمزي · موازٍ: 20–40 ألف ل.س جديدة / سنة",
+      "fees_annual_range_usd": null,
+      "fees_notes_ar": "التعليم العام مجاني؛ والموازي للمستجدين 40,000 ل.س جديدة (الطب/الأسنان/الصيدلة)، 30,000 (الهندسات والبيطرة)، و20,000 (العلوم والحقوق والاقتصاد والآداب).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "القبول عبر المفاضلة العامة.",
+      "data_status": "official-info",
+      "order_column": 10,
+      "campuses": [
+        {
+          "slug": "al-furat-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة الفرات",
+          "name_en": "Al-Furat University",
+          "governorate_id": "deir-ez-zor",
+          "city_ar": "دير الزور (وكليات في الحسكة والرقة)",
+          "city_en": "Deir ez-Zor (with Hasakah & Raqqa faculties)",
+          "lat": 35.3248,
+          "lng": 40.1292,
+          "google_maps_query_ar": null,
+          "address_ar": "الحرم الجامعي، دير الزور، سوريا",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "الجامعة الحكومية الرئيسية في المنطقة الشرقية (دير الزور والحسكة والرقة)، وتضم كليات الطب والزراعة والهندسة البترولية والبتروكيميائية والحقوق والآداب.",
+          "highlights": [
+            "تخصصات الهندسة البترولية والبتروكيميائية"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري وطب الأسنان (الحسكة) والصيدلة (الرقة)",
+              "name_en": "Human Medicine, Dentistry (Hasakah) & Pharmacy (Raqqa)",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة البتروكيميائية والمدنية والميكانيكية والكهربائية",
+              "name_en": "Petrochemical, Civil, Mechanical & Electrical Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة الزراعية والطب البيطري والتمريض",
+              "name_en": "Agriculture, Veterinary Medicine & Nursing",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العلوم والحقوق والاقتصاد والتربية والآداب",
+              "name_en": "Sciences, Law, Economics, Education & Arts",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "المكتبة والمخابر العلمية"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "syrian-private-university",
+      "official_entity_id": "uni-syrian-private",
+      "sector": "private",
+      "name_ar": "الجامعة السورية الخاصة",
+      "name_en": "Syrian Private University (SPU)",
+      "short_name": "SPU",
+      "aliases": [],
+      "founded_year": 2005,
+      "website_url": "https://www.spu.edu.sy",
+      "briefing_ar": "تأسست عام 2005 وتقع في منطقة خيارة دنون بعد بلدة الكسوة على أوتوستراد درعا الدولي (نحو 24 كم عن دمشق)، وتضم 7 كليات: الطب البشري، طب الأسنان، الصيدلة، هندسة الذكاء الاصطناعي، تكنولوجيا البناء، هندسة البترول، وإدارة الأعمال.",
+      "briefing_en": "Established in 2005 on the Damascus–Daraa Highway (~24 km south of Damascus, Khayara Danoun after Al-Kiswah), featuring 7 faculties including Human Medicine, Dentistry, Pharmacy, AI Engineering, Construction Tech, Petroleum Engineering, and Business.",
+      "highlights": [
+        "7 كليات مع مشفى جامعي وعيادات سنية حديثة",
+        "كلية متخصصة في هندسة الذكاء الاصطناعي"
+      ],
+      "fee_tier": "high",
+      "fees_summary_ar": "أقساط بالساعة المعتمدة (تشمل الطب البشري)",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–13 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–350 دولاراً / ساعة",
+      "fees_notes_ar": "سقوف الوزارة الرسمية للسوريين: الطب البشري 13,000، الأسنان 12,000، الصيدلة 11,000، الهندسات 9,000، الإدارة 6,000 ل.س جديدة للساعة المعتمدة (ولغير السوريين بالدولار).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "القبول عبر مفاضلة الجامعات الخاصة مع اختبار تحديد مستوى للغة الإنجليزية.",
+      "data_status": "official-info",
+      "order_column": 11,
+      "campuses": [
+        {
+          "slug": "syrian-private-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "الجامعة السورية الخاصة",
+          "name_en": "Syrian Private University (SPU)",
+          "governorate_id": "rural-damascus",
+          "city_ar": "خيارة دنون – بعد الكسوة (أوتوستراد درعا)",
+          "city_en": "Khayara Danoun (past Al-Kiswah, Daraa Hwy)",
+          "lat": 33.3268,
+          "lng": 36.2245,
+          "google_maps_query_ar": null,
+          "address_ar": "أوتوستراد درعا الدولي، بعد الكسوة، خيارة دنون",
+          "phones": [
+            "+963 11 699 0251"
+          ],
+          "email": "info@spu.edu.sy",
+          "briefing_ar": "تأسست عام 2005 وتقع في منطقة خيارة دنون بعد بلدة الكسوة على أوتوستراد درعا الدولي (نحو 24 كم عن دمشق)، وتضم 7 كليات: الطب البشري، طب الأسنان، الصيدلة، هندسة الذكاء الاصطناعي، تكنولوجيا البناء، هندسة البترول، وإدارة الأعمال.",
+          "highlights": [
+            "7 كليات مع مشفى جامعي وعيادات سنية حديثة",
+            "كلية متخصصة في هندسة الذكاء الاصطناعي"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري",
+              "name_en": "Human Medicine",
+              "degree_ar": "إجازة في الطب",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الذكاء الاصطناعي",
+              "name_en": "Artificial Intelligence Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة تكنولوجيا البناء والتشييد",
+              "name_en": "Construction & Building Technology Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة البترول",
+              "name_en": "Petroleum Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "إدارة الأعمال",
+              "name_en": "Business Administration",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "المستشفى الجامعي وعيادات طب الأسنان",
+            "مواصلات طلابية يومية من دمشق"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "university-of-kalamoon",
+      "official_entity_id": "uni-qalamoun-private",
+      "sector": "private",
+      "name_ar": "جامعة القلمون الخاصة",
+      "name_en": "University of Kalamoon (UOK)",
+      "short_name": "UOK",
+      "aliases": [],
+      "founded_year": 2003,
+      "website_url": "https://www.uok.edu.sy",
+      "briefing_ar": "أول جامعة خاصة مرخصة في سوريا (2003)، تتميز بحرم جامعي متكامل في دير عطية وسكن طلابي حديث وكليات الطب والأسنان والصيدلة والهندسات والفنون التطبيقية والدبلوماسية والإعلام والحقوق.",
+      "briefing_en": "Syria’s first licensed private university (2003), featuring a full residential campus in Deir Atiyah with Human Medicine, Dentistry, Pharmacy, Engineering, Applied Arts, Diplomacy, Media, and Law.",
+      "highlights": [
+        "أول جامعة خاصة في سوريا",
+        "سكن جامعي داخلي ومشفى تعليمي"
+      ],
+      "fee_tier": "high",
+      "fees_summary_ar": "أقساط بالساعة المعتمدة (تشمل الطب البشري)",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–13 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–350 دولاراً / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الطب 13,000، الأسنان 12,000، الصيدلة 11,000، الهندسة والعمارة 9,000، الإدارة والحقوق والإعلام 6,000 ل.س جديدة للساعة، مع منح تفوق.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "القبول عبر مفاضلة الجامعات الخاصة وفحص مستوى اللغة.",
+      "data_status": "official-info",
+      "order_column": 12,
+      "campuses": [
+        {
+          "slug": "university-of-kalamoon",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة القلمون الخاصة",
+          "name_en": "University of Kalamoon (UOK)",
+          "governorate_id": "rural-damascus",
+          "city_ar": "دير عطية (القلمون)",
+          "city_en": "Deir Atiyah (Greater Kalamoon)",
+          "lat": 34.0884,
+          "lng": 36.7838,
+          "google_maps_query_ar": null,
+          "address_ar": "دير عطية، القلمون، ريف دمشق، سوريا",
+          "phones": [
+            "+963 11 783 3999"
+          ],
+          "email": null,
+          "briefing_ar": "أول جامعة خاصة مرخصة في سوريا (2003)، تتميز بحرم جامعي متكامل في دير عطية وسكن طلابي حديث وكليات الطب والأسنان والصيدلة والهندسات والفنون التطبيقية والدبلوماسية والإعلام والحقوق.",
+          "highlights": [
+            "أول جامعة خاصة في سوريا",
+            "سكن جامعي داخلي ومشفى تعليمي"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري وطب الأسنان والصيدلة",
+              "name_en": "Human Medicine, Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة والفنون التطبيقية والعمارة",
+              "name_en": "Engineering & Applied Arts / Architecture",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العلوم الصحية (التغذية والتعويضات السنية)",
+              "name_en": "Health Sciences (Nutrition & Dental Prosthetics)",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الأعمال، العلوم الدبلوماسية، الإعلام، الحقوق",
+              "name_en": "Business, Diplomacy, Media & Law",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "سكن جامعي داخلي ومشفى القلمون الجامعي",
+            "مجمع رياضي ومراسم تصميم"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "arab-international-university",
+      "official_entity_id": null,
+      "sector": "private",
+      "name_ar": "الجامعة العربية الدولية",
+      "name_en": "Arab International University (AIU)",
+      "short_name": "AIU",
+      "aliases": [],
+      "founded_year": 2005,
+      "website_url": "https://www.aiu.edu.sy",
+      "briefing_ar": "جامعة خاصة على أوتوستراد درعا (غباغب)، تشتهر بكليات طب الأسنان والصيدلة والهندسة المعلوماتية والمدنية والعمارة والفنون الجميلة وإدارة الأعمال والحقوق.",
+      "briefing_en": "Private university on the Damascus–Daraa M5 Highway known for Dentistry, Pharmacy, Informatics & Civil Engineering, Architecture, Fine Arts, Business Administration, and Law.",
+      "highlights": [
+        "تميز في طب الأسنان والصيدلة والعمارة والفنون الجميلة"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الأسنان 12,000، الصيدلة 11,000، الهندسة والعمارة 9,000، الإدارة والحقوق 6,000 ل.س جديدة للساعة المعتمدة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "مفاضلة الجامعات الخاصة + اختبار تحديد مستوى للغة الإنجليزية.",
+      "data_status": "official-info",
+      "order_column": 13,
+      "campuses": [
+        {
+          "slug": "arab-international-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "الجامعة العربية الدولية",
+          "name_en": "Arab International University (AIU)",
+          "governorate_id": "daraa",
+          "city_ar": "غباغب (أوتوستراد درعا M5)",
+          "city_en": "Ghabagheb (M5 Daraa Highway)",
+          "lat": 33.1705,
+          "lng": 36.2295,
+          "google_maps_query_ar": null,
+          "address_ar": "غباغب، أوتوستراد دمشق - درعا الدولي",
+          "phones": [
+            "+963 930 400 017"
+          ],
+          "email": null,
+          "briefing_ar": "جامعة خاصة على أوتوستراد درعا (غباغب)، تشتهر بكليات طب الأسنان والصيدلة والهندسة المعلوماتية والمدنية والعمارة والفنون الجميلة وإدارة الأعمال والحقوق.",
+          "highlights": [
+            "تميز في طب الأسنان والصيدلة والعمارة والفنون الجميلة"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المعلوماتية والمدنية",
+              "name_en": "Informatics & Civil Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العمارة والفنون الجميلة",
+              "name_en": "Architecture & Fine Arts",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "إدارة الأعمال والحقوق",
+              "name_en": "Business Administration & Law",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مخابر الصيدلة ومراسم الفنون",
+            "باصات نقل يومية من دمشق"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "international-university-science-technology",
+      "official_entity_id": "uni-international-private",
+      "sector": "private",
+      "name_ar": "الجامعة الدولية الخاصة للعلوم والتكنولوجيا",
+      "name_en": "International University for Science & Technology (IUST)",
+      "short_name": "IUST",
+      "aliases": [],
+      "founded_year": 2005,
+      "website_url": "https://www.iust.edu.sy",
+      "briefing_ar": "جامعة خاصة في غباغب تضم كليات طب الأسنان والصيدلة والهندسات والعمارة وإدارة الأعمال وفق نظام الساعات المعتمدة.",
+      "briefing_en": "Established private campus in Ghabagheb offering Dentistry, Pharmacy, Engineering, Architecture, and Business under a credit-hour system.",
+      "highlights": [
+        "عيادات تدريبية مجهزة لطب الأسنان"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الأسنان 12,000، الصيدلة 11,000، الهندسة والعمارة 9,000، الإدارة 6,000 ل.س جديدة للساعة (وبالدولار لغير السوريين).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "مفاضلة الجامعات الخاصة وفحص اللغة الإنجليزية.",
+      "data_status": "official-info",
+      "order_column": 14,
+      "campuses": [
+        {
+          "slug": "international-university-science-technology",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "الجامعة الدولية الخاصة للعلوم والتكنولوجيا",
+          "name_en": "International University for Science & Technology (IUST)",
+          "governorate_id": "daraa",
+          "city_ar": "غباغب (أوتوستراد درعا)",
+          "city_en": "Ghabagheb (Daraa Highway)",
+          "lat": 33.1782,
+          "lng": 36.2202,
+          "google_maps_query_ar": null,
+          "address_ar": "غباغب، أوتوستراد دمشق - درعا",
+          "phones": [
+            "+963 15 2094",
+            "+963 11 2094"
+          ],
+          "email": null,
+          "briefing_ar": "جامعة خاصة في غباغب تضم كليات طب الأسنان والصيدلة والهندسات والعمارة وإدارة الأعمال وفق نظام الساعات المعتمدة.",
+          "highlights": [
+            "عيادات تدريبية مجهزة لطب الأسنان"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الحاسوب والاتصالات",
+              "name_en": "Computer & Communications Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العمارة والتصميم الداخلي",
+              "name_en": "Architecture & Interior Design",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العلوم المالية وإدارة الأعمال",
+              "name_en": "Finance & Business Management",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات طب الأسنان ومخابر الحاسوب"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "al-sham-private-university",
+      "official_entity_id": "uni-sham",
+      "sector": "private",
+      "name_ar": "جامعة الشام الخاصة",
+      "name_en": "Al-Sham Private University (ASPU)",
+      "short_name": "ASPU",
+      "aliases": [
+        "الشام الخاصة",
+        "ASPU"
+      ],
+      "founded_year": 2011,
+      "website_url": "https://www.aspu.edu.sy",
+      "briefing_ar": "جامعة سورية خاصة متعددة الفروع، تضم مقرها الرئيسي في التل (ريف دمشق)، وكلية طب الأسنان في المزرعة بدمشق، وفرع اللاذقية.",
+      "briefing_en": "Multi-campus Syrian private university operating campuses in Al-Tal (Rural Damascus), Al-Mazraa (Damascus), and Latakia.",
+      "highlights": [
+        "قريب من دمشق مع سهولة الوصول",
+        "يضم كلية الطب البشري وكليات الهندسة والإدارة"
+      ],
+      "fee_tier": "high",
+      "fees_summary_ar": "أقساط بالساعة المعتمدة (تشمل الطب البشري)",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–13 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–350 دولاراً / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الطب 13,000، الصيدلة 11,000، الهندسة المعلوماتية 9,000، الحقوق والإدارة والعلاقات 6,000 ل.س جديدة للساعة، مع حسومات تفوق.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "القبول عبر مفاضلة الجامعات الخاصة.",
+      "data_status": "official-info",
+      "order_column": 15,
+      "campuses": [
+        {
+          "slug": "al-sham-private-university-al-tal",
+          "is_primary": true,
+          "campus_label_ar": "المقر الرئيسي (التل)",
+          "campus_label_en": "Al-Tal HQ Campus",
+          "name_ar": "جامعة الشام الخاصة – مقر التل",
+          "name_en": "Al-Sham Private University (ASPU) — Al-Tal Campus",
+          "governorate_id": "rural-damascus",
+          "city_ar": "التل (ريف دمشق)",
+          "city_en": "Al-Tal (Rural Damascus)",
+          "lat": 33.6095,
+          "lng": 36.3108,
+          "google_maps_query_ar": null,
+          "address_ar": "مدينة التل، ريف دمشق، سوريا",
+          "phones": [
+            "+963 11 590 1650"
+          ],
+          "email": null,
+          "briefing_ar": "المقر الرئيسي والإدارة المركزية لجامعة الشام الخاصة في التل، ويضم كليات الطب البشري والصيدلة وهندسة المعلوماتية والاتصالات والحقوق والإدارة والعلاقات الدولية.",
+          "highlights": [
+            "قريب من دمشق مع سهولة الوصول",
+            "يضم كلية الطب البشري وكليات الهندسة والإدارة"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري",
+              "name_en": "Human Medicine",
+              "degree_ar": "إجازة في الطب",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الصيدلة",
+              "name_en": "Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة المعلوماتية والاتصالات",
+              "name_en": "Informatics & Communications Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الحقوق والعلاقات الدولية والدبلوماسية",
+              "name_en": "Law, International Relations & Diplomacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العلوم الإدارية والمالية",
+              "name_en": "Administrative & Financial Sciences",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مخابر مهارات طبية ومخابر هندسية"
+          ],
+          "fees_notes_ar": "سقوف الوزارة للسوريين: الطب 13,000، الصيدلة 11,000، الهندسة المعلوماتية 9,000، الحقوق والإدارة والعلاقات 6,000 ل.س جديدة للساعة، مع حسومات تفوق.",
+          "order_column": 0
+        },
+        {
+          "slug": "al-sham-private-university-dentistry-damascus",
+          "is_primary": false,
+          "campus_label_ar": "كلية طب الأسنان (دمشق – المزرعة)",
+          "campus_label_en": "Damascus Dentistry (Al-Mazraa)",
+          "name_ar": "جامعة الشام الخاصة – كلية طب الأسنان (دمشق / المزرعة)",
+          "name_en": "Al-Sham Private University — Faculty of Dentistry (Al-Mazraa)",
+          "governorate_id": "damascus",
+          "city_ar": "دمشق (المزرعة)",
+          "city_en": "Damascus (Al-Mazraa)",
+          "lat": 33.5245,
+          "lng": 36.2995,
+          "google_maps_query_ar": null,
+          "address_ar": "المزرعة، دمشق، سوريا",
+          "phones": [
+            "+963 11 443 8461",
+            "+963 11 443 8462"
+          ],
+          "email": null,
+          "briefing_ar": "مقر جامعة الشام الخاصة داخل دمشق في حي المزرعة والمخصص لكلية طب الأسنان وعياداتها التدريبية.",
+          "highlights": [
+            "موقع مركزي داخل حي المزرعة بدمشق"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان",
+              "name_en": "Dentistry",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات تدريبية لطب الأسنان"
+          ],
+          "fees_notes_ar": "سقف الوزارة لطب الأسنان للسوريين 12,000 ل.س جديدة للساعة المعتمدة (ونحو 250–300$ لغير السوريين).",
+          "order_column": 1
+        },
+        {
+          "slug": "al-sham-private-university-latakia",
+          "is_primary": false,
+          "campus_label_ar": "فرع اللاذقية (مشروع الصليبة)",
+          "campus_label_en": "Latakia Branch (Al-Sulaiba)",
+          "name_ar": "جامعة الشام الخاصة – فرع اللاذقية",
+          "name_en": "Al-Sham Private University — Latakia Branch",
+          "governorate_id": "latakia",
+          "city_ar": "اللاذقية (مشروع الصليبة)",
+          "city_en": "Latakia (Mashrou Al-Sulaiba)",
+          "lat": 35.5218,
+          "lng": 35.7795,
+          "google_maps_query_ar": null,
+          "address_ar": "مشروع الصليبة، اللاذقية، سوريا",
+          "phones": [
+            "+963 41 256 6411",
+            "+963 41 259 3412"
+          ],
+          "email": null,
+          "briefing_ar": "فرع جامعة الشام الخاصة في اللاذقية (مشروع الصليبة)، ويضم كليات طب الأسنان والصيدلة والحقوق والعلوم الإدارية والمالية.",
+          "highlights": [
+            "خيار جامعي خاص داخل مدينة اللاذقية"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الحقوق والعلوم الإدارية والمالية",
+              "name_en": "Law & Administrative Sciences",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات سنية ومخابر صيدلة"
+          ],
+          "fees_notes_ar": "سقوف الوزارة للسوريين: الأسنان 12,000، الصيدلة 11,000، الحقوق والعلوم الإدارية 6,000 ل.س جديدة للساعة المعتمدة.",
+          "order_column": 2
+        }
+      ]
+    },
+    {
+      "slug": "british-university-in-damascus",
+      "official_entity_id": "uni-bud",
+      "sector": "private",
+      "name_ar": "الجامعة البريطانية في دمشق (BUD)",
+      "name_en": "British University in Damascus (BUD) — formerly Al-Rasheed",
+      "short_name": "BUD / RU",
+      "aliases": [
+        "جامعة الرشيد الدولية",
+        "الرشيد",
+        "Rasheed",
+        "BUD"
+      ],
+      "founded_year": 2007,
+      "website_url": "https://bud.edu.sy",
+      "briefing_ar": "جامعة خاصة معتمدة على أوتوستراد دمشق - درعا (تأسست عام 2007 باسم جامعة الرشيد الدولية وتغيّر اسمها رسمياً عام 2026 إلى الجامعة البريطانية في دمشق BUD)، وتضم طب الأسنان والصيدلة والعلاج الفيزيائي وهندسة المعلوماتية والاتصالات والميكاترونيكس والعمارة والحقوق والإدارة.",
+      "briefing_en": "Accredited private university on the Damascus–Daraa Highway (chartered 2007 as Al-Rasheed International University and officially updated in 2026 to British University in Damascus - BUD), offering Dentistry, Pharmacy, Physical Therapy, IT/Communications/Mechatronics Engineering, Architecture, Law, and Management.",
+      "highlights": [
+        "تنوع في كليات الهندسة والأسنان والصيدلة والحقوق",
+        "تضم المعهد التقاني للتعويضات السنية"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط خاصة بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الأسنان 12,000، الصيدلة 11,000، الهندسة والعمارة 9,000، الحقوق والإدارة 6,000 ل.س جديدة للساعة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "مفاضلة الجامعات الخاصة وفحص مستوى للغة الإنجليزية.",
+      "data_status": "official-info",
+      "order_column": 16,
+      "campuses": [
+        {
+          "slug": "british-university-in-damascus",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "الجامعة البريطانية في دمشق (BUD)",
+          "name_en": "British University in Damascus (BUD) — formerly Al-Rasheed",
+          "governorate_id": "daraa",
+          "city_ar": "أوتوستراد دمشق - درعا (غباغب / جباب)",
+          "city_en": "Ghabagheb / Jabeb (Daraa Hwy, ~40 km from Damascus)",
+          "lat": 33.045,
+          "lng": 36.224,
+          "google_maps_query_ar": null,
+          "address_ar": "أوتوستراد دمشق - درعا الدولي (كم 40–45)",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "جامعة خاصة معتمدة على أوتوستراد دمشق - درعا (تأسست عام 2007 باسم جامعة الرشيد الدولية وتغيّر اسمها رسمياً عام 2026 إلى الجامعة البريطانية في دمشق BUD)، وتضم طب الأسنان والصيدلة والعلاج الفيزيائي وهندسة المعلوماتية والاتصالات والميكاترونيكس والعمارة والحقوق والإدارة.",
+          "highlights": [
+            "تنوع في كليات الهندسة والأسنان والصيدلة والحقوق",
+            "تضم المعهد التقاني للتعويضات السنية"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العلاج الفيزيائي والتأهيل الطبي",
+              "name_en": "Physical Therapy & Medical Rehab",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة المعلوماتية والاتصالات والميكاترونيكس والقدرة",
+              "name_en": "IT, Communications, Mechatronics & Power Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المعمارية والحقوق وعلوم الإدارة",
+              "name_en": "Architecture, Law & Management Sciences",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات طب الأسنان ومخابر الهندسة",
+            "باصات نقل من دمشق"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "yarmouk-private-university",
+      "official_entity_id": "uni-yarmouk-private",
+      "sector": "private",
+      "name_ar": "جامعة اليرموك الخاصة",
+      "name_en": "Yarmouk Private University (YPU)",
+      "short_name": "YPU",
+      "aliases": [],
+      "founded_year": 2007,
+      "website_url": "https://www.ypu.edu.sy",
+      "briefing_ar": "جامعة خاصة في منطقة جباب بمحافظة درعا (أُحدثت 2007 وبدأت التدريس 2008)، وتضم كليات طب الأسنان والصيدلة وهندسة المعلوماتية والاتصالات والهندسة المدنية والبيئية والعمارة والتصميم والفنون التطبيقية والعلوم الإدارية.",
+      "briefing_en": "Private university in Jabeb (Daraa Governorate, chartered 2007, teaching started 2008) offering Dentistry, Pharmacy, Informatics & Communications, Civil & Environmental Engineering, Architecture, Applied Arts, and Admin & Finance.",
+      "highlights": [
+        "تضم الهندسة المدنية والبيئية والتصميم والفنون التطبيقية"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط خاصة بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الأسنان 12,000، الصيدلة 11,000، الهندسات 9,000، الإدارة والفنون 6,000 ل.س جديدة للساعة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "القبول عبر مفاضلة الجامعات الخاصة.",
+      "data_status": "official-info",
+      "order_column": 17,
+      "campuses": [
+        {
+          "slug": "yarmouk-private-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة اليرموك الخاصة",
+          "name_en": "Yarmouk Private University (YPU)",
+          "governorate_id": "daraa",
+          "city_ar": "جباب (أوتوستراد دمشق - درعا)",
+          "city_en": "Jabeb (Damascus–Daraa Hwy, ~45 km)",
+          "lat": 33.0055,
+          "lng": 36.2255,
+          "google_maps_query_ar": null,
+          "address_ar": "جباب، أوتوستراد دمشق - درعا، محافظة درعا",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "جامعة خاصة في منطقة جباب بمحافظة درعا (أُحدثت 2007 وبدأت التدريس 2008)، وتضم كليات طب الأسنان والصيدلة وهندسة المعلوماتية والاتصالات والهندسة المدنية والبيئية والعمارة والتصميم والفنون التطبيقية والعلوم الإدارية.",
+          "highlights": [
+            "تضم الهندسة المدنية والبيئية والتصميم والفنون التطبيقية"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة المعلوماتية والمدنية والمعمارية",
+              "name_en": "Informatics, Civil & Architectural Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "التصميم والفنون التطبيقية والعلوم الإدارية والمالية",
+              "name_en": "Design, Applied Arts & Business Finance",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مراسم التصميم ومخابر الأسنان"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "qasyoun-private-university",
+      "official_entity_id": "uni-qpu",
+      "sector": "private",
+      "name_ar": "جامعة قاسيون الخاصة للعلوم والتكنولوجيا",
+      "name_en": "Qasyoun Private University for Science & Technology (QPU)",
+      "short_name": "QPU",
+      "aliases": [],
+      "founded_year": 2007,
+      "website_url": "https://www.qpu.edu.sy",
+      "briefing_ar": "جامعة خاصة تقع في منطقة جباب على أوتوستراد دمشق - درعا (رُخّصت 2007 وبدأت التدريس 2013)، وتضم كليات طب الأسنان والصيدلة والمعلوماتية والاتصالات والعمارة والإدارة والاقتصاد واللغة الإنجليزية.",
+      "briefing_en": "Private university located in Jabeb on the Damascus–Daraa Highway (chartered 2007, began instruction 2013), offering Dentistry, Pharmacy, Informatics & Communications Engineering, Architecture, Business & Economics, and English Literature.",
+      "highlights": [
+        "تضم المعهد التقاني للتعويضات السنية"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الأسنان 12,000، الصيدلة 11,000، الهندسات 9,000، الإدارة واللغات 6,000 ل.س جديدة للساعة المعتمدة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "مفاضلة الجامعات الخاصة.",
+      "data_status": "official-info",
+      "order_column": 18,
+      "campuses": [
+        {
+          "slug": "qasyoun-private-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة قاسيون الخاصة للعلوم والتكنولوجيا",
+          "name_en": "Qasyoun Private University for Science & Technology (QPU)",
+          "governorate_id": "daraa",
+          "city_ar": "جباب (أوتوستراد دمشق - درعا)",
+          "city_en": "Jabeb (Damascus–Daraa Hwy, ~50 km)",
+          "lat": 32.989,
+          "lng": 36.228,
+          "google_maps_query_ar": null,
+          "address_ar": "جباب، أوتوستراد دمشق - درعا، درعا",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "جامعة خاصة تقع في منطقة جباب على أوتوستراد دمشق - درعا (رُخّصت 2007 وبدأت التدريس 2013)، وتضم كليات طب الأسنان والصيدلة والمعلوماتية والاتصالات والعمارة والإدارة والاقتصاد واللغة الإنجليزية.",
+          "highlights": [
+            "تضم المعهد التقاني للتعويضات السنية"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المعلوماتية والاتصالات والعمارة",
+              "name_en": "Informatics, Communications & Architecture",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الإدارة والاقتصاد والأدب الإنجليزي",
+              "name_en": "Management, Economics & English Literature",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مخابر طبية وهندسية"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "aljazeera-private-university",
+      "official_entity_id": "uni-jude",
+      "sector": "private",
+      "name_ar": "جامعة الجزيرة الخاصة",
+      "name_en": "Aljazeera Private University (JPU)",
+      "short_name": "JPU",
+      "aliases": [],
+      "founded_year": 2007,
+      "website_url": "https://jude.edu.sy",
+      "briefing_ar": "تأسست عام 2007 لخدمة دير الزور والمنطقة الشرقية وتعمل حالياً في مقرها بغباغب على أوتوستراد دمشق - درعا، وتضم طب الأسنان والصيدلة والهندسة المدنية والمعمارية والمعلوماتية والحقوق والإدارة والإنجليزية.",
+      "briefing_en": "Founded in 2007 originally for Deir ez-Zor and operating at its Ghabagheb campus on the Damascus–Daraa Highway, offering Dentistry, Pharmacy, Civil/Architecture/Informatics Engineering, Law, Business, and English.",
+      "highlights": [
+        "تضم كليات طبية وهندسية إضافة إلى الحقوق والإدارة"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "تضم المعهد التقاني (سقف 4,000)؛ وسقوف الكليات: الأسنان 12,000، الصيدلة 11,000، الهندسات 9,000، الحقوق والإدارة 6,000 ل.س جديدة للساعة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "القبول عبر مفاضلة الجامعات الخاصة.",
+      "data_status": "official-info",
+      "order_column": 19,
+      "campuses": [
+        {
+          "slug": "aljazeera-private-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة الجزيرة الخاصة",
+          "name_en": "Aljazeera Private University (JPU)",
+          "governorate_id": "daraa",
+          "city_ar": "غباغب – أوتوستراد درعا (المقر المؤقت)",
+          "city_en": "Ghabagheb Campus (Orig. Deir ez-Zor)",
+          "lat": 33.1645,
+          "lng": 36.2275,
+          "google_maps_query_ar": null,
+          "address_ar": "غباغب، أوتوستراد دمشق - درعا (ومكتب إداري في دمشق)",
+          "phones": [],
+          "email": "info@jude.edu.sy",
+          "briefing_ar": "تأسست عام 2007 لخدمة دير الزور والمنطقة الشرقية وتعمل حالياً في مقرها بغباغب على أوتوستراد دمشق - درعا، وتضم طب الأسنان والصيدلة والهندسة المدنية والمعمارية والمعلوماتية والحقوق والإدارة والإنجليزية.",
+          "highlights": [
+            "تضم كليات طبية وهندسية إضافة إلى الحقوق والإدارة"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المدنية والمعمارية والمعلوماتية",
+              "name_en": "Civil, Architectural & Informatics Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الحقوق وإدارة الأعمال واللغة الإنجليزية",
+              "name_en": "Law, Business Administration & English",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات الأسنان ومخابر الحاسوب"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "antioch-syrian-university",
+      "official_entity_id": "uni-asu",
+      "sector": "private",
+      "name_ar": "جامعة أنطاكية السورية الخاصة",
+      "name_en": "Antioch Syrian University (ASU)",
+      "short_name": "ASU",
+      "aliases": [],
+      "founded_year": 2017,
+      "website_url": "https://www.asu.edu.sy",
+      "briefing_ar": "جامعة خاصة حديثة في معرة صيدنايا شمال دمشق، تضم كليات طب الأسنان والصيدلة والهندسة المدنية والمعمارية والحاسوب والاتصالات والحقوق والآداب والترجمة والعلوم الإدارية.",
+      "briefing_en": "Modern private campus in Maarat Saidnaya north of Damascus offering Dentistry, Pharmacy, Civil & Architecture Engineering, Computer & Communications Engineering, Law, English & Translation, and Administrative Sciences.",
+      "highlights": [
+        "حرم جامعي حديث في معرة صيدنايا"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط خاصة بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الأسنان 12,000، الصيدلة 11,000، الهندسة والعمارة 9,000، الحقوق والإدارة والترجمة 6,000 ل.س جديدة للساعة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "مفاضلة الجامعات الخاصة وفحص اللغة الإنجليزية.",
+      "data_status": "official-info",
+      "order_column": 20,
+      "campuses": [
+        {
+          "slug": "antioch-syrian-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة أنطاكية السورية الخاصة",
+          "name_en": "Antioch Syrian University (ASU)",
+          "governorate_id": "rural-damascus",
+          "city_ar": "معرة صيدنايا",
+          "city_en": "Maarat Saidnaya",
+          "lat": 33.6691,
+          "lng": 36.3517,
+          "google_maps_query_ar": null,
+          "address_ar": "معرة صيدنايا، ريف دمشق، سوريا",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "جامعة خاصة حديثة في معرة صيدنايا شمال دمشق، تضم كليات طب الأسنان والصيدلة والهندسة المدنية والمعمارية والحاسوب والاتصالات والحقوق والآداب والترجمة والعلوم الإدارية.",
+          "highlights": [
+            "حرم جامعي حديث في معرة صيدنايا"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المدنية والمعمارية",
+              "name_en": "Civil & Architecture Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الحاسوب والاتصالات",
+              "name_en": "Computer & Communications Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الحقوق والعلوم الإدارية واللغة الإنجليزية والترجمة",
+              "name_en": "Law, Administrative Sciences & English/Translation",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات طب أسنان ومواصلات منظمة من دمشق"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "al-andalus-university",
+      "official_entity_id": null,
+      "sector": "private",
+      "name_ar": "جامعة الأندلس الخاصة للعلوم الطبية",
+      "name_en": "Al-Andalus University for Medical Sciences",
+      "short_name": "AU",
+      "aliases": [],
+      "founded_year": 2005,
+      "website_url": "https://www.au.edu.sy",
+      "briefing_ar": "جامعة خاصة متخصصة بالعلوم الطبية في القدموس بطرطوس، وتضم الطب البشري وطب الأسنان والصيدلة والهندسة الطبية الحيوية والتمريض وإدارة المشافي.",
+      "briefing_en": "Specialized private medical university in Al-Qadmous (Tartus), dedicated to Human Medicine, Dentistry, Pharmacy, Biomedical Engineering, Nursing, and Hospital Management.",
+      "highlights": [
+        "تركيز تخصصي كامل على العلوم الطبية والصحية",
+        "مشفى الأندلس الجامعي وسكن طلابي"
+      ],
+      "fee_tier": "high",
+      "fees_summary_ar": "أقساط الكليات الطبية وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 9–13 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–350 دولاراً / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الطب 13,000، الأسنان 12,000، الصيدلة 11,000، الهندسة الطبية 9,000 ل.س جديدة للساعة (مع رسوم منفصلة للسكن).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "مفاضلة الجامعات الخاصة (الفرع العلمي).",
+      "data_status": "official-info",
+      "order_column": 21,
+      "campuses": [
+        {
+          "slug": "al-andalus-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة الأندلس الخاصة للعلوم الطبية",
+          "name_en": "Al-Andalus University for Medical Sciences",
+          "governorate_id": "tartus",
+          "city_ar": "القدموس، طرطوس",
+          "city_en": "Al-Qadmous, Tartus",
+          "lat": 35.0983,
+          "lng": 36.1614,
+          "google_maps_query_ar": null,
+          "address_ar": "القدموس، محافظة طرطوس، سوريا",
+          "phones": [
+            "+963 18 755 7600"
+          ],
+          "email": "info@au.edu.sy",
+          "briefing_ar": "جامعة خاصة متخصصة بالعلوم الطبية في القدموس بطرطوس، وتضم الطب البشري وطب الأسنان والصيدلة والهندسة الطبية الحيوية والتمريض وإدارة المشافي.",
+          "highlights": [
+            "تركيز تخصصي كامل على العلوم الطبية والصحية",
+            "مشفى الأندلس الجامعي وسكن طلابي"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري",
+              "name_en": "Human Medicine",
+              "degree_ar": "إجازة في الطب",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة الطبية الحيوية",
+              "name_en": "Biomedical Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "التمريض وإدارة المشافي",
+              "name_en": "Nursing & Hospital Administration",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مشفى الأندلس الجامعي والسكن الطلابي"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "manara-university",
+      "official_entity_id": "uni-manara",
+      "sector": "private",
+      "name_ar": "جامعة المنارة",
+      "name_en": "Manara University",
+      "short_name": "Manara",
+      "aliases": [],
+      "founded_year": 2016,
+      "website_url": "https://www.manara.edu.sy",
+      "briefing_ar": "جامعة خاصة حديثة في اللاذقية تقدم برامج الصيدلة وطب الأسنان وعلوم الصحة والعمارة وهندسة الميكاترونيكس والروبوتيك وفنون الأداء وإدارة الأعمال.",
+      "briefing_en": "Modern coastal private university in Latakia featuring Pharmacy, Dentistry, Health Sciences, Architecture, Mechatronics & Robotics Engineering, Performing Arts, and Business Administration.",
+      "highlights": [
+        "اهتمام متميز بهندسة الميكاترونيكس والروبوتيك وكلية علوم الصحة"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الأسنان 12,000، الصيدلة 11,000، الهندسة والعمارة 9,000، الإدارة والفنون 6,000 ل.س جديدة للساعة المعتمدة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "مفاضلة الجامعات الخاصة وفحص مستوى لغة.",
+      "data_status": "official-info",
+      "order_column": 22,
+      "campuses": [
+        {
+          "slug": "manara-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة المنارة",
+          "name_en": "Manara University",
+          "governorate_id": "latakia",
+          "city_ar": "اللاذقية",
+          "city_en": "Latakia",
+          "lat": 35.5656,
+          "lng": 35.7852,
+          "google_maps_query_ar": null,
+          "address_ar": "اللاذقية، سوريا",
+          "phones": [
+            "+963 41 2016",
+            "+963 943 043 995"
+          ],
+          "email": null,
+          "briefing_ar": "جامعة خاصة حديثة في اللاذقية تقدم برامج الصيدلة وطب الأسنان وعلوم الصحة والعمارة وهندسة الميكاترونيكس والروبوتيك وفنون الأداء وإدارة الأعمال.",
+          "highlights": [
+            "اهتمام متميز بهندسة الميكاترونيكس والروبوتيك وكلية علوم الصحة"
+          ],
+          "majors": [
+            {
+              "name_ar": "الصيدلة وطب الأسنان",
+              "name_en": "Pharmacy & Dentistry",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "علوم الصحة",
+              "name_en": "Health Sciences",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة الميكاترونيكس والروبوتيك",
+              "name_en": "Mechatronics & Robotics Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العمارة وفنون الأداء",
+              "name_en": "Architecture & Performing Arts",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "إدارة الأعمال",
+              "name_en": "Business Administration",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مخابر الروبوتيك ومسرح ثقافي"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "wadi-international-university",
+      "official_entity_id": "uni-wiu",
+      "sector": "private",
+      "name_ar": "جامعة الوادي الدولية الخاصة",
+      "name_en": "Wadi International University (WIU)",
+      "short_name": "WIU",
+      "aliases": [],
+      "founded_year": 2005,
+      "website_url": "https://www.wiu.edu.sy",
+      "briefing_ar": "جامعة خاصة في منطقة وادي النضارة بريف حمص، تضم كليات الطب البشري وطب الأسنان والصيدلة والهندسة المعلوماتية والمدنية والعمارة والحقوق والعلوم الإدارية والاقتصادية وعلوم التجميل.",
+      "briefing_en": "Private university in Wadi al-Nasara (Homs Governorate) offering Human Medicine, Dentistry, Pharmacy, Informatics & Civil Engineering, Architecture, Law, Administrative & Economic Sciences, and Cosmetology.",
+      "highlights": [
+        "موقع جبلي هادئ في وادي النضارة يضم كلية الطب البشري"
+      ],
+      "fee_tier": "high",
+      "fees_summary_ar": "أقساط خاصة بالساعة المعتمدة (تشمل الطب البشري)",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–13 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–350 دولاراً / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الطب 13,000، الأسنان 12,000، الصيدلة 11,000، الهندسات 9,000، الإدارة والحقوق 6,000 ل.س جديدة للساعة، مع سكن طلابي معتدل الكلفة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "القبول عبر مفاضلة الجامعات الخاصة.",
+      "data_status": "official-info",
+      "order_column": 23,
+      "campuses": [
+        {
+          "slug": "wadi-international-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة الوادي الدولية الخاصة",
+          "name_en": "Wadi International University (WIU)",
+          "governorate_id": "homs",
+          "city_ar": "وادي النضارة، حمص",
+          "city_en": "Wadi al-Nasara, Homs",
+          "lat": 34.7779,
+          "lng": 36.2981,
+          "google_maps_query_ar": null,
+          "address_ar": "وادي النضارة، محافظة حمص، سوريا",
+          "phones": [
+            "+963 31 743 9800"
+          ],
+          "email": null,
+          "briefing_ar": "جامعة خاصة في منطقة وادي النضارة بريف حمص، تضم كليات الطب البشري وطب الأسنان والصيدلة والهندسة المعلوماتية والمدنية والعمارة والحقوق والعلوم الإدارية والاقتصادية وعلوم التجميل.",
+          "highlights": [
+            "موقع جبلي هادئ في وادي النضارة يضم كلية الطب البشري"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري",
+              "name_en": "Human Medicine",
+              "degree_ar": "إجازة في الطب",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المعلوماتية والمدنية والمعمارية",
+              "name_en": "Informatics, Civil & Architectural Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العلوم الإدارية والاقتصادية والحقوق وعلوم التجميل",
+              "name_en": "Administrative Sciences, Law & Cosmetology",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات الأسنان ومخابر الصيدلة"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "al-hawash-private-university",
+      "official_entity_id": "uni-hawash-private",
+      "sector": "private",
+      "name_ar": "جامعة الحواش الخاصة",
+      "name_en": "Al-Hawash Private University (HPU)",
+      "short_name": "HPU",
+      "aliases": [],
+      "founded_year": 2007,
+      "website_url": "https://hpu.edu.sy",
+      "briefing_ar": "جامعة خاصة في الحواش (وادي النضارة، حمص؛ أُحدثت 2007 وبدأت التدريس 2008)، تضم الطب البشري وطب الأسنان والصيدلة والتمريض والهندسة المدنية والمعمارية والمعلوماتية والتجميل والتغذية والحقوق وريادة الأعمال واللغات.",
+      "briefing_en": "Private university in Al-Hawash (Wadi al-Nasara, Homs; chartered 2007, classes started 2008) offering Human Medicine, Dentistry, Pharmacy, Nursing, Civil/Architecture/Informatics Engineering, Cosmetology & Nutrition, Law, Entrepreneurship, and Languages.",
+      "highlights": [
+        "كليات طبية وهندسية وصحية وريادة أعمال متكاملة"
+      ],
+      "fee_tier": "high",
+      "fees_summary_ar": "أقساط خاصة بالساعة المعتمدة (تشمل الطب)",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–13 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–350 دولاراً / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الطب 13,000، الأسنان 12,000، الصيدلة 11,000، الهندسات 9,000، الحقوق والأعمال واللغات 6,000 ل.س جديدة للساعة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "مفاضلة الجامعات الخاصة (الفرع العلمي).",
+      "data_status": "official-info",
+      "order_column": 24,
+      "campuses": [
+        {
+          "slug": "al-hawash-private-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة الحواش الخاصة",
+          "name_en": "Al-Hawash Private University (HPU)",
+          "governorate_id": "homs",
+          "city_ar": "الحواش، حمص",
+          "city_en": "Al-Hawash, Homs",
+          "lat": 34.7634,
+          "lng": 36.2921,
+          "google_maps_query_ar": null,
+          "address_ar": "الحواش، وادي النضارة، محافظة حمص",
+          "phones": [
+            "+963 31 2080",
+            "+963 31 774 7935",
+            "+963 993 115 566"
+          ],
+          "email": null,
+          "briefing_ar": "جامعة خاصة في الحواش (وادي النضارة، حمص؛ أُحدثت 2007 وبدأت التدريس 2008)، تضم الطب البشري وطب الأسنان والصيدلة والتمريض والهندسة المدنية والمعمارية والمعلوماتية والتجميل والتغذية والحقوق وريادة الأعمال واللغات.",
+          "highlights": [
+            "كليات طبية وهندسية وصحية وريادة أعمال متكاملة"
+          ],
+          "majors": [
+            {
+              "name_ar": "الطب البشري",
+              "name_en": "Human Medicine",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 6,
+              "note_ar": null
+            },
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المدنية والمعمارية والمعلوماتية",
+              "name_en": "Civil, Architectural & Informatics Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "التمريض وعلوم التجميل والتغذية",
+              "name_en": "Nursing, Cosmetology & Nutrition",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الحقوق وريادة الأعمال واللغات",
+              "name_en": "Law, Entrepreneurship & Languages",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات العلاج الفيزيائي وطب الأسنان"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "al-wataniya-private-university",
+      "official_entity_id": "uni-national-private",
+      "sector": "private",
+      "name_ar": "الجامعة الوطنية الخاصة",
+      "name_en": "Al-Wataniya Private University (WPU)",
+      "short_name": "WPU",
+      "aliases": [],
+      "founded_year": 2007,
+      "website_url": "https://www.wpu.edu.sy",
+      "briefing_ar": "جامعة خاصة على الطريق الدولي بين حماة وحمص في غور العاصي، تضم طب الأسنان والصيدلة والعمارة والهندسة المدنية والمعلوماتية والاتصالات والعلوم الإدارية والحقوق.",
+      "briefing_en": "Private university serving Hama and Homs students along the international highway, featuring Dentistry, Pharmacy, Civil & Architectural Engineering, Informatics & Communications, Administrative Sciences, and Law.",
+      "highlights": [
+        "موقع استراتيجي بين حماة وحمص"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط خاصة بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الأسنان 12,000، الصيدلة 11,000، الهندسة والعمارة 9,000، الإدارة والحقوق 6,000 ل.س جديدة للساعة (مع منح تفوق).",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "القبول عبر مفاضلة الجامعات الخاصة.",
+      "data_status": "official-info",
+      "order_column": 25,
+      "campuses": [
+        {
+          "slug": "al-wataniya-private-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "الجامعة الوطنية الخاصة",
+          "name_en": "Al-Wataniya Private University (WPU)",
+          "governorate_id": "hama",
+          "city_ar": "الأوتوستراد الدولي (حمص - حماة) – غور العاصي",
+          "city_en": "Homs–Hama International Hwy (Ghor al-Asi)",
+          "lat": 35.0419,
+          "lng": 36.7311,
+          "google_maps_query_ar": null,
+          "address_ar": "الأوتوستراد الدولي حمص - حماة، غور العاصي",
+          "phones": [
+            "+963 33 5033",
+            "+963 33 458 5096"
+          ],
+          "email": "info@wpu.edu.sy",
+          "briefing_ar": "جامعة خاصة على الطريق الدولي بين حماة وحمص في غور العاصي، تضم طب الأسنان والصيدلة والعمارة والهندسة المدنية والمعلوماتية والاتصالات والعلوم الإدارية والحقوق.",
+          "highlights": [
+            "موقع استراتيجي بين حماة وحمص"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان والصيدلة",
+              "name_en": "Dentistry & Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المدنية والمعمارية والمعلوماتية والاتصالات",
+              "name_en": "Civil, Architectural & Informatics/Telecom Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العلوم الإدارية والمالية والحقوق",
+              "name_en": "Administrative, Financial Sciences & Law",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات سنية وباصات نقل من حماة وحمص"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "cordoba-private-university",
+      "official_entity_id": "uni-cpu",
+      "sector": "private",
+      "name_ar": "جامعة قرطبة الخاصة",
+      "name_en": "Cordoba Private University (CPU)",
+      "short_name": "CPU",
+      "aliases": [],
+      "founded_year": 2003,
+      "website_url": "https://www.cpu.edu.sy",
+      "briefing_ar": "تأسست عام 2003 (سابقاً جامعة المأمون الخاصة) وتعود ملكيتها لنقابة المهندسين السوريين، ولها فرع رئيسي في حلب ومقرها في القامشلي، وتضم طب الأسنان والعمارة والمعلوماتية والاتصالات والمالية والإنجليزية.",
+      "briefing_en": "Established in 2003 (formerly Al-Mamoun Private University) and owned by the Syrian Engineers Syndicate, operating in Qamishli and Aleppo across Dentistry, Architecture, IT/Telecom Engineering, Finance, and English.",
+      "highlights": [
+        "مملوكة لنقابة المهندسين السوريين",
+        "تخدم طلاب حلب والقامشلي"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط خاصة بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: طب الأسنان 12,000، الهندسة والعمارة 9,000، إدارة الأعمال والإنجليزية 6,000 ل.س جديدة للساعة المعتمدة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "القبول عبر مفاضلة الجامعات الخاصة.",
+      "data_status": "official-info",
+      "order_column": 26,
+      "campuses": [
+        {
+          "slug": "cordoba-private-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة قرطبة الخاصة",
+          "name_en": "Cordoba Private University (CPU)",
+          "governorate_id": "aleppo",
+          "city_ar": "حلب (فرع رئيسي) والقامشلي (المقر الرئيسي)",
+          "city_en": "Aleppo Branch & Qamishli HQ",
+          "lat": 36.1995,
+          "lng": 37.131,
+          "google_maps_query_ar": null,
+          "address_ar": "حلب والقامشلي، سوريا",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "تأسست عام 2003 (سابقاً جامعة المأمون الخاصة) وتعود ملكيتها لنقابة المهندسين السوريين، ولها فرع رئيسي في حلب ومقرها في القامشلي، وتضم طب الأسنان والعمارة والمعلوماتية والاتصالات والمالية والإنجليزية.",
+          "highlights": [
+            "مملوكة لنقابة المهندسين السوريين",
+            "تخدم طلاب حلب والقامشلي"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان (حلب)",
+              "name_en": "Dentistry (Aleppo)",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العمارة وهندسة المعلوماتية والاتصالات",
+              "name_en": "Architecture, Informatics & Telecom Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "الهندسة المدنية والتربية (القامشلي)",
+              "name_en": "Civil Engineering & Education (Qamishli)",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "إدارة الأعمال والمصارف والتسويق والتجارة الإلكترونية",
+              "name_en": "Business, Banking, Marketing & E-Commerce",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            },
+            {
+              "name_ar": "اللغة الإنجليزية وآدابها",
+              "name_en": "English Language & Literature",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات الأسنان ومراسم الهندسة"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "al-shahba-university",
+      "official_entity_id": "uni-su",
+      "sector": "private",
+      "name_ar": "جامعة الشهباء الخاصة",
+      "name_en": "Al-Shahba University (SU)",
+      "short_name": "SU",
+      "aliases": [],
+      "founded_year": 2005,
+      "website_url": "https://www.su.edu.sy",
+      "briefing_ar": "جامعة خاصة في حلب (تل حديا) تقدم اختصاصات طب الأسنان وهندسة المعلوماتية والاتصالات والأعمال والإدارة.",
+      "briefing_en": "Aleppo-based private university (Tal Hadiya) offering Dentistry, Information & Communications Engineering, and Business & Administration.",
+      "highlights": [
+        "كليات معتمدة في طب الأسنان والمعلوماتية وإدارة الأعمال في حلب"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–12 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–300 دولار / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: طب الأسنان 12,000، الهندسة المعلوماتية 9,000، الأعمال والتسويق 6,000 ل.س جديدة للساعة المعتمدة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "admission_note_ar": "مفاضلة الجامعات الخاصة.",
+      "data_status": "official-info",
+      "order_column": 27,
+      "campuses": [
+        {
+          "slug": "al-shahba-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة الشهباء الخاصة",
+          "name_en": "Al-Shahba University (SU)",
+          "governorate_id": "aleppo",
+          "city_ar": "حلب",
+          "city_en": "Aleppo",
+          "lat": 36.1785,
+          "lng": 37.1058,
+          "google_maps_query_ar": null,
+          "address_ar": "تل حديا، ريف حلب الجنوبي، سوريا",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "جامعة خاصة في حلب (تل حديا) تقدم اختصاصات طب الأسنان وهندسة المعلوماتية والاتصالات والأعمال والإدارة.",
+          "highlights": [
+            "كليات معتمدة في طب الأسنان والمعلوماتية وإدارة الأعمال في حلب"
+          ],
+          "majors": [
+            {
+              "name_ar": "طب الأسنان",
+              "name_en": "Dentistry",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة المعلوماتية والحاسوب والاتصالات",
+              "name_en": "Information & Computer/Mobile Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "إدارة الأعمال والتسويق والمصارف والمحاسبة",
+              "name_en": "Business Administration, Marketing & Banking",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "عيادات الأسنان ومخابر الحاسوب"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    },
+    {
+      "slug": "ittihad-private-university",
+      "official_entity_id": "uni-ipu",
+      "sector": "private",
+      "name_ar": "جامعة الاتحاد الخاصة",
+      "name_en": "Ittihad Private University (IPU)",
+      "short_name": "IPU",
+      "aliases": [],
+      "founded_year": 2003,
+      "website_url": "https://www.ipu.edu.sy",
+      "briefing_ar": "من أوائل الجامعات الخاصة في سوريا (تأسست بالمرسوم 302 عام 2003 في الرقة وتدير أنشطتها في حلب ودمشق)، وتضم الصيدلة والعمارة والمعلوماتية والاتصالات وهندسة البيئة والطاقة المتجددة والكيميائية والتكنولوجيا الزراعية وإدارة الأعمال.",
+      "briefing_en": "One of Syria’s earliest private universities (Decree 302 of 2003, founded in Raqqa with administrative/academic operations across Aleppo and Damascus), offering Pharmacy, Architecture, Informatics & Telecom, Environmental/Chemical/Renewable Engineering, Agriculture Tech, and Business.",
+      "highlights": [
+        "مرخصة منذ عام 2003"
+      ],
+      "fee_tier": "medium",
+      "fees_summary_ar": "أقساط بالساعة المعتمدة وفق الوزارة",
+      "fees_annual_range_syp": "سقوف الوزارة: 6–11 ألف ل.س جديدة / ساعة معتمدة",
+      "fees_annual_range_usd": "للطلاب غير المقيمين: 120–250 دولاراً / ساعة",
+      "fees_notes_ar": "سقوف الوزارة للسوريين: الصيدلة 11,000، الهندسة والعمارة والزراعة 9,000، إدارة الأعمال والسياحة 6,000 ل.س جديدة للساعة المعتمدة.",
+      "fees_academic_year": "2025–2026",
+      "fees_source_url": "https://mohe.gov.sy",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "admission_note_ar": "القبول عبر مفاضلة الجامعات الخاصة.",
+      "data_status": "official-info",
+      "order_column": 28,
+      "campuses": [
+        {
+          "slug": "ittihad-private-university",
+          "is_primary": true,
+          "campus_label_ar": null,
+          "campus_label_en": null,
+          "name_ar": "جامعة الاتحاد الخاصة",
+          "name_en": "Ittihad Private University (IPU)",
+          "governorate_id": "aleppo",
+          "city_ar": "حلب / منبج ومكاتب دمشق",
+          "city_en": "Aleppo / Manbij & Damascus Offices",
+          "lat": 36.224,
+          "lng": 37.145,
+          "google_maps_query_ar": null,
+          "address_ar": "مقار حلب ودمشق، سوريا",
+          "phones": [],
+          "email": null,
+          "briefing_ar": "من أوائل الجامعات الخاصة في سوريا (تأسست بالمرسوم 302 عام 2003 في الرقة وتدير أنشطتها في حلب ودمشق)، وتضم الصيدلة والعمارة والمعلوماتية والاتصالات وهندسة البيئة والطاقة المتجددة والكيميائية والتكنولوجيا الزراعية وإدارة الأعمال.",
+          "highlights": [
+            "مرخصة منذ عام 2003"
+          ],
+          "majors": [
+            {
+              "name_ar": "الصيدلة",
+              "name_en": "Pharmacy",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "العمارة وهندسة المعلوماتية والاتصالات",
+              "name_en": "Architecture & Informatics/Telecom Engineering",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "هندسة البيئة والطاقة المتجددة والكيميائية",
+              "name_en": "Environmental, Chemical & Renewable Energy Eng.",
+              "degree_ar": "إجازة في الهندسة",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "التكنولوجيا الزراعية والصناعات الغذائية",
+              "name_en": "Agricultural Tech & Food Industries",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 5,
+              "note_ar": null
+            },
+            {
+              "name_ar": "إدارة الأعمال والتسويق والسياحة",
+              "name_en": "Business Administration & Tourism Marketing",
+              "degree_ar": "إجازة جامعية",
+              "duration_years": 4,
+              "note_ar": null
+            }
+          ],
+          "facilities": [
+            "مخابر الصيدلة والحاسوب"
+          ],
+          "fees_notes_ar": null,
+          "order_column": 0
+        }
+      ]
+    }
+  ]
+}

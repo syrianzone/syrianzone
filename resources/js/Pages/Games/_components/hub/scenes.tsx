@@ -7,6 +7,8 @@ import BarsisCloth from '../race/BarsisCloth';
 import { CowrieBack, CowrieMouth } from '../race/Cowrie';
 import LudoGlass from '../race/LudoGlass';
 import RacePiece from '../race/RacePiece';
+import { Street } from '../siniyeh/Street';
+import { Sweet } from '../siniyeh/sweets';
 import SoapPicture from '../soap/SoapPicture';
 import OrangeTree from '../solitaire/OrangeTree';
 import Face from '../table/Face';
@@ -164,6 +166,20 @@ export const SCENES = {
       <span className="sz-hub__cars">
         {['suzuki', 'truck', 'ours', 'tuk', 'saba'].map((name) => (
           <img key={name} src={`/assets/games/microbus/${name}.webp`} alt="" loading="lazy" />
+        ))}
+      </span>
+    </>
+  ),
+  siniyeh: (
+    <>
+      <Street />
+      <img className="sz-hub__customers" src="/assets/games/siniyeh/customers.webp" alt="" loading="lazy" />
+      <span className="sz-sin__awning" />
+      <span className="sz-hub__pastry">
+        {Array.from({ length: 27 }, (_, i) => [0, 2, 1, 3, 5, 4, 6][(i * 3) % 7]).map((kind, i) => (
+          <span key={i}>
+            <Sweet kind={kind} />
+          </span>
         ))}
       </span>
     </>

@@ -1,9 +1,12 @@
 import React from 'react';
+import GuideSteps from '../start/GuideSteps';
+import { CHESS_STEPS } from './guide';
 
 /** The rules behind «القوانين». */
 export default function ChessRules(): React.ReactElement {
   return (
     <>
+      <GuideSteps steps={CHESS_STEPS} />
       <p>
         لاعبان، الأبيض يبدأ. لكل قطعة حركتها: الملك خانة واحدة في أي اتجاه، والوزير أي عدد من الخانات أفقياً أو عمودياً أو
         قطرياً، والقلعة أفقياً أو عمودياً، والفيل قطرياً، والحصان على شكل حرف L ويقفز فوق القطع، والبيدق خانة إلى الأمام (أو

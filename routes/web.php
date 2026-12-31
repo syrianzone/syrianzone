@@ -135,6 +135,9 @@ Route::get('/priorities', function () {
 Route::get('/roznama', function () {
     return Inertia::render('Roznama/Index', \App\Support\RoznamaToday::props());
 });
+Route::get('/roznama/year', function () {
+    return Inertia::render('Roznama/Year', ['serverToday' => ['iso' => \App\Support\RoznamaToday::props()['serverToday']['iso']]]);
+});
 // Muslim Corner hub: one real route per tool, like the games hub. Each tool is
 // a self-contained Inertia page under Pages/Muslim/. Legacy shared links that
 // used the old ?tab= tabs land on the matching sub-page.
@@ -271,6 +274,9 @@ Route::get('/games/microbus', function () {
     return Inertia::render('Games/Microbus/Index');
 });
 
+Route::get('/games/siniyeh', function () {
+    return Inertia::render('Games/Siniyeh/Index');
+});
 Route::get('/games/kahraba', function () {
     return Inertia::render('Games/Kahraba/Index');
 });
@@ -379,6 +385,8 @@ Route::get('/ghars/advisor', [\App\Http\Controllers\GharsController::class, 'adv
 Route::get('/ghars/campaigns', [\App\Http\Controllers\GharsController::class, 'campaigns']);
 Route::redirect('/ghars/vegetation', '/atlas/vegetation', 301);
 Route::get('/ghars/{slug}', [\App\Http\Controllers\GharsController::class, 'show'])->where('slug', '[a-z0-9-]+');
+Route::get('/universities', [\App\Http\Controllers\UniversityController::class, 'index']);
+Route::get('/universities/{slug}', [\App\Http\Controllers\UniversityController::class, 'show'])->where('slug', '[a-z0-9-]+');
 Route::get('/codex', [\App\Http\Controllers\CodexController::class, 'index']);
 Route::get('/codex/projects', [\App\Http\Controllers\CodexController::class, 'projects']);
 Route::get('/codex/projects/{slug}', [\App\Http\Controllers\CodexController::class, 'show'])->where('slug', '[a-z0-9-]+');

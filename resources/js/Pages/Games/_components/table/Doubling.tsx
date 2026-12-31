@@ -1,11 +1,12 @@
 import React, { useState, type CSSProperties } from 'react';
-import { cardName, isRed, type Card } from '@/Domain/games/cards';
+import { cardName, isRed, RANK_LABEL, type Card } from '@/Domain/games/cards';
 import PlayingCard from '@/Domain/games/PlayingCard';
 import SuitMark from '@/Domain/games/SuitMark';
 import { cn } from '@/Lib/utils';
 import { doublesText } from '../../_lib/cardOnline';
 import { playSound } from '../../_lib/gameSounds';
 import { signedPoints } from '../../_lib/points';
+import { cardCost, doubleWorth, type Contract } from '../../_lib/trix';
 import type { SeatPosition } from './TableParts';
 import './doubling.css';
 
@@ -15,8 +16,7 @@ const place = (index: number): CSSProperties => ({ '--i': index }) as CSSPropert
 interface DoublePanelProps {
   /** The reader's cards that may be doubled. */
   cards: Card[];
-  /** What one of them costs whoever takes it. */
-  worth: number;
+  contract: Contract;
   large: boolean;
   disabled?: boolean;
   /** Online: the time left. */
@@ -25,9 +25,15 @@ interface DoublePanelProps {
 }
 
 /** Before the first card: the reader's king or queens, out of the hand, to be sealed or left alone. */
-export function DoublePanel({ cards, worth, large, disabled, clock, onSay }: DoublePanelProps): React.ReactElement {
+export function DoublePanel({ cards, contract, large, disabled, clock, onSay }: DoublePanelProps): React.ReactElement {
   const [picked, setPicked] = useState<readonly string[]>(cards.length === 1 ? [cards[0].id] : []);
   const any = picked.length > 0;
+  /** The cards the line under them is about: the doubled ones, or all while none is. */
+  const meant = any ? cards.filter(({ id }) => picked.includes(id)) : cards;
+  const pays = meant.map((card) => cardCost(card, contract) + (any ? doubleWorth(card.id) : 0));
+  /** One price for each, or one for all of them when they differ: in الكومبلكس the king lies beside the queens. */
+  const each = pays.every((points) => points === pays[0]);
+  const sum = (points: number[]): number => (each ? points[0] : points.reduce((all, one) => all + one, 0));
 
   const toggle = (id: string) => {
     if (disabled) return;
@@ -57,15 +63,15 @@ export function DoublePanel({ cards, worth, large, disabled, clock, onSay }: Dou
         ))}
       </div>
       <p className="sz-dbl__stakes">
-        {cards.length > 1 && <span>{any ? 'كل دبل:' : 'كل بنت:'}</span>}
+        {cards.length > 1 && <span>{!each ? 'كلهن:' : any ? 'كل دبل:' : 'كل بنت:'}</span>}
         <span>
           الآكل{' '}
-          <bdi key={String(any)} dir="ltr">
-            {signedPoints(any ? worth * 2 : worth)}
+          <bdi key={sum(pays)} dir="ltr">
+            {signedPoints(sum(pays))}
           </bdi>
         </span>
         <span className={any ? undefined : 'invisible'}>
-          لك <bdi dir="ltr">{signedPoints(-worth)}</bdi>
+          لك <bdi dir="ltr">{signedPoints(-sum(meant.map(({ id }) => doubleWorth(id))))}</bdi>
         </span>
       </p>
       <div className="sz-dbl__keys">
@@ -117,8 +123,11 @@ export function DoubleReveal({ shown, large, onSkip }: DoubleRevealProps): React
 function DoubleMark({ card }: { card: Card }): React.ReactElement {
   return (
     <span className={cn('sz-dbl__mark', isRed(card) && 'sz-dbl__mark--red')} aria-hidden="true">
-      <SuitMark suit={card.suit} />
-      <span>×2</span>
+      <b>
+        {RANK_LABEL[card.rank]}
+        <SuitMark suit={card.suit} />
+      </b>
+      <span dir="ltr">×2</span>
     </span>
   );
 }

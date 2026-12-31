@@ -2743,6 +2743,7 @@
                                                 "codex.toggle",
                                                 "codex.delete",
                                                 "martyrs.edit",
+                                                "universities.edit",
                                                 "justice.edit",
                                                 "transit.review_drafts",
                                                 "transit.approve",
@@ -37050,6 +37051,663 @@
                 ]
             }
         },
+        "/v1/admin/universities/suggestions": {
+            "get": {
+                "operationId": "v1.admin.universities.suggestions.index",
+                "tags": [
+                    "DirectorySuggestionAdmin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "module": {
+                                                        "type": "string"
+                                                    },
+                                                    "kind": {
+                                                        "type": "string"
+                                                    },
+                                                    "target_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "target_label": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "target_edit_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "payload": {
+                                                        "type": "object",
+                                                        "additionalProperties": {
+                                                            "type": [
+                                                                "string",
+                                                                "boolean"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "details": {
+                                                        "type": "string"
+                                                    },
+                                                    "source_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "submitter_name": {
+                                                        "type": "string"
+                                                    },
+                                                    "reviewer_name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "reviewed_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "resolution_note": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "module",
+                                                    "kind",
+                                                    "target_id",
+                                                    "target_label",
+                                                    "target_edit_url",
+                                                    "title",
+                                                    "payload",
+                                                    "details",
+                                                    "source_url",
+                                                    "status",
+                                                    "submitter_name",
+                                                    "reviewer_name",
+                                                    "reviewed_at",
+                                                    "resolution_note",
+                                                    "created_at"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "pending": {
+                                                            "type": "integer"
+                                                        },
+                                                        "accepted": {
+                                                            "type": "integer"
+                                                        },
+                                                        "dismissed": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "pending",
+                                                        "accepted",
+                                                        "dismissed",
+                                                        "total"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "counts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
+            }
+        },
+        "/v1/admin/universities/suggestions/{id}/accept": {
+            "post": {
+                "operationId": "v1.admin.universities.suggestions.accept",
+                "tags": [
+                    "DirectorySuggestionAdmin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "resolution_note": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 1000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "module": {
+                                                    "type": "string"
+                                                },
+                                                "kind": {
+                                                    "type": "string"
+                                                },
+                                                "target_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "target_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "target_edit_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "payload": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": [
+                                                            "string",
+                                                            "boolean"
+                                                        ]
+                                                    }
+                                                },
+                                                "details": {
+                                                    "type": "string"
+                                                },
+                                                "source_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "submitter_name": {
+                                                    "type": "string"
+                                                },
+                                                "reviewer_name": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "reviewed_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "resolution_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "module",
+                                                "kind",
+                                                "target_id",
+                                                "target_label",
+                                                "target_edit_url",
+                                                "title",
+                                                "payload",
+                                                "details",
+                                                "source_url",
+                                                "status",
+                                                "submitter_name",
+                                                "reviewer_name",
+                                                "reviewed_at",
+                                                "resolution_note",
+                                                "created_at"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "\u062a\u0645 \u0627\u0639\u062a\u0645\u0627\u062f \u0627\u0644\u0627\u0642\u062a\u0631\u0627\u062d \u0648\u0648\u0636\u0639 \u0639\u0644\u0627\u0645\u0629 \u062a\u0645\u062a \u0627\u0644\u0645\u0639\u0627\u0644\u062c\u0629."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
+            }
+        },
+        "/v1/admin/universities/suggestions/{id}/dismiss": {
+            "post": {
+                "operationId": "v1.admin.universities.suggestions.dismiss",
+                "tags": [
+                    "DirectorySuggestionAdmin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "resolution_note": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 1000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "module": {
+                                                    "type": "string"
+                                                },
+                                                "kind": {
+                                                    "type": "string"
+                                                },
+                                                "target_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "target_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "target_edit_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "payload": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": [
+                                                            "string",
+                                                            "boolean"
+                                                        ]
+                                                    }
+                                                },
+                                                "details": {
+                                                    "type": "string"
+                                                },
+                                                "source_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "submitter_name": {
+                                                    "type": "string"
+                                                },
+                                                "reviewer_name": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "reviewed_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "resolution_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "module",
+                                                "kind",
+                                                "target_id",
+                                                "target_label",
+                                                "target_edit_url",
+                                                "title",
+                                                "payload",
+                                                "details",
+                                                "source_url",
+                                                "status",
+                                                "submitter_name",
+                                                "reviewer_name",
+                                                "reviewed_at",
+                                                "resolution_note",
+                                                "created_at"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "\u062a\u0645 \u0625\u0647\u0645\u0627\u0644 \u0627\u0644\u0627\u0642\u062a\u0631\u0627\u062d."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
+            }
+        },
         "/v1/alerts": {
             "get": {
                 "operationId": "v1.alerts.index",
@@ -47941,6 +48599,51 @@
                                                         ]
                                                     }
                                                 },
+                                                "universities": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "campus_slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "campus_label_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "sector": {
+                                                                "type": "string"
+                                                            },
+                                                            "fee_tier": {
+                                                                "type": "string"
+                                                            },
+                                                            "city_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "slug",
+                                                            "campus_slug",
+                                                            "name_ar",
+                                                            "campus_label_ar",
+                                                            "sector",
+                                                            "fee_tier",
+                                                            "city_ar",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
                                                 "nationalEmergency": {
                                                     "type": "array",
                                                     "items": {
@@ -48110,6 +48813,7 @@
                                                 "places",
                                                 "wildlife",
                                                 "ghars",
+                                                "universities",
                                                 "nationalEmergency",
                                                 "phonebook",
                                                 "govWeb",
@@ -92912,6 +93616,12 @@
                                                     "is_remote": {
                                                         "type": "boolean"
                                                     },
+                                                    "vacancies": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "url": {
                                                         "type": "string"
                                                     },
@@ -92952,6 +93662,7 @@
                                                     "place",
                                                     "country",
                                                     "is_remote",
+                                                    "vacancies",
                                                     "url",
                                                     "official_url",
                                                     "via",
@@ -145267,6 +145978,1025 @@
                         "bearer": []
                     }
                 ]
+            }
+        },
+        "/v1/universities": {
+            "get": {
+                "operationId": "v1.universities.index",
+                "summary": "List active Syrian universities (public, private, higher institutes, and SVU)\nwith their campuses, faculties, MOHE fee notes, and live SyOfficial/GovWeb links",
+                "tags": [
+                    "UniversitiesApi"
+                ],
+                "parameters": [
+                    {
+                        "name": "sector",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "public",
+                                "private",
+                                "higher_institute",
+                                "virtual",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "governorate",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "damascus",
+                                "aleppo",
+                                "homs",
+                                "hama",
+                                "latakia",
+                                "tartus",
+                                "deir-ez-zor",
+                                "idlib",
+                                "daraa",
+                                "quneitra",
+                                "sweida",
+                                "rural-damascus",
+                                "hasakah",
+                                "raqqa",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "fee_tier",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "free",
+                                "low",
+                                "medium",
+                                "high",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "url": {
+                                                        "type": "string"
+                                                    },
+                                                    "official_entity_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "sector": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_ar": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_en": {
+                                                        "type": "string"
+                                                    },
+                                                    "short_name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "aliases": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "founded_year": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "website_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "logo_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "socials": {
+                                                        "type": "object",
+                                                        "additionalProperties": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "gov_web": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "score": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "health_status": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "slug",
+                                                            "url",
+                                                            "score",
+                                                            "health_status"
+                                                        ]
+                                                    },
+                                                    "jobs_portal_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "briefing_ar": {
+                                                        "type": "string"
+                                                    },
+                                                    "briefing_en": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "highlights": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "fee_tier": {
+                                                        "type": "string"
+                                                    },
+                                                    "fees_summary_ar": {
+                                                        "type": "string"
+                                                    },
+                                                    "fees_annual_range_syp": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "fees_annual_range_usd": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "fees_notes_ar": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "fees_academic_year": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "fees_source_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "languages": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "admission_note_ar": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "data_status": {
+                                                        "type": "string"
+                                                    },
+                                                    "governorate_ids": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "campuses_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "campuses": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "slug": {
+                                                                    "type": "string"
+                                                                },
+                                                                "university_slug": {
+                                                                    "type": "string"
+                                                                },
+                                                                "is_primary": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "campus_label_ar": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "campus_label_en": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "name_ar": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name_en": {
+                                                                    "type": "string"
+                                                                },
+                                                                "governorate_id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "governorate_ar": {
+                                                                    "type": "string"
+                                                                },
+                                                                "city_ar": {
+                                                                    "type": "string"
+                                                                },
+                                                                "city_en": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "lat": {
+                                                                    "type": "number"
+                                                                },
+                                                                "lng": {
+                                                                    "type": "number"
+                                                                },
+                                                                "google_maps_query_ar": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "address_ar": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "phones": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "email": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "briefing_ar": {
+                                                                    "type": "string"
+                                                                },
+                                                                "highlights": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "majors": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "name_ar": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "name_en": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "degree_ar": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "duration_years": {
+                                                                                "type": [
+                                                                                    "integer",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "note_ar": {
+                                                                                "type": [
+                                                                                    "string",
+                                                                                    "null"
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "name_ar",
+                                                                            "name_en",
+                                                                            "degree_ar",
+                                                                            "duration_years",
+                                                                            "note_ar"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "facilities": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "fees_notes_ar": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "transit_url": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "transit_city_ar": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "slug",
+                                                                "university_slug",
+                                                                "is_primary",
+                                                                "campus_label_ar",
+                                                                "campus_label_en",
+                                                                "name_ar",
+                                                                "name_en",
+                                                                "governorate_id",
+                                                                "governorate_ar",
+                                                                "city_ar",
+                                                                "city_en",
+                                                                "lat",
+                                                                "lng",
+                                                                "google_maps_query_ar",
+                                                                "address_ar",
+                                                                "phones",
+                                                                "email",
+                                                                "briefing_ar",
+                                                                "highlights",
+                                                                "majors",
+                                                                "facilities",
+                                                                "fees_notes_ar",
+                                                                "transit_url",
+                                                                "transit_city_ar"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "slug",
+                                                    "url",
+                                                    "official_entity_id",
+                                                    "sector",
+                                                    "name_ar",
+                                                    "name_en",
+                                                    "short_name",
+                                                    "aliases",
+                                                    "founded_year",
+                                                    "website_url",
+                                                    "logo_url",
+                                                    "socials",
+                                                    "gov_web",
+                                                    "jobs_portal_url",
+                                                    "briefing_ar",
+                                                    "briefing_en",
+                                                    "highlights",
+                                                    "fee_tier",
+                                                    "fees_summary_ar",
+                                                    "fees_annual_range_syp",
+                                                    "fees_annual_range_usd",
+                                                    "fees_notes_ar",
+                                                    "fees_academic_year",
+                                                    "fees_source_url",
+                                                    "languages",
+                                                    "admission_note_ar",
+                                                    "data_status",
+                                                    "governorate_ids",
+                                                    "campuses_count",
+                                                    "campuses"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "campuses_total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "campuses_total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/universities/{slug}": {
+            "get": {
+                "operationId": "v1.universities.show",
+                "summary": "Show one Syrian university by slug with all of its campuses, faculties,\ncontact info, live official accounts, and website health status",
+                "tags": [
+                    "UniversitiesApi"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "slug": {
+                                                            "type": "string"
+                                                        },
+                                                        "url": {
+                                                            "type": "string"
+                                                        },
+                                                        "official_entity_id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "sector": {
+                                                            "type": "string"
+                                                        },
+                                                        "name_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "name_en": {
+                                                            "type": "string"
+                                                        },
+                                                        "short_name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "aliases": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "founded_year": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "website_url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "logo_url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "socials": {
+                                                            "type": "object",
+                                                            "additionalProperties": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "gov_web": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "slug": {
+                                                                    "type": "string"
+                                                                },
+                                                                "url": {
+                                                                    "type": "string"
+                                                                },
+                                                                "score": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "health_status": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "slug",
+                                                                "url",
+                                                                "score",
+                                                                "health_status"
+                                                            ]
+                                                        },
+                                                        "jobs_portal_url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "briefing_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "briefing_en": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "highlights": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "fee_tier": {
+                                                            "type": "string"
+                                                        },
+                                                        "fees_summary_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "fees_annual_range_syp": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "fees_annual_range_usd": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "fees_notes_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "fees_academic_year": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "fees_source_url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "languages": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "admission_note_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "data_status": {
+                                                            "type": "string"
+                                                        },
+                                                        "governorate_ids": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "campuses_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "campuses": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "university_slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "is_primary": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "campus_label_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "campus_label_en": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name_en": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "governorate_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "governorate_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "city_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "city_en": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "lat": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "lng": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "google_maps_query_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "address_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "phones": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "email": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "briefing_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "highlights": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "majors": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "name_ar": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "name_en": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "degree_ar": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "duration_years": {
+                                                                                    "type": [
+                                                                                        "integer",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "note_ar": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "name_ar",
+                                                                                "name_en",
+                                                                                "degree_ar",
+                                                                                "duration_years",
+                                                                                "note_ar"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "facilities": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "fees_notes_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "transit_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "transit_city_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "slug",
+                                                                    "university_slug",
+                                                                    "is_primary",
+                                                                    "campus_label_ar",
+                                                                    "campus_label_en",
+                                                                    "name_ar",
+                                                                    "name_en",
+                                                                    "governorate_id",
+                                                                    "governorate_ar",
+                                                                    "city_ar",
+                                                                    "city_en",
+                                                                    "lat",
+                                                                    "lng",
+                                                                    "google_maps_query_ar",
+                                                                    "address_ar",
+                                                                    "phones",
+                                                                    "email",
+                                                                    "briefing_ar",
+                                                                    "highlights",
+                                                                    "majors",
+                                                                    "facilities",
+                                                                    "fees_notes_ar",
+                                                                    "transit_url",
+                                                                    "transit_city_ar"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "slug",
+                                                        "url",
+                                                        "official_entity_id",
+                                                        "sector",
+                                                        "name_ar",
+                                                        "name_en",
+                                                        "short_name",
+                                                        "aliases",
+                                                        "founded_year",
+                                                        "website_url",
+                                                        "logo_url",
+                                                        "socials",
+                                                        "gov_web",
+                                                        "jobs_portal_url",
+                                                        "briefing_ar",
+                                                        "briefing_en",
+                                                        "highlights",
+                                                        "fee_tier",
+                                                        "fees_summary_ar",
+                                                        "fees_annual_range_syp",
+                                                        "fees_annual_range_usd",
+                                                        "fees_notes_ar",
+                                                        "fees_academic_year",
+                                                        "fees_source_url",
+                                                        "languages",
+                                                        "admission_note_ar",
+                                                        "data_status",
+                                                        "governorate_ids",
+                                                        "campuses_count",
+                                                        "campuses"
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "string"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u0627\u0644\u062c\u0627\u0645\u0639\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u063a\u064a\u0631 \u0645\u0648\u062c\u0648\u062f\u0629."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "not_found"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/v1/user/settings": {

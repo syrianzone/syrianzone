@@ -17,8 +17,8 @@ import {
   winningLine,
   type ArbaaState,
   type Cell,
-  type Level,
 } from './arbaa';
+import type { Level } from './levels';
 
 /** Play columns (0-based) from a new game, failing the test on an illegal one. */
 function game(moves: number[]): ArbaaState {

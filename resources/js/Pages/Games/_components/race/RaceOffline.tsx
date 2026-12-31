@@ -2,15 +2,20 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { RaceGameSlug, RaceMove } from '@/Domain/cards/types';
 import * as barsis from '../../_lib/barsis';
 import { TABLE_NAMES } from '../../_lib/cast';
+import { LEVELS, type Level } from '../../_lib/levels';
 import * as ludo from '../../_lib/ludo';
 import { raceCast, raceNews, raceResult } from '../../_lib/raceEnd';
+import { chooseRaceMove } from '../../_lib/raceLevels';
 import { raceEndTalk, raceTalk, readerWon } from '../../_lib/raceTalk';
 import { homeCounts, isBarsis, type RaceState } from '../../_lib/raceText';
 import { useBanter, useImpatience } from '../../_lib/useBanter';
 import { useMatchRecord } from '../../_lib/useMatchRecord';
 import { useRaceMotion } from '../../_lib/useRaceMotion';
 import { useSoundOn } from '../../_lib/useSoundOn';
+import { useStart } from '../../_lib/useStart';
 import MatchEnd from '../match/MatchEnd';
+import type { GuideStep } from '../start/GuideSteps';
+import StartGuide from '../start/StartGuide';
 import type { Mood } from '../table/Face';
 import ModeSwitch from '../table/ModeSwitch';
 import TableMenu from '../table/TableMenu';
@@ -41,11 +46,14 @@ const moveFor = (state: RaceState, move: RaceMove): RaceState => (isBarsis(state
 
 const legalFor = (state: RaceState): RaceMove[] => (isBarsis(state) ? barsis.legalMoves(state) : ludo.legalMoves(state));
 
-/** The computer throws, or plays the best move it sees. */
-function computerPlay(state: RaceState): RaceState {
+/** The partner across the cloth of «برسيس»: the level is that of the other two, and his own play never changes. */
+const isPartner = (state: RaceState): boolean => isBarsis(state) && state.players === 4 && state.turn === 2;
+
+/** The computer throws, or plays the move its level sees. */
+function computerPlay(state: RaceState, level: Level): RaceState {
   if (state.phase === 'over' || state.turn === HUMAN) return state;
   if (state.phase === 'roll') return rollFor(state);
-  const choice = isBarsis(state) ? barsis.chooseMove(state) : ludo.chooseMove(state);
+  const choice = chooseRaceMove(state, isPartner(state) ? 'medium' : level);
   return choice ? moveFor(state, choice) : state;
 }
 
@@ -62,7 +70,8 @@ const SIZES: Record<RaceGameSlug, { value: number; label: string }[]> = {
 };
 
 /** «لودو» or «برسيس» against the computer on this device: the reader has seat 0, and in «برسيس» with four a partner across the board. */
-export default function RaceOffline({ game }: { game: RaceGameSlug }): React.ReactElement {
+export default function RaceOffline({ game, steps }: { game: RaceGameSlug; steps: readonly GuideStep[] }): React.ReactElement {
+  const start = useStart(game);
   const [state, setState] = useState<RaceState>(() => create(game, game === 'barsis' ? 2 : 4));
   const motion = useRaceMotion(state);
   const { settled } = motion;
@@ -80,7 +89,7 @@ export default function RaceOffline({ game }: { game: RaceGameSlug }): React.Rea
   const moves = useMemo(() => (myTurn ? legalFor(state) : []), [myTurn, state]);
   const teams = game === 'barsis' && players === 4;
 
-  useComputerMove(settled && !myTurn && !over ? state : null, () => setState(computerPlay), { delay: breath });
+  useComputerMove(settled && !myTurn && !over && !start.held ? state : null, () => setState((current) => computerPlay(current, start.level)), { delay: breath });
 
   /** The state the last words were about; none yet in a new match. */
   const told = useRef<RaceState | null>(null);
@@ -94,7 +103,7 @@ export default function RaceOffline({ game }: { game: RaceGameSlug }): React.Rea
     if (ended) finish(readerWon(state) ? 'win' : 'loss');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the names only change with the number of players, in a new state
   }, [settled, state, say, finish]);
-  useImpatience(settled && myTurn, say, teams ? [1, 2, 3] : cast.slice(1).map((_, i) => i + 1));
+  useImpatience(settled && myTurn && !start.held, say, teams ? [1, 2, 3] : cast.slice(1).map((_, i) => i + 1));
   useSoundOn(over && !won, 'loss');
 
   const restart = (count: number): void => {
@@ -114,12 +123,16 @@ export default function RaceOffline({ game }: { game: RaceGameSlug }): React.Rea
       <div role="status" className="sr-only">
         {announcement}
       </div>
+      <StartGuide start={start} steps={steps}>
+        <ModeSwitch label="عدد اللاعبين" options={SIZES[game]} value={players} onChange={restart} />
+      </StartGuide>
       <TableMenu
         scores={cast.map((_, seat) => ({ label: names[seat], value: `${homes[seat]}/${ludo.PIECES}`, ours: seat === HUMAN || (teams && seat === 2) }))}
         stats={record.stats}
         onNew={() => restart(players)}
       >
         <ModeSwitch label="عدد اللاعبين" options={SIZES[game]} value={players} onChange={restart} />
+        <ModeSwitch label="مستوى الحاسوب" options={LEVELS} value={start.level} onChange={start.setLevel} />
       </TableMenu>
       <RaceTable
         game={game}

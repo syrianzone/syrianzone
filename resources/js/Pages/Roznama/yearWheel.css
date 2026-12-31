@@ -1,0 +1,160 @@
+/* The Roznama year wheel (/roznama/year).
+
+   Curated Al-Madar (المدار) editorial palette:
+   - Gregorian ring (g0-g11): four seasonal harmonic triads (indigo winter,
+     qashani/olive spring, ochre/copper summer, plum/slate autumn).
+   - Hijri ring (m0-m11): calm alternating parchment/mist tones so Ramadan
+     (--primary) and event rings stand out immediately.
+   - Event rings: crimson holidays, Al-Madar saffron school breaks, jewel
+     personal dates.
+   yearWheel.test.ts holds every fill/on-fill pair to WCAG AA (>= 4.5:1). */
+.yw {
+    --yw-saffron: 42 90% 56%;
+    --yw-saffron-soft: 43 72% 86%;
+    --yw-on-saffron: 232 33.3% 13.5%;
+    --yw-holiday: 354 58% 42%;
+    --yw-on-holiday: 0 0% 100%;
+    --yw-winter: 224 30% 91%;
+    --yw-spring: 168 24% 89%;
+    --yw-summer: 42 46% 88%;
+    --yw-autumn: 22 32% 89%;
+    /* Gregorian months: seasonal harmonic triads (all >= 4.5:1 with white) */
+    --yw-g0: 232 42% 32%;
+    --yw-g1: 222 38% 38%;
+    --yw-g2: 186 44% 28%;
+    --yw-g3: 168 38% 30%;
+    --yw-g4: 146 34% 31%;
+    --yw-g5: 36 48% 33%;
+    --yw-g6: 26 46% 36%;
+    --yw-g7: 16 44% 38%;
+    --yw-g8: 346 34% 38%;
+    --yw-g9: 284 26% 38%;
+    --yw-g10: 252 34% 38%;
+    --yw-g11: 236 40% 35%;
+    --yw-on-g: 0 0% 100%;
+    /* Hijri months: calm alternating parchment & mist tones (all >= 4.5:1 with dark ink) */
+    --yw-m0: 44 26% 89%;
+    --yw-m1: 226 24% 86%;
+    --yw-m2: 40 28% 87%;
+    --yw-m3: 222 22% 84%;
+    --yw-m4: 44 26% 89%;
+    --yw-m5: 226 24% 86%;
+    --yw-m6: 40 28% 87%;
+    --yw-m7: 222 22% 84%;
+    --yw-m8: 44 26% 89%;
+    --yw-m9: 226 24% 86%;
+    --yw-m10: 40 28% 87%;
+    --yw-m11: 222 22% 84%;
+    --yw-on-m: 232 33.3% 13.5%;
+    /* Personal dates: crisp jewel accents */
+    --yw-p0: 179 84% 26%;
+    --yw-p1: 286 38% 44%;
+    --yw-p2: 212 66% 40%;
+    --yw-p3: 152 46% 31%;
+    --yw-p4: 24 80% 37%;
+    --yw-p5: 332 62% 41%;
+    --yw-on-p: 0 0% 100%;
+}
+
+[data-scheme="dark"] .yw:not([data-scheme="light"]),
+.yw[data-scheme="dark"] {
+    --yw-saffron: 40 88% 58%;
+    --yw-saffron-soft: 38 42% 28%;
+    --yw-on-saffron: 233 49.1% 10.8%;
+    --yw-holiday: 356 82% 74%;
+    --yw-on-holiday: 233 49.1% 10.8%;
+    --yw-winter: 226 32% 24%;
+    --yw-spring: 172 26% 22%;
+    --yw-summer: 38 34% 24%;
+    --yw-autumn: 20 30% 24%;
+    /* Gregorian months: luminous muted dark-scheme tones (all >= 4.5:1 with dark ink) */
+    --yw-g0: 232 58% 76%;
+    --yw-g1: 222 54% 70%;
+    --yw-g2: 186 48% 64%;
+    --yw-g3: 168 45% 62%;
+    --yw-g4: 146 42% 60%;
+    --yw-g5: 36 62% 68%;
+    --yw-g6: 26 60% 66%;
+    --yw-g7: 16 58% 68%;
+    --yw-g8: 346 52% 74%;
+    --yw-g9: 284 44% 74%;
+    --yw-g10: 252 52% 76%;
+    --yw-g11: 236 56% 73%;
+    --yw-on-g: 233 49.1% 10.8%;
+    /* Hijri months: calm nocturnal slate alternating tones */
+    --yw-m0: 230 30% 21%;
+    --yw-m1: 226 26% 27%;
+    --yw-m2: 232 28% 22%;
+    --yw-m3: 224 24% 28%;
+    --yw-m4: 230 30% 21%;
+    --yw-m5: 226 26% 27%;
+    --yw-m6: 232 28% 22%;
+    --yw-m7: 224 24% 28%;
+    --yw-m8: 230 30% 21%;
+    --yw-m9: 226 26% 27%;
+    --yw-m10: 232 28% 22%;
+    --yw-m11: 224 24% 28%;
+    --yw-on-m: 233 100% 96.7%;
+    --yw-p0: 178 48% 58%;
+    --yw-p1: 285 52% 74%;
+    --yw-p2: 207 88% 70%;
+    --yw-p3: 148 46% 60%;
+    --yw-p4: 25 88% 66%;
+    --yw-p5: 330 82% 76%;
+    --yw-on-p: 233 49.1% 10.8%;
+}
+
+/* Zoom widens the drawing inside a scrolling frame; the hook sets --yw-zoom. */
+.yw-stage {
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.yw-stage > svg {
+    display: block;
+    width: calc(var(--yw-zoom, 1) * 100%);
+    max-width: none;
+    height: auto;
+    cursor: pointer;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.yw-stage[data-zoomed="true"] {
+    max-height: 85vh;
+}
+
+.yw-stage[data-zoomed="true"] > svg {
+    cursor: grab;
+    touch-action: pan-x pan-y;
+}
+
+/* The printed sheet replaces the page: one A4 portrait, nothing else. */
+.yw-paper {
+    display: none;
+    page: year-wheel;
+}
+
+@page year-wheel {
+    size: A4 portrait;
+    margin: 0;
+}
+
+@media print {
+    body:has(> .yw-paper) > :not(.yw-paper) {
+        display: none !important;
+    }
+
+    .yw-paper {
+        display: block;
+    }
+
+    .yw-paper > svg {
+        display: block;
+        width: 100vw;
+        height: 99.5vh;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}

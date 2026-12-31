@@ -25,11 +25,11 @@ class LlmsTxt
             '/promises', '/promises/suggest', '/govtcvs', '/govtcvs/movements', '/ministries', '/gov-web',
             '/syofficial', '/phonebook', '/govapps', '/sites', '/house', '/justice', '/on-this-day', '/liberation', '/crossings', '/news-map',
             '/atlas', '/atlas/telecom', '/atlas/nights', '/atlas/my-town', '/atlas/vegetation', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns',
-            '/abroad', '/jobs', '/codex', '/codex/projects', '/codex/explore',
+            '/universities', '/abroad', '/jobs', '/codex', '/codex/projects', '/codex/explore',
         ],
         'خدمات يومية' => [
             '/alerts', '/recipes', '/recipes/cities', '/recipes/lists', '/recipes/meal-plans', '/recipes/randomizer',
-            '/transit', '/transit/studio', '/mishwar', '/currency', '/roznama',
+            '/transit', '/transit/studio', '/mishwar', '/currency', '/roznama', '/roznama/year',
             '/muslim', '/muslim/prayer', '/muslim/ramadan', '/muslim/qibla', '/muslim/adhkar', '/muslim/sham',
             '/aman', '/aman/reels', '/aman/simulator', '/aman/fakenews', '/aman/checklist',
         ],
@@ -145,6 +145,7 @@ class LlmsTxt
                 .'ولكل بلد إقامة في دليل السوريين في الخارج صفحة على '.$base.'/abroad/{country}، '
                 .'ولكل نوع في دليل الحياة البرية صفحة على '.$base.'/wild/{slug}، '
                 .'ولكل نبات في دليل غرس للزراعة المنزلية صفحة على '.$base.'/ghars/{slug}، '
+                .'ولكل جامعة سورية في دليل الجامعات صفحة على '.$base.'/universities/{slug} وواجهة JSON على '.$base.'/api/v1/universities، '
                 .'ولكل عضو في مجلس الشعب صفحة على '.$base.'/house/members/{member_number}، '
                 .'ولكل محافظة سورية صفحة شاملة على '.$base.'/governorates/{id}، '
                 .'ولأرقام أطلس سوريا (السكان والنزوح والهطول والتقسيمات الإدارية لكل محافظة ومنطقة، مع مصادرها) واجهة JSON على '.$base.'/api/v1/atlas، '

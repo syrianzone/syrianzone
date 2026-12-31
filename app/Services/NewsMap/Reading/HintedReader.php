@@ -22,7 +22,7 @@ final class HintedReader
     private const NEEDS_BOTH = ['stop', 'warn', 'move', 'need'];
 
     private const NOTHING_CHANGED = 'متجر|معرض|مهرجان|احتفال|مسابقه|بطوله|زياره|جوله|تفقدي|(?:ي|ت)تفقد|خدمات متكامله|تبرع|بلسم|كرت|بسطات|بازار|اسواق الخير|تسريع|حمله نظافه|حمله تنظيف|سلل|سله غذائيه'
-        .'|وجبات|دوره تدريبيه|ورشه عمل|محاضره|مذكره تفاهم|فرص عمل|ارساء|(?<!\w)(?:و)?(?:مول|فندق|فنادق)(?!\w)|سياحي|استعدادات|خطه توسيع|الاداره المتكامله|مسح طبوغرافي|دراسات فنيه|(?<!\w)اراء(?!\w)|الاسبوع (?:المقبل|القادم)|الالكتروني|منصه|تطبيق|عمليه ساد|عمليات|امتحان|حمله طبيه|رصد ملوثات|اهميته|لقاح|تلقيح|الكشف المبكر|جراحي|استيصال|تعبيه|مفصول|موظف|(?<!\w)كلمه|مشاركه|مجانا|(?<!\w)دراسه';
+        .'|وجبات|دوره تدريبيه|ورشه عمل|محاضره|مذكره تفاهم|فرص عمل|ارساء|(?<!\w)(?:و)?(?:مول|فندق|فنادق)(?!\w)|سياحي|استعدادات|خطه توسيع|الاداره المتكامله|(?:رفع|مسح) (?:ال)?(?:مساحي|طبوغرافي)|دراسات فنيه|(?<!\w)اراء(?!\w)|الاسبوع (?:المقبل|القادم)|الالكتروني|منصه|تطبيق|عمليه ساد|عمليات|امتحان|حمله طبيه|رصد ملوثات|اهميته|لقاح|تلقيح|الكشف المبكر|جراحي|استيصال|تعبيه|مفصول|موظف|(?<!\w)كلمه|مشاركه|مجانا|(?<!\w)دراسه';
 
     private const USUAL_TRAFFIC = 'حركه (?:المسافرين|السفر|الطيران|الملاحه|السفن)|نشاط|مرحله تعافي|حلتها|المعبر المايي|اصلاح السفن';
 
@@ -31,14 +31,27 @@ final class HintedReader
     /** Not finished, whatever else the sentence says. */
     private const NOT_YET = '(?<!\w)(?:قرب|قريبا|وشيك|نحو العوده|شارفت?|استمرار|(?:ي|ت)?تواصل|متابعه|بدء|انطلاق (?:ال)?اعمال|نصف|صب)(?!\w)';
 
+    /** Done, in words that alone say it only here: «after the repair», «the first flight landed». */
+    private const DONE = 'اكتملت?|انته(?:ت|ي)|(?:ت|ي)?دخلت?|دخول|(?:ت|ي)?فعلت?|تفعيل|حفر بئر|اول (?:رحله|قطار)|(?:ت|ي)?هبطت?|(?:ت|ي)?رفدت?|رفد|بعد (?:اصلاح|تاهيل|(?:ال)?انتهاء)|نجاح (?:تجربه )?(?:حفر|تشغيل|ضخ)|بدات? (?:\w+ ){0,4}ب?استقبال';
+
+    /** Families who set off for home are on the map from that day, as in the main reader; works on their houses are not. */
+    private const GOING_HOME = '(?<!\w)(?:قافله|وصلت|انطلقت) +(?:(?!(?:ال)?(?:اعمال|مواد|ترميم|تاهيل|بناء))\w+ +){0,8}(?:عايله|عايلات|اسره|الاسر)(?!\w)';
+
+    /** Before the word of an opening: it is planned, hoped for or only begun. «لإعادة التشغيل» says the same with one letter. */
+    private const TO_COME = '(?<!\w)[وف]?(?:(?:[تي]بدا|بدات?|ل?بدء|[تي]جهز|[تي]ستعد|اعمال|علي|(?:[تي]|ال)هدف(?:ه)? الي|بهدف|قبل|حتي|حين|خطه|امكانيه|ل?(?:ضمان|دعم|تسهيل|تيسير|تعزيز)|[تي]ضمن|استمراريه) '
+        .'|(?:س[يت](?:تم|جري|عاد)|المتوقع|المقرر|تمهيدا) (?:\w+ ){0,5})(?:اعاده )?$|(?<!\w)لاعاده $';
+
+    /** What works leave behind and can be counted. People who met, or whom it serves, are no work at that place. */
+    private const WORKS = 'متر|امتار|كم |كيلومتر|م3|م³|طن|محول|جهاز|اجهزه|عمود|اعمده|مصباح|شجره|غرسه|مدرسه|مدارس|منزل|منازل|شقه|بير|ابار|شارع|شوارع|مركز|مراكز';
+
     /** A roundabout that is planted, not paved. */
     private const PLANTED = 'زراعي|زراعه|الحدائق|خضرا|شجيرات|غراس';
 
     /** Lines that judge a government or name an armed group; the map tells what changed, not whose fault it was. */
     private const JUDGES = 'البايد|المخلوع|الساقط|(?<!\w)قسد|استعاده السيطره';
 
-    /** A line that only says what for, or under which campaign. */
-    private const SAYS_NOTHING = '^\W*(?:بهدف|ضمن|في اطار|برعايه|بتوجيه)\W.{0,45}$';
+    /** A line that only says what for, under which campaign, or what the thing is not: «the opening is no separate project». */
+    private const SAYS_NOTHING = '^\W*(?:بهدف|ضمن|في اطار|برعايه|بتوجيه)\W.{0,45}$|(?<!\w)ليست?(?!\w)';
 
     /** So much of the plain headline must stand in a line of the post, for that line to be shown. */
     private const SAME_WORDS = 0.4;
@@ -66,7 +79,7 @@ final class HintedReader
     {
         $own = $this->plain($channel, $text);
         if (GovernorateReader::isDrawn($own)) {
-            return $this->nearer($own, $hint);
+            return $this->withTheCity($this->nearer($own, $hint), $text, $hint);
         }
         $clear = $this->plain($channel, $hint['headline']."\n".$text);
         foreach ([$clear, $own] as $reading) {
@@ -74,16 +87,25 @@ final class HintedReader
             $decided = ! $sure && ($reading['why'] ?? null) === GovernorateReader::DISAGREE && $hint['works'] && ! in_array($reading['act'], self::NEEDS_BOTH, true);
             if ($sure || $decided) {
                 $reading = $this->nearer([...$reading, 'kind' => $reading['was'] ?? $reading['kind']], $hint);
+                $title = self::ownWords($text, $hint['headline']);
+                if ($title === null || Rx::has(Rx::ar(self::SAYS_NOTHING), $title)) {
+                    return null;
+                }
+                // «life returns to the streets..» and below it the rubble: the line that is shown says what it is about
+                if ($decided && $title !== ($own['title'] ?? null)) {
+                    $reading['thing'] = $this->plain($channel, $title)['thing'] ?? $reading['thing'];
+                }
                 if ($reading['thing'] === 'road' && Rx::has(Rx::ar(self::PLANTED), $hint['headline']) && ! Rx::has(Rx::ar('طريق|شارع|تعبيد|تزفيت'), $hint['headline'])) {
                     $reading['thing'] = 'garden';
                 }
-                if ($reading['act'] === 'open' && Rx::has(Rx::ar(self::NOT_YET), $hint['headline'])) {
+                if (! $this->isThere($reading, $hint) || $this->isElsewhere($channel, $reading, $hint) || $this->isAnother($reading, $hint)) {
+                    return null;
+                }
+                if ($reading['act'] === 'open' && (Rx::has(Rx::ar(self::NOT_YET), $hint['headline']) || ($own['act'] ?? null) !== 'open' && ! self::saysOpen($text, $reading['thing']))) {
                     $reading['act'] = 'begin';
                 }
 
-                $title = $this->isThere($reading, $hint) && ! $this->isElsewhere($channel, $reading, $hint) && ! $this->isAnother($reading, $hint) ? self::ownWords($text, $hint['headline']) : null;
-
-                return $title === null || Rx::has(Rx::ar(self::SAYS_NOTHING), $title) ? null : [...$reading, 'title' => $title];
+                return $this->withTheCity([...$reading, 'title' => $title, 'num' => self::isTold($text, $reading['num']) ? $reading['num'] : null], $text, $hint);
             }
         }
 
@@ -176,6 +198,52 @@ final class HintedReader
         }
 
         return $towns && count($towns) <= 3 ? [...$reading, 'kind' => 'town', 'places' => array_values($towns)] : $reading;
+    }
+
+    /** The channel itself speaks of something finished, opened or back. */
+    private static function saysOpen(string $text, string $thing): bool
+    {
+        $text = Arabic::norm($text);
+        if ($thing === 'home' && Rx::has(self::GOING_HOME, $text)) {
+            return true;
+        }
+        $text = Rx::sub('(?<!\w)(?:[تي]بدا|بدات?|بدء) (?=ب?(?:ال)?(?:تشغيل|عوده)(?!\w| (?:ال)?تجريبي))', '', $text);   // buses that begin to run, run
+        $finished = implode('|', array_map(Words::of(...), ['posts.carried out', 'posts.opened', 'posts.built', 'posts.installed']));
+        $words = [...Rx::all(Rx::word(Words::of('states.open')), $text), ...Rx::all("(?<!\\w)و?(?:{$finished}|".self::DONE.')(?!\w)', $text)];
+
+        return array_any($words, fn (Found $word): bool => ! str_starts_with($word->text, 'ل') && ! Rx::has(self::TO_COME, substr($text, 0, $word->start)));
+    }
+
+    /**
+     * The hint may add up or round what the channel counts for each town.
+     *
+     * @param  array{0: int|float, 1: string}|null  $number
+     */
+    private static function isTold(string $text, ?array $number): bool
+    {
+        return $number === null || in_array($number, SanaReader::numbers(Arabic::norm($text)), true);
+    }
+
+    /**
+     * «108 في مدينة القصير، و25 في مدينة حمص»: a governorate's city has the name
+     * of the governorate, so the reader finds the other town only. A count of
+     * works stands before it: a meeting «في مدينة حمص» is no work there.
+     *
+     * @param  Reading  $reading
+     * @param  Hint  $hint
+     * @return Reading
+     */
+    private function withTheCity(array $reading, string $text, array $hint): array
+    {
+        $governorates = array_unique(array_column($reading['places'] ?? [], 'gov'));
+        $city = $reading['kind'] === 'town' && count($governorates) === 1 ? $this->towns->city($governorates[0]) : null;
+        if ($city === null || in_array($city['id'], array_column($reading['places'], 'id'), true)) {
+            return $reading;
+        }
+        $name = implode(' ', $this->towns->governorateWords($governorates[0]));
+        $told = Rx::has('\d (?=(?:\w+ ){0,2}(?:'.self::WORKS.'))(?:\w+ ){1,3}في مدينه '.$name.'(?!\w)', Arabic::norm($text)) && in_array(self::plainName($name), array_map(self::plainName(...), $hint['places']), true);
+
+        return $told ? [...$reading, 'places' => [...$reading['places'], ['id' => $city['id'], 'name' => $city['name'], 'gov' => $city['gov'], 'at' => $city['at']]]] : $reading;
     }
 
     /** The channel's own line that says what the plain headline says; null when none does. */

@@ -5,6 +5,7 @@ import { Car } from './Car';
 import { Chip, Note } from './Note';
 import { Passenger } from './Passenger';
 import { Crowd, Finger, Horn, Mirror } from './Things';
+import '../start/steps.css';
 import './how-to.css';
 
 const PAINTED = WRITINGS.find(({ kind }) => kind === 'tuk')!;
@@ -84,7 +85,7 @@ const STEPS: readonly { title: string; words: string; picture: React.ReactNode }
 /** How to play, in five pictures: before the first ride and in the rules. */
 export function HowTo(): React.ReactElement {
   return (
-    <ul className="sz-bus-how">
+    <ol className="sz-bus-how sz-steps">
       {STEPS.map(({ title, words, picture }) => (
         <li key={title}>
           <div className="sz-bus-how__picture" aria-hidden="true">
@@ -96,6 +97,6 @@ export function HowTo(): React.ReactElement {
           </p>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }

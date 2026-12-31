@@ -41,6 +41,7 @@ import {
     SitesIcon,
     SyOfficialIcon,
     TransitIcon,
+    UniversitiesIcon,
 } from '@/Components/Icons/ProjectIcons';
 import { apiErrorMessage } from '@/Lib/api';
 import { normalizeArabic } from '@/Lib/arabic';
@@ -82,6 +83,7 @@ const SECTION_ICONS: Record<IncomingSectionId, React.ComponentType<{ className?:
     codex: CodexCommunityIcon,
     martyrs: MartyrsIcon,
     justice: JusticeIcon,
+    universities: UniversitiesIcon,
     promises: PromisesIcon,
     places: MishwarIcon,
     transit: TransitIcon,
@@ -99,6 +101,7 @@ const DIRECTORY_SECTION_CAPABILITY: Record<SuggestionModule, Capability> = {
     codex: 'codex.edit',
     martyrs: 'martyrs.edit',
     justice: 'justice.edit',
+    universities: 'universities.edit',
 };
 
 const ITEM_TYPE_META: Record<

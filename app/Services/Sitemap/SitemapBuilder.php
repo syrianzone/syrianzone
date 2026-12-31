@@ -25,7 +25,9 @@ use App\Models\Route as TransitRoute;
 use App\Models\SyrianSite;
 use App\Models\User;
 use App\Services\Abroad\AbroadDirectory;
+use App\Models\University;
 use App\Services\Codex\CodexData;
+use App\Services\Universities\UniversityDirectory;
 use App\Services\ExternalData\ExternalSheetCache;
 use App\Services\Ghars\GharsData;
 use App\Services\Jobs\JobDirectory;
@@ -62,6 +64,7 @@ class SitemapBuilder
             $this->abroadUrls(),
             $this->wildlifeUrls(),
             $this->gharsUrls(),
+            $this->universityUrls(),
             $this->codexUrls(),
             $this->governorateUrls(),
             $this->prayerCityUrls(),
@@ -178,6 +181,7 @@ class SitemapBuilder
                 GovWebSite::query()->where('is_active', true)->max('latest_checked_at'),
             ]),
             '/atlas' => $this->latestOf([$this->atlasAsOf()]),
+            '/universities' => $this->latestOf([University::active()->max('updated_at')]),
         ]);
     }
 
@@ -307,6 +311,25 @@ class SitemapBuilder
             }
             $reviewed = ! empty($plant['lastReviewed']) ? Carbon::parse((string) $plant['lastReviewed']) : null;
             $urls[] = new SitemapUrl('/ghars/'.$slug, 0.6, 'monthly', $reviewed);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Syrian Universities pages (`/universities/{slug}`).
+     *
+     * @return SitemapUrl[]
+     */
+    private function universityUrls(): array
+    {
+        $urls = [];
+        foreach (app(UniversityDirectory::class)->all() as $uni) {
+            $slug = trim((string) ($uni['slug'] ?? ''));
+            if ($slug === '') {
+                continue;
+            }
+            $urls[] = new SitemapUrl('/universities/'.$slug, 0.8, 'monthly', null);
         }
 
         return $urls;

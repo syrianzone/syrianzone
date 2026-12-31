@@ -267,8 +267,20 @@
     color: #c02626;
 }
 
-.sz-dbl__mark > svg {
-    width: 56%;
+/* The king and the queen of hearts can lie side by side, so the rank is said too. */
+.sz-dbl__mark > b {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--mark) * 0.03);
+    direction: ltr;
+    font-family: var(--font-display);
+    font-size: calc(var(--mark) * 0.54);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.sz-dbl__mark svg {
+    width: calc(var(--mark) * 0.4);
 }
 
 .sz-dbl__mark > span {

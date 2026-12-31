@@ -60,6 +60,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/liberation.md](modules/liberation.md) | «هكذا تحررت» (`/liberation`) — the 3D film of «ردع العدوان» on the map: the story's data and sources, how the land is built, the scene |
 | [modules/museum.md](modules/museum.md) | «كنوز سوريا» (`/museum`) — the time line of eras: the pieces and their sources, how photographs become lit and turning things, how the page stays light |
 | [modules/jobs.md](modules/jobs.md) | Jobs (`/jobs`) — openings read every day from official job pages: sources, sync rules, suggestions, how to add a source |
+| [modules/universities.md](modules/universities.md) | Syrian Universities (`/universities`) — interactive campus map, directory, 4-way compare, MOHE tuition notes, and cross-directory SSoT links (adapted from EduSyria) |
 | [modules/agent-mcp.md](modules/agent-mcp.md) | Agent/MCP surfaces: authenticated `/mcp/admin` (tokens, permission ceiling, audit trail) and unauthenticated read-only `/mcp/public` |
 | [modules/aman.md](modules/aman.md) | Aman digital safety hub (`/aman`): reels, Syrian phone simulator, checklists, fake-news quiz, anonymous stats, dynamic OG previews |
 | [modules/board.md](modules/board.md) | "لوحتي" widget dashboard at `/board` — normative spec |

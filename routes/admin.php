@@ -708,6 +708,21 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.justice.suggestions.dismiss');
         });
 
+        Route::prefix('universities')->middleware('universities_admin')->group(function () {
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'universities')
+                ->middleware('universities_admin:any')
+                ->name('api.v1.admin.universities.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'universities')
+                ->middleware('universities_admin:universities.edit')
+                ->name('api.v1.admin.universities.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'universities')
+                ->middleware('universities_admin:universities.edit')
+                ->name('api.v1.admin.universities.suggestions.dismiss');
+        });
+
         Route::middleware('site_admin')->group(function () {
             Route::get('/site-popup', [SitePopupAdminController::class, 'show'])
                 ->middleware('site_admin:site.popup')

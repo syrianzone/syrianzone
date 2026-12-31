@@ -2248,6 +2248,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/universities/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.universities.suggestions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/universities/suggestions/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.universities.suggestions.accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/universities/suggestions/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.universities.suggestions.dismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/events/today": {
         parameters: {
             query?: never;
@@ -6437,6 +6485,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/universities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List active Syrian universities (public, private, higher institutes, and SVU)
+         *     with their campuses, faculties, MOHE fee notes, and live SyOfficial/GovWeb links
+         */
+        get: operations["v1.universities.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/universities/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show one Syrian university by slug with all of its campuses, faculties,
+         *     contact info, live official accounts, and website health status
+         */
+        get: operations["v1.universities.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/user/settings": {
         parameters: {
             query?: never;
@@ -7847,7 +7935,7 @@ export interface operations {
                     name: string;
                     /** @enum {string} */
                     ttl: "7d" | "30d" | "90d" | "180d";
-                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "govweb.edit" | "govweb.scan" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "jobs.create" | "jobs.edit" | "jobs.toggle" | "codex.create" | "codex.edit" | "codex.toggle" | "codex.delete" | "martyrs.edit" | "justice.edit" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
+                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "govweb.edit" | "govweb.scan" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "jobs.create" | "jobs.edit" | "jobs.toggle" | "codex.create" | "codex.edit" | "codex.toggle" | "codex.delete" | "martyrs.edit" | "universities.edit" | "justice.edit" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
                 };
             };
         };
@@ -20248,6 +20336,248 @@ export interface operations {
             };
         };
     };
+    "v1.admin.universities.suggestions.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        }[];
+                        meta?: {
+                            counts: {
+                                pending: number;
+                                accepted: number;
+                                dismissed: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.universities.suggestions.accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.universities.suggestions.dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إهمال الاقتراح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.events.today": {
         parameters: {
             query: {
@@ -22889,6 +23219,16 @@ export interface operations {
                                 category: string;
                                 originInSyria: string;
                                 careLevel: string;
+                                url: string;
+                            }[];
+                            universities: {
+                                slug: string;
+                                campus_slug: string;
+                                name_ar: string;
+                                campus_label_ar: string | null;
+                                sector: string;
+                                fee_tier: string;
+                                city_ar: string;
                                 url: string;
                             }[];
                             nationalEmergency: {
@@ -53265,6 +53605,252 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.universities.index": {
+        parameters: {
+            query?: {
+                sector?: "public" | "private" | "higher_institute" | "virtual" | null;
+                governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | null;
+                fee_tier?: "free" | "low" | "medium" | "high" | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            slug: string;
+                            url: string;
+                            official_entity_id: string | null;
+                            sector: string;
+                            name_ar: string;
+                            name_en: string;
+                            short_name: string | null;
+                            aliases: string[];
+                            founded_year: number | null;
+                            website_url: string | null;
+                            logo_url: string | null;
+                            socials: {
+                                [key: string]: string;
+                            };
+                            gov_web: {
+                                slug: string;
+                                url: string;
+                                score: number | null;
+                                health_status: string;
+                            } | null;
+                            jobs_portal_url: string | null;
+                            briefing_ar: string;
+                            briefing_en: string | null;
+                            highlights: string[];
+                            fee_tier: string;
+                            fees_summary_ar: string;
+                            fees_annual_range_syp: string | null;
+                            fees_annual_range_usd: string | null;
+                            fees_notes_ar: string | null;
+                            fees_academic_year: string | null;
+                            fees_source_url: string | null;
+                            languages: string[];
+                            admission_note_ar: string | null;
+                            data_status: string;
+                            governorate_ids: string[];
+                            campuses_count: number;
+                            campuses: {
+                                id: number;
+                                slug: string;
+                                university_slug: string;
+                                is_primary: boolean;
+                                campus_label_ar: string | null;
+                                campus_label_en: string | null;
+                                name_ar: string;
+                                name_en: string;
+                                governorate_id: string;
+                                governorate_ar: string;
+                                city_ar: string;
+                                city_en: string | null;
+                                lat: number;
+                                lng: number;
+                                google_maps_query_ar: string | null;
+                                address_ar: string | null;
+                                phones: string[];
+                                email: string | null;
+                                briefing_ar: string;
+                                highlights: string[];
+                                majors: {
+                                    name_ar: string;
+                                    name_en: string;
+                                    degree_ar: string;
+                                    duration_years: number | null;
+                                    note_ar: string | null;
+                                }[];
+                                facilities: string[];
+                                fees_notes_ar: string | null;
+                                transit_url: string | null;
+                                transit_city_ar: string | null;
+                            }[];
+                        }[];
+                        meta?: {
+                            total: number;
+                            campuses_total: number;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.universities.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            slug: string;
+                            url: string;
+                            official_entity_id: string | null;
+                            sector: string;
+                            name_ar: string;
+                            name_en: string;
+                            short_name: string | null;
+                            aliases: string[];
+                            founded_year: number | null;
+                            website_url: string | null;
+                            logo_url: string | null;
+                            socials: {
+                                [key: string]: string;
+                            };
+                            gov_web: {
+                                slug: string;
+                                url: string;
+                                score: number | null;
+                                health_status: string;
+                            } | null;
+                            jobs_portal_url: string | null;
+                            briefing_ar: string;
+                            briefing_en: string | null;
+                            highlights: string[];
+                            fee_tier: string;
+                            fees_summary_ar: string;
+                            fees_annual_range_syp: string | null;
+                            fees_annual_range_usd: string | null;
+                            fees_notes_ar: string | null;
+                            fees_academic_year: string | null;
+                            fees_source_url: string | null;
+                            languages: string[];
+                            admission_note_ar: string | null;
+                            data_status: string;
+                            governorate_ids: string[];
+                            campuses_count: number;
+                            campuses: {
+                                id: number;
+                                slug: string;
+                                university_slug: string;
+                                is_primary: boolean;
+                                campus_label_ar: string | null;
+                                campus_label_en: string | null;
+                                name_ar: string;
+                                name_en: string;
+                                governorate_id: string;
+                                governorate_ar: string;
+                                city_ar: string;
+                                city_en: string | null;
+                                lat: number;
+                                lng: number;
+                                google_maps_query_ar: string | null;
+                                address_ar: string | null;
+                                phones: string[];
+                                email: string | null;
+                                briefing_ar: string;
+                                highlights: string[];
+                                majors: {
+                                    name_ar: string;
+                                    name_en: string;
+                                    degree_ar: string;
+                                    duration_years: number | null;
+                                    note_ar: string | null;
+                                }[];
+                                facilities: string[];
+                                fees_notes_ar: string | null;
+                                transit_url: string | null;
+                                transit_city_ar: string | null;
+                            }[];
+                        } | string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "الجامعة المطلوبة غير موجودة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
             /** @description Too many requests */
             429: {
                 headers: {

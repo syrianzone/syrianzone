@@ -377,6 +377,8 @@ Route::get('/ghars/advisor', [\App\Http\Controllers\GharsController::class, 'adv
 Route::get('/ghars/campaigns', [\App\Http\Controllers\GharsController::class, 'campaigns']);
 Route::redirect('/ghars/vegetation', '/atlas/vegetation', 301);
 Route::get('/ghars/{slug}', [\App\Http\Controllers\GharsController::class, 'show'])->where('slug', '[a-z0-9-]+');
+Route::get('/universities', [\App\Http\Controllers\UniversityController::class, 'index']);
+Route::get('/universities/{slug}', [\App\Http\Controllers\UniversityController::class, 'show'])->where('slug', '[a-z0-9-]+');
 Route::get('/codex', [\App\Http\Controllers\CodexController::class, 'index']);
 Route::get('/codex/projects', [\App\Http\Controllers\CodexController::class, 'projects']);
 Route::get('/codex/projects/{slug}', [\App\Http\Controllers\CodexController::class, 'show'])->where('slug', '[a-z0-9-]+');

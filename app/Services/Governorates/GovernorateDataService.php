@@ -14,6 +14,7 @@ use App\Services\Atlas\AtlasData;
 use App\Services\Ghars\GharsData;
 use App\Services\Places\PlaceGovernorates;
 use App\Services\Places\PlaceUrls;
+use App\Services\Universities\UniversityDirectory;
 use App\Services\Wildlife\WildlifeData;
 use App\Support\ArabicSearch;
 use App\Support\Facts;
@@ -247,6 +248,7 @@ final class GovernorateDataService
         private readonly WildlifeData $wildlife,
         private readonly AtlasData $atlas,
         private readonly GharsData $ghars,
+        private readonly UniversityDirectory $universities,
     ) {}
 
     /**
@@ -431,6 +433,7 @@ final class GovernorateDataService
             'places' => $this->placesFor($canonicalId),
             'wildlife' => $this->wildlife->forGovernorate($canonicalId),
             'ghars' => $this->ghars->forGovernorate($canonicalId),
+            'universities' => $this->universities->forGovernorate($canonicalId),
             'nationalEmergency' => $this->nationalEmergencyFor($phonebookEntries),
             'phonebook' => $this->phonebookFor($canonicalId, (string) $gov['name_ar'], $phonebookEntries),
             'govWeb' => $this->govWebFor($canonicalId),

@@ -7,6 +7,7 @@ import {
     ExternalLink,
     FileText,
     Globe,
+    GraduationCap,
     History,
     ShieldCheck,
 } from 'lucide-react';
@@ -32,6 +33,7 @@ import { MinistryLineageDiagram } from './_components/MinistryLineageDiagram';
 import { GOVWEB_HEALTH_META } from '@/Domain/govweb/constants';
 import type { GovWebHealthStatus } from '@/Domain/govweb/types';
 import { socialPlatformLabel, socialVisual } from '@/Domain/syofficial/social';
+import { SECTOR_LABELS } from '@/Domain/universities/helpers';
 import { formatArabicCount } from '@/Lib/arabicCount';
 import { cn } from '@/Lib/utils';
 
@@ -46,6 +48,7 @@ export default function MinistriesShow({
     promises = [],
     sources = [],
     siblings = [],
+    universities_summary = null,
 }: MinistryShowProps) {
     const current = ministry.current_holder;
     const primaryAccount = official_accounts?.primary ?? null;
@@ -1013,6 +1016,67 @@ export default function MinistriesShow({
                                     </li>
                                 ))}
                             </ul>
+                        </section>
+                    )}
+
+                    {/* 5b. Universities Directory (Ministry of Higher Education) */}
+                    {universities_summary && universities_summary.universities_count > 0 && (
+                        <section
+                            aria-labelledby="ministry-universities-heading"
+                            className="space-y-4 border-t border-border pt-6"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <SectionHeading id="ministry-universities-heading">
+                                    الجامعات والمعاهد في دليل المساحة السورية
+                                </SectionHeading>
+                                <Link
+                                    href="/universities"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                                >
+                                    <span>فتح خريطة ودليل الجامعات</span>
+                                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                                </Link>
+                            </div>
+
+                            <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
+                                        <GraduationCap className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                                        <span>
+                                            يضم الدليل{' '}
+                                            <strong className="tabular-nums text-foreground">
+                                                {universities_summary.universities_count}
+                                            </strong>{' '}
+                                            جامعة ومعهداً عبر{' '}
+                                            <strong className="tabular-nums text-foreground">
+                                                {universities_summary.campuses_count}
+                                            </strong>{' '}
+                                            حرماً جامعياً (حكومية، خاصة، معاهد عليا، والجامعة الافتراضية).
+                                        </span>
+                                    </div>
+                                    <Button asChild size="sm" variant="outline">
+                                        <Link href="/universities">استكشاف الخريطة والمقارنة</Link>
+                                    </Button>
+                                </div>
+
+                                {universities_summary.featured.length > 0 && (
+                                    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" role="list">
+                                        {universities_summary.featured.map((uni) => (
+                                            <li key={uni.slug}>
+                                                <Link
+                                                    href={uni.url}
+                                                    className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/25 px-3 py-2 text-xs transition-colors hover:border-primary/40 hover:text-primary"
+                                                >
+                                                    <span className="truncate font-semibold text-foreground">{uni.name_ar}</span>
+                                                    <Badge variant="outline" className="shrink-0 text-[10px]">
+                                                        {SECTOR_LABELS[uni.sector]}
+                                                    </Badge>
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </div>
                         </section>
                     )}
 

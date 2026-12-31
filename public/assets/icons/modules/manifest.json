@@ -1,5 +1,5 @@
 {
-  "version": "eeff7374",
+  "version": "09aecb2f",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -272,6 +272,10 @@
     "trix": {
       "light": "ceebb09d",
       "dark": "bdd6f1ae"
+    },
+    "universities": {
+      "light": "390df073",
+      "dark": "ea120370"
     },
     "users": {
       "light": "629a7e98",

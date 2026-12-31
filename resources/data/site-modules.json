@@ -574,6 +574,22 @@
    "groupOrder": 8
   },
   {
+   "id": "universities",
+   "title": "الجامعات السورية",
+   "subtitle": "خريطة ودليل الجامعات والمعاهد والكليات والأقساط والمقارنة",
+   "href": "/universities",
+   "type": "web",
+   "target": "/universities",
+   "iconKey": "universities",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "خريطة تفاعلية ودليل شامل للجامعات الحكومية والخاصة والمعاهد العليا والجامعة الافتراضية في سوريا مع الكليات والأقساط والمقارنة",
+   "keywords": ["universities","university","college","edusyria","mohe","faculties","majors","tuition","campus","svu","hiast","spu","iust","جامعة","جامعات","كلية","كليات","معهد","أقساط","مفاضلة","تعليم عالي"],
+   "group": "daily",
+   "groupOrder": 9
+  },
+  {
    "id": "recipes",
    "title": "وصفاتنا",
    "subtitle": "موسوعة وصفات المطبخ السوري التقليدي الأصيل",
@@ -1092,6 +1108,7 @@
      "phonebook.edit",
      "abroad.edit",
      "jobs.edit",
+     "universities.edit",
      "martyrs.edit",
      "justice.edit",
      "promises.review",

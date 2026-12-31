@@ -483,6 +483,13 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/transit/studio/routes` | `api.v1.transit.studio.routes.store` | TransitStudioController@store | `auth:sanctum`, `throttle:studio-submit` |
 | PUT | `/api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.update` | TransitStudioController@update | `auth:sanctum`, `throttle:60,1` |
 
+## API: /api/v1/universities
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/universities/{slug}` | `api.v1.universities.show` | UniversitiesApiController@show | `throttle:public-api` |
+| GET | `/api/v1/universities` | `api.v1.universities.index` | UniversitiesApiController@index | `throttle:public-api` |
+
 ## API: /api/v1/user
 
 | Method | Path | Name | Handler | Guards |
@@ -914,6 +921,14 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | PUT | `/api/v1/admin/syofficial/categories/{id}` | `api.v1.admin.syofficial.categories.update` | SyOfficialAdminController@updateCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.edit` |
 | PUT | `/api/v1/admin/syofficial/entities/{id}` | `api.v1.admin.syofficial.entities.update` | SyOfficialAdminController@updateEntity | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.edit` |
 
+## Admin API: /api/v1/admin/universities
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/universities/suggestions` | `api.v1.admin.universities.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `universities_admin`, `universities_admin:any` |
+| POST | `/api/v1/admin/universities/suggestions/{id}/accept` | `api.v1.admin.universities.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `universities_admin`, `universities_admin:universities.edit` |
+| POST | `/api/v1/admin/universities/suggestions/{id}/dismiss` | `api.v1.admin.universities.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `universities_admin`, `universities_admin:universities.edit` |
+
 ## Admin API: /api/v1/admin/users
 
 | Method | Path | Name | Handler | Guards |
@@ -1168,6 +1183,8 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/transit/city/{id}` |  | closure |  |
 | GET | `/transit/studio` |  | closure |  |
 | GET | `/transit` |  | closure |  |
+| GET | `/universities/{slug}` |  | UniversityController@show |  |
+| GET | `/universities` |  | UniversityController@index |  |
 | GET | `/wild/{slug}` |  | WildlifeController@show |  |
 | GET | `/wild` |  | WildlifeController@index |  |
 | GET | `/{key}.txt` |  | IndexNowController@key |  |

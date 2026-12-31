@@ -78,6 +78,8 @@ final class PermissionCatalogue
 
     public const JUSTICE_EDIT = 'justice.edit';
 
+    public const UNIVERSITIES_EDIT = 'universities.edit';
+
     public const TRANSIT_REVIEW_DRAFTS = 'transit.review_drafts';
 
     public const TRANSIT_APPROVE = 'transit.approve';
@@ -228,6 +230,9 @@ final class PermissionCatalogue
             'martyrs' => [
                 self::MARTYRS_EDIT => 'مراجعة اقتراحات شهداء الثورة وتعديل من أضافهم الزوار',
             ],
+            'universities' => [
+                self::UNIVERSITIES_EDIT => 'مراجعة اقتراحات وتصحيحات دليل الجامعات السورية',
+            ],
             'justice' => [
                 self::JUSTICE_EDIT => 'مراجعة اقتراحات وبلاغات قسم العدالة الانتقالية',
             ],
@@ -328,6 +333,7 @@ final class PermissionCatalogue
             'codex' => ['label' => 'مجتمع كوديكس', 'icon' => 'codex'],
             'martyrs' => ['label' => 'شهداء الثورة', 'icon' => 'martyrs'],
             'justice' => ['label' => 'العدالة الانتقالية', 'icon' => 'justice'],
+            'universities' => ['label' => 'الجامعات السورية', 'icon' => 'universities'],
             'transit' => ['label' => 'ترانزيت', 'icon' => 'transit'],
             'places' => ['label' => 'مشوار', 'icon' => 'places'],
             'phonebook' => ['label' => 'دليل الهاتف', 'icon' => 'phonebook'],

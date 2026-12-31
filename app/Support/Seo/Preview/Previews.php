@@ -38,6 +38,7 @@ use App\Support\Seo\Preview\Resolvers\SyOfficialPreview;
 use App\Support\Seo\Preview\Resolvers\TownPreview;
 use App\Support\Seo\Preview\Resolvers\TransitCityPreview;
 use App\Support\Seo\Preview\Resolvers\TransitRoutePreview;
+use App\Support\Seo\Preview\Resolvers\UniversityPreview;
 use App\Support\Seo\Preview\Resolvers\WildSpeciesPreview;
 use Illuminate\Http\Request;
 
@@ -65,6 +66,7 @@ final class Previews
         CrossingPreview::class,
         WildSpeciesPreview::class,
         GharsPlantPreview::class,
+        UniversityPreview::class,
         CodexProjectPreview::class,
         GovernoratePreview::class,
         AtlasPreview::class,

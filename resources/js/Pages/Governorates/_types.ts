@@ -1,4 +1,5 @@
 import type { GovernoratePlant } from '@/Domain/ghars/ghars';
+import type { GovernorateUniversityItem } from '@/Domain/universities/types';
 import type { GovernorateSpecies } from '@/Domain/wildlife/wildlife';
 
 /** A governorate's population: the current IOM DTM round, an estimate (AtlasData). */
@@ -186,6 +187,8 @@ export interface GovernorateShowProps {
     wildlife?: GovernorateSpecies[];
     /** Plants of the Ghars guide suited to this governorate. */
     ghars?: GovernoratePlant[];
+    /** Universities & higher institutes with a campus in this governorate. */
+    universities?: GovernorateUniversityItem[];
     /** National 3-digit emergency hotlines (active DB entries or official fallback). */
     nationalEmergency?: GovernoratePhonebookItem[];
     /** Official website compliance rating in `/gov-web`, if tracked. */

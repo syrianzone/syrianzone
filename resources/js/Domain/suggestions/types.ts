@@ -1,4 +1,4 @@
-export type SuggestionModule = 'govtcvs' | 'syofficial' | 'govapps' | 'phonebook' | 'abroad' | 'sites' | 'jobs' | 'codex' | 'martyrs' | 'justice';
+export type SuggestionModule = 'govtcvs' | 'syofficial' | 'govapps' | 'phonebook' | 'abroad' | 'sites' | 'jobs' | 'codex' | 'martyrs' | 'justice' | 'universities';
 
 export type SuggestionKind = 'add' | 'edit';
 
@@ -99,6 +99,7 @@ export type IncomingSectionId =
     | 'codex'
     | 'martyrs'
     | 'justice'
+    | 'universities'
     | 'promises'
     | 'places'
     | 'transit'

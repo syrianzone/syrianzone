@@ -9,6 +9,7 @@ use App\Services\Alerts\EmergencyAlertSyncService;
 use App\Services\Alerts\GovernorateMatcher;
 use App\Services\Sitemap\SitemapBuilder;
 use App\Support\Security\SafeRemoteImageFetcher;
+use App\Support\Seo\Preview\Resolvers\EmergencyAlertPreview;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 
@@ -633,6 +634,121 @@ XML;
             ->and($live['upcoming_count'])->toBe($status === 'upcoming' ? 1 : 0)
             ->and($live['highest_severity'])->toBe($status === 'expired' ? null : $severity);
     }
+});
+
+test('does not match ordinary Arabic prose words as governorates and falls back to bounding box', function () {
+    $latakiaBbox = [35.7, 35.4, 35.9, 35.6];
+
+    foreach ([
+        'أمطار غزيرة خلال وقت قصير',
+        'يرجى الحذر دوماً عند القيادة',
+        'تشكل طبقة من الجليد على الطرق',
+        'إغلاق باب المنزل والنوافذ جيداً',
+        'تجنب الميادين العامة أثناء العاصفة',
+    ] as $description) {
+        $matched = GovernorateMatcher::match(
+            ['المناطق الجبلية'],
+            'تحذير جوي عام',
+            'المواطنون',
+            $description,
+            $latakiaBbox,
+        );
+
+        expect($matched['governorates'])->toBe(['latakia'], "Unexpected match for: {$description}");
+    }
+
+    // Explicit area descriptions with town names and required definite articles still match.
+    expect(GovernorateMatcher::match(['منطقة القصير'], 'تحذير', null, null)['governorates'])->toBe(['homs'])
+        ->and(GovernorateMatcher::match(['مدينة دوما'], 'تحذير', null, null)['governorates'])->toBe(['rural-damascus'])
+        ->and(GovernorateMatcher::match(['مدينة الطبقة'], 'تحذير', null, null)['governorates'])->toBe(['raqqa'])
+        ->and(GovernorateMatcher::match(['منطقة الباب'], 'تحذير', null, null)['governorates'])->toBe(['aleppo'])
+        ->and(GovernorateMatcher::match(['مدينة الميادين'], 'تحذير', null, null)['governorates'])->toBe(['deir-ez-zor'])
+        ->and(GovernorateMatcher::match(['خلال وقت قصير'], 'تحذير', null, null)['governorates'])->toBe([])
+        ->and(GovernorateMatcher::match(['للاذقية وللرقة'], 'تحذير', null, null)['governorates'])->toBe(['latakia', 'raqqa']);
+});
+
+test('keeps sync healthy and saves validators when the RSS feed exceeds max_items_per_sync', function () {
+    $this->travelTo(Carbon::parse('2026-12-30T10:00:00Z'));
+    config()->set('alerts.max_items_per_sync', 10);
+
+    $rssItems = [];
+    $responses = [];
+    for ($i = 1; $i <= 12; $i++) {
+        $id = sprintf('urn:oid:2.49.0.1.760.1.2026.12.%02d.10.00.0', $i);
+        $link = "https://climweb.med.gov.sy/api/cap/overflow-{$i}.xml";
+        $rssItems[] = [
+            'title' => "Alert {$i}",
+            'link' => $link,
+            'guid' => $id,
+            'pubDate' => sprintf('Tue, %02d Dec 2026 10:00:00 +0000', $i),
+        ];
+        $responses[$link] = Http::response(sampleCapXml([
+            'identifier' => $id,
+            'sent' => sprintf('2026-12-%02dT10:00:00Z', $i),
+            'headline' => "تحذير رقم {$i}",
+        ]), 200);
+    }
+
+    // RSS feeds list newest first: items 12..1 (so items 12..3 are the newest 10, items 2..1 are truncated).
+    $rss = sampleRssXml(array_reverse($rssItems));
+    $feed = config('alerts.feed_url');
+
+    Http::preventStrayRequests();
+    Http::fake([
+        $feed => static fn ($request) => $request->hasHeader('If-None-Match', '"overflow-v1"')
+            ? Http::response('', 304)
+            : Http::response($rss, 200, ['ETag' => '"overflow-v1"', 'Last-Modified' => 'Wed, 30 Dec 2026 09:00:00 GMT']),
+        ...$responses,
+    ]);
+
+    $sync = app(EmergencyAlertSyncService::class);
+    $first = $sync->sync();
+
+    expect($first['ok'])->toBeTrue()
+        ->and($first['seen'])->toBe(12)
+        ->and($first['ingested'])->toBe(10)
+        ->and($first['truncated'])->toBe(2)
+        ->and($first['errors'])->toBe([])
+        ->and($first['source_status'])->toBe(EmergencyAlertSource::HEALTH_HEALTHY);
+
+    $source = EmergencyAlertSource::query()->firstOrFail();
+    expect($source->consecutive_failures)->toBe(0)
+        ->and($source->last_etag)->toBe('"overflow-v1"')
+        ->and($source->last_modified_header)->toBe('Wed, 30 Dec 2026 09:00:00 GMT')
+        ->and($source->toPublicStatus()['is_stale'])->toBeFalse();
+
+    // Subsequent poll uses saved validators and gets 304 instead of refetching all documents.
+    $second = $sync->sync();
+    expect($second['ok'])->toBeTrue()
+        ->and($second['not_modified'])->toBeTrue()
+        ->and($second['source_status'])->toBe(EmergencyAlertSource::HEALTH_HEALTHY);
+
+    // 1 initial RSS + 10 newest CAP docs + 1 conditional RSS 304 = 12 requests (items 1 & 2 never fetched).
+    Http::assertSentCount(12);
+});
+
+test('keeps EmergencyAlertPreview immutable card independent of live alert lifecycle', function () {
+    $this->travelTo(Carbon::parse('2026-12-30T08:00:00Z'));
+    $result = app(EmergencyAlertSyncService::class)->ingestCapXml(sampleCapXml([
+        'sent' => '2026-12-30T05:00:00Z',
+        'effective' => '2026-12-30T06:00:00Z',
+        'onset' => '2026-12-30T06:00:00Z',
+        'expires' => '2026-12-30T09:00:00Z',
+        'severity' => 'Severe',
+        'category' => 'Met',
+    ]), reconcileImmediately: true);
+
+    $preview = app(EmergencyAlertPreview::class);
+    $activeCard = $preview->card($result['slug']);
+    expect($activeCard)->not->toBeNull();
+    $activeLabels = array_column($activeCard->model['pills'], 'label');
+    expect($activeLabels)->toBe(['شديد الخطورة', 'تحذير جوي'])
+        ->and($activeLabels)->not->toContain('سارٍ الآن');
+
+    $this->travelTo(Carbon::parse('2026-12-30T12:00:00Z'));
+    $expiredCard = $preview->card($result['slug']);
+    expect($expiredCard?->version())->toBe($activeCard->version())
+        ->and($expiredCard?->url())->toBe($activeCard->url());
 });
 
 test('alerts:import-cap imports historical CAP XML files from disk', function () {

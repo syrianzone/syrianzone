@@ -1,6 +1,6 @@
-import { ageAlert, alertWindowHasEnded } from './alertLifecycle';
+import { ageAlert, alertWindowHasEnded, alertWindowStart } from './alertLifecycle';
 import type { EmergencyAlertDetail } from './types';
-import { isCurrentLifecycle } from './vocabulary';
+import { isCurrentLifecycle, severityMeta } from './vocabulary';
 
 /** A historical card retains the full official geography. A current card shows the regions still in effect or upcoming. */
 export function alertShareSnapshot(alert: EmergencyAlertDetail, now: number): EmergencyAlertDetail {
@@ -17,15 +17,36 @@ export function alertShareSnapshot(alert: EmergencyAlertDetail, now: number): Em
 
   const infoBlocks = snapshot.info_blocks ?? [];
   const hasAlignedBlocks = infoBlocks.length === windows.length;
-  const remaining = hasAlignedBlocks ? infoBlocks.filter((_, index) => !endedRegions.has(index)) : [];
-  const areaNames = remaining.flatMap((region) => region.area_summary ? [region.area_summary] : []);
+  const remaining = hasAlignedBlocks
+    ? infoBlocks
+      .map((region, index) => ({ region, window: windows[index] }))
+      .filter((_, index) => !endedRegions.has(index))
+    : [];
+  const areaNames = remaining.flatMap(({ region }) => region.area_summary ? [region.area_summary] : []);
+
+  let headline = snapshot.headline;
+  let bestActive = false;
+  let bestRank = -1;
+  for (const { region, window } of remaining) {
+    const candidate = region.headline.trim();
+    if (!candidate) continue;
+    const isActive = now >= alertWindowStart(window, sentAt);
+    const rank = severityMeta(region.severity).rank;
+    if (bestRank === -1 || (isActive && !bestActive) || (isActive === bestActive && rank > bestRank)) {
+      bestActive = isActive;
+      bestRank = rank;
+      headline = region.headline;
+    }
+  }
+
   const geometry = snapshot.geojson;
   return {
     ...snapshot,
     ...(hasAlignedBlocks ? {
+      headline,
       area_summary: areaNames.length ? [...new Set(areaNames)].join('، ') : null,
-      governorates: [...new Set(remaining.flatMap((region) => region.governorates))],
-      is_nationwide: remaining.some((region) => region.is_nationwide),
+      governorates: [...new Set(remaining.flatMap(({ region }) => region.governorates))],
+      is_nationwide: remaining.some(({ region }) => region.is_nationwide),
     } : {}),
     geojson: geometry && {
       ...geometry,

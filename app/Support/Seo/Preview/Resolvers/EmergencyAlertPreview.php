@@ -24,14 +24,6 @@ final class EmergencyAlertPreview implements CardSource, PreviewResolver
         EmergencyAlert::SEVERITY_UNKNOWN => ['تنبيه رسمي', 'pending', 'Bell'],
     ];
 
-    private const LIFECYCLE_LABELS = [
-        EmergencyAlert::LIFECYCLE_ACTIVE => 'سارٍ الآن',
-        EmergencyAlert::LIFECYCLE_UPCOMING => 'قادم',
-        EmergencyAlert::LIFECYCLE_EXPIRED => 'منتهٍ',
-        EmergencyAlert::LIFECYCLE_CANCELLED => 'ملغى',
-        EmergencyAlert::LIFECYCLE_SUPERSEDED => 'محدّث',
-    ];
-
     private const CATEGORY_LABELS = [
         'Geo' => 'جيولوجي',
         'Met' => 'تحذير جوي',
@@ -107,19 +99,20 @@ final class EmergencyAlertPreview implements CardSource, PreviewResolver
 
     private function describe(EmergencyAlert $alert): RecordCard
     {
-        $now = now();
-        $lifecycle = $alert->lifecycleStatus($now);
-        [$sevLabel, $sevTone, $sevGlyph] = self::SEVERITY_META[$alert->severityAt($now, $lifecycle)]
+        // OG card URLs are cached as immutable for a year, so render only
+        // published facts of this CAP record rather than time-dependent status.
+        [$sevLabel, $sevTone, $sevGlyph] = self::SEVERITY_META[$alert->severity]
             ?? self::SEVERITY_META[EmergencyAlert::SEVERITY_UNKNOWN];
 
-        $lifecycleLabel = self::LIFECYCLE_LABELS[$lifecycle] ?? 'تحذير';
         $categoryLabel = self::CATEGORY_LABELS[$alert->category] ?? 'تحذير رسمي';
 
         $pills = [
             ['label' => $sevLabel, 'tone' => $sevTone, 'glyph' => $sevGlyph],
-            ['label' => $lifecycleLabel],
             ['label' => $categoryLabel],
         ];
+        if ($alert->msg_type === EmergencyAlert::MSG_CANCEL) {
+            $pills[] = ['label' => 'إلغاء تحذير'];
+        }
 
         $model = [
             'kind' => 'split',

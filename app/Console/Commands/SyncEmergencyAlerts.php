@@ -25,6 +25,15 @@ class SyncEmergencyAlerts extends Command
             force: (bool) $this->option('force'),
         );
 
+        if (($result['truncated'] ?? 0) > 0) {
+            $this->warn(sprintf(
+                'Feed contained %d items; processed newest %d and skipped %d older item(s).',
+                $result['seen'],
+                $result['seen'] - $result['truncated'],
+                $result['truncated'],
+            ));
+        }
+
         foreach ($result['errors'] as $error) {
             $this->warn($error);
         }

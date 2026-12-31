@@ -8,6 +8,7 @@ use App\Support\ArabicSearch;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Synchronizes official CAP 1.2 emergency alerts from Syria's ClimWeb RSS feed
@@ -28,7 +29,7 @@ final class EmergencyAlertSyncService
     /**
      * Run one sync cycle against the official CAP RSS feed.
      *
-     * @return array{ok: bool, not_modified: bool, seen: int, ingested: int, updated: int, skipped: int, errors: list<string>, source_status: string}
+     * @return array{ok: bool, not_modified: bool, seen: int, ingested: int, updated: int, skipped: int, truncated: int, errors: list<string>, source_status: string}
      */
     public function sync(?string $feedUrl = null, bool $force = false): array
     {
@@ -43,6 +44,7 @@ final class EmergencyAlertSyncService
                 'ingested' => 0,
                 'updated' => 0,
                 'skipped' => 0,
+                'truncated' => 0,
                 'errors' => ['Another alert sync or import is running.'],
                 'source_status' => app(EmergencyAlertDirectory::class)->syncStatus()['status'],
             ];
@@ -85,6 +87,7 @@ final class EmergencyAlertSyncService
                 'ingested' => 0,
                 'updated' => 0,
                 'skipped' => 0,
+                'truncated' => 0,
                 'errors' => [$error],
                 'source_status' => $source->healthStatus(),
             ];
@@ -119,6 +122,7 @@ final class EmergencyAlertSyncService
                 'ingested' => 0,
                 'updated' => 0,
                 'skipped' => 0,
+                'truncated' => 0,
                 'errors' => [$e->getMessage()],
                 'source_status' => $source->healthStatus(),
             ];
@@ -140,6 +144,7 @@ final class EmergencyAlertSyncService
                 'ingested' => 0,
                 'updated' => 0,
                 'skipped' => 0,
+                'truncated' => 0,
                 'errors' => [],
                 'source_status' => $source->healthStatus(),
             ];
@@ -156,6 +161,7 @@ final class EmergencyAlertSyncService
                 'ingested' => 0,
                 'updated' => 0,
                 'skipped' => 0,
+                'truncated' => 0,
                 'errors' => [$error],
                 'source_status' => $source->healthStatus(),
             ];
@@ -173,6 +179,7 @@ final class EmergencyAlertSyncService
                 'ingested' => 0,
                 'updated' => 0,
                 'skipped' => 0,
+                'truncated' => 0,
                 'errors' => [$e->getMessage()],
                 'source_status' => $source->healthStatus(),
             ];
@@ -180,9 +187,19 @@ final class EmergencyAlertSyncService
 
         $orderedItems = array_reverse(array_slice($rssItems, 0, $maxItems));
         $seen = count($rssItems);
-        $skipped = 0;
-        $errors = $seen > $maxItems ? ["Feed contains {$seen} items, above the configured limit of {$maxItems}."] : [];
+        $truncated = max(0, $seen - count($orderedItems));
+        $skipped = $truncated;
+        $errors = [];
         $documents = [];
+
+        if ($truncated > 0) {
+            Log::warning('Emergency alerts feed exceeded max_items_per_sync; processing newest items only.', [
+                'source_key' => $sourceKey,
+                'seen' => $seen,
+                'limit' => $maxItems,
+                'truncated' => $truncated,
+            ]);
+        }
 
         foreach ($orderedItems as $item) {
             $link = $item['link'];
@@ -249,6 +266,7 @@ final class EmergencyAlertSyncService
             'ingested' => $ingested,
             'updated' => $updated,
             'skipped' => $skipped,
+            'truncated' => $truncated,
             'errors' => $errors,
             'source_status' => $source->healthStatus(),
         ];

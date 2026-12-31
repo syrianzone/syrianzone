@@ -27,25 +27,49 @@ final class GovernorateMatcher
     ];
 
     /**
-     * Extra Syrian Arabic aliases / spellings frequently seen in MED alerts.
+     * Governorate-level spelling/phrase aliases safe to search in headlines,
+     * audiences, and free-text descriptions alongside canonical governorate names.
      *
      * @var array<string, list<string>>
      */
-    private const EXTRA_ALIASES = [
-        'rural-damascus' => ['ريف دمشق', 'غوطة دمشق', 'القلمون', 'الزبداني', 'دوما', 'يبرود', 'النبك'],
+    private const GOVERNORATE_ALIASES = [
+        'rural-damascus' => ['ريف دمشق', 'غوطة دمشق'],
         'damascus' => ['مدينة دمشق', 'العاصمة دمشق', 'محافظة دمشق'],
-        'aleppo' => ['حلب', 'ريف حلب', 'سبخة الجبول', 'منبج', 'اعزاز', 'الباب', 'عفرين', 'جرابلس', 'الكاستيلو'],
-        'idlib' => ['ادلب', 'ريف ادلب', 'جسر الشغور', 'معرة النعمان', 'اريحا', 'سراقب'],
-        'hama' => ['حماة', 'حماه', 'ريف حماة', 'سهل الغاب', 'سلمية', 'مصياف'],
-        'homs' => ['حمص', 'ريف حمص', 'تدمر', 'القصير', 'تلكلخ'],
-        'latakia' => ['اللاذقية', 'اللاذقيه', 'جبلة', 'القرداحة', 'الحفة', 'ساحل اللاذقية'],
-        'tartus' => ['طرطوس', 'بانياس', 'صافيتا', 'الدريكيش', 'ساحل طرطوس'],
-        'raqqa' => ['الرقة', 'الرقه', 'الطبقة', 'سد الفرات'],
-        'deir-ez-zor' => ['دير الزور', 'ديرالزور', 'البوكمال', 'الميادين'],
-        'hasakah' => ['الحسكة', 'الحسكه', 'القامشلي', 'المالكية', 'رأس العين', 'الشدادي'],
-        'daraa' => ['درعا', 'حوران', 'ازرع', 'الصنمين', 'بصرى'],
-        'sweida' => ['السويداء', 'السويدا', 'شهبا', 'صلخد'],
-        'quneitra' => ['القنيطرة', 'القنيطره', 'الجولان', 'خان ارنبة'],
+        'aleppo' => ['حلب', 'ريف حلب'],
+        'idlib' => ['ادلب', 'ريف ادلب'],
+        'hama' => ['حماة', 'حماه', 'ريف حماة'],
+        'homs' => ['حمص', 'ريف حمص'],
+        'latakia' => ['اللاذقية', 'اللاذقيه', 'ساحل اللاذقية'],
+        'tartus' => ['طرطوس', 'ساحل طرطوس'],
+        'raqqa' => ['الرقة', 'الرقه'],
+        'deir-ez-zor' => ['دير الزور', 'ديرالزور'],
+        'hasakah' => ['الحسكة', 'الحسكه'],
+        'daraa' => ['درعا'],
+        'sweida' => ['السويداء', 'السويدا'],
+        'quneitra' => ['القنيطرة', 'القنيطره'],
+    ];
+
+    /**
+     * Sub-governorate town, district, and landmark aliases matched ONLY against
+     * CAP `<areaDesc>` fields so ordinary Arabic prose words (e.g. قصير، دوماً،
+     * طبقة، باب، الميادين، تدمر) do not trigger false governorate matches.
+     *
+     * @var array<string, list<string>>
+     */
+    private const AREA_ALIASES = [
+        'rural-damascus' => ['القلمون', 'الزبداني', 'دوما', 'يبرود', 'النبك'],
+        'aleppo' => ['سبخة الجبول', 'منبج', 'اعزاز', 'الباب', 'عفرين', 'جرابلس', 'الكاستيلو'],
+        'idlib' => ['جسر الشغور', 'معرة النعمان', 'اريحا', 'سراقب'],
+        'hama' => ['سهل الغاب', 'سلمية', 'السلمية', 'مصياف'],
+        'homs' => ['تدمر', 'القصير', 'تلكلخ'],
+        'latakia' => ['جبلة', 'القرداحة', 'الحفة'],
+        'tartus' => ['بانياس', 'صافيتا', 'الدريكيش'],
+        'raqqa' => ['الطبقة', 'سد الفرات'],
+        'deir-ez-zor' => ['البوكمال', 'الميادين'],
+        'hasakah' => ['القامشلي', 'المالكية', 'رأس العين', 'الشدادي'],
+        'daraa' => ['حوران', 'ازرع', 'الصنمين', 'بصرى'],
+        'sweida' => ['شهبا', 'صلخد'],
+        'quneitra' => ['الجولان', 'خان ارنبة'],
     ];
 
     /**
@@ -62,6 +86,7 @@ final class GovernorateMatcher
         ?string $description,
         ?array $bbox = null,
     ): array {
+        $areaText = ArabicSearch::fold(implode(' ', array_filter($areaDescs)));
         $primaryText = ArabicSearch::fold(implode(' ', array_filter([...$areaDescs, $headline, $audience])));
         $fullText = ArabicSearch::fold(implode(' ', array_filter([...$areaDescs, $headline, $audience, $description])));
 
@@ -91,6 +116,9 @@ final class GovernorateMatcher
                 $textForDamascus = preg_replace($pattern, ' ', $textForDamascus) ?? $textForDamascus;
             }
         }
+        if (! isset($matched['rural-damascus']) && $areaText !== '' && self::matchesTerms($areaText, self::AREA_ALIASES['rural-damascus'])) {
+            $matched['rural-damascus'] = true;
+        }
 
         foreach ($governorates as $gov) {
             $id = (string) ($gov['id'] ?? '');
@@ -99,7 +127,7 @@ final class GovernorateMatcher
             }
 
             $haystack = $id === 'damascus' ? $textForDamascus : $fullText;
-            if (self::matchesGovernorate($haystack, $id, $governorates)) {
+            if (self::matchesGovernorate($haystack, $areaText, $id, $governorates)) {
                 $matched[$id] = true;
             }
         }
@@ -140,12 +168,24 @@ final class GovernorateMatcher
     /**
      * @param  list<array<string, mixed>>  $governorates
      */
-    private static function matchesGovernorate(string $foldedText, string $id, array $governorates): bool
+    private static function matchesGovernorate(string $foldedText, string $areaText, string $id, array $governorates): bool
     {
         if ($id === 'damascus') {
             $foldedText = str_replace(ArabicSearch::fold('بتوقيت دمشق'), ' ', $foldedText);
         }
-        foreach (self::governorateTerms($id, $governorates) as $term) {
+        if (self::matchesTerms($foldedText, self::governorateTerms($id, $governorates))) {
+            return true;
+        }
+
+        return $areaText !== '' && self::matchesTerms($areaText, self::AREA_ALIASES[$id] ?? []);
+    }
+
+    /**
+     * @param  list<string>  $terms
+     */
+    private static function matchesTerms(string $foldedText, array $terms): bool
+    {
+        foreach ($terms as $term) {
             $pattern = self::termPattern($term);
             if ($pattern !== null && preg_match($pattern, $foldedText) === 1) {
                 return true;
@@ -161,7 +201,7 @@ final class GovernorateMatcher
      */
     private static function governorateTerms(string $id, array $governorates): array
     {
-        $terms = self::EXTRA_ALIASES[$id] ?? [];
+        $terms = self::GOVERNORATE_ALIASES[$id] ?? [];
         foreach ($governorates as $gov) {
             if (($gov['id'] ?? null) === $id) {
                 if (is_string($gov['name_ar'] ?? null)) {
@@ -187,9 +227,21 @@ final class GovernorateMatcher
         if (mb_strlen($folded) < 3) {
             return null;
         }
-        // Allow the attached Arabic conjunctions, prepositions and definite article.
-        $stem = str_starts_with($folded, 'ال') ? mb_substr($folded, 2) : $folded;
 
-        return '/(?<![\p{L}\p{N}])(?:[وف])?(?:[بلك])?(?:ال)?'.preg_quote($stem, '/').'(?![\p{L}\p{N}])/u';
+        if (preg_match('/\p{Arabic}/u', $folded) !== 1) {
+            return '/(?<![\p{L}\p{N}])'.preg_quote($folded, '/').'(?![\p{L}\p{N}])/u';
+        }
+
+        // Preserve required definite article ال on terms that include it (plus the
+        // Arabic ل + ال contraction into لل, or ل before an initial ل as in للاذقية).
+        if (str_starts_with($folded, 'ال')) {
+            $stem = mb_substr($folded, 2);
+            $lamPrefix = str_starts_with($stem, 'ل') ? 'ل' : 'لل';
+
+            return '/(?<![\p{L}\p{N}])(?:[وف])?(?:(?:[بك])?ال|'.$lamPrefix.')'.preg_quote($stem, '/').'(?![\p{L}\p{N}])/u';
+        }
+
+        // Allow attached Arabic conjunctions and prepositions (و، ف، ب، ل، ك).
+        return '/(?<![\p{L}\p{N}])(?:[وف])?(?:[بلك])?'.preg_quote($folded, '/').'(?![\p{L}\p{N}])/u';
     }
 }

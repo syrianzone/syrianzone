@@ -14,6 +14,14 @@ export function alertWindowHasEnded(window: AlertValidityWindow, sentAt: number,
   return now >= end;
 }
 
+export function alertWindowStart(window: AlertValidityWindow, sentAt: number): number {
+  return Math.max(
+    sentAt,
+    window.effective_at ? Date.parse(window.effective_at) : sentAt,
+    window.onset_at ? Date.parse(window.onset_at) : sentAt,
+  );
+}
+
 /** Advance a known CAP warning according to time alone when the feed is unreachable. */
 export function ageAlert<T extends AlertTiming>(alert: T, now: number, windows = alert.validity_windows): T {
   if (alert.lifecycle_status !== 'active' && alert.lifecycle_status !== 'upcoming') return alert;
@@ -24,11 +32,7 @@ export function ageAlert<T extends AlertTiming>(alert: T, now: number, windows =
   for (const window of windows?.length ? windows : [alert]) {
     if (alertWindowHasEnded(window, sent, now)) continue;
 
-    const start = Math.max(
-      sent,
-      window.effective_at ? Date.parse(window.effective_at) : sent,
-      window.onset_at ? Date.parse(window.onset_at) : sent,
-    );
+    const start = alertWindowStart(window, sent);
     const regionStatus = now >= start ? 'active' : 'upcoming';
     if (status === 'active' && regionStatus === 'upcoming') continue;
     if (status !== regionStatus) {

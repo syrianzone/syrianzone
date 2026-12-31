@@ -37,8 +37,8 @@ export function draftFromDate(date: PersonalDate, day: number, off: number): Dat
     : { ...base, gregorian: date.d };
 }
 
-const FIELD = 'h-11 bg-background text-base md:text-base';
-const SELECT = 'h-11 rounded-md border border-input bg-background px-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const FIELD = 'h-11 scroll-mt-24 bg-background text-base md:text-base';
+const SELECT = 'h-11 scroll-mt-24 rounded-md border border-input bg-background px-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /** Remount with a new `key` to load another draft. */
 export default function DateForm({ initial, editing, focusName, onSave, onCancel }: {
@@ -95,8 +95,9 @@ export default function DateForm({ initial, editing, focusName, onSave, onCancel
         <Input
           id={`${id}-name`} ref={nameRef} className={FIELD} maxLength={MAX_NAME_LENGTH} placeholder="مثال: زواجي / عرسي"
           required value={draft.name} onChange={(e) => set({ name: e.target.value })}
-          {...fieldA11y(`${id}-error`, error?.field === 'name' ? error.text : undefined)}
+          {...fieldA11y(`${id}-name-error`, error?.field === 'name' ? error.text : undefined)}
         />
+        <FieldError id={`${id}-name-error`} message={error?.field === 'name' ? error.text : undefined} />
       </div>
       <fieldset>
         <legend className="text-sm font-medium">نوع التاريخ</legend>
@@ -119,8 +120,9 @@ export default function DateForm({ initial, editing, focusName, onSave, onCancel
             <Input
               id={`${id}-date`} ref={dateRef} type="date" min="1900-01-01" max="2100-12-31" className={FIELD} required
               value={draft.gregorian} onChange={(e) => set({ gregorian: e.target.value })}
-              {...fieldA11y(`${id}-error`, error?.field === 'date' ? error.text : undefined)}
+              {...fieldA11y(`${id}-date-error`, error?.field === 'date' ? error.text : undefined)}
             />
+            <FieldError id={`${id}-date-error`} message={error?.field === 'date' ? error.text : undefined} />
           </div>
         ) : (
           <div role="group" aria-label="التاريخ الهجري" className="grid gap-1.5">
@@ -153,7 +155,6 @@ export default function DateForm({ initial, editing, focusName, onSave, onCancel
           />
         </div>
       </div>
-      <FieldError id={`${id}-error`} message={error?.text} />
       <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
         <input type="checkbox" checked={draft.repeats} onChange={(e) => set({ repeats: e.target.checked })} className="h-5 w-5 accent-primary" />
         يتكرر كل سنة

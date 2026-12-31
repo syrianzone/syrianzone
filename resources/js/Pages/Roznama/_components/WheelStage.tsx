@@ -63,37 +63,43 @@ export default function WheelStage({ stageRef, state, events, ramadan, selected,
   ].join('، ');
 
   return (
-    <div ref={stageRef} className="yw yw-stage mx-auto w-full max-w-[860px] rounded-xl">
-      <svg
-        viewBox={WHEEL_VIEW_BOX}
-        fontFamily={WHEEL_FONT}
-        textAnchor="middle"
-        direction="rtl"
-        role="slider"
-        tabIndex={0}
-        aria-label="اختر يوماً من السنة"
-        aria-valuemin={1}
-        aria-valuemax={to - from + 1}
-        aria-valuenow={selected - from + 1}
-        aria-valuetext={spoken}
-        className="rounded-xl focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-4 focus-visible:outline-ring"
-        onPointerDown={() => { dragged.current = 0; }}
-        onPointerMove={onPointerMove}
-        onClick={(e) => { if (dragged.current <= 6) choose(e); }}
-        onKeyDown={onKeyDown}
-      >
-        <g dangerouslySetInnerHTML={{ __html: markup }} />
-        {today >= from && today <= to && (
-          <path d={dayPath(today, range)} fill="none" stroke="hsl(var(--primary))" strokeWidth={2.5} />
-        )}
-        <path d={dayPath(selected, range, 497)} fill="hsl(var(--foreground) / .14)" stroke="hsl(var(--foreground))" strokeWidth={3} />
-        <rect x={315} y={504} width={370} height={126} rx={22} fill="hsl(var(--secondary))" />
-        <g fill="hsl(var(--secondary-foreground))">
-          <text x={500} y={546} fontSize={32} fontWeight={700}>{`${weekdayName(selected)} ${gregorianText(selected)}`}</text>
-          <text x={500} y={581} fontSize={27} fontWeight={700}>{hijriText(selected, state.off)}</text>
-          <text x={500} y={614} fontSize={Math.min(23, 640 / caption.length)}>{caption}</text>
-        </g>
-      </svg>
+    <div className="grid gap-1.5">
+      <div ref={stageRef} className="yw yw-stage mx-auto w-full max-w-[min(860px,62vh)] rounded-xl">
+        <svg
+          viewBox={WHEEL_VIEW_BOX}
+          fontFamily={WHEEL_FONT}
+          textAnchor="middle"
+          direction="rtl"
+          role="slider"
+          tabIndex={0}
+          aria-label="اختر يوماً من السنة"
+          aria-valuemin={1}
+          aria-valuemax={to - from + 1}
+          aria-valuenow={selected - from + 1}
+          aria-valuetext={spoken}
+          className="rounded-xl focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-4 focus-visible:outline-ring"
+          onPointerDown={() => { dragged.current = 0; }}
+          onPointerMove={onPointerMove}
+          onClick={(e) => { if (dragged.current <= 6) choose(e); }}
+          onDoubleClick={() => (zoom.canZoomOut ? zoom.reset() : zoom.zoomIn())}
+          onKeyDown={onKeyDown}
+        >
+          <g dangerouslySetInnerHTML={{ __html: markup }} />
+          {today >= from && today <= to && (
+            <path d={dayPath(today, range)} fill="none" stroke="hsl(var(--primary))" strokeWidth={2.5} />
+          )}
+          <path d={dayPath(selected, range, 497)} fill="hsl(var(--foreground) / .14)" stroke="hsl(var(--foreground))" strokeWidth={3} />
+          <rect x={315} y={504} width={370} height={126} rx={22} fill="hsl(var(--secondary))" />
+          <g fill="hsl(var(--secondary-foreground))">
+            <text x={500} y={546} fontSize={32} fontWeight={700}>{`${weekdayName(selected)} ${gregorianText(selected)}`}</text>
+            <text x={500} y={581} fontSize={27} fontWeight={700}>{hijriText(selected, state.off)}</text>
+            <text x={500} y={614} fontSize={Math.min(23, 640 / caption.length)}>{caption}</text>
+          </g>
+        </svg>
+      </div>
+      <p className="text-center text-xs text-muted-foreground sm:hidden">
+        اضغط أي يوم للتفاصيل، أو قرّب بأصبعين / زر التكبير لقراءة الأيام.
+      </p>
     </div>
   );
 }

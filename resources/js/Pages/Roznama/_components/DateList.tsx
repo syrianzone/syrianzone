@@ -12,7 +12,7 @@ export default function DateList({ events, from, off, onSelect }: {
     return <p className="py-8 text-center text-sm text-muted-foreground">لا تواريخ ظاهرة. فعّل فئة من الفئات أعلاه.</p>;
   }
   return (
-    <div className="gap-x-10 md:columns-2">
+    <div className="space-y-5 md:columns-2 md:gap-x-8 md:space-y-0 lg:columns-1 lg:space-y-5">
       {eventsByMonth(events, from).map((month) => (
         <section key={month.key} className="break-inside-avoid pb-5">
           <h3 className="border-b border-border pb-1.5 font-display text-lg font-extrabold text-foreground">{month.label}</h3>

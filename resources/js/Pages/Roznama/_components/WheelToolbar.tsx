@@ -16,7 +16,7 @@ export default function WheelToolbar({ view, onView, onPrevious, onToday, onNext
 }) {
   const day = 'h-11 px-3 sm:px-4 font-bold';
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-5">
+    <div className="flex flex-col gap-2 border-y border-border py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-4">
       <div role="group" aria-label="الفترة المعروضة" className="flex w-full rounded-lg bg-muted p-1 sm:inline-flex sm:w-auto">
         {(Object.keys(VIEWS) as ViewId[]).map((id) => (
           <button

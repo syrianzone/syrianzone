@@ -158,14 +158,15 @@ export function wheelMarkup(state: WheelState, events: WheelEvent[], options: { 
   out += `<path d="M500 3L486 -24H514Z" fill="${color('--foreground')}"/><text x="474" y="-8" font-size="21" font-weight="700" text-anchor="start" fill="${color('--foreground')}">البداية: ${gregorianText(from)}</text>`
     + `<path d="M${point(516, 0.07)}A516 516 0 0 1 ${point(516, 0.385)}" fill="none" stroke="${color('--primary')}" stroke-width="5" stroke-linecap="round"/><path transform="translate(${point(516, 0.4)})rotate(${degrees(0.4)})" d="M14 0L-8 -12V12Z" fill="${color('--primary')}"/><text transform="translate(${point(534, 0.225)})rotate(${degrees(0.225)})" font-size="20" font-weight="700" fill="${color('--primary')}">اتجاه القراءة</text>`;
 
-  // Centre. The screen adds the chosen day under it.
-  const [titleY, hijriY] = options.paper ? [505, 562] : [440, 484];
-  out += `<text x="500" y="${titleY}" font-size="${state.v === 'y' ? 112 : 72}" fill="${color('--foreground')}" ${DISPLAY}>${VIEWS[state.v].title}</text>`
-    + `<text x="500" y="${hijriY}" font-size="32" font-weight="700" fill="${color('--primary')}">${hijri(from, off).year} – ${hijri(to, off).year} هـ</text>`;
+  // Centre: open circular dial with subtle inner hairline; screen adds the chosen day below the saffron node divider.
+  out += `<circle cx="500" cy="500" r="198" fill="none" stroke="${color('--border')}" stroke-width="1"/>`;
+  const [titleY, hijriY] = options.paper ? [502, 558] : [434, 474];
+  out += `<text x="500" y="${titleY}" font-size="${state.v === 'y' ? 96 : 62}" fill="${color('--foreground')}" ${DISPLAY}>${VIEWS[state.v].title}</text>`
+    + `<text x="500" y="${hijriY}" font-size="28" font-weight="700" fill="${color('--primary')}">${hijri(from, off).year} – ${hijri(to, off).year} هـ</text>`;
   return out;
 }
 
-/** One A-series portrait page: the wheel over its numbered list. For print and image. */
+/** One A-series portrait page: Al-Madar header, wheel, and numbered list. For print and image. */
 export function posterMarkup(state: WheelState, events: WheelEvent[], ramadan: boolean): string {
   const width = 1000;
   const height = 1414;
@@ -173,14 +174,19 @@ export function posterMarkup(state: WheelState, events: WheelEvent[], ramadan: b
   const text = (value: string | number, x: number, y: number, size: number, token: string, anchor = 'start', extra = '') =>
     `<text x="${x}" y="${y}" font-size="${size}" fill="${color(token)}" text-anchor="${anchor}" ${extra}>${value}</text>`;
 
-  let out = `<rect width="${width}" height="${height}" fill="${color('--card')}"/>` + text('دائرة السنة السورية', 950, 76, 46, '--foreground', 'start', DISPLAY);
+  // Al-Madar poster header: brand eyebrow + saffron node + Beiruti display title + legend
+  let out = `<rect width="${width}" height="${height}" fill="${color('--card')}"/>`
+    + `<circle cx="944" cy="36" r="5" fill="${color('--yw-saffron')}"/>`
+    + text('المساحة السورية  ·  الروزنامة السورية', 930, 41, 14, '--muted-foreground', 'start', 'font-weight="700"')
+    + text('دائرة السنة السورية', 950, 82, 42, '--foreground', 'start', DISPLAY)
+    + `<path d="M50 98H950" stroke="${color('--border')}" stroke-width="1.5"/>`;
   CATEGORY_IDS.filter((id) => events.some((e) => e.category === id)).forEach((id, i) => {
-    const x = 460 - (i % 3) * 145;
+    const x = 470 - (i % 3) * 145;
     const y = 48 + Math.floor(i / 3) * 28;
     const sample = events.find((e) => e.category === id)!;
     out += `<rect x="${x - 16}" y="${y - 12}" width="16" height="16" rx="4" fill="${color(eventTokens(sample).fill)}"/>` + text(CATEGORIES[id].label, x - 24, y + 2, 15, '--foreground');
   });
-  out += `<svg x="85" y="98" width="830" height="871.5" viewBox="${WHEEL_VIEW_BOX}">${wheelMarkup(state, events, { ramadan, paper: true })}</svg><path d="M50 982H950" stroke="${color('--foreground')}" stroke-width="2"/>`;
+  out += `<svg x="85" y="106" width="830" height="871.5" viewBox="${WHEEL_VIEW_BOX}">${wheelMarkup(state, events, { ramadan, paper: true })}</svg><path d="M50 986H950" stroke="${color('--border')}" stroke-width="1.5"/>`;
 
   const columns = 4;
   const columnWidth = 228;
@@ -204,7 +210,9 @@ export function posterMarkup(state: WheelState, events: WheelEvent[], ramadan: b
       + text(one ? hijriText(e.start, off) : `${hijriText(e.start, off)} – ${hijriText(e.end, off)}`, textX, y + 31 * z, 10.5 * z, '--primary');
   });
   if (listed.length < events.length) out += text(`و${events.length - listed.length} مواعيد أخرى`, 50, 1366, 12, '--muted-foreground', 'end');
-  out += text('الهجري حسب أم القرى. رمضان والأعياد الهجرية متوقعة وتثبت بالرؤية. نهاية دوام المدارس من مصدر غير رسمي.', 950, 1392, 11.5, '--muted-foreground')
-    + text('syrian.zone', 50, 1392, 13, '--primary', 'start', 'font-weight="700" direction="ltr"');
+  out += `<path d="M50 1372H950" stroke="${color('--border')}" stroke-width="1"/>`
+    + text('الهجري حسب أم القرى. رمضان والأعياد الهجرية متوقعة وتثبت بالرؤية. نهاية دوام المدارس من مصدر غير رسمي.', 950, 1396, 11.5, '--muted-foreground')
+    + `<circle cx="212" cy="1392" r="4" fill="${color('--yw-saffron')}"/>`
+    + text('syrian.zone/roznama/year', 50, 1396, 12.5, '--primary', 'start', 'font-weight="700" direction="ltr"');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="${WHEEL_FONT}" text-anchor="middle" direction="rtl">${out}</svg>`;
 }

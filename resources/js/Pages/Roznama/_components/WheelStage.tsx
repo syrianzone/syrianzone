@@ -64,7 +64,7 @@ export default function WheelStage({ stageRef, state, events, ramadan, selected,
 
   return (
     <div className="grid gap-1.5">
-      <div ref={stageRef} className="yw yw-stage mx-auto w-full max-w-[min(860px,62vh)] rounded-xl">
+      <div ref={stageRef} className="yw yw-stage mx-auto w-full max-w-[min(680px,68vh)] rounded-xl">
         <svg
           viewBox={WHEEL_VIEW_BOX}
           fontFamily={WHEEL_FONT}
@@ -89,12 +89,19 @@ export default function WheelStage({ stageRef, state, events, ramadan, selected,
             <path d={dayPath(today, range)} fill="none" stroke="hsl(var(--primary))" strokeWidth={2.5} />
           )}
           <path d={dayPath(selected, range, 497)} fill="hsl(var(--foreground) / .14)" stroke="hsl(var(--foreground))" strokeWidth={3} />
-          <rect x={315} y={504} width={370} height={126} rx={22} fill="hsl(var(--secondary))" />
-          <g fill="hsl(var(--secondary-foreground))">
-            <text x={500} y={546} fontSize={32} fontWeight={700}>{`${weekdayName(selected)} ${gregorianText(selected)}`}</text>
-            <text x={500} y={581} fontSize={27} fontWeight={700}>{hijriText(selected, state.off)}</text>
-            <text x={500} y={614} fontSize={Math.min(23, 640 / caption.length)}>{caption}</text>
-          </g>
+          {/* Open circular center: Al-Madar hairline + saffron node divider + live selected day */}
+          <line x1={356} y1={496} x2={486} y2={496} stroke="hsl(var(--border))" strokeWidth={1.5} />
+          <circle cx={500} cy={496} r={5} fill="hsl(var(--yw-saffron))" />
+          <line x1={514} y1={496} x2={644} y2={496} stroke="hsl(var(--border))" strokeWidth={1.5} />
+          <text x={500} y={536} fontSize={28} fontWeight={700} fill="hsl(var(--foreground))">
+            {`${weekdayName(selected)} ${gregorianText(selected)}`}
+          </text>
+          <text x={500} y={570} fontSize={23} fontWeight={700} fill="hsl(var(--primary))">
+            {hijriText(selected, state.off)}
+          </text>
+          <text x={500} y={604} fontSize={Math.min(20, 480 / Math.max(12, caption.length))} fill="hsl(var(--muted-foreground))">
+            {caption}
+          </text>
         </svg>
       </div>
       <p className="text-center text-xs text-muted-foreground sm:hidden">

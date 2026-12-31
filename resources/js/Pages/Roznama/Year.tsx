@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
+import { Node } from '@/Components/brand/Node';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { Button } from '@/Components/ui/button';
 import { FilterChip } from '@/Components/ui/filter-chip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
@@ -97,6 +98,8 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
 
   const showOnWheel = (day: number) => {
     setChosen(day);
+    // On desktop the sticky wheel is already visible beside the list; only scroll on stacked viewports.
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     stageRef.current?.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
   };
@@ -191,9 +194,9 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
         breadcrumbs={[{ label: 'الروزنامة السورية', href: '/roznama' }, { label: 'دائرة السنة' }]}
       />
       <PageBody>
-        <div className="yw mx-auto grid max-w-[960px] grid-cols-[minmax(0,1fr)] gap-4">
+        <div className="yw grid grid-cols-1 gap-8">
           {isShared && (
-            <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-secondary p-4 text-sm text-secondary-foreground">
+            <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-secondary/70 p-4 text-sm text-secondary-foreground">
               <p>تشاهد دائرة شاركها معك شخص آخر. دائرتك المحفوظة لم تتغير.</p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" className="h-11" onClick={keepShared}>أضفها إلى دائرتي</Button>
@@ -202,122 +205,138 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
             </div>
           )}
 
-          <WheelStage
-            stageRef={stageRef} state={state} events={visible} ramadan={!hidden.has('r')}
-            selected={selected} today={today} onSelect={setChosen} zoom={zoom}
-          />
-          <WheelToolbar
-            view={state.v} onView={changeView} zoom={zoom} onToday={goToToday}
-            onPrevious={selected > from ? () => setChosen(selected - 1) : null}
-            onNext={selected < to ? () => setChosen(selected + 1) : null}
-          />
-          <DayCard day={selected} today={today} off={state.off} events={visible} onAdd={isShared ? null : addHere} />
+          {/* Split workspace: sticky interactive wheel on desktop start, editorial inspector & tabs on end */}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+            <div className="grid gap-4 lg:sticky lg:top-20 lg:col-span-7">
+              <WheelStage
+                stageRef={stageRef} state={state} events={visible} ramadan={!hidden.has('r')}
+                selected={selected} today={today} onSelect={setChosen} zoom={zoom}
+              />
+              <WheelToolbar
+                view={state.v} onView={changeView} zoom={zoom} onToday={goToToday}
+                onPrevious={selected > from ? () => setChosen(selected - 1) : null}
+                onNext={selected < to ? () => setChosen(selected + 1) : null}
+              />
+            </div>
 
-          <Tabs value={tab} onValueChange={(value) => setTab(value as TabId)} dir="rtl" className="rounded-xl border border-border bg-card">
-            <TabsList aria-label="محتوى الدائرة" className="flex h-auto w-full justify-start gap-1 rounded-b-none rounded-t-xl border-b border-border bg-transparent p-1.5">
-              {TABS.map(([id, label]) => (
-                <TabsTrigger
-                  key={id} value={id}
-                  className="min-h-11 flex-1 rounded-lg px-2 text-[15px] font-bold data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground data-[state=active]:shadow-none sm:flex-none sm:px-5"
-                >
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+            <div className="min-w-0 grid gap-6 lg:col-span-5 lg:border-s lg:border-border lg:ps-8">
+              <DayCard day={selected} today={today} off={state.off} events={visible} onAdd={isShared ? null : addHere} />
 
-            {/* Every panel stays mounted: a half-written date survives a look at another tab. */}
-            <TabsContent value="all" forceMount className="mt-0 p-4 data-[state=inactive]:hidden sm:p-5">
-              <h2 className="sr-only">كل التواريخ</h2>
-              <div role="group" aria-label="إظهار الفئات وإخفاؤها" className="mb-4 flex flex-wrap gap-2">
-                {CATEGORY_IDS.map((id) => {
-                  const on = !hidden.has(id);
-                  return (
-                    <FilterChip
-                      key={id}
-                      active={on}
-                      variant="outline"
-                      activeVariant="outline"
-                      onClick={() => toggleCategory(id)}
-                      className={cn(
-                        'min-h-11 gap-2 rounded-full px-3.5 text-sm font-medium',
-                        on ? 'border-foreground/40 bg-card text-foreground' : 'border-dashed border-input bg-card text-muted-foreground line-through',
-                      )}
+              <Tabs value={tab} onValueChange={(value) => setTab(value as TabId)} dir="rtl">
+                <TabsList aria-label="محتوى الدائرة" className="flex h-auto w-full justify-start gap-1 rounded-none border-b border-border bg-transparent p-0">
+                  {TABS.map(([id, label]) => (
+                    <TabsTrigger
+                      key={id} value={id}
+                      className="min-h-11 flex-1 rounded-none border-b-2 border-transparent bg-transparent px-2 text-[15px] font-bold text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none sm:flex-none sm:px-4"
                     >
-                      <span
-                        aria-hidden="true"
-                        className={cn('h-3 w-3 rounded-full border border-foreground/20', !on && 'opacity-30')}
-                        style={{ background: `hsl(var(${CATEGORIES[id].fill}))` }}
-                      />
-                      {CATEGORIES[id].label}
-                    </FilterChip>
-                  );
-                })}
-              </div>
-              <DateList events={visible} from={from} off={state.off} onSelect={showOnWheel} />
-            </TabsContent>
-
-            <TabsContent value="mine" forceMount className="mt-0 p-4 data-[state=inactive]:hidden sm:p-5">
-              <h2 className="sr-only">مواعيدي</h2>
-              <div className={cn('grid gap-8', !isShared && 'md:grid-cols-2')}>
-                <PersonalDates
-                  dates={state.p} off={state.off} from={from} to={to} readOnly={isShared} onSelect={showOnWheel} onDelete={remove}
-                  onEdit={(i) => openForm(draftFromDate(state.p[i], selected, state.off), i)}
-                />
-                {!isShared && (
-                  <DateForm
-                    key={form.key} initial={form.draft} focusName={form.focus} editing={editing !== null} onSave={save}
-                    onCancel={() => openForm(draftForDay(selected, state.off), null, false)}
-                  />
-                )}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="share" forceMount className="mt-0 p-4 data-[state=inactive]:hidden sm:p-5">
-              <h2 className="sr-only">الطباعة والمشاركة</h2>
-              <SharePanel state={state} />
-            </TabsContent>
-          </Tabs>
-
-          <Accordion type="multiple">
-            <AccordionItem value="notes">
-              <AccordionTrigger className="min-h-12 text-[15px]"><h2>قبل أن تعتمد عليها</h2></AccordionTrigger>
-              <AccordionContent className="text-sm">
-                <ul className="max-w-[70ch] list-disc space-y-1.5 ps-5 pt-2">
-                  <li>التاريخ الهجري حسب تقويم أم القرى. رمضان والعيدان ورأس السنة الهجرية والمولد مواعيد متوقعة تثبت بالرؤية والبلاغات الرسمية.</li>
-                  <li>عطلة الفطر 3 أيام والأضحى 4 أيام وفق المرسوم 188. قد تمدد البلاغات العطل أو تدمجها.</li>
-                  <li>نهاية الدوام في 13 أيار من مصدر غير رسمي. لم نجد موعداً معلناً لامتحانات الفصل الثاني ولا للشهادات العامة ولا لبدء العام 2027–2028.</li>
-                  <li>حدود الفصول الأربعة فلكية: الاعتدالان والانقلابان بتوقيت دمشق.</li>
-                </ul>
-                <label className="flex flex-wrap items-center gap-2 text-foreground">
-                  تعديل الهجري حسب الرؤية
-                  <select
-                    value={state.off} disabled={isShared}
-                    onChange={(e) => update({ off: Number(e.target.value) as HijriOffset })}
-                    className="h-11 rounded-md border border-input bg-background px-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
-                  >
-                    <option value={-1}>يوم أبكر</option>
-                    <option value={0}>أم القرى</option>
-                    <option value={1}>يوم أبعد</option>
-                  </select>
-                </label>
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="sources">
-              <AccordionTrigger className="min-h-12 text-[15px]"><h2>المصادر</h2></AccordionTrigger>
-              <AccordionContent className="text-sm">
-                <ul className="pt-1">
-                  {SOURCES.map((source) => (
-                    <li key={source.url}>
-                      <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-primary underline underline-offset-4">
-                        {source.label}
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </a>
-                    </li>
+                      {label}
+                    </TabsTrigger>
                   ))}
-                </ul>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
+                </TabsList>
+
+                {/* Every panel stays mounted: a half-written date survives a look at another tab. */}
+                <TabsContent value="all" forceMount className="mt-0 pt-5 data-[state=inactive]:hidden">
+                  <h2 className="sr-only">كل التواريخ</h2>
+                  <div role="group" aria-label="إظهار الفئات وإخفاؤها" className="mb-5 flex flex-wrap gap-2">
+                    {CATEGORY_IDS.map((id) => {
+                      const on = !hidden.has(id);
+                      return (
+                        <FilterChip
+                          key={id}
+                          active={on}
+                          variant="outline"
+                          activeVariant="outline"
+                          onClick={() => toggleCategory(id)}
+                          className={cn(
+                            'min-h-10 gap-2 rounded-full px-3 text-xs font-semibold sm:text-sm',
+                            on ? 'border-foreground/30 bg-card text-foreground' : 'border-dashed border-input bg-transparent text-muted-foreground line-through',
+                          )}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={cn('h-2.5 w-2.5 rounded-full border border-foreground/20', !on && 'opacity-30')}
+                            style={{ background: `hsl(var(${CATEGORIES[id].fill}))` }}
+                          />
+                          {CATEGORIES[id].label}
+                        </FilterChip>
+                      );
+                    })}
+                  </div>
+                  <DateList events={visible} from={from} off={state.off} onSelect={showOnWheel} />
+                </TabsContent>
+
+                <TabsContent value="mine" forceMount className="mt-0 pt-5 data-[state=inactive]:hidden">
+                  <h2 className="sr-only">مواعيدي</h2>
+                  <div className="grid gap-7">
+                    <PersonalDates
+                      dates={state.p} off={state.off} from={from} to={to} readOnly={isShared} onSelect={showOnWheel} onDelete={remove}
+                      onEdit={(i) => openForm(draftFromDate(state.p[i], selected, state.off), i)}
+                    />
+                    {!isShared && (
+                      <div className={cn(state.p.length > 0 && 'border-t border-border pt-6')}>
+                        <DateForm
+                          key={form.key} initial={form.draft} focusName={form.focus} editing={editing !== null} onSave={save}
+                          onCancel={() => openForm(draftForDay(selected, state.off), null, false)}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="share" forceMount className="mt-0 pt-5 data-[state=inactive]:hidden">
+                  <h2 className="sr-only">الطباعة والمشاركة</h2>
+                  <SharePanel state={state} />
+                </TabsContent>
+              </Tabs>
+            </div>
+          </div>
+
+          {/* Open Al-Madar editorial footer band: notes & sources separated by hairlines */}
+          <section aria-label="ملاحظات ومصادر" className="grid grid-cols-1 gap-8 border-t border-border pt-8 lg:grid-cols-12 lg:gap-10">
+            <div className="space-y-4 lg:col-span-7">
+              <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+                <Node size="xs" />
+                <span>تنبيهات التقويم</span>
+              </div>
+              <SectionHeading as="h2">قبل أن تعتمد عليها</SectionHeading>
+              <ul className="max-w-[70ch] list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-muted-foreground">
+                <li>التاريخ الهجري حسب تقويم أم القرى. رمضان والعيدان ورأس السنة الهجرية والمولد مواعيد متوقعة تثبت بالرؤية والبلاغات الرسمية.</li>
+                <li>عطلة الفطر 3 أيام والأضحى 4 أيام وفق المرسوم 188. قد تمدد البلاغات العطل أو تدمجها.</li>
+                <li>نهاية الدوام في 13 أيار من مصدر غير رسمي. لم نجد موعداً معلناً لامتحانات الفصل الثاني ولا للشهادات العامة ولا لبدء العام 2027–2028.</li>
+                <li>حدود الفصول الأربعة فلكية: الاعتدالان والانقلابان بتوقيت دمشق.</li>
+              </ul>
+              <label className="flex flex-wrap items-center gap-3 pt-1 text-sm font-medium text-foreground">
+                <span>تعديل الهجري حسب الرؤية</span>
+                <select
+                  value={state.off} disabled={isShared}
+                  onChange={(e) => update({ off: Number(e.target.value) as HijriOffset })}
+                  className="h-11 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                >
+                  <option value={-1}>يوم أبكر</option>
+                  <option value={0}>أم القرى</option>
+                  <option value={1}>يوم أبعد</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="space-y-4 border-t border-border pt-6 lg:col-span-5 lg:border-s lg:border-t-0 lg:ps-8 lg:pt-0">
+              <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+                <Node size="xs" />
+                <span>المراجع الرسمية</span>
+              </div>
+              <SectionHeading as="h2">المصادر</SectionHeading>
+              <ul className="divide-y divide-border/60 text-sm">
+                {SOURCES.map((source) => (
+                  <li key={source.url}>
+                    <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-primary underline underline-offset-4 hover:text-primary/80">
+                      {source.label}
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
         </div>
       </PageBody>
     </MainLayout>

@@ -2366,3 +2366,38 @@ html[data-font="ibm-plex"] body {
         display: none;
     }
 }
+
+/* CAP severity colours for the map and independently themed share cards. */
+:root,
+[data-scheme="light"] {
+    --alert-extreme-fill: rgb(220, 38, 38);
+    --alert-extreme-stroke: rgb(153, 27, 27);
+    --alert-severe-fill: rgb(234, 88, 12);
+    --alert-severe-stroke: rgb(154, 52, 18);
+    --alert-moderate-fill: rgb(217, 119, 6);
+    --alert-moderate-stroke: rgb(146, 64, 14);
+    --alert-minor-fill: rgb(2, 132, 199);
+    --alert-minor-stroke: rgb(7, 89, 133);
+    --alert-unknown-fill: rgb(100, 116, 139);
+    --alert-unknown-stroke: rgb(51, 65, 85);
+
+    --alert-extreme-badge: rgb(185, 28, 28);
+    --alert-severe-badge: rgb(154, 52, 18);
+    --alert-moderate-badge: rgb(146, 64, 14);
+    --alert-minor-badge: rgb(7, 89, 133);
+    --alert-unknown-badge: rgb(71, 85, 105);
+    --alert-badge-foreground: rgb(255, 255, 255);
+}
+
+[data-scheme="dark"] {
+    --alert-extreme-fill: rgb(248, 113, 113);
+    --alert-extreme-stroke: rgb(252, 165, 165);
+    --alert-severe-fill: rgb(251, 146, 60);
+    --alert-severe-stroke: rgb(253, 186, 116);
+    --alert-moderate-fill: rgb(251, 191, 36);
+    --alert-moderate-stroke: rgb(252, 211, 77);
+    --alert-minor-fill: rgb(56, 189, 248);
+    --alert-minor-stroke: rgb(125, 211, 252);
+    --alert-unknown-fill: rgb(148, 163, 184);
+    --alert-unknown-stroke: rgb(203, 213, 225);
+}

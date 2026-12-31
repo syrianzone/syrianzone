@@ -1,5 +1,5 @@
 {
-  "recipe": "6a529cd25b21b4ec",
+  "recipe": "33dafb29299a2221",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -24,6 +24,7 @@
     "crossings": "d4b2bd85cd",
     "abroad": "58168749ab",
     "jobs": "1ea056d6d6",
+    "alerts": "499788c1a9",
     "universities": "de04ea3b21",
     "wild": "93c822ffdc",
     "ghars": "8570d5329b",

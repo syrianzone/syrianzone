@@ -325,6 +325,14 @@ Route::get('/abroad/{slug}', [\App\Http\Controllers\AbroadController::class, 'sh
 Route::get('/jobs', [\App\Http\Controllers\JobsController::class, 'index']);
 // What official channels announced that changes a place, on the map.
 Route::get('/news-map', [\App\Http\Controllers\NewsMapController::class, 'index']);
+// Syria's national early warning and emergency alerts center (ClimWeb / CAP 1.2).
+Route::get('/alerts', [\App\Http\Controllers\EmergencyAlertController::class, 'index'])
+    ->middleware('cache.headers:no_store')
+    ->name('alerts.index');
+Route::get('/alerts/{slug}', [\App\Http\Controllers\EmergencyAlertController::class, 'show'])
+    ->middleware('cache.headers:no_store')
+    ->where('slug', '[a-z0-9-]+')
+    ->name('alerts.show');
 // Temporarily disabled while the memorial is under review (data & code preserved):
 // Route::get('/martyrs', [\App\Http\Controllers\MartyrsController::class, 'index']);
 Route::redirect('/martyrs', '/', 302);

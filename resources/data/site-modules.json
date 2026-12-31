@@ -590,6 +590,22 @@
    "groupOrder": 9
   },
   {
+   "id": "alerts",
+   "title": "الإنذار المبكر",
+   "subtitle": "التحذيرات الرسمية وتعليمات السلامة من وزارة الطوارئ وإدارة الكوارث",
+   "href": "/alerts",
+   "type": "web",
+   "target": "/alerts",
+   "iconKey": "alerts",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "مركز الإنذار المبكر والتحذيرات الطارئة الرسمية في سوريا مع خريطة المخاطر وتعليمات السلامة",
+   "keywords": ["alerts","emergency","warning","cap","climweb","weather","flood","safety","إنذار","تحذير","تحذيرات","طوارئ","كوارث","سلامة","طقس","فيضان"],
+   "group": "daily",
+   "groupOrder": 10
+  },
+  {
    "id": "recipes",
    "title": "وصفاتنا",
    "subtitle": "موسوعة وصفات المطبخ السوري التقليدي الأصيل",

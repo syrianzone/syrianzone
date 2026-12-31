@@ -4,6 +4,7 @@ use App\Models\Candidate;
 use App\Models\CandidateGroup;
 use App\Models\CompassFigure;
 use App\Models\CompassPersona;
+use App\Models\EmergencyAlert;
 use App\Models\GovtOfficeSlot;
 use App\Models\GovtOfficial;
 use App\Models\JobListing;
@@ -765,5 +766,53 @@ describe('Platform Shell', function () {
         assertMatchesContract($this->getJson('/api/v1/bootstrap')->assertOk(), 'GET', '/v1/bootstrap');
         assertMatchesContract($this->getJson('/api/v1/navigation')->assertOk(), 'GET', '/v1/navigation');
         assertMatchesContract($this->getJson('/api/v1/search/global?q='.urlencode('دمشق'))->assertOk(), 'GET', '/v1/search/global');
+    });
+});
+
+describe('EmergencyAlerts', function () {
+    it('documents alerts index, active banner, and detail responses', function () {
+        $alert = EmergencyAlert::query()->create([
+            'slug' => '2026-12-29-contract1',
+            'identifier' => 'urn:oid:2.49.0.1.760.1.2026.12.29.12.26.0',
+            'chain_key' => 'urn:oid:2.49.0.1.760.1.2026.12.29.12.26.0',
+            'is_latest_in_chain' => true,
+            'sender' => 'mhews@med.gov.sy',
+            'sender_name' => 'وزارة الطوارئ وإدارة الكوارث',
+            'sent_at' => now()->subHour(),
+            'status' => 'Actual',
+            'msg_type' => 'Alert',
+            'scope' => 'Public',
+            'language' => 'ar',
+            'category' => 'Met',
+            'categories' => ['Met'],
+            'event' => 'تنبيه جوي',
+            'event_code' => 'OET-103',
+            'response_types' => ['Prepare'],
+            'urgency' => 'Expected',
+            'severity' => 'Moderate',
+            'certainty' => 'Likely',
+            'audience' => 'الأهالي',
+            'headline' => 'تنبيه جوي في دمشق',
+            'description' => 'وصف رسمي للتحذير.',
+            'instruction' => 'تعليمات السلامة.',
+            'contact' => 'mhews@med.gov.sy',
+            'effective_at' => now()->subHour(),
+            'onset_at' => now()->subMinutes(30),
+            'expires_at' => now()->addHours(6),
+            'areas' => [['desc' => 'دمشق', 'polygon_count' => 1, 'circles' => [], 'geocodes' => []]],
+            'geojson' => ['type' => 'FeatureCollection', 'features' => []],
+            'governorates' => ['damascus'],
+            'is_nationwide' => false,
+            'area_summary' => 'دمشق',
+            'centroid_lat' => 33.5138,
+            'centroid_lng' => 36.2765,
+            'bbox' => [36.2, 33.4, 36.4, 33.6],
+            'source_web_url' => 'https://climweb.med.gov.sy/alert',
+            'source_xml_url' => 'https://climweb.med.gov.sy/api/cap/test.xml',
+        ]);
+
+        assertMatchesContract($this->getJson('/api/v1/alerts')->assertOk(), 'GET', '/v1/alerts');
+        assertMatchesContract($this->getJson('/api/v1/alerts/active')->assertOk(), 'GET', '/v1/alerts/active');
+        assertMatchesContract($this->getJson("/api/v1/alerts/{$alert->slug}")->assertOk(), 'GET', '/v1/alerts/{slug}');
     });
 });

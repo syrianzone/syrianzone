@@ -2296,6 +2296,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List official CAP 1.2 emergency alerts (active, upcoming, and archived)
+         *     synced from Syria's Ministry of Emergency and Disaster Management (ClimWeb)
+         */
+        get: operations["v1.alerts.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/alerts/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compact active & upcoming alerts feed for homepage banners and live widgets.
+         *     Returns an empty list when no alerts are currently active or upcoming, along
+         *     with honest upstream sync health metadata
+         */
+        get: operations["v1.alerts.active"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/alerts/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve one official emergency alert by its slug, including GeoJSON hazard
+         *     polygons, safety instructions, and the full chronological update/cancel timeline
+         */
+        get: operations["v1.alerts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/events/today": {
         parameters: {
             query?: never;
@@ -20559,6 +20620,379 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.alerts.index": {
+        parameters: {
+            query?: {
+                scope?: "active" | "archive" | "all" | null;
+                severity?: "Extreme" | "Severe" | "Moderate" | "Minor" | "Unknown" | null;
+                category?: "Geo" | "Met" | "Safety" | "Security" | "Rescue" | "Fire" | "Health" | "Env" | "Transport" | "Infra" | "CBRNE" | "Other" | null;
+                governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | "nationwide" | null;
+                status?: "active" | "upcoming" | "expired" | "cancelled" | "superseded" | null;
+                from?: string | null;
+                to?: string | null;
+                q?: string | null;
+                include_superseded?: boolean | null;
+                "severities[]"?: ("Extreme" | "Severe" | "Moderate" | "Minor" | "Unknown")[] | null;
+                "categories[]"?: ("Geo" | "Met" | "Safety" | "Security" | "Rescue" | "Fire" | "Health" | "Env" | "Transport" | "Infra" | "CBRNE" | "Other")[] | null;
+                "governorates[]"?: ("damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | "nationwide")[] | null;
+                "statuses[]"?: ("active" | "upcoming" | "expired" | "cancelled" | "superseded")[] | null;
+                page?: number | null;
+                per_page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            identifier: string;
+                            chain_key: string;
+                            is_latest_in_chain: boolean;
+                            version_count: number;
+                            msg_type: string;
+                            lifecycle_status: string;
+                            category: string;
+                            categories: string[];
+                            event: string;
+                            event_code: string | null;
+                            severity: string;
+                            urgency: string;
+                            certainty: string;
+                            headline: string;
+                            description: string | null;
+                            instruction: string | null;
+                            audience: string | null;
+                            sender_name: string;
+                            area_summary: string | null;
+                            governorates: string[];
+                            is_nationwide: boolean;
+                            centroid_lat: number | null;
+                            centroid_lng: number | null;
+                            bbox: number[] | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            geojson: {
+                                [key: string]: unknown;
+                            } | null;
+                            source_web_url: string | null;
+                            source_xml_url: string | null;
+                            sent_at: string;
+                            effective_at: string | null;
+                            onset_at: string | null;
+                            expires_at: string | null;
+                            validity_windows: {
+                                effective_at: string | null;
+                                onset_at: string | null;
+                                expires_at: string | null;
+                                severity: string;
+                            }[];
+                        }[];
+                        meta?: {
+                            total: number;
+                            page: number;
+                            per_page: number;
+                            counts: {
+                                active: number;
+                                upcoming: number;
+                                expired: number;
+                                cancelled: number;
+                                archive: number;
+                                total: number;
+                            };
+                            sync: {
+                                source_key: string;
+                                source_name: string;
+                                portal_url: string;
+                                feed_url: string;
+                                status: string;
+                                last_attempted_at: string | null;
+                                last_succeeded_at: string | null;
+                                last_failed_at: string | null;
+                                consecutive_failures: number;
+                                is_stale: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.alerts.active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            active_count: number;
+                            upcoming_count: number;
+                            total_current: number;
+                            highest_severity: string | null;
+                            alerts: {
+                                slug: string;
+                                identifier: string;
+                                headline: string;
+                                event: string;
+                                category: string;
+                                severity: string;
+                                urgency: string;
+                                certainty: string;
+                                msg_type: string;
+                                lifecycle_status: string;
+                                sender_name: string;
+                                area_summary: string | null;
+                                governorates: string[];
+                                is_nationwide: boolean;
+                                bbox: number[] | null;
+                                sent_at: string;
+                                effective_at: string | null;
+                                onset_at: string | null;
+                                expires_at: string | null;
+                                instruction_excerpt: string | null;
+                                zones: {
+                                    headline: string;
+                                    severity: string;
+                                    area_summary: string | null;
+                                    governorates: string[];
+                                    is_nationwide: boolean;
+                                    bbox: number[] | null;
+                                    effective_at: string | null;
+                                    onset_at: string | null;
+                                    expires_at: string | null;
+                                    instruction_excerpt: string | null;
+                                }[];
+                            }[];
+                            sync: {
+                                source_key: string;
+                                source_name: string;
+                                portal_url: string;
+                                feed_url: string;
+                                status: string;
+                                last_attempted_at: string | null;
+                                last_succeeded_at: string | null;
+                                last_failed_at: string | null;
+                                consecutive_failures: number;
+                                is_stale: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.alerts.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            identifier: string;
+                            chain_key: string;
+                            is_latest_in_chain: boolean;
+                            version_count: number;
+                            msg_type: string;
+                            lifecycle_status: string;
+                            category: string;
+                            categories: string[];
+                            event: string;
+                            event_code: string | null;
+                            response_types: string[];
+                            severity: string;
+                            urgency: string;
+                            certainty: string;
+                            headline: string;
+                            description: string | null;
+                            instruction: string | null;
+                            audience: string | null;
+                            sender: string;
+                            sender_name: string;
+                            contact: string | null;
+                            area_summary: string | null;
+                            areas: {
+                                desc: string;
+                                polygon_count: number;
+                                circles: {
+                                    lat: number;
+                                    lng: number;
+                                    radius_km: number;
+                                }[];
+                                geocodes: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                            }[];
+                            governorates: string[];
+                            is_nationwide: boolean;
+                            centroid_lat: number | null;
+                            centroid_lng: number | null;
+                            bbox: number[] | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            geojson: {
+                                [key: string]: unknown;
+                            } | null;
+                            info_blocks: {
+                                headline: string;
+                                event: string;
+                                severity: string;
+                                urgency: string;
+                                certainty: string;
+                                description: string | null;
+                                instruction: string | null;
+                                audience: string | null;
+                                area_summary: string | null;
+                                governorates: string[];
+                                is_nationwide: boolean;
+                                effective_at: string | null;
+                                onset_at: string | null;
+                                expires_at: string | null;
+                            }[];
+                            source_web_url: string | null;
+                            source_xml_url: string | null;
+                            sent_at: string;
+                            effective_at: string | null;
+                            onset_at: string | null;
+                            expires_at: string | null;
+                            validity_windows: {
+                                effective_at: string | null;
+                                onset_at: string | null;
+                                expires_at: string | null;
+                                severity: string;
+                            }[];
+                            latest_version_slug: string | null;
+                            cancelled_by_slug: string | null;
+                        };
+                        included?: {
+                            timeline: {
+                                slug: string;
+                                identifier: string;
+                                msg_type: string;
+                                lifecycle_status: string;
+                                severity: string;
+                                urgency: string;
+                                headline: string;
+                                area_summary: string | null;
+                                sent_at: string;
+                                expires_at: string | null;
+                                is_current_view: boolean;
+                                is_latest: boolean;
+                            }[];
+                        };
+                        meta?: {
+                            sync: {
+                                source_key: string;
+                                source_name: string;
+                                portal_url: string;
+                                feed_url: string;
+                                status: string;
+                                last_attempted_at: string | null;
+                                last_succeeded_at: string | null;
+                                last_failed_at: string | null;
+                                consecutive_failures: number;
+                                is_stale: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Alert not found.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
             /** @description Too many requests */
             429: {
                 headers: {

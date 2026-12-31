@@ -54,6 +54,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | Document | Description |
 |---|---|
 | [modules/abroad.md](modules/abroad.md) | Syrians abroad (`/abroad`) — a directory of sources per host country: data model, sourcing rules, verification record |
+| [modules/alerts.md](modules/alerts.md) | National early warning & emergency alerts (`/alerts`) — ClimWeb / CAP 1.2 ingestion, polygon map, update chains, outage transparency, homepage ticker, and API |
 | [modules/house.md](modules/house.md) | People's Assembly (`/house`): the four pictures made of its members (map, land, hall, generations), the governorate view, its data and photos, and how to rebuild the honeycomb |
 | [modules/martyrs.md](modules/martyrs.md) | Martyrs memorial (`/martyrs`) — the curated records and portraits, the names of «ردع العدوان», the figures' sources, adding people and corrections |
 | [modules/liberation.md](modules/liberation.md) | «هكذا تحررت» (`/liberation`) — the 3D film of «ردع العدوان» on the map: the story's data and sources, how the land is built, the scene |

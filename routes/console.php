@@ -41,6 +41,13 @@ if (app()->environment('production')) {
         ->withoutOverlapping(30)
         ->onOneServer();
 
+    // Sync official national early warning CAP 1.2 alerts from ClimWeb.
+    Schedule::command('alerts:sync')
+        ->everyFifteenMinutes()
+        ->runInBackground()
+        ->withoutOverlapping(14)
+        ->onOneServer();
+
     // Refresh Codex open-source project metadata (stars, forks, issues, last
     // push) via GitHub REST with ETag caching for unchanged repositories.
     Schedule::command('codex:sync-projects')

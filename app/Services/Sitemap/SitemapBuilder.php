@@ -6,6 +6,7 @@ use App\Models\Atlas\AtlasDataset;
 use App\Models\Candidate;
 use App\Models\City;
 use App\Models\Crossing;
+use App\Models\EmergencyAlert;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
@@ -59,6 +60,7 @@ class SitemapBuilder
             $this->govWebUrls(),
             $this->govAppUrls(),
             $this->crossingUrls(),
+            $this->alertUrls(),
             $this->abroadUrls(),
             $this->wildlifeUrls(),
             $this->gharsUrls(),
@@ -174,6 +176,7 @@ class SitemapBuilder
             ]),
             '/recipes/lists' => $this->latestOf([RecipeList::publicVisible()->max('updated_at')]),
             '/jobs' => $this->latestOf([$this->jobsCheckedAt()]),
+            '/alerts' => $this->latestOf([EmergencyAlert::publicActual()->max('updated_at')]),
             '/gov-web' => $this->latestOf([
                 GovWebSite::query()->where('is_active', true)->max('latest_checked_at'),
             ]),
@@ -226,6 +229,27 @@ class SitemapBuilder
         }
 
         return $urls;
+    }
+
+    /**
+     * One entry per public official emergency alert (active or archived).
+     *
+     * @return SitemapUrl[]
+     */
+    private function alertUrls(): array
+    {
+        return EmergencyAlert::publicActual()
+            ->select(['slug', 'updated_at', 'expires_at', 'is_latest_in_chain'])
+            ->orderByDesc('sent_at')
+            ->get()
+            ->map(static fn (EmergencyAlert $alert): SitemapUrl => new SitemapUrl(
+                '/alerts/'.$alert->slug,
+                $alert->is_latest_in_chain ? 0.7 : 0.4,
+                $alert->expires_at !== null && $alert->expires_at->isFuture() ? 'hourly' : 'monthly',
+                $alert->updated_at,
+            ))
+            ->values()
+            ->all();
     }
 
     /**

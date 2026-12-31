@@ -98,6 +98,18 @@ function isSensitiveOrAdminPath(pathname) {
     return NO_CACHE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
+function isLiveAlertPath(pathname) {
+    return /^\/(?:api\/v1\/)?alerts(?:\/|$)/.test(pathname);
+}
+
+async function removeCachedAlerts(name) {
+    const cache = await caches.open(name);
+    const requests = await cache.keys();
+    await Promise.all(requests
+        .filter((request) => isLiveAlertPath(new URL(request.url).pathname))
+        .map((request) => cache.delete(request)));
+}
+
 // Install Event - Pre-cache minimal core shell (missing files never fail install)
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -120,6 +132,7 @@ self.addEventListener('activate', (event) => {
                     if (key !== CACHE_NAME && key !== RUNTIME_CACHE) {
                         return caches.delete(key);
                     }
+                    return removeCachedAlerts(key);
                 }),
             );
         }),
@@ -241,7 +254,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (url.origin !== self.location.origin) return;
-    if (isSensitiveOrAdminPath(url.pathname)) return;
+    if (isSensitiveOrAdminPath(url.pathname) || isLiveAlertPath(url.pathname)) return;
 
     if (IMMUTABLE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
         event.respondWith(runtimeCacheFirst(event.request));

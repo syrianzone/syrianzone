@@ -10,6 +10,7 @@ use App\Support\Seo\Preview\Resolvers\CodexProjectPreview;
 use App\Support\Seo\Preview\Resolvers\CompassSharePreview;
 use App\Support\Seo\Preview\Resolvers\CrossingPreview;
 use App\Support\Seo\Preview\Resolvers\CurrencyPreview;
+use App\Support\Seo\Preview\Resolvers\EmergencyAlertPreview;
 use App\Support\Seo\Preview\Resolvers\GharsPlantPreview;
 use App\Support\Seo\Preview\Resolvers\GovAppPreview;
 use App\Support\Seo\Preview\Resolvers\GovernoratePreview;
@@ -64,6 +65,7 @@ final class Previews
         TransitRoutePreview::class, // before the city: same path, with ?route=
         TransitCityPreview::class,
         CrossingPreview::class,
+        EmergencyAlertPreview::class,
         WildSpeciesPreview::class,
         GharsPlantPreview::class,
         UniversityPreview::class,

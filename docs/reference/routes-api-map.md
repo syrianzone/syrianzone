@@ -21,6 +21,14 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | PATCH | `/api/v1/account` | `api.v1.account.update` | DashboardController@updateAccount | `auth:sanctum`, `throttle:20,1,account-update` |
 | POST | `/api/v1/account/avatar` | `api.v1.account.avatar.store` | DashboardController@updateAvatar | `auth:sanctum`, `throttle:10,1` |
 
+## API: /api/v1/alerts
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/alerts/active` | `api.v1.alerts.active` | EmergencyAlertsApiController@active | `throttle:public-api` |
+| GET | `/api/v1/alerts/{slug}` | `api.v1.alerts.show` | EmergencyAlertsApiController@show | `throttle:public-api` |
+| GET | `/api/v1/alerts` | `api.v1.alerts.index` | EmergencyAlertsApiController@index | `throttle:public-api` |
+
 ## API: /api/v1/aman
 
 | Method | Path | Name | Handler | Guards |
@@ -1023,6 +1031,8 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/about` |  | AboutController@index |  |
 | GET | `/abroad/{slug}` |  | AbroadController@show |  |
 | GET | `/abroad` |  | AbroadController@index |  |
+| GET | `/alerts/{slug}` | `alerts.show` | EmergencyAlertController@show |  |
+| GET | `/alerts` | `alerts.index` | EmergencyAlertController@index |  |
 | GET | `/alignment` |  | ExternalDataController@alignment |  |
 | GET | `/aman/checklist` |  | AmanController@checklist |  |
 | GET | `/aman/fakenews` |  | FakeNewsTestController@index |  |

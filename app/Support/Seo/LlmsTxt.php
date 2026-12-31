@@ -28,7 +28,7 @@ class LlmsTxt
             '/universities', '/abroad', '/jobs', '/codex', '/codex/projects', '/codex/explore',
         ],
         'خدمات يومية' => [
-            '/recipes', '/recipes/cities', '/recipes/lists', '/recipes/meal-plans', '/recipes/randomizer',
+            '/alerts', '/recipes', '/recipes/cities', '/recipes/lists', '/recipes/meal-plans', '/recipes/randomizer',
             '/transit', '/transit/studio', '/mishwar', '/currency', '/roznama', '/roznama/year',
             '/muslim', '/muslim/prayer', '/muslim/ramadan', '/muslim/qibla', '/muslim/adhkar', '/muslim/sham',
             '/aman', '/aman/reels', '/aman/simulator', '/aman/fakenews', '/aman/checklist',
@@ -94,6 +94,11 @@ class LlmsTxt
             'title' => 'واجهة مجتمع كوديكس سوريا (Codex API)',
             'path' => '/api/v1/codex/projects',
             'description' => 'دليل المشاريع السورية مفتوحة المصدر (/api/v1/codex/projects) والدليل الموحّد للمطورين والمساهمين السوريين (/api/v1/codex/developers).',
+        ],
+        [
+            'title' => 'واجهة الإنذار المبكر والتحذيرات الطارئة (Alerts API)',
+            'path' => '/api/v1/alerts',
+            'description' => 'التحذيرات الرسمية النشطة والمؤرشفة الصادرة عن وزارة الطوارئ وإدارة الكوارث (CAP 1.2 / ClimWeb) مع النطاقات الجغرافية GeoJSON وتعليمات السلامة وسجل التحديثات.',
         ],
         [
             'title' => 'خريطة الموقع (sitemap.xml)',

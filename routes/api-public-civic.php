@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AbroadApiController;
 use App\Http\Controllers\Api\CivicContentApiController;
 use App\Http\Controllers\Api\CodexApiController;
 use App\Http\Controllers\Api\CompassPublicApiController;
+use App\Http\Controllers\Api\EmergencyAlertsApiController;
 use App\Http\Controllers\Api\GovAppsApiController;
 use App\Http\Controllers\Api\GovernoratesApiController;
 use App\Http\Controllers\Api\GovWebApiController;
@@ -99,6 +100,15 @@ Route::middleware('throttle:public-api')->group(function () {
     // What official channels announced that changes a place (the news map).
     Route::get('/news-stories', [NewsStoriesApiController::class, 'index'])
         ->name('api.v1.news-stories.index');
+
+    // National early warning and emergency alerts (ClimWeb / CAP 1.2).
+    Route::get('/alerts', [EmergencyAlertsApiController::class, 'index'])
+        ->name('api.v1.alerts.index');
+    Route::get('/alerts/active', [EmergencyAlertsApiController::class, 'active'])
+        ->name('api.v1.alerts.active');
+    Route::get('/alerts/{slug}', [EmergencyAlertsApiController::class, 'show'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('api.v1.alerts.show');
 
     // Syrian Codex: open-source projects and GitHub contributors directory (/codex).
     Route::get('/codex/projects', [CodexApiController::class, 'projects'])

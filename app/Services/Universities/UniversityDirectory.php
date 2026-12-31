@@ -146,7 +146,7 @@ final class UniversityDirectory
                         'majors' => array_values((array) ($campus->majors ?? [])),
                         'facilities' => array_values((array) ($campus->facilities ?? [])),
                         'fees_notes_ar' => $campus->fees_notes_ar ?: $uni->fees_notes_ar,
-                        'transit_url' => $transitCity ? '/transit/city/'.$transitCity['slug'] : null,
+                        'transit_url' => $transitCity ? '/transit/city/'.$transitCity['id'] : null,
                         'transit_city_ar' => $transitCity['name_ar'] ?? null,
                     ];
                 }
@@ -205,12 +205,13 @@ final class UniversityDirectory
     {
         $universities = $this->all();
         $campuses = [];
-        $sectorCampusCounts = ['public' => 0, 'private' => 0, 'higher_institute' => 0, 'virtual' => 0];
+        $sectorUniCounts = ['public' => 0, 'private' => 0, 'higher_institute' => 0, 'virtual' => 0];
         $governorateCampusCounts = [];
 
         foreach ($universities as $uni) {
+            $sectorUniCounts[$uni['sector']] = ($sectorUniCounts[$uni['sector']] ?? 0) + 1;
+
             foreach ($uni['campuses'] as $campus) {
-                $sectorCampusCounts[$uni['sector']] = ($sectorCampusCounts[$uni['sector']] ?? 0) + 1;
                 $governorateCampusCounts[$campus['governorate_id']] = ($governorateCampusCounts[$campus['governorate_id']] ?? 0) + 1;
 
                 $campuses[] = [
@@ -285,10 +286,10 @@ final class UniversityDirectory
                 'universities' => count($universities),
                 'campuses' => count($campuses),
                 'governorates' => count($governorates),
-                'public' => $sectorCampusCounts['public'],
-                'private' => $sectorCampusCounts['private'],
-                'higher_institute' => $sectorCampusCounts['higher_institute'],
-                'virtual' => $sectorCampusCounts['virtual'],
+                'public' => $sectorUniCounts['public'],
+                'private' => $sectorUniCounts['private'],
+                'higher_institute' => $sectorUniCounts['higher_institute'],
+                'virtual' => $sectorUniCounts['virtual'],
             ],
             'meta' => [
                 'fees_academic_year' => (string) ($meta['feesAcademicYear'] ?? ''),
@@ -302,7 +303,7 @@ final class UniversityDirectory
     /**
      * Find one university by slug for `/universities/{slug}`.
      *
-     * @return array{university: array{id: int, slug: string, url: string, official_entity_id: string|null, sector: string, name_ar: string, name_en: string, short_name: string|null, aliases: list<string>, founded_year: int|null, website_url: string|null, logo_url: string|null, socials: array<string, string>, gov_web: array{slug: string, url: string, score: int|null, health_status: string}|null, jobs_portal_url: string|null, briefing_ar: string, briefing_en: string|null, highlights: list<string>, fee_tier: string, fees_summary_ar: string, fees_annual_range_syp: string|null, fees_annual_range_usd: string|null, fees_notes_ar: string|null, fees_academic_year: string|null, fees_source_url: string|null, languages: list<string>, admission_note_ar: string|null, data_status: string, governorate_ids: list<string>, campuses_count: int, campuses: list<array{id: int, slug: string, university_slug: string, is_primary: bool, campus_label_ar: string|null, campus_label_en: string|null, name_ar: string, name_en: string, governorate_id: string, governorate_ar: string, city_ar: string, city_en: string|null, lat: float, lng: float, google_maps_query_ar: string|null, address_ar: string|null, phones: list<string>, email: string|null, briefing_ar: string, highlights: list<string>, majors: list<array{name_ar: string, name_en: string, degree_ar: string, duration_years: int|null, note_ar: string|null}>, facilities: list<string>, fees_notes_ar: string|null, transit_url: string|null, transit_city_ar: string|null}>}, related: list<array{slug: string, url: string, name_ar: string, short_name: string|null, sector: string, fee_tier: string, logo_url: string|null, city_ar: string, campuses_count: int}>, meta: array{fees_academic_year: string, fees_disclaimer_ar: string, last_reviewed: string, attribution: array{project: string, authorHandle: string, repoUrl: string, liveUrl?: string, noteAr: string}|null}}|null
+     * @return array{university: array{id: int, slug: string, url: string, official_entity_id: string|null, sector: string, name_ar: string, name_en: string, short_name: string|null, aliases: list<string>, founded_year: int|null, website_url: string|null, logo_url: string|null, socials: array<string, string>, gov_web: array{slug: string, url: string, score: int|null, health_status: string}|null, jobs_portal_url: string|null, briefing_ar: string, briefing_en: string|null, highlights: list<string>, fee_tier: string, fees_summary_ar: string, fees_annual_range_syp: string|null, fees_annual_range_usd: string|null, fees_notes_ar: string|null, fees_academic_year: string|null, fees_source_url: string|null, languages: list<string>, admission_note_ar: string|null, data_status: string, governorate_ids: list<string>, campuses_count: int, campuses: list<array{id: int, slug: string, university_slug: string, is_primary: bool, campus_label_ar: string|null, campus_label_en: string|null, name_ar: string, name_en: string, governorate_id: string, governorate_ar: string, city_ar: string, city_en: string|null, lat: float, lng: float, google_maps_query_ar: string|null, address_ar: string|null, phones: list<string>, email: string|null, briefing_ar: string, highlights: list<string>, majors: list<array{name_ar: string, name_en: string, degree_ar: string, duration_years: int|null, note_ar: string|null}>, facilities: list<string>, fees_notes_ar: string|null, transit_url: string|null, transit_city_ar: string|null}>}, related: list<array{slug: string, url: string, name_ar: string, short_name: string|null, sector: string, fee_tier: string, logo_url: string|null, city_ar: string, campuses_count: int}>, related_by_governorate: array<string, list<array{slug: string, url: string, name_ar: string, short_name: string|null, sector: string, fee_tier: string, logo_url: string|null, city_ar: string, campuses_count: int}>>, meta: array{fees_academic_year: string, fees_disclaimer_ar: string, last_reviewed: string, attribution: array{project: string, authorHandle: string, repoUrl: string, liveUrl?: string, noteAr: string}|null}}|null
      */
     public function forUniversity(string $slug): ?array
     {
@@ -320,13 +321,25 @@ final class UniversityDirectory
         }
 
         $primaryGov = $found['campuses'][0]['governorate_id'] ?? null;
-        $related = [];
-        foreach ($all as $other) {
-            if ($other['slug'] === $found['slug']) {
-                continue;
-            }
-            if ($primaryGov !== null && in_array($primaryGov, $other['governorate_ids'], true)) {
-                $related[] = [
+        $relatedByGovernorate = [];
+
+        foreach ($found['governorate_ids'] as $govId) {
+            $govRelated = [];
+            foreach ($all as $other) {
+                if ($other['slug'] === $found['slug']) {
+                    continue;
+                }
+                if (! in_array($govId, $other['governorate_ids'], true)) {
+                    continue;
+                }
+                $matchingCampus = null;
+                foreach ($other['campuses'] as $campus) {
+                    if ($campus['governorate_id'] === $govId) {
+                        $matchingCampus = $campus;
+                        break;
+                    }
+                }
+                $govRelated[] = [
                     'slug' => $other['slug'],
                     'url' => $other['url'],
                     'name_ar' => $other['name_ar'],
@@ -334,17 +347,21 @@ final class UniversityDirectory
                     'sector' => $other['sector'],
                     'fee_tier' => $other['fee_tier'],
                     'logo_url' => $other['logo_url'],
-                    'city_ar' => $other['campuses'][0]['city_ar'] ?? '',
+                    'city_ar' => $matchingCampus['city_ar'] ?? ($other['campuses'][0]['city_ar'] ?? ''),
                     'campuses_count' => $other['campuses_count'],
                 ];
             }
+            $relatedByGovernorate[$govId] = array_slice($govRelated, 0, 6);
         }
+
+        $related = $primaryGov !== null ? ($relatedByGovernorate[$primaryGov] ?? []) : [];
 
         $meta = Facts::json('universities')['meta'] ?? [];
 
         return [
             'university' => $found,
-            'related' => array_slice($related, 0, 6),
+            'related' => $related,
+            'related_by_governorate' => $relatedByGovernorate,
             'meta' => [
                 'fees_academic_year' => (string) ($meta['feesAcademicYear'] ?? ''),
                 'fees_disclaimer_ar' => (string) ($meta['feesDisclaimerAr'] ?? ''),
@@ -551,7 +568,7 @@ final class UniversityDirectory
         return $map;
     }
 
-    /** @return array<string, array{slug: string, name_ar: string}> governorate_id => city */
+    /** @return array<string, array{id: string, name_ar: string}> governorate_id => city */
     private function transitCitiesByGovernorate(): array
     {
         if (! Schema::hasTable('cities')) {
@@ -559,12 +576,12 @@ final class UniversityDirectory
         }
 
         $map = [];
-        foreach (City::query()->get(['slug', 'name', 'name_ar']) as $city) {
-            $gov = Facts::governorateByAnyName((string) ($city->slug ?: $city->name_ar ?: $city->name));
+        foreach (City::query()->get(['id', 'name_ar', 'name_en']) as $city) {
+            $gov = Facts::governorateByAnyName((string) ($city->id ?: $city->name_ar ?: $city->name_en));
             if ($gov !== null) {
                 $map[$gov['id']] = [
-                    'slug' => (string) $city->slug,
-                    'name_ar' => (string) ($city->name_ar ?: $city->name),
+                    'id' => (string) $city->id,
+                    'name_ar' => (string) ($city->name_ar ?: $city->name_en),
                 ];
             }
         }

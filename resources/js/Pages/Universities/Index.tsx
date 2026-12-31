@@ -71,13 +71,9 @@ export default function UniversitiesIndex({
     const isNarrow = useIsMobile('lg');
     const [mounted, setMounted] = useState(false);
 
-    // Filter state (reads initial `?gov=` and `?compare=` query params on mount)
+    // Filter state (reads `?gov=` and `?compare=` query params after hydration to keep SSR output deterministic)
     const [sector, setSector] = useState<SectorTab>('all');
-    const [governorate, setGovernorate] = useState<string>(() => {
-        if (typeof window === 'undefined') return 'all';
-        const g = new URLSearchParams(window.location.search).get('gov');
-        return g && governorates.some((item) => item.id === g) ? g : 'all';
-    });
+    const [governorate, setGovernorate] = useState<string>('all');
     const [feeTier, setFeeTier] = useState<'all' | UniversityFeeTier>('all');
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState<UniversitySort>('default');
@@ -102,6 +98,14 @@ export default function UniversitiesIndex({
         setSavedSlugs(readSavedCampusSlugs());
 
         const params = new URLSearchParams(window.location.search);
+        const govParam = params.get('gov');
+        if (govParam) {
+            const govMeta = governorates.find((item) => item.id === govParam);
+            if (govMeta) {
+                setGovernorate(govMeta.id);
+                setFocus({ lng: govMeta.lng, lat: govMeta.lat, zoom: 10, key: ++focusSeqRef.current });
+            }
+        }
         const compareParam = params.get('compare');
         if (compareParam) {
             const validSlugs = new Set(campuses.map((c) => c.slug));
@@ -115,7 +119,7 @@ export default function UniversitiesIndex({
                 setCompareOpen(true);
             }
         }
-    }, [campuses]);
+    }, [campuses, governorates]);
 
     const savedSet = useMemo(() => new Set(savedSlugs), [savedSlugs]);
     const compareSet = useMemo(() => new Set(compareSlugs), [compareSlugs]);

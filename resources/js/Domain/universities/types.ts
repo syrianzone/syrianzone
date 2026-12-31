@@ -185,6 +185,7 @@ export interface RelatedUniversityCard {
 export interface UniversityShowProps {
     university: UniversityDetailRecord;
     related: RelatedUniversityCard[];
+    related_by_governorate?: Record<string, RelatedUniversityCard[]>;
     meta: UniversityMeta;
 }
 

@@ -144839,8 +144839,7 @@
                                                     "type": "integer"
                                                 },
                                                 "campuses_total": {
-                                                    "type": "integer",
-                                                    "const": 0
+                                                    "type": "integer"
                                                 }
                                             },
                                             "required": [

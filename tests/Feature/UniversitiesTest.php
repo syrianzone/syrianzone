@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\City;
 use App\Models\GovWebSite;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
@@ -19,6 +20,10 @@ test('universities hub renders seeded universities, campuses, and EduSyria attri
             ->has('campuses', 36)
             ->where('stats.universities', 29)
             ->where('stats.campuses', 36)
+            ->where('stats.public', 8)
+            ->where('stats.private', 18)
+            ->where('stats.higher_institute', 2)
+            ->where('stats.virtual', 1)
             ->where('meta.attribution.project', 'EduSyria')
             ->where('meta.attribution.authorHandle', '@xSnipy')
         );
@@ -56,6 +61,18 @@ test('university detail page renders multi-campus data and inherits live SyOffic
         'is_active' => true,
     ]);
 
+    City::updateOrCreate(
+        ['id' => 'damascus'],
+        [
+            'name_ar' => 'دمشق',
+            'name_en' => 'Damascus',
+            'center' => json_encode([36.292, 33.5138]),
+            'bounds' => json_encode([[36.2, 33.4], [36.4, 33.6]]),
+            'zoom' => 12,
+            'status' => 'active',
+        ],
+    );
+
     app(UniversityDirectory::class)->forget();
 
     $this->get('/universities/damascus-university')
@@ -67,6 +84,9 @@ test('university detail page renders multi-campus data and inherits live SyOffic
             ->where('university.logo_url', 'https://media.syrian.zone/syofficial/entities/uni-damascus.webp')
             ->where('university.socials.facebook', 'https://www.facebook.com/damascusuniversity')
             ->where('university.gov_web.score', 78)
+            ->where('university.campuses.0.transit_url', '/transit/city/damascus')
+            ->has('related_by_governorate.damascus')
+            ->has('related_by_governorate.daraa')
         );
 });
 

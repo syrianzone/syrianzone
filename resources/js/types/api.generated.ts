@@ -53718,8 +53718,7 @@ export interface operations {
                         }[];
                         meta?: {
                             total: number;
-                            /** @constant */
-                            campuses_total: 0;
+                            campuses_total: number;
                         };
                     };
                 };

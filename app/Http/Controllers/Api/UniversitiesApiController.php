@@ -22,10 +22,10 @@ class UniversitiesApiController extends Controller
         $filters = $request->validate(UniversityRules::publicIndex());
         $items = $directory->forApiList($filters);
 
-        $campusesCount = 0;
-        foreach ($items as $item) {
-            $campusesCount += (int) ($item['campuses_count'] ?? 0);
-        }
+        $campusesCount = (int) array_sum(array_map(
+            static fn (array $item): int => (int) $item['campuses_count'],
+            $items,
+        ));
 
         $response = Envelope::make($items, meta: [
             'total' => count($items),

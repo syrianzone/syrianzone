@@ -57,6 +57,7 @@ function isSafeHttpUrl(url?: string | null): url is string {
 export default function UniversityShow({
     university,
     related,
+    related_by_governorate,
     meta,
 }: UniversityShowProps) {
     const [mounted, setMounted] = useState(false);
@@ -67,22 +68,23 @@ export default function UniversityShow({
         [university.campuses],
     );
 
-    const [activeCampusSlug, setActiveCampusSlug] = useState<string>(() => {
-        if (typeof window !== 'undefined') {
-            const param = new URLSearchParams(window.location.search).get('campus');
-            if (param && university.campuses.some((c) => c.slug === param)) {
-                return param;
-            }
-        }
-        return university.campuses[0]?.slug ?? '';
-    });
+    const [activeCampusSlug, setActiveCampusSlug] = useState<string>(
+        university.campuses[0]?.slug ?? '',
+    );
 
     const [focus, setFocus] = useState<{ lng: number; lat: number; zoom?: number; key: number } | null>(null);
     const focusSeqRef = useRef(0);
 
     useEffect(() => {
         setMounted(true);
-    }, []);
+        const param = new URLSearchParams(window.location.search).get('campus');
+        if (!param) return;
+        const target = university.campuses.find((c) => c.slug === param);
+        if (target && target.slug !== university.campuses[0]?.slug) {
+            setActiveCampusSlug(target.slug);
+            setFocus({ lng: target.lng, lat: target.lat, zoom: 13.5, key: ++focusSeqRef.current });
+        }
+    }, [university.campuses]);
 
     const activeCampus =
         university.campuses.find((c) => c.slug === activeCampusSlug) ?? university.campuses[0];
@@ -587,55 +589,70 @@ export default function UniversityShow({
                         </section>
                     )}
 
-                    {/* Related universities in the same governorate */}
-                    {related.length > 0 && activeCampus && (
-                        <section aria-labelledby="related-unis-heading" className="space-y-4 border-t border-border pt-6">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h2
-                                    id="related-unis-heading"
-                                    className="font-display text-lg font-extrabold text-foreground"
+                    {/* Related universities in the active campus's governorate */}
+                    {activeCampus &&
+                        (() => {
+                            const activeRelated =
+                                related_by_governorate?.[activeCampus.governorate_id] ??
+                                (activeCampus.governorate_id === university.campuses[0]?.governorate_id
+                                    ? related
+                                    : []);
+                            if (activeRelated.length === 0) return null;
+                            return (
+                                <section
+                                    aria-labelledby="related-unis-heading"
+                                    className="space-y-4 border-t border-border pt-6"
                                 >
-                                    جامعات أخرى في محافظة {activeCampus.governorate_ar}
-                                </h2>
-                                <Link
-                                    href={`/universities?gov=${activeCampus.governorate_id}`}
-                                    className="text-xs font-semibold text-primary hover:underline"
-                                >
-                                    عرض الكل على الخريطة
-                                </Link>
-                            </div>
-                            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                {related.map((item) => (
-                                    <li key={item.slug}>
-                                        <Link
-                                            href={item.url}
-                                            prefetch
-                                            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-primary/40"
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <h2
+                                            id="related-unis-heading"
+                                            className="font-display text-lg font-extrabold text-foreground"
                                         >
-                                            <div className="flex min-w-0 items-center gap-3">
-                                                <UniversityLogo
-                                                    logoUrl={item.logo_url}
-                                                    nameAr={item.name_ar}
-                                                    shortName={item.short_name}
-                                                    sector={item.sector}
-                                                    size="sm"
-                                                />
-                                                <div className="min-w-0">
-                                                    <span className="block truncate text-sm font-bold text-foreground">
-                                                        {item.name_ar}
-                                                    </span>
-                                                    <span className="block text-xs text-muted-foreground">
-                                                        {SECTOR_LABELS[item.sector]} · {item.city_ar}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                            جامعات أخرى في محافظة {activeCampus.governorate_ar}
+                                        </h2>
+                                        <Link
+                                            href={`/universities?gov=${activeCampus.governorate_id}`}
+                                            className="text-xs font-semibold text-primary hover:underline"
+                                        >
+                                            عرض الكل على الخريطة
                                         </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    )}
+                                    </div>
+                                    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                        {activeRelated.map((item) => (
+                                            <li key={item.slug}>
+                                                <Link
+                                                    href={item.url}
+                                                    prefetch
+                                                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-primary/40"
+                                                >
+                                                    <div className="flex min-w-0 items-center gap-3">
+                                                        <UniversityLogo
+                                                            logoUrl={item.logo_url}
+                                                            nameAr={item.name_ar}
+                                                            shortName={item.short_name}
+                                                            sector={item.sector}
+                                                            size="sm"
+                                                        />
+                                                        <div className="min-w-0">
+                                                            <span className="block truncate text-sm font-bold text-foreground">
+                                                                {item.name_ar}
+                                                            </span>
+                                                            <span className="block text-xs text-muted-foreground">
+                                                                {SECTOR_LABELS[item.sector]} · {item.city_ar}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <ChevronLeft
+                                                        className="h-4 w-4 shrink-0 text-muted-foreground"
+                                                        aria-hidden="true"
+                                                    />
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
+                            );
+                        })()}
 
                     <AttributionFooter meta={meta} />
                 </PageBody>

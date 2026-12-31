@@ -1,4 +1,5 @@
 import { api, API_V1, type ApiEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
 
 const BASE = `${API_V1}/admin/users`;
 
@@ -49,6 +50,10 @@ export interface DeleteUserResponse {
     message?: string;
 }
 
+export type ToggleBanData = NonNullable<
+    paths['/v1/admin/users/{id}/ban']['patch']['responses'][200]['content']['application/json']['data']
+>;
+
 export interface ToggleBanResponse {
     is_banned: boolean;
     message?: string;
@@ -80,7 +85,7 @@ export const usersAdminApi = {
     },
 
     async setBanned(id: number, banned: boolean): Promise<ToggleBanResponse> {
-        const res = await api.patch<Written<{ id: number; is_banned: boolean }>>(`${BASE}/${id}/ban`, { banned });
+        const res = await api.patch<Written<ToggleBanData>>(`${BASE}/${id}/ban`, { banned });
         return { is_banned: res.data.is_banned, message: res.meta?.message };
     },
 };

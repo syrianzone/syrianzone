@@ -3,15 +3,21 @@
 namespace App\Services\Account;
 
 use App\Exceptions\Users\AccountSignInException;
+use App\Models\ArbaaPlayer;
 use App\Models\Board;
+use App\Models\CardPlayer;
+use App\Models\ChessPlayer;
 use App\Models\CompassResult;
 use App\Models\MealPlan;
+use App\Models\PlaceEditSuggestion;
+use App\Models\PlaceReport;
 use App\Models\PlaceSave;
 use App\Models\QuranBookmark;
 use App\Models\Recipe;
 use App\Models\RecipeList;
 use App\Models\RecipeReport;
 use App\Models\User;
+use App\Models\WasfatnaUserMap;
 use App\Services\AvatarService;
 use App\Services\Recipes\RecipeImageService;
 use App\Services\Users\UserModerationService;
@@ -134,6 +140,25 @@ class AccountDeletion
             QuranBookmark::where('user_id', $user->id)->delete();
             CompassResult::where('user_id', $user->id)->delete();
 
+            if (Schema::hasTable('arbaa_players')) {
+                ArbaaPlayer::where('user_id', $user->id)->delete();
+            }
+            if (Schema::hasTable('chess_players')) {
+                ChessPlayer::where('user_id', $user->id)->delete();
+            }
+            if (Schema::hasTable('card_players')) {
+                CardPlayer::where('user_id', $user->id)->delete();
+            }
+            if (Schema::hasTable('place_reports')) {
+                PlaceReport::where('user_id', $user->id)->delete();
+            }
+            if (Schema::hasTable('place_edit_suggestions')) {
+                PlaceEditSuggestion::where('user_id', $user->id)->delete();
+            }
+            if (Schema::hasTable('wasfatna_user_maps')) {
+                WasfatnaUserMap::where('user_id', $user->id)->delete();
+            }
+
             if (Schema::hasTable('recipe_lists')) {
                 RecipeList::where('user_id', $user->id)->where('is_public', false)->delete();
             }
@@ -172,6 +197,7 @@ class AccountDeletion
                 'password' => Hash::make(Str::random(40)),
                 'remember_token' => null,
                 'purged_at' => now(),
+                'avatar_erasure_pending' => true,
             ])->save();
 
             return $user;
@@ -181,13 +207,32 @@ class AccountDeletion
             return false;
         }
 
-        $this->avatars->deleteForUser($user);
+        $this->erasePendingAvatarCopies($user->id);
 
         foreach ($draftRecipeImages as [$imagePath, $thumbPath]) {
             $this->recipeImages->delete($imagePath, $thumbPath);
         }
 
         return true;
+    }
+
+    public function retryPendingAvatarErasures(): void
+    {
+        User::onlyTrashed()->whereNotNull('purged_at')->where('avatar_erasure_pending', true)
+            ->select('id')->eachById(fn (User $user) => $this->erasePendingAvatarCopies($user->id));
+    }
+
+    private function erasePendingAvatarCopies(int $id): void
+    {
+        DB::transaction(function () use ($id): void {
+            $user = User::onlyTrashed()->whereNotNull('purged_at')->where('avatar_erasure_pending', true)
+                ->whereKey($id)->lockForUpdate()->first();
+
+            // Repeat across all configured copies until they succeed together.
+            if ($user !== null && $this->avatars->deleteForUser($user)) {
+                $user->forceFill(['avatar_erasure_pending' => false])->save();
+            }
+        });
     }
 
     private function hostsAvatarOf(User $user): bool

@@ -43,6 +43,8 @@ import kotlinx.serialization.encoding.Encoder
  * @param number
  * @param isWhatsapp
  * @param sourceUrl
+ * @param governorateId
+ * @param officialEntityId
  */
 @Serializable
 
@@ -73,7 +75,13 @@ data class V1PhonebookIndex200ResponseDataEntriesInner (
     val isWhatsapp: kotlin.Boolean,
 
     @SerialName(value = "source_url")
-    val sourceUrl: kotlin.String
+    val sourceUrl: kotlin.String,
+
+    @SerialName(value = "governorate_id")
+    val governorateId: kotlin.String?,
+
+    @SerialName(value = "official_entity_id")
+    val officialEntityId: kotlin.String?
 
 ) {
 

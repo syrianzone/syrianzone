@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Phonebook\PhonebookCache;
+use App\Support\Facts;
 use Inertia\Inertia;
 
 class PhonebookController extends Controller
@@ -15,6 +16,7 @@ class PhonebookController extends Controller
         return Inertia::render('Phonebook/Index', [
             'initialData' => $entries,
             'categories' => $categories,
+            'verifiedAt' => Facts::phonebookVerifiedAt(),
         ]);
     }
 }

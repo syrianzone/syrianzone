@@ -4,11 +4,19 @@ namespace App\Services\Promises;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Promises\PromiseActionException;
+use App\Models\GovtOfficial;
 use App\Models\Promise;
 use App\Models\PromiseSpeaker;
 use App\Support\Auth\Actor;
+use App\Support\Images\ImageSanitizer;
+use App\Support\Images\UnprocessableImage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Intervention\Image\Encoders\WebpEncoder;
 
 /**
  * The people promises are attributed to, as staff manage them. Transport-free,
@@ -23,6 +31,8 @@ use Illuminate\Support\Collection;
  */
 class PromiseSpeakerService
 {
+    public const PHOTO_EDGE = 800;
+
     public function __construct(
         private readonly SpeakerDirectory $directory,
         private readonly PromisePolicy $policy,
@@ -44,7 +54,7 @@ class PromiseSpeakerService
     public function list(?string $status = null, ?int $limit = null, int $offset = 0): Collection
     {
         return $this->query($status)
-            ->with(['institution', 'candidate', 'officialEntity', 'houseMember'])
+            ->with(['institution', 'govtOfficial.officialEntity', 'govtOfficial.candidate', 'candidate', 'officialEntity', 'houseMember'])
             ->withCount('promises')
             ->orderBy('name')
             ->orderBy('id')
@@ -67,11 +77,28 @@ class PromiseSpeakerService
     {
         $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
 
-        $speaker = filled($data['ref'] ?? null)
-            ? $this->directory->resolve((string) $data['ref'], forStaff: true)
-            : PromiseSpeaker::create($this->attributes($data) + ['status' => 'approved']);
+        if (filled($data['ref'] ?? null)) {
+            $speaker = $this->directory->resolve((string) $data['ref'], forStaff: true);
+        } else {
+            $attrs = $this->attributes($data, isUpdate: false) + ['status' => 'approved'];
+            $newOfficialId = $attrs['govt_official_id'] ?? null;
 
-        return $speaker->fresh()->loadCount('promises');
+            $speaker = DB::transaction(function () use ($attrs, $newOfficialId): PromiseSpeaker {
+                if ($newOfficialId !== null) {
+                    $this->clearDisplacedSpeakerLinks($newOfficialId, null);
+                }
+
+                $speaker = PromiseSpeaker::create($attrs);
+
+                if ($newOfficialId !== null) {
+                    $this->syncOfficialSpeakerLink($speaker);
+                }
+
+                return $speaker;
+            });
+        }
+
+        return $speaker->fresh()->load(['institution', 'govtOfficial.officialEntity', 'govtOfficial.candidate', 'candidate', 'officialEntity', 'houseMember'])->loadCount('promises');
     }
 
     /**
@@ -83,7 +110,62 @@ class PromiseSpeakerService
     {
         $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
 
-        $speaker->update($this->attributes($data));
+        $attrs = $this->attributes($data, isUpdate: true);
+        $syncOfficial = array_key_exists('govt_official_id', $attrs);
+
+        DB::transaction(function () use ($speaker, $attrs, $syncOfficial): void {
+            if ($syncOfficial && $attrs['govt_official_id'] !== null) {
+                $this->clearDisplacedSpeakerLinks($attrs['govt_official_id'], $speaker->id);
+            }
+
+            $speaker->update($attrs);
+
+            if ($syncOfficial) {
+                $this->syncOfficialSpeakerLink($speaker);
+            }
+        });
+
+        return $speaker->fresh()->load(['institution', 'govtOfficial.officialEntity', 'govtOfficial.candidate', 'candidate', 'officialEntity', 'houseMember'])->loadCount('promises');
+    }
+
+    /**
+     * Sanitize raw image bytes to WebP and store as a speaker's photo on R2
+     * (or local public disk fallback) under `promises/speakers/`.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws ValidationException when the bytes cannot be decoded
+     */
+    public function uploadPhotoBytes(Actor $actor, PromiseSpeaker $speaker, string $binary): PromiseSpeaker
+    {
+        $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
+
+        try {
+            $webp = (string) ImageSanitizer::load($binary, self::PHOTO_EDGE)
+                ->encode(new WebpEncoder(quality: 85));
+        } catch (UnprocessableImage) {
+            throw ValidationException::withMessages([
+                'image' => ['تعذرت معالجة الصورة، جرّب صورة بأبعاد أصغر أو بصيغة JPG'],
+            ]);
+        }
+
+        $filename = Str::uuid().'.webp';
+
+        if (config('filesystems.media_disk', 'public') === 'r2' && ! empty(config('filesystems.disks.r2.bucket'))) {
+            $path = "promises/speakers/{$filename}";
+            $disk = Storage::disk('r2');
+            if (! $disk->put($path, $webp, 'public')) {
+                throw new \RuntimeException("Failed to write speaker photo to R2 at {$path}.");
+            }
+            $url = $disk->url($path);
+        } else {
+            $rel = "images/promises/speakers/{$filename}";
+            if (! Storage::disk('public')->put($rel, $webp)) {
+                throw new \RuntimeException("Failed to write speaker photo to public disk at {$rel}.");
+            }
+            $url = '/storage/'.$rel;
+        }
+
+        $speaker->update(['image_url' => $url]);
 
         return $speaker->fresh()->loadCount('promises');
     }
@@ -118,14 +200,57 @@ class PromiseSpeakerService
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    private function attributes(array $data): array
+    private function attributes(array $data, bool $isUpdate = false): array
     {
-        return [
+        $attrs = [
             'name' => $data['name'],
             'title' => $data['title'] ?? null,
             'institution_id' => $data['institution_id'] ?? null,
             'image_url' => $data['image_url'] ?? null,
             'x_handle' => isset($data['x_handle']) ? (ltrim(trim($data['x_handle']), '@') ?: null) : null,
         ];
+
+        if (! $isUpdate || array_key_exists('govt_official_id', $data)) {
+            $rawOfficialId = $data['govt_official_id'] ?? null;
+            $attrs['govt_official_id'] = is_string($rawOfficialId) && trim($rawOfficialId) !== ''
+                ? trim($rawOfficialId)
+                : null;
+        }
+
+        return $attrs;
+    }
+
+    private function clearDisplacedSpeakerLinks(string $officialId, ?string $exceptSpeakerId): void
+    {
+        PromiseSpeaker::query()
+            ->where('govt_official_id', $officialId)
+            ->when($exceptSpeakerId !== null, fn ($q) => $q->whereKeyNot($exceptSpeakerId))
+            ->update(['govt_official_id' => null]);
+
+        $displacedSpeakerId = GovtOfficial::query()
+            ->whereKey($officialId)
+            ->value('promise_speaker_id');
+
+        if ($displacedSpeakerId !== null && $displacedSpeakerId !== $exceptSpeakerId) {
+            PromiseSpeaker::query()
+                ->whereKey($displacedSpeakerId)
+                ->update(['govt_official_id' => null]);
+        }
+    }
+
+    private function syncOfficialSpeakerLink(PromiseSpeaker $speaker): void
+    {
+        GovtOfficial::query()
+            ->where('promise_speaker_id', $speaker->id)
+            ->when($speaker->govt_official_id !== null, fn ($q) => $q->whereKeyNot($speaker->govt_official_id))
+            ->update(['promise_speaker_id' => null]);
+
+        if ($speaker->govt_official_id === null) {
+            return;
+        }
+
+        GovtOfficial::query()
+            ->whereKey($speaker->govt_official_id)
+            ->update(['promise_speaker_id' => $speaker->id]);
     }
 }

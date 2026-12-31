@@ -12,6 +12,7 @@ To maintain a lightweight Git repository and ensure lightning-fast global delive
 * **Laravel Disk Name**: `r2` (configured in `config/filesystems.php`)
 * **Unified Media Disk (`filesystems.media_disk`)**: Media uploads across **Compass**, **Promises**, **GovtCvs**, **Avatars**, and **GuessWho** (`GuessWhoCharacter::mediaDisk()`, `resolveImageUrl()`, `deleteStoredImage()`) all resolve their target disk through `config('filesystems.media_disk', 'public')` (`r2` when an R2 bucket is configured, automatically falling back to `public` `/storage/...` otherwise). There are **zero runtime `env('R2_*')` calls** outside `config/filesystems.php`, so config caching (`php artisan config:cache`) is always safe.
 * **Frontend Media Base (`resources/js/Lib/media.ts`)**: Browser code builds R2 URLs via `MEDIA_BASE` and `mediaUrl(path)` — sourced from `VITE_MEDIA_BASE` with fallback to `resources/data/media.json` (`public_base`) — instead of hardcoding CDN origins.
+* **Own media hosts (`App\Support\MediaStore::hosts()`)**: the hosts of `R2_URL`, of `public_base` in `media.json`, and of each base in `filesystems.media_bases`. A stored row keeps the URL it was written with, so a host must stay in this list after the public base moves. Three places use the list to tell an own URL from a foreign one: the share-card photo allowlist (`CardImages::allowedHosts()`, which also allows the site's own hosts and `OG_IMAGE_HOSTS`), the poll tools, and the Guess Who image delete. Add a base to `media_bases` in `config/filesystems.php` in the release that starts to use it, and never remove one.
 * **Local Fallback**: In local development (`APP_ENV=local`), if R2 credentials are not set, the application falls back to the `public` disk (`/storage/...`) for local uploads and serves seeded public R2 CDN URLs over HTTPS.
 
 ---
@@ -85,7 +86,7 @@ SuperAdmin users can inspect, upload, and download R2 assets directly from the w
 ## 6. Exported Module Icons (`npm run icons:export`)
 
 - `scripts/export-module-icons.mjs` compiles every icon in `resources/data/project-icons.json` (resolving Tailwind colour classes and `hsl(var(--primary))` against `resources/og/tokens.json`) into **82 standalone light and dark SVG files** under `public/assets/icons/modules/` (`<key>.svg` and `<key>-dark.svg`) plus `public/assets/icons/modules/manifest.json` (aliases + 8-char SHA-256 content hashes).
-- `SiteSetting::normalizeNavigationItem()` uses `manifest.json` to auto-populate absolute, cache-busted `iconUrl` and `iconUrlDark` URLs for navigation items that rely on `iconKey` without a custom uploaded icon.
+- `SiteSetting::normalizeNavigationItem()` uses `manifest.json` to auto-populate absolute, cache-busted `iconUrl` and `iconUrlDark` URLs for navigation items that rely on `iconKey` without a custom uploaded icon (used by native/API clients). For the web Inertia prop, `SiteSetting::webNavigation()` omits those default image URLs whenever `SiteSetting::resolveIconKey()` resolves to an inline `ProjectIcon` drawing — retaining image URLs only for custom light/dark artwork or unresolved aliases (-46% shared navigation payload).
 
 ---
 
@@ -111,6 +112,7 @@ Issue [#170](https://github.com/syrianzone/syrianzone/issues/170) moves the edit
 | `govtcvs` | `images/govtcvs/` | `static/govtcvs/` |
 | `shawarma` | `assets/shawarma/` | `static/shawarma/` |
 | `fakenews` | `assets/fakenews/` | `static/fakenews/` |
+| `house` | `images/house/` | `static/house/` |
 
 Example: `public/images/ramadan/thumbs/aleppo.webp` has the key `static/ramadan/thumbs/aleppo.webp`, and `mediaUrl('static/ramadan/thumbs/aleppo.webp')` is its URL.
 
@@ -123,6 +125,6 @@ Example: `public/images/ramadan/thumbs/aleppo.webp` has the key `static/ramadan/
 Rollout status. A file must be on R2 one release before a page points at it ([ADR-0003](../adr/0003-zero-downtime-deploys.md)), so the steps ship in separate releases:
 
 1. **Done**: the two commands, and the upload after each deploy.
-2. **Open**: the `media.syrian.zone` custom domain. When it serves the bucket, change `public_base` in `resources/data/media.json` and `R2_URL` in the deployment.
+2. **Open**: the `media.syrian.zone` custom domain. When it serves the bucket, change `public_base` in `resources/data/media.json` and `R2_URL` in the deployment (see the step-by-step cutover procedure in [runbooks/cloudflare-and-r2.md](../runbooks/cloudflare-and-r2.md#2-switching-the-r2-public-media-base-mediasyrianzone--r2dev)). Add the new base to `filesystems.media_bases` in the same release (a test checks this). Before the bucket is served from a host under `syrian.zone`, list the whole bucket and delete or upload again each object outside `static/` whose extension or Content-Type a browser can run (`html`, `svg`, `xml`, `js`). Older releases of several uploads kept the extension of the client file name, and such an object would be same-site with the application.
 3. **Open**: point the pages and the data files at `mediaUrl('static/...')`, and keep the `public/` folders for one more release. First make sure that `media:upload-static --dry-run` in production reports no file to upload and no file that differs.
 4. **Open**: `git rm` the media files in the folders of the table above. The `.js` and `.json` files stay in Git.

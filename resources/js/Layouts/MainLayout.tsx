@@ -1,22 +1,41 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { createContext, Suspense, useContext, useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from '@/Contexts/AuthContext';
 import ConditionalLayout from '@/Components/ConditionalLayout';
 import RouteAnnouncer from '@/Components/RouteAnnouncer';
 import AnalyticsConsentBanner from '@/Components/AnalyticsConsentBanner';
 import SeoHead from '@/Components/SeoHead';
-import { Toaster } from '@/Components/ui/sonner';
 import { useUsageTracker } from '@/Domain/quran/usageStore';
 import { focusInlineSearch, useAppShell } from '@/Lib/appShell';
 import { onConfirmRequested } from '@/Lib/confirm';
+import { onToastRequested } from '@/Lib/notify';
 
 const loadCommandPalette = () => import('@/Components/GlobalCommandPalette');
 const GlobalCommandPalette = React.lazy(loadCommandPalette);
 const ConfirmHost = React.lazy(() => import('@/Components/ConfirmHost'));
+const ToasterHost = React.lazy(() => import('@/Components/ToasterHost'));
 const SettingsSync = React.lazy(() => import('@/Domain/settings/SettingsSyncView'));
 
 /** Warm the command palette chunk on hover/focus of a search trigger. */
 export function prefetchCommandPalette(): void {
     void loadCommandPalette();
+}
+
+/** Mounts ToasterHost only once notify.* is actually invoked. */
+function DeferredToasterHost() {
+    const [needed, setNeeded] = useState(false);
+
+    useEffect(() => {
+        if (needed) return;
+        return onToastRequested(() => setNeeded(true));
+    }, [needed]);
+
+    if (!needed) return null;
+
+    return (
+        <Suspense fallback={null}>
+            <ToasterHost />
+        </Suspense>
+    );
 }
 
 /** Mounts ConfirmHost only once confirmDialog() is actually invoked. */
@@ -97,25 +116,45 @@ function DeferredCommandPalette() {
     );
 }
 
-export default function MainLayout({ children }: { children: React.ReactNode }) {
+const MainLayoutMountedContext = createContext(false);
+
+function MainLayoutShell({ children }: { children: React.ReactNode }) {
     // Starts the global listening-usage tracker, once per app.
     useUsageTracker();
 
     return (
-        <AuthProvider>
-            <SeoHead />
-            <ConditionalLayout>
-                {children}
-            </ConditionalLayout>
-            <AuthOnlySettingsSync />
-            <DeferredCommandPalette />
-            {/* One feedback language for the whole app: toasts + confirmations. */}
-            <Toaster />
-            <DeferredConfirmHost />
-            {/* Mounted once here so every layout (incl. the full-screen transit
-                map and studio) gets the analytics consent card exactly once. */}
-            <AnalyticsConsentBanner />
-            <RouteAnnouncer />
-        </AuthProvider>
+        <MainLayoutMountedContext.Provider value={true}>
+            <AuthProvider>
+                <SeoHead />
+                <ConditionalLayout>
+                    {children}
+                </ConditionalLayout>
+                <AuthOnlySettingsSync />
+                <DeferredCommandPalette />
+                {/* One feedback language for the whole app: toasts + confirmations. */}
+                <DeferredToasterHost />
+                <DeferredConfirmHost />
+                {/* Mounted once here so every layout (incl. the full-screen transit
+                    map and studio) gets the analytics consent card exactly once. */}
+                <AnalyticsConsentBanner />
+                <RouteAnnouncer />
+            </AuthProvider>
+        </MainLayoutMountedContext.Provider>
     );
+}
+
+/**
+ * Application shell. app.tsx and ssr.tsx both mount it as the default persistent
+ * Inertia layout, so hydration matches SSR. Nested `<MainLayout>` wrappers
+ * inside pages, `AdminLayout`, or `TransitLayout` become transparent
+ * pass-throughs so the navbar, footer, auth context, and toasts survive Inertia
+ * visits without remounting.
+ */
+export default function MainLayout({ children }: { children: React.ReactNode }) {
+    const alreadyMounted = useContext(MainLayoutMountedContext);
+    if (alreadyMounted) {
+        return <>{children}</>;
+    }
+
+    return <MainLayoutShell>{children}</MainLayoutShell>;
 }

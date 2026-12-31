@@ -1,0 +1,143 @@
+/* How to play, in five pictures (`HowTo`): on a sheet in the bus, and in the rules. */
+.sz-bus-how li {
+    display: grid;
+    grid-template-columns: 9.6rem minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: center;
+    padding-block: 0.45rem;
+}
+
+.sz-bus-how li + li {
+    border-top: 2.5px dashed color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.sz-bus-how p {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.sz-bus-how b {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.sz-bus-how__picture {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    justify-content: center;
+    height: 4.6rem;
+    overflow: hidden;
+    border-radius: 0.8rem;
+    background: #b9d3e6;
+    color: var(--bus-ink);
+    font-weight: 700;
+}
+
+.sz-bus-how__picture > svg {
+    max-width: 100%;
+    height: 90%;
+}
+
+.sz-bus-how__picture > i {
+    font-size: 1.3rem;
+    font-style: normal;
+}
+
+.sz-bus-how__rider {
+    display: block;
+    flex: none;
+    align-self: end;
+    width: 3.3rem;
+}
+
+.sz-bus-how__rider svg {
+    display: block;
+    width: 100%;
+    margin-bottom: -0.6rem;
+}
+
+.sz-bus-how__said {
+    display: flex;
+    gap: 0.2rem;
+    align-items: center;
+    padding: 0.1rem 0.3rem 0.2rem;
+    border: 2.5px solid var(--bus-ink);
+    border-radius: 0.7rem;
+    background: var(--bus-paper);
+    white-space: nowrap;
+}
+
+.sz-bus-how__said .sz-bus__note {
+    width: 2.9rem;
+}
+
+.sz-bus-how__said .sz-bus__crowd {
+    height: 1.15rem;
+}
+
+.sz-bus-how__said--call {
+    padding-inline: 0.5rem;
+    background: var(--bus-teal);
+    color: #fff;
+    font-size: 0.9375rem;
+}
+
+.sz-bus-how__tapped {
+    position: relative;
+    display: block;
+}
+
+.sz-bus-how__tapped > .sz-bus__note {
+    width: 4.3rem;
+}
+
+.sz-bus-how__tapped > .sz-bus-how__rider {
+    margin-top: 1rem;
+}
+
+.sz-bus-how__finger {
+    position: absolute;
+    top: 56%;
+    left: 60%;
+    width: 1.6rem;
+    animation: sz-bus-how-tap 0.9s ease-in-out infinite alternate;
+}
+
+.sz-bus-how__finger svg {
+    display: block;
+    width: 100%;
+}
+
+.sz-bus-how__horn {
+    flex: none;
+    width: 2.6rem;
+    animation: sz-bus-how-toot 1.4s infinite;
+}
+
+.sz-bus-how__horn + svg {
+    width: 4.9rem;
+}
+
+@keyframes sz-bus-how-tap {
+    from {
+        transform: translate(5px, 8px);
+    }
+}
+
+@keyframes sz-bus-how-toot {
+    30% {
+        transform: scale(1.35) rotate(-14deg);
+    }
+    65% {
+        transform: scale(1.1) rotate(9deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-bus-how * {
+        animation: none !important;
+    }
+}

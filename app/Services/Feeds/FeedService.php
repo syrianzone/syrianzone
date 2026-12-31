@@ -18,7 +18,6 @@ class FeedService
     // allowlist gets all three for free.
     public const SOURCES = [
         'jard' => ['https://news.jard.chat/rss', 'موجز أخبار سوريا'],
-        'sana' => ['https://sana.sy/feed/', 'سانا'],
         'halab-today' => ['https://halabtodaytv.net/feed', 'حلب اليوم'],
         'syrian-observer' => ['https://syrianobserver.com/feed', 'ذا سيريان أوبزرفر'],
     ];

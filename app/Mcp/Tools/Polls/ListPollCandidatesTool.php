@@ -27,6 +27,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListPollCandidatesTool extends PollTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function __construct()
     {
         $this->anyPermissions = PermissionCatalogue::forModule('polls');
@@ -47,6 +49,8 @@ class ListPollCandidatesTool extends PollTool
                 ->description('Optional group key to filter by (e.g. "minister", "governor", "security").'),
             'search' => $schema->string()
                 ->description('Optional substring match on candidate name or title.'),
+            'limit' => $this->limitField($schema, 'candidates'),
+            'offset' => $this->offsetField($schema, 'candidates'),
         ];
     }
 
@@ -77,12 +81,17 @@ class ListPollCandidatesTool extends PollTool
 
         $presenter = app(PollPresenter::class);
 
+        $presented = $candidates->map(fn ($c) => $presenter->candidate($c))->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
             'poll_id' => $poll->id,
             'poll_slug' => $poll->slug,
             'status' => $status,
-            'count' => $candidates->count(),
-            'candidates' => $candidates->map(fn ($c) => $presenter->candidate($c))->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'candidates' => $sliced,
         ]);
     }
 }

@@ -11,7 +11,6 @@ export interface RssConfig {
 // redirect handling, and an unbounded cache keyspace on the server.
 export const RSS_SOURCES = [
   { value: 'jard', label: 'موجز أخبار سوريا' },
-  { value: 'sana', label: 'سانا' },
   { value: 'halab-today', label: 'حلب اليوم' },
   { value: 'syrian-observer', label: 'ذا سيريان أوبزرفر' },
 ];

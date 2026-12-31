@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\PlacePhoto;
 use App\Support\Images\ImageSanitizer;
 use App\Support\Images\UnprocessableImage;
+use App\Support\MediaStore;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -37,7 +38,7 @@ class PlaceImageService
     {
         $old = [$photo->original_path, $photo->display_path, $photo->thumb_path];
         $photo->update($this->writeSet($file, $photo->place_id));
-        $this->disk()->delete($old);
+        MediaStore::delete(config('filesystems.media_disk'), $old);
     }
 
     // Regenerates display + thumb from the stored original (e.g. after a pipeline fix).
@@ -95,7 +96,7 @@ class PlaceImageService
 
         $photo->original_path = $new;
         $photo->syncOriginalAttribute('original_path');
-        $disk->delete($old);
+        MediaStore::delete(config('filesystems.media_disk'), $old);
     }
 
     // Rotates 90 degrees clockwise using the display as source: the escape hatch for
@@ -116,7 +117,7 @@ class PlaceImageService
     // Deletes the three files for a photo from the media disk (row deletion is the caller's job).
     public function deleteFiles(PlacePhoto $photo): void
     {
-        $this->disk()->delete([$photo->original_path, $photo->display_path, $photo->thumb_path]);
+        MediaStore::delete(config('filesystems.media_disk'), [$photo->original_path, $photo->display_path, $photo->thumb_path]);
     }
 
     /**

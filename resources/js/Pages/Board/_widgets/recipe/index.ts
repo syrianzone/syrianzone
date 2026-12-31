@@ -16,7 +16,8 @@ export const recipeWidget: WidgetDeclaration = {
   // the pick is fixed for the whole day server-side, so polling buys nothing
   refresh: { staleMs: 6 * 60 * 60_000, intervalMs: null },
   multiple: false,
-  seed: { order: 6, w: 4, h: 3 },
+  // two rows, like its neighbours: a taller tile leaves a hole beside it
+  seed: { order: 6, w: 4, h: 2 },
   source: sources.recipeOfTheDay,
 };
 

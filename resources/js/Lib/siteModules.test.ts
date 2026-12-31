@@ -40,6 +40,16 @@ describe('the site-module catalogue', () => {
         }
     });
 
+    it('gives every internal module English and Arabic search keywords', () => {
+        for (const module of SITE_MODULES.filter((m) => m.isInternal)) {
+            expect(module.keywords.some((k) => /[a-z]/.test(k)), module.id).toBe(true);
+            expect(module.keywords.some((k) => /[ء-ي]/.test(k)), module.id).toBe(true);
+            for (const keyword of module.keywords) {
+                expect(keyword, module.id).toBe(keyword.toLowerCase().trim());
+            }
+        }
+    });
+
     it('finds modules by id', () => {
         expect(siteModule('transit')?.href).toBe('/transit');
         expect(siteModule('party')).toBeNull();
@@ -74,6 +84,7 @@ describe('the client fallback', () => {
             'muslim_prayer',
             'muslim_ramadan',
             'muslim_adhkar',
+            'muslim_sham',
             'muslim_quran',
             'muslim_radio',
         ]);

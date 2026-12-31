@@ -129,6 +129,7 @@ final class RecipePreview implements CardSource, PreviewResolver
             modified: $recipe->updated_at,
             mainEntity: $this->recipeEntity($recipe, $description, $cityName),
             breadcrumbLabel: $recipe->name,
+            markdownAlternate: $recipe->publicPath().'.md',
         );
     }
 

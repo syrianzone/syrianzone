@@ -65,7 +65,7 @@ export default function RescheduleDialog({ promise, today, open, onOpenChange, o
                 <form onSubmit={submit} className="space-y-4" noValidate>
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <CalendarClock className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                            <CalendarClock className="h-5 w-5 text-warning" aria-hidden="true" />
                             <span>تأجيل/تعديل الموعد (مع حفظ الموعد الأصلي)</span>
                         </DialogTitle>
                         <DialogDescription>

@@ -17,8 +17,8 @@ afterEach(() => {
 });
 
 describe('large-card preference', () => {
-  it('defaults to pips', () => {
-    expect(readLargeCards()).toBe(false);
+  it('defaults to the big index', () => {
+    expect(readLargeCards()).toBe(true);
   });
 
   it('round-trips the choice', () => {
@@ -28,9 +28,9 @@ describe('large-card preference', () => {
     expect(readLargeCards()).toBe(false);
   });
 
-  it('reads as off with no browser', () => {
+  it('reads as the default with no browser', () => {
     vi.unstubAllGlobals();
-    expect(readLargeCards()).toBe(false);
+    expect(readLargeCards()).toBe(true);
     expect(() => writeLargeCards(true)).not.toThrow();
   });
 });

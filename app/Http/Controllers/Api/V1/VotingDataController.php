@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\Envelope;
+use App\Models\Candidate;
 use App\Models\Poll;
 use App\Services\Polls\PollDirectory;
 use App\Services\Polls\PollRules;
@@ -76,7 +77,7 @@ class VotingDataController extends Controller
         $validated = $request->validate($this->rules->statusFilters());
         $status = PollRules::normalizeStatus($validated['status'] ?? 'all');
 
-        $query = $poll->candidates()->orderBy('sort');
+        $query = $poll->candidates()->with(Candidate::GOVT_OFFICIAL_MEDIA_RELATIONS)->orderBy('sort');
         if ($status !== 'all') {
             // 'former' is the public name for the 'archived' DB value.
             $query->where('status', $status === 'former' ? 'archived' : $status);
@@ -87,7 +88,24 @@ class VotingDataController extends Controller
             $query->outsideDisabledGroups($this->polls->disabledGroupIds($poll));
         }
 
-        return Envelope::make($query->get(self::CANDIDATE_COLUMNS));
+        $candidates = $query->get([...self::CANDIDATE_COLUMNS, 'govt_official_id'])->map(static fn ($candidate): array => [
+            'id' => $candidate->id,
+            'poll_id' => $candidate->poll_id,
+            'candidate_group_id' => $candidate->candidate_group_id,
+            'name' => $candidate->name,
+            'title' => $candidate->title,
+            'x_handle' => $candidate->resolvedXHandle(),
+            'image_url' => $candidate->resolvedImageUrl(),
+            'category' => $candidate->category,
+            'sort' => (int) $candidate->sort,
+            'status' => $candidate->status,
+            'term_started_at' => $candidate->term_started_at,
+            'term_ended_at' => $candidate->term_ended_at,
+            'archive_reason' => $candidate->archive_reason,
+            'successor_id' => $candidate->successor_id,
+        ]);
+
+        return Envelope::make($candidates);
     }
 
     /**

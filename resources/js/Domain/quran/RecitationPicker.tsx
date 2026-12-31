@@ -30,7 +30,7 @@ export default function RecitationPicker({ value, onChange }: Props) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
-        <div ref={wrapRef} className="relative">
+        <div ref={wrapRef} className="relative min-w-0 sm:w-[170px]">
           {/* Mobile: icon only (full dropdown overflows narrow screens). */}
           <Button aria-label={`القارئ: ${current.nameAr}`}
             variant="outline"
@@ -47,7 +47,7 @@ export default function RecitationPicker({ value, onChange }: Props) {
           <Button aria-label={`اختيار القارئ: ${current.nameAr}`}
             variant="outline"
             size="sm"
-            className="hidden h-9 w-[170px] justify-between gap-1 px-2 text-xs sm:flex"
+            className="hidden h-9 w-full justify-between gap-1 px-2 text-xs sm:flex"
             onClick={toggle}
             aria-expanded={open}
             aria-haspopup="listbox"
@@ -75,7 +75,7 @@ export default function RecitationPicker({ value, onChange }: Props) {
         <Command>
           <CommandInput placeholder="ابحث عن قارئ…" aria-label="ابحث عن قارئ" className="h-9 text-xs" />
           <CommandList className="max-h-48">
-            <CommandEmpty className="px-2 py-3 text-center text-[11px] text-muted-foreground">لا نتائج مطابقة</CommandEmpty>
+            <CommandEmpty className="px-2 py-3 text-center text-xs text-muted-foreground">لا نتائج مطابقة</CommandEmpty>
             {QURAN_RECITATIONS.map((r) => (
               <CommandItem
                 key={r.code}
@@ -88,7 +88,7 @@ export default function RecitationPicker({ value, onChange }: Props) {
                 className="flex w-full items-center justify-between gap-2 text-xs"
               >
                 <span className="min-w-0 truncate">{r.nameAr}</span>
-                <span className="shrink-0 text-[10px] text-muted-foreground">
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {styleLabelAr(r.style)}
                 </span>
                 {r.code === current.code && <Check className="h-3.5 w-3.5 shrink-0 text-primary" />}

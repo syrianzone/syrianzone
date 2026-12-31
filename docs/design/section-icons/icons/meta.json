@@ -51,6 +51,12 @@
    "object": "crescent"
   },
   {
+   "id": "sham",
+   "group": "daily",
+   "label": "أحاديث الشام",
+   "object": "dome and minaret of the Umayyad Mosque"
+  },
+  {
    "id": "quran",
    "group": "daily",
    "label": "قارئ القرآن",
@@ -81,6 +87,12 @@
    "object": "globe with a suitcase"
   },
   {
+   "id": "jobs",
+   "group": "daily",
+   "label": "فرص العمل",
+   "object": "briefcase"
+  },
+  {
    "id": "phonebook",
    "group": "daily",
    "label": "دليل الهاتف",
@@ -91,6 +103,12 @@
    "group": "daily",
    "label": "التطبيقات الحكومية",
    "object": "app grid, the fourth app is the badge"
+  },
+  {
+   "id": "on_this_day",
+   "group": "daily",
+   "label": "في مثل هذا اليوم",
+   "object": "clock turned back"
   },
   {
    "id": "ministries",
@@ -109,6 +127,18 @@
    "group": "state",
    "label": "السير الذاتية للمسؤولين",
    "object": "CV document with a portrait"
+  },
+  {
+   "id": "martyrs",
+   "group": "state",
+   "label": "شهداء الثورة",
+   "object": "standing memorial panel"
+  },
+  {
+   "id": "liberation",
+   "group": "state",
+   "label": "هكذا تحررت",
+   "object": "crossed swords"
   },
   {
    "id": "syofficial",
@@ -195,6 +225,30 @@
    "object": "kingdom crown with jewel"
   },
   {
+   "id": "microbus",
+   "group": "interactive",
+   "label": "ورا الشوفير",
+   "object": "microbus from the side"
+  },
+  {
+   "id": "tawla",
+   "group": "interactive",
+   "label": "طاولة الزهر",
+   "object": "open backgammon board"
+  },
+  {
+   "id": "siniyeh",
+   "group": "interactive",
+   "label": "صينية الحلو",
+   "object": "tray of sweets with one piece lifted"
+  },
+  {
+   "id": "kahraba",
+   "group": "interactive",
+   "label": "إجت الكهربا",
+   "object": "light bulb"
+  },
+  {
    "id": "guesswho",
    "group": "interactive",
    "label": "من هو؟",
@@ -259,6 +313,12 @@
    "group": "community",
    "label": "مجتمع كوديكس",
    "object": "Discord-style face under three stars"
+  },
+  {
+   "id": "museum",
+   "group": "community",
+   "label": "كنوز سوريا",
+   "object": "columns of Palmyra, one of them broken"
   }
  ]
 }

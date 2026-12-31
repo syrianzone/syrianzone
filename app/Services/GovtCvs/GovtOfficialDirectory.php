@@ -150,7 +150,8 @@ final class GovtOfficialDirectory
 
         $totalMovements = GovtTenure::query()
             ->whereHas('official', fn ($q) => $q->published())
-            ->count();
+            ->get(['status', 'ended_at', 'end_reason'])
+            ->sum(fn (GovtTenure $tenure): int => $tenure->hasDeparture() ? 2 : 1);
 
         return [
             'total' => $published->count(),
@@ -258,7 +259,7 @@ final class GovtOfficialDirectory
             $lineage = $lineageMap[$tenure->id] ?? ['predecessor' => null, 'successor' => null];
 
             $hasStart = $tenure->started_at !== null || $tenure->first_operational_seen_at !== null;
-            $hasEnd = $tenure->status === 'ended' && ($tenure->ended_at !== null || $tenure->end_reason !== null);
+            $hasEnd = $tenure->hasDeparture();
 
             if ($eventKindFilter === 'ended') {
                 if ($hasEnd) {

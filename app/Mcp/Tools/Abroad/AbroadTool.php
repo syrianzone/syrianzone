@@ -25,6 +25,7 @@ abstract class AbroadTool extends AuditedTool
             'slug' => $schema->string(),
             'country' => $schema->string()->nullable(),
             'country_name_ar' => $schema->string()->nullable(),
+            'official_entity_id' => $schema->string()->nullable(),
             'kind' => $schema->string(),
             'name_ar' => $schema->string(),
             'name_original' => $schema->string()->nullable(),
@@ -76,6 +77,9 @@ abstract class AbroadTool extends AuditedTool
         return [
             'country' => $schema->string()
                 ->description('Host country slug (e.g. "turkey", "germany") or "global" / null for resources serving Syrians everywhere.')
+                ->nullable(),
+            'official_entity_id' => $schema->string()
+                ->description('Optional SyOfficial official_entities.id to inherit official social channels live.')
                 ->nullable(),
             'kind' => $kind,
             'name_ar' => $nameAr,

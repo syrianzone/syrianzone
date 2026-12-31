@@ -30,33 +30,52 @@ function load(surah: number, riwayah: string): Promise<Map<number, TextWord[]>> 
   return request;
 }
 
+interface AyahRef {
+  surah: number;
+  ayah: number;
+}
+
+interface WordRef extends AyahRef {
+  position: number;
+}
+
+/**
+ * The word a followed text rests on: the one being recited, else the last one
+ * heard in this ayah, else the ayah's first word. -1 when there is no text yet.
+ */
+export function focusWordIndex(
+  flat: readonly { ayah: number; position: number }[],
+  current: AyahRef | null,
+  active: WordRef | null,
+  held: WordRef | null,
+): number {
+  if (!current) return -1;
+  const word = active ?? (held?.ayah === current.ayah ? held : null);
+  const at = word?.surah === current.surah
+    ? flat.findIndex((w) => w.ayah === word.ayah && w.position === word.position)
+    : -1;
+  return at >= 0 ? at : flat.findIndex((w) => w.ayah === current.ayah);
+}
+
+/** The surah's words, or null until they load: never another surah's meanwhile. */
 export function useSurahWords(surah: number | null, riwayah: string): Map<number, TextWord[]> | null {
-  const [words, setWords] = useState<Map<number, TextWord[]> | null>(() =>
-    surah ? cache.get(`${riwayah}:${surah}`) ?? null : null,
-  );
+  const key = surah ? `${riwayah}:${surah}` : null;
+  const [loaded, setLoaded] = useState(() => ({ key, words: key ? cache.get(key) ?? null : null }));
 
   useEffect(() => {
-    if (!surah) {
-      setWords(null);
-      return;
-    }
+    if (!surah) return;
     let live = true;
-    const cached = cache.get(`${riwayah}:${surah}`);
-    if (cached) {
-      setWords(cached);
-      return;
-    }
     load(surah, riwayah)
-      .then((map) => {
-        if (live) setWords(map);
+      .then((words) => {
+        if (live) setLoaded({ key: `${riwayah}:${surah}`, words });
       })
       .catch(() => {
-        if (live) setWords(null);
+        if (live) setLoaded({ key: `${riwayah}:${surah}`, words: null });
       });
     return () => {
       live = false;
     };
   }, [surah, riwayah]);
 
-  return words;
+  return loaded.key === key ? loaded.words : null;
 }

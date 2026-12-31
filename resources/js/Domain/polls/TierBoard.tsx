@@ -518,7 +518,7 @@ export default function TierBoard({
                                     <button
                                         type="button"
                                         onClick={(e) => { e.stopPropagation(); downloadSingleCandidateImage(c); }}
-                                        className="absolute top-1 left-1 z-10 p-0.5 rounded bg-black/50 text-white hidden sm:block sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 sm:focus-visible:opacity-100 transition-opacity hover:bg-black/70"
+                                        className="absolute top-1 end-1 z-10 p-0.5 rounded bg-black/50 text-white hidden sm:block sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 sm:focus-visible:opacity-100 transition-opacity hover:bg-black/70"
                                         title="تحميل الصورة الأصلية"
                                         aria-label={`تحميل صورة ${c.name}`}
                                     >
@@ -682,7 +682,7 @@ export default function TierBoard({
                     <div key={k} role="region" aria-label={`المستوى ${k}: ${TIERS[k].arabic}`} className="flex mb-1">
                         <div
                             data-tier-label={k}
-                            className={`w-20 min-h-[165px] ${TIERS[k].labelClass} text-white rounded-r flex flex-col items-center justify-center`}
+                            className={`w-20 min-h-[165px] ${TIERS[k].labelClass} text-white rounded-s flex flex-col items-center justify-center`}
                         >
                             <span className="text-xl font-bold leading-none">{k}</span>
                             <span className="text-[16px] font-bold leading-none mt-4 opacity-90">
@@ -691,7 +691,7 @@ export default function TierBoard({
                         </div>
                         <div
                             data-tier-area={k}
-                            className={`flex flex-wrap justify-center min-h-[165px] flex-grow p-2 border-2 border-dashed ${TIERS[k].borderClass} ${TIERS[k].areaClass} dark:bg-background rounded-l`}
+                            className={`flex flex-wrap justify-center min-h-[165px] flex-grow p-2 border-2 border-dashed ${TIERS[k].borderClass} ${TIERS[k].areaClass} dark:bg-background rounded-e`}
                             onDragOver={handleDragOver}
                             onDrop={(e) => handleDrop(e, k)}
                         >
@@ -703,7 +703,7 @@ export default function TierBoard({
                                             <button
                                                 type="button"
                                                 onClick={(e) => { e.stopPropagation(); downloadSingleCandidateImage(c); }}
-                                                className="absolute top-1 left-1 z-10 p-0.5 rounded bg-black/50 text-white hidden sm:block sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 sm:focus-visible:opacity-100 transition-opacity hover:bg-black/70"
+                                                className="absolute top-1 end-1 z-10 p-0.5 rounded bg-black/50 text-white hidden sm:block sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 sm:focus-visible:opacity-100 transition-opacity hover:bg-black/70"
                                                 title="تحميل الصورة الأصلية"
                                         aria-label={`تحميل صورة ${c.name}`}
                                             >

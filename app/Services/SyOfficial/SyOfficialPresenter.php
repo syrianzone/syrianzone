@@ -2,6 +2,7 @@
 
 namespace App\Services\SyOfficial;
 
+use App\Models\GovtOfficial;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Support\Facts;
@@ -23,7 +24,7 @@ class SyOfficialPresenter
 {
     /**
      * @param  Collection<int, OfficialEntity>  $entities
-     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, socials: array<string, string>}>
+     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}>
      */
     public function publicEntities(Collection $entities): array
     {
@@ -36,7 +37,7 @@ class SyOfficialPresenter
     }
 
     /**
-     * @return array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, socials: array<string, string>}
+     * @return array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}
      */
     public function publicEntity(OfficialEntity $entity): array
     {
@@ -56,6 +57,57 @@ class SyOfficialPresenter
             'description_ar' => (string) ($entity->description_ar ?? ''),
             'image' => $this->publicImage($entity->image),
             'category' => (string) $entity->category_id,
+            'governorate_id' => $entity->governorate_id,
+            'socials' => JsonMap::of($socials),
+        ];
+    }
+
+    /**
+     * Project a published GovtOfficial into the public SyOfficial entity shape.
+     *
+     * @param  array<string, string>  $socials
+     * @return array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}
+     */
+    public function publicProjectedOfficial(GovtOfficial $official, string $categoryId, array $socials): array
+    {
+        $activeTenure = $official->relationLoaded('currentTenures')
+            ? $official->currentTenures->first()
+            : null;
+
+        $descriptionAr = '';
+        if ($activeTenure !== null) {
+            $role = trim((string) $activeTenure->role_title_ar);
+            $institution = trim((string) (
+                $activeTenure->institution?->name_ar
+                ?: $activeTenure->institution?->name
+                ?: $activeTenure->institution_name_ar
+                ?? ''
+            ));
+
+            if ($role !== '' && $institution !== '' && ! str_contains($role, $institution)) {
+                $descriptionAr = $role.' - '.$institution;
+            } else {
+                $descriptionAr = $role !== '' ? $role : $institution;
+            }
+        }
+
+        if ($descriptionAr === '') {
+            $descriptionAr = trim((string) ($official->bio_summary_ar ?? ''));
+        }
+
+        $governorateId = $official->officialEntity?->governorate_id
+            ?? $activeTenure?->institution?->governorate_id
+            ?? null;
+
+        return [
+            'id' => $official->official_entity_id ?: 'official-'.$official->slug,
+            'name' => (string) ($official->full_name_en ?: $official->full_name_ar),
+            'name_ar' => (string) ($official->display_name_ar ?: $official->full_name_ar),
+            'description' => '',
+            'description_ar' => $descriptionAr,
+            'image' => $this->publicImage($official->resolvedPortrait()),
+            'category' => $categoryId,
+            'governorate_id' => $governorateId,
             'socials' => JsonMap::of($socials),
         ];
     }
@@ -64,7 +116,7 @@ class SyOfficialPresenter
      * A stored file name is served from the public asset host; an absolute URL
      * or a site path is already usable as it is.
      */
-    private function publicImage(?string $image): ?string
+    public static function resolvePublicImage(?string $image): ?string
     {
         if ($image !== null && $image !== '' && ! str_starts_with($image, 'http') && ! str_starts_with($image, '/')) {
             $r2Url = config('filesystems.disks.r2.url') ?: Facts::media()['public_base'];
@@ -73,6 +125,11 @@ class SyOfficialPresenter
         }
 
         return $image;
+    }
+
+    private function publicImage(?string $image): ?string
+    {
+        return self::resolvePublicImage($image);
     }
 
     /**
@@ -93,7 +150,7 @@ class SyOfficialPresenter
 
     /**
      * @param  Collection<int, OfficialEntity>  $entities
-     * @return list<array{id: string, category_id: string, category_label_ar: string|null, category_label_en: string|null, name: string, name_ar: string, description: string|null, description_ar: string|null, image: string|null, socials: array<string, string>, order_column: int, is_active: bool}>
+     * @return list<array{id: string, category_id: string, category_label_ar: string|null, category_label_en: string|null, governorate_id: string|null, name: string, name_ar: string, description: string|null, description_ar: string|null, image: string|null, socials: array<string, string>, order_column: int, is_active: bool}>
      */
     public function entities(Collection $entities): array
     {
@@ -105,7 +162,7 @@ class SyOfficialPresenter
      * labels are filled only when the category is loaded; `socials` is keyed
      * by platform, an empty object when there are none.
      *
-     * @return array{id: string, category_id: string, category_label_ar: string|null, category_label_en: string|null, name: string, name_ar: string, description: string|null, description_ar: string|null, image: string|null, socials: array<string, string>, order_column: int, is_active: bool}
+     * @return array{id: string, category_id: string, category_label_ar: string|null, category_label_en: string|null, governorate_id: string|null, name: string, name_ar: string, description: string|null, description_ar: string|null, image: string|null, socials: array<string, string>, order_column: int, is_active: bool}
      */
     public function entity(OfficialEntity $entity): array
     {
@@ -114,6 +171,7 @@ class SyOfficialPresenter
             'category_id' => $entity->category_id,
             'category_label_ar' => $entity->relationLoaded('category') ? $entity->category?->label_ar : null,
             'category_label_en' => $entity->relationLoaded('category') ? $entity->category?->label_en : null,
+            'governorate_id' => $entity->governorate_id,
             'name' => $entity->name,
             'name_ar' => $entity->name_ar,
             'description' => $entity->description,

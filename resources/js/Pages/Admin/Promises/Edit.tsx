@@ -312,7 +312,7 @@ export default function PromiseEditor({ promise: initial, options, queueCount }:
                                         <Label htmlFor="speaker_ref">المسؤول</Label>
                                         <SpeakerPicker
                                             id="speaker_ref"
-                                            endpoint="/api/v1/admin/promises/speakers/search"
+                                            scope="admin"
                                             value={form.speaker}
                                             onChange={(s) => setForm((f) => ({ ...f, speaker: s, speakerTitle: f.speakerTitle || s.title || '' }))}
                                             invalid={!!errors.speaker_ref}
@@ -361,7 +361,7 @@ export default function PromiseEditor({ promise: initial, options, queueCount }:
                                                     <Label htmlFor={`co_speaker_ref_${idx}`}>المسؤول المشارك {idx + 1}</Label>
                                                     <SpeakerPicker
                                                         id={`co_speaker_ref_${idx}`}
-                                                        endpoint="/api/v1/admin/promises/speakers/search"
+                                                        scope="admin"
                                                         value={cs.speaker}
                                                         onChange={(s) =>
                                                             set(

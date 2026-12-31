@@ -53,9 +53,10 @@ final class GlobalSearch
 
         $q = mb_substr($q, 0, self::MAX_LENGTH);
         // Arabic text is compared folded to folded (`*_fold` columns); the
-        // English and numeric columns keep the raw pattern. Both escape the
-        // LIKE wildcards so a query containing % or _ stays a literal.
-        $like = '%'.addcslashes($q, '%_\\').'%';
+        // English and numeric columns keep the raw pattern, with Western
+        // digits so «١١٠» finds the number 110. Both escape the LIKE
+        // wildcards so a query containing % or _ stays a literal.
+        $like = '%'.addcslashes(ArabicSearch::westernDigits($q), '%_\\').'%';
         $folded = ArabicSearch::fold($q);
         $foldLike = '%'.addcslashes($folded === '' ? $q : $folded, '%_\\').'%';
 

@@ -21,7 +21,7 @@ final class PlaceGovernorates
     /** @return array<int, string> place id => governorate id (Facts::governorates() key) */
     public function map(): array
     {
-        return Cache::remember(self::CACHE_KEY, now()->addMinutes(30), function (): array {
+        return Cache::flexible(self::CACHE_KEY, [1800, 3600], function (): array {
             $map = [];
             $places = Place::query()
                 ->where('status', 'approved')

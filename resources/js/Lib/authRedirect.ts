@@ -51,6 +51,7 @@ export function appendQueryParams(
  */
 export function consumeQueryParams<K extends string>(
     keys: readonly K[],
+    replaceUrl = (url: string) => window.history.replaceState(window.history.state, '', url),
 ): Record<K, string | null> {
     const result = Object.fromEntries(keys.map((k) => [k, null])) as Record<K, string | null>;
     if (typeof window === 'undefined') return result;
@@ -69,8 +70,19 @@ export function consumeQueryParams<K extends string>(
     if (changed) {
         const qs = search.toString();
         const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
-        window.history.replaceState(window.history.state, '', nextUrl);
+        replaceUrl(nextUrl);
     }
 
     return result;
+}
+
+const SIGN_IN_ERRORS = new Map([
+    ['auth_failed', 'تعذّر تسجيل الدخول. حاول مجدداً.'],
+    ['account_deleted', 'حُذف هذا الحساب، ولا يمكن الدخول إليه.'],
+    ['banned', 'تم حظر حسابك.'],
+]);
+
+/** What to tell a reader whose sign-in AuthController refused; null for any other `?error=`. */
+export function signInErrorMessage(code: string | null): string | null {
+    return SIGN_IN_ERRORS.get(code ?? '') ?? null;
 }

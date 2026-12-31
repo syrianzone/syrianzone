@@ -20,6 +20,13 @@ class RoznamaLogicTest {
     }
 
     @Test
+    fun holidaysThatShareADayAreNamedTogether() {
+        val next = Holidays.next(LocalDate.of(2027, 3, 19), data)
+        assertEquals("عيد النوروز وعيد الأم", next?.name)
+        assertEquals(LocalDate.of(2027, 3, 21), next?.date)
+    }
+
+    @Test
     fun variableHolidaysComeFromTheBundle() {
         val names = Holidays.forYear(2027, data).map { it.name }
         assertTrue("عيد الفطر السعيد" in names)

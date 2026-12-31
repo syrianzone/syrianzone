@@ -1,15 +1,13 @@
 import React from 'react';
 
-import MainLayout from '@/Layouts/MainLayout';
-import GameShell from '../_components/GameShell';
-import Tarneeb, { TarneebRules } from '../_components/Tarneeb';
+import CardGamePage from '../_components/cards/CardGamePage';
+import { TarneebRules } from '../_components/Tarneeb';
+import TarneebTable from '../_components/TarneebTable';
 
 export default function Index() {
   return (
-    <MainLayout>
-      <GameShell slug="tarneeb" width="default" rules={<TarneebRules />} fit>
-        <Tarneeb />
-      </GameShell>
-    </MainLayout>
+    <CardGamePage game="tarneeb" rules={<TarneebRules />}>
+      <TarneebTable />
+    </CardGamePage>
   );
 }

@@ -13,10 +13,12 @@ import {
     RefreshCw,
     X,
 } from 'lucide-react';
+import { GOVERNORATES_BY_ID } from '@/Domain/geography/governorates';
 import { apiErrorMessage } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
 import { cn } from '@/Lib/utils';
 import { suggestionsApi } from '@/Domain/suggestions/api';
+import { formatJusticePayloadValue } from './justiceOptions';
 import type {
     DirectorySuggestionCounts,
     DirectorySuggestionItem,
@@ -48,8 +50,27 @@ const PAYLOAD_LABELS: Record<string, string> = {
     country: 'البلد',
     url: 'الرابط',
     publisher: 'الجهة الناشرة',
+    organization: 'الجهة صاحبة الوظيفة',
+    place: 'مكان العمل',
+    deadline: 'آخر موعد للتقديم',
+    role: 'الصفة أو العمل',
+    governorate: 'المحافظة',
+    died_on: 'تاريخ الاستشهاد',
+    bio: 'النبذة',
     category: 'التصنيف',
+    github_url: 'رابط المستودع',
+    homepage_url: 'الموقع الرسمي',
+    primary_language: 'لغة البرمجة',
+    license: 'الترخيص',
+    section: 'القسم',
+    verdict_status: 'الوضع القانوني',
+    court: 'المحكمة أو الجهة',
+    verdict_date: 'تاريخ الحكم أو الإعلان',
 };
+
+/** Accepting a new name for the memorial publishes it; everywhere else the editor applies the change by hand. */
+export const acceptLabel = (module: string, kind: string) =>
+    module === 'martyrs' && kind === 'add' ? 'قبول ونشر' : 'تمت المعالجة';
 
 function safeExternalUrl(url: string | null | undefined): string | null {
     if (!url) return null;
@@ -289,7 +310,10 @@ export default function SuggestionsReviewPanel({
                                                         ? val
                                                             ? 'نعم'
                                                             : 'لا'
-                                                        : String(val);
+                                                        : key === 'governorate'
+                                                          ? (GOVERNORATES_BY_ID[String(val)]?.nameAr ?? String(val))
+                                                          : (formatJusticePayloadValue(key, String(val)) ??
+                                                            String(val));
                                                 const href =
                                                     typeof val === 'string' && key.endsWith('_url')
                                                         ? safeExternalUrl(val)
@@ -314,7 +338,14 @@ export default function SuggestionsReviewPanel({
                                                             </a>
                                                         ) : (
                                                             <span
-                                                                dir={key === 'number' || key === 'name_en' ? 'ltr' : undefined}
+                                                                dir={
+                                                                    key === 'number' ||
+                                                                    key === 'name_en' ||
+                                                                    key === 'verdict_date' ||
+                                                                    key === 'deadline'
+                                                                        ? 'ltr'
+                                                                        : undefined
+                                                                }
                                                                 className="font-medium text-foreground"
                                                             >
                                                                 {displayVal}
@@ -374,7 +405,7 @@ export default function SuggestionsReviewPanel({
                                                     ) : (
                                                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                                     )}
-                                                    تمت المعالجة
+                                                    {acceptLabel(module, item.kind)}
                                                 </Button>
                                                 <Button
                                                     type="button"

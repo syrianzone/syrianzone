@@ -1,4 +1,6 @@
 import { promisesApi, uploadedUrlOf } from '@/Domain/promises/api';
+import { loadGovtOfficialOptions } from '@/Domain/govtcvs/api';
+import GovtOfficialSelect from '@/Components/admin/GovtOfficialSelect';
 import { useMemo, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { AdminLayout } from '@/Components/admin/AdminLayout';
@@ -37,11 +39,19 @@ interface SpeakerForm {
     name: string;
     title: string;
     institutionId: string;
+    govtOfficialId: string;
     imageUrl: string;
     xHandle: string;
 }
 
-const emptyForm = (): SpeakerForm => ({ name: '', title: '', institutionId: NONE, imageUrl: '', xHandle: '' });
+const emptyForm = (): SpeakerForm => ({
+    name: '',
+    title: '',
+    institutionId: NONE,
+    govtOfficialId: '',
+    imageUrl: '',
+    xHandle: '',
+});
 
 export default function PromiseSpeakers({ speakers, institutions, queueCount }: Props) {
     const can = useCan();
@@ -88,6 +98,7 @@ export default function PromiseSpeakers({ speakers, institutions, queueCount }: 
             name: s.name,
             title: s.title ?? '',
             institutionId: s.institutionId ?? NONE,
+            govtOfficialId: s.govtOfficialId ?? '',
             imageUrl: s.imageUrl ?? '',
             xHandle: s.xHandle ?? '',
         });
@@ -116,6 +127,7 @@ export default function PromiseSpeakers({ speakers, institutions, queueCount }: 
             name: form.name.trim(),
             title: form.title.trim() || null,
             institution_id: form.institutionId === NONE ? null : form.institutionId,
+            govt_official_id: form.govtOfficialId.trim() || null,
             image_url: form.imageUrl.trim() || null,
             x_handle: form.xHandle.trim() || null,
         };
@@ -167,7 +179,7 @@ export default function PromiseSpeakers({ speakers, institutions, queueCount }: 
                         </CardHeader>
                         <CardContent className="max-w-md">
                             <Label htmlFor="link-speaker" className="sr-only">ابحث عن مسؤول لإضافته</Label>
-                            <SpeakerPicker id="link-speaker" endpoint="/api/v1/admin/promises/speakers/search" value={linking} onChange={link} />
+                            <SpeakerPicker id="link-speaker" endpoint={promisesApi.speakerSearchEndpoint()} value={linking} onChange={link} />
                         </CardContent>
                     </Card>
                 )}
@@ -265,6 +277,18 @@ export default function PromiseSpeakers({ speakers, institutions, queueCount }: 
                                     {institutions.map((i) => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}
                                 </SelectContent>
                             </Select>
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="speaker-govt-official">ربط بملف السيرة الذاتية (اختياري)</Label>
+                            <GovtOfficialSelect
+                                id="speaker-govt-official"
+                                loadOptions={loadGovtOfficialOptions}
+                                value={form.govtOfficialId}
+                                onChange={(v) => setForm((f) => ({ ...f, govtOfficialId: v }))}
+                                invalid={Boolean(errors.govt_official_id)}
+                                describedBy={errors.govt_official_id ? 'speaker-govt-official-error' : undefined}
+                            />
+                            <FieldError id="speaker-govt-official-error" message={errors.govt_official_id} />
                         </div>
                         <div className="space-y-1.5">
                             <Label htmlFor="speaker-image">الصورة</Label>

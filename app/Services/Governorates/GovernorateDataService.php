@@ -4,16 +4,21 @@ namespace App\Services\Governorates;
 
 use App\Http\Controllers\PrayerController;
 use App\Models\City;
+use App\Models\Crossing;
 use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
+use App\Models\GovWebSite;
 use App\Models\PhonebookEntry;
 use App\Models\Place;
-use App\Models\Population\PopulationDemographic;
+use App\Services\Atlas\AtlasData;
+use App\Services\Ghars\GharsData;
 use App\Services\Places\PlaceGovernorates;
 use App\Services\Places\PlaceUrls;
 use App\Services\Wildlife\WildlifeData;
 use App\Support\ArabicSearch;
 use App\Support\Facts;
+use App\Support\Seo\Preview\Arabic;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -240,6 +245,8 @@ final class GovernorateDataService
         private readonly GovernorateGeometry $geometry,
         private readonly PlaceGovernorates $placeGovernorates,
         private readonly WildlifeData $wildlife,
+        private readonly AtlasData $atlas,
+        private readonly GharsData $ghars,
     ) {}
 
     /**
@@ -287,14 +294,14 @@ final class GovernorateDataService
      *
      * @return array{
      *     governorates: list<array<string, mixed>>,
-     *     populationMeta: ?array{year: ?string, source_url: ?string, note: ?string, total: int},
+     *     populationMeta: ?array{year: ?string, as_of: ?string, period_ar: ?string, source_ar: ?string, source_url: ?string, note: ?string, total: int},
      *     svgMap: array<string, mixed>,
      *     iconCredit: array{name_ar: string, x_url: string, instagram_url: string}
      * }
      */
     public function forHub(): array
     {
-        $populations = $this->populationMap();
+        $populations = $this->populationsFromAtlas();
         $ordered = Facts::governorates();
         usort($ordered, fn (array $a, array $b) => ((int) $a['sort_order']) <=> ((int) $b['sort_order']));
 
@@ -327,25 +334,22 @@ final class GovernorateDataService
     }
 
     /**
-     * The national population total, with the first year, source and note
-     * found walking the governorates in display order; null when none has a
-     * figure.
+     * The national population total, with the dataset's period and citation;
+     * null when no governorate has a figure. Every governorate's figure comes
+     * from the same release (the current DTM round), so the first one's
+     * citation is the total's.
      *
      * Its own method with a complete shape so the API docs take the types from
-     * here. Inferred from a loop's `??=` instead, year, source_url and note
-     * were documented as always null, and generated clients rejected the
-     * response.
+     * here.
      *
-     * @param  array<string, array{value: int, year: ?string, source_url: ?string, note: ?string}>  $populations
+     * @param  array<string, array{value: int, year: ?string, as_of: ?string, period_ar: ?string, source_ar: ?string, source_url: ?string, note: ?string}>  $populations
      * @param  list<string>  $orderedIds
-     * @return ?array{year: ?string, source_url: ?string, note: ?string, total: int}
+     * @return ?array{year: ?string, as_of: ?string, period_ar: ?string, source_ar: ?string, source_url: ?string, note: ?string, total: int}
      */
     private function populationSummary(array $populations, array $orderedIds): ?array
     {
         $total = 0;
-        $year = null;
-        $sourceUrl = null;
-        $note = null;
+        $first = null;
 
         foreach ($orderedIds as $id) {
             $pop = $populations[$id] ?? null;
@@ -354,14 +358,22 @@ final class GovernorateDataService
             }
 
             $total += $pop['value'];
-            $year ??= $pop['year'];
-            $sourceUrl ??= $pop['source_url'];
-            $note ??= $pop['note'];
+            $first ??= $pop;
         }
 
-        return $total > 0
-            ? ['year' => $year, 'source_url' => $sourceUrl, 'note' => $note, 'total' => $total]
-            : null;
+        if ($first === null || $total <= 0) {
+            return null;
+        }
+
+        return [
+            'year' => $first['year'],
+            'as_of' => $first['as_of'],
+            'period_ar' => $first['period_ar'],
+            'source_ar' => $first['source_ar'],
+            'source_url' => $first['source_url'],
+            'note' => $first['note'],
+            'total' => $total,
+        ];
     }
 
     /**
@@ -377,7 +389,7 @@ final class GovernorateDataService
         }
 
         $canonicalId = (string) $gov['id'];
-        $populations = $this->populationMap();
+        $populations = $this->populationsFromAtlas();
         $officials = $this->officialsFor($canonicalId, (string) $gov['name_ar']);
 
         $otherGovernorates = [];
@@ -418,10 +430,91 @@ final class GovernorateDataService
             'crossings' => $this->crossingsFor($canonicalId),
             'places' => $this->placesFor($canonicalId),
             'wildlife' => $this->wildlife->forGovernorate($canonicalId),
+            'ghars' => $this->ghars->forGovernorate($canonicalId),
             'nationalEmergency' => $this->nationalEmergencyFor($phonebookEntries),
             'phonebook' => $this->phonebookFor($canonicalId, (string) $gov['name_ar'], $phonebookEntries),
+            'govWeb' => $this->govWebFor($canonicalId),
             'otherGovernorates' => $otherGovernorates,
             'iconCredit' => self::ICON_CREDIT,
+        ];
+    }
+
+    /**
+     * The page's national and local phone numbers, only for the entries `$keep` accepts,
+     * or null if the governorate is unknown. Unlike the page it has no fallback for a
+     * failed read: a list saved to a phone must not lack the local numbers unnoticed.
+     *
+     * @param  callable(string $categoryId, string $nameAr): bool  $keep
+     * @return array{name_ar: string, national: list<array<string, mixed>>, local: list<array<string, mixed>>}|null
+     *
+     * @throws QueryException when the phonebook cannot be read
+     */
+    public function phoneNumbersFor(string $id, callable $keep): ?array
+    {
+        $gov = Facts::governorate($id);
+        if ($gov === null) {
+            return null;
+        }
+
+        $nameAr = (string) $gov['name_ar'];
+        $entries = $this->readActivePhonebookEntries()
+            ->filter(fn (PhonebookEntry $entry) => $keep((string) $entry->category_id, (string) $entry->name_ar));
+
+        return [
+            'name_ar' => $nameAr,
+            'national' => $this->nationalEmergencyFor($entries),
+            'local' => $this->phonebookFor((string) $gov['id'], $nameAr, $entries),
+        ];
+    }
+
+    /**
+     * Resolve the governorate's official website compliance summary from `/gov-web`, if tracked.
+     *
+     * @return array{slug: string, url: string, score: int|null, health_status: string, gov_web_url: string}|null
+     */
+    private function govWebFor(string $canonicalId): ?array
+    {
+        $entityIds = match ($canonicalId) {
+            'latakia' => ['gov-lattakia', 'gov-latakia'],
+            'tartus' => ['gov-tartus', 'gov-tartous'],
+            'rural-damascus' => ['gov-rural-damascus', 'gov-rif-dimashq', 'gov-damascus-countryside'],
+            'daraa' => ['gov-daraa', 'gov-dar-a'],
+            'deir-ez-zor' => ['gov-deir-ez-zor', 'gov-deir-ezzor'],
+            'hasakah' => ['gov-hasakah', 'gov-al-hasakah'],
+            'sweida' => ['gov-sweida', 'gov-suwayda', 'gov-as-suwayda'],
+            'raqqa' => ['gov-raqqa', 'gov-ar-raqqa'],
+            default => ['gov-'.$canonicalId],
+        };
+
+        try {
+            $site = GovWebSite::query()
+                ->where('is_active', true)
+                ->where('category', 'governorate')
+                ->whereHas('officialEntity', fn ($q) => $q->where('governorate_id', $canonicalId))
+                ->first();
+
+            if (! $site instanceof GovWebSite) {
+                $site = GovWebSite::query()
+                    ->where('is_active', true)
+                    ->where('category', 'governorate')
+                    ->whereIn('official_entity_id', $entityIds)
+                    ->whereDoesntHave('officialEntity', fn ($q) => $q->whereNotNull('governorate_id'))
+                    ->first();
+            }
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if (! $site instanceof GovWebSite) {
+            return null;
+        }
+
+        return [
+            'slug' => (string) $site->slug,
+            'url' => (string) $site->url,
+            'score' => $site->latest_score !== null ? (int) $site->latest_score : null,
+            'health_status' => (string) $site->latest_health_status,
+            'gov_web_url' => '/gov-web/'.$site->slug,
         ];
     }
 
@@ -463,7 +556,7 @@ final class GovernorateDataService
      *
      * @return array{
      *     governor: ?array{name_ar: string, title_ar: string, slug: ?string, portrait_url: ?string, source_url: ?string},
-     *     population: ?array{value: int, year: ?string, source_url: ?string, note: ?string},
+     *     population: ?array{value: int, year: ?string, as_of: ?string, period_ar: ?string, source_ar: ?string, source_url: ?string, note: ?string},
      *     area_sqkm: ?int,
      *     national_emergency: list<array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}>,
      *     phonebook: list<array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}>,
@@ -486,7 +579,7 @@ final class GovernorateDataService
 
         $canonicalId = (string) $gov['id'];
         $nameAr = (string) $gov['name_ar'];
-        $populations = $this->populationMap();
+        $populations = $this->populationsFromAtlas();
         $entries = $this->activePhonebookEntries();
 
         $hasImsakiya = false;
@@ -509,53 +602,30 @@ final class GovernorateDataService
     }
 
     /**
-     * Governorate-level population from the existing `population_demographics` table
-     * (reusing the population atlas data — never duplicating it).
+     * Each governorate's population from the atlas (`AtlasData`): the current
+     * IOM DTM round, an estimate with its month and source. Empty when no
+     * round is imported; the pages then show no population.
      *
-     * Prefers governorate-level rows (`note = 'Governorate populations'`, `source_id = 4`,
-     * https://www.geo-ref.net/en/syr.htm); falls back to any `data_type = 'population'` row
-     * only if no governorate-level row exists for that governorate.
-     *
-     * @return array<string, array{value: int, year: ?string, source_url: ?string, note: ?string}>
+     * @return array<string, array{value: int, year: ?string, as_of: ?string, period_ar: ?string, source_ar: ?string, source_url: ?string, note: ?string}>
      */
-    private function populationMap(): array
+    private function populationsFromAtlas(): array
     {
-        try {
-            $rows = PopulationDemographic::query()
-                ->where('data_type', 'population')
-                ->get(['source_id', 'note', 'date', 'source_url', 'city_name', 'value']);
-        } catch (\Throwable) {
-            return [];
-        }
-
-        $preferred = [];
-        $fallback = [];
-
-        foreach ($rows as $row) {
-            $gov = Facts::governorateByAnyName((string) $row->city_name);
-            if ($gov === null || (int) $row->value <= 0) {
-                continue;
-            }
-
-            $govId = (string) $gov['id'];
-            $entry = [
-                'value' => (int) $row->value,
-                'year' => $row->date ? $row->date->format('Y') : null,
-                'source_url' => filled($row->source_url) ? (string) $row->source_url : null,
-                'note' => filled($row->note) ? (string) $row->note : null,
+        $map = [];
+        foreach ($this->atlas->populations() as $id => $population) {
+            $asOf = $population['as_of'];
+            $dataset = $population['dataset'];
+            $map[$id] = [
+                'value' => $population['value'],
+                'year' => $asOf === null ? null : substr($asOf, 0, 4),
+                'as_of' => $asOf,
+                'period_ar' => $asOf === null ? null : Arabic::yearMonth($asOf),
+                'source_ar' => $dataset['publisher_ar'],
+                'source_url' => $dataset['landing_url'],
+                'note' => $dataset['caveat_ar'],
             ];
-
-            $isGovernorateLevel = (int) $row->source_id === 4
-                || stripos((string) $row->note, 'governorate') !== false;
-
-            if ($isGovernorateLevel) {
-                $preferred[$govId] = $entry;
-            } elseif (! isset($fallback[$govId])) {
-                $fallback[$govId] = $entry;
-            }
         }
 
-        return $preferred + $fallback;
+        return $map;
     }
 
     /**
@@ -835,10 +905,9 @@ final class GovernorateDataService
      */
     private function crossingsFor(string $governorateId): array
     {
-        $data = Facts::json('crossings');
         $matched = [];
 
-        foreach ($data['crossings'] ?? [] as $crossing) {
+        foreach (Crossing::publicDataset()['crossings'] as $crossing) {
             if (! isset($crossing['lat'], $crossing['lon'], $crossing['slug'])) {
                 continue;
             }
@@ -961,32 +1030,48 @@ final class GovernorateDataService
     }
 
     /**
-     * Fetch all active phonebook entries joined with their active categories once per request.
+     * The active phonebook entries, or none when they cannot be read: the page then
+     * shows its built-in national numbers.
      *
      * @return Collection<int, PhonebookEntry>
      */
     private function activePhonebookEntries(): Collection
     {
         try {
-            return PhonebookEntry::query()
-                ->where('phonebook_entries.is_active', true)
-                ->join('phonebook_categories', 'phonebook_categories.id', '=', 'phonebook_entries.category_id')
-                ->where('phonebook_categories.is_active', true)
-                ->orderBy('phonebook_categories.order_column')
-                ->orderBy('phonebook_entries.order_column')
-                ->get([
-                    'phonebook_entries.id',
-                    'phonebook_entries.category_id',
-                    'phonebook_entries.name_ar',
-                    'phonebook_entries.name_en',
-                    'phonebook_entries.number',
-                    'phonebook_entries.is_whatsapp',
-                    'phonebook_entries.source_url',
-                    'phonebook_categories.label_ar as category_ar',
-                ]);
+            return $this->readActivePhonebookEntries();
         } catch (\Throwable) {
             return collect();
         }
+    }
+
+    /**
+     * Fetch all active phonebook entries joined with their active categories once per request.
+     *
+     * @return Collection<int, PhonebookEntry>
+     *
+     * @throws QueryException when the phonebook cannot be read
+     */
+    private function readActivePhonebookEntries(): Collection
+    {
+        return PhonebookEntry::query()
+            ->with('officialEntity:id,governorate_id')
+            ->where('phonebook_entries.is_active', true)
+            ->join('phonebook_categories', 'phonebook_categories.id', '=', 'phonebook_entries.category_id')
+            ->where('phonebook_categories.is_active', true)
+            ->orderBy('phonebook_categories.order_column')
+            ->orderBy('phonebook_entries.order_column')
+            ->get([
+                'phonebook_entries.id',
+                'phonebook_entries.category_id',
+                'phonebook_entries.governorate_id',
+                'phonebook_entries.official_entity_id',
+                'phonebook_entries.name_ar',
+                'phonebook_entries.name_en',
+                'phonebook_entries.number',
+                'phonebook_entries.is_whatsapp',
+                'phonebook_entries.source_url',
+                'phonebook_categories.label_ar as category_ar',
+            ]);
     }
 
     /**
@@ -1026,6 +1111,23 @@ final class GovernorateDataService
         $matched = [];
         foreach ($entries as $entry) {
             if ($this->isNationalEmergencyEntry($entry)) {
+                continue;
+            }
+
+            if ($entry->governorate_id !== null && trim((string) $entry->governorate_id) !== '') {
+                if ((string) $entry->governorate_id === $governorateId) {
+                    $matched[] = $this->formatPhonebookEntry($entry);
+                }
+
+                continue;
+            }
+
+            $entityGovernorateId = $entry->officialEntity?->governorate_id;
+            if ($entityGovernorateId !== null && trim((string) $entityGovernorateId) !== '') {
+                if ((string) $entityGovernorateId === $governorateId) {
+                    $matched[] = $this->formatPhonebookEntry($entry);
+                }
+
                 continue;
             }
 
@@ -1073,6 +1175,10 @@ final class GovernorateDataService
 
     private function isNationalEmergencyEntry(PhonebookEntry $entry): bool
     {
+        if (filled($entry->governorate_id) || filled($entry->officialEntity?->governorate_id)) {
+            return false;
+        }
+
         $catId = (string) $entry->category_id;
         if (str_ends_with($catId, '_governorate')) {
             return false;

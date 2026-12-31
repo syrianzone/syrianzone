@@ -30,7 +30,7 @@ export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
         aria-pressed={active}
         className={cn(
           badgeVariants({ variant: active ? activeVariant : variant }),
-          'cursor-pointer select-none transition-colors',
+          'min-h-9 cursor-pointer select-none transition-colors',
           className
         )}
         {...props}

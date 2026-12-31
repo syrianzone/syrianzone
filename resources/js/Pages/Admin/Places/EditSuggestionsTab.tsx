@@ -40,7 +40,7 @@ function DiffRow({ label, before, after }: { label: string; before: string; afte
         <div className="rounded bg-destructive/10 px-2 py-1 text-muted-foreground line-through">
           {before}
         </div>
-        <div className="rounded bg-emerald-500/10 px-2 py-1 font-medium text-foreground">
+        <div className="rounded bg-success/10 px-2 py-1 font-medium text-foreground">
           {after}
         </div>
       </div>

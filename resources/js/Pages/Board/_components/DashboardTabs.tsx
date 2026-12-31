@@ -3,6 +3,7 @@ import { Check, Pencil, Plus, X } from 'lucide-react';
 import { cn } from '@/Lib/utils';
 import { Input } from '@/Components/ui/input';
 import { confirmDialog } from '@/Lib/confirm';
+import { DEFAULT_DASHBOARD_NAME } from '../_lib/doc';
 import { MAX_DASHBOARDS } from '../_lib/layout';
 import type { BoardDoc } from '../_lib/types';
 
@@ -33,6 +34,10 @@ export function DashboardTabs(props: {
     if (renaming && name) props.onRename(renaming, name.slice(0, 40));
     setRenaming(null);
   }
+
+  // One dashboard nobody has named leaves nothing to switch between.
+  const [first, ...others] = props.doc.dashboards;
+  if (!props.editing && others.length === 0 && first.name === DEFAULT_DASHBOARD_NAME) return null;
 
   return (
     <div dir="rtl" className="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -69,7 +74,7 @@ export function DashboardTabs(props: {
           <span
             key={d.id}
             className={cn(
-              'flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors',
+              'flex h-9 shrink-0 items-center rounded-full border px-1 text-sm transition-colors',
               active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground',
             )}
           >
@@ -77,7 +82,7 @@ export function DashboardTabs(props: {
               type="button"
               aria-current={active ? 'true' : undefined}
               onClick={() => props.onSelect(d.id)}
-              className="max-w-32 truncate"
+              className="h-full max-w-40 truncate rounded-full px-3"
             >
               {d.name}
             </button>
@@ -88,7 +93,7 @@ export function DashboardTabs(props: {
                   type="button"
                   aria-label="إعادة تسمية"
                   onClick={() => { setRenaming(d.id); setDraft(d.name); }}
-                  className="-my-0.5 inline-flex min-h-6 min-w-6 items-center justify-center opacity-70 hover:opacity-100"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full opacity-80 hover:opacity-100"
                 >
                   <Pencil className="h-3 w-3" />
                 </button>
@@ -98,7 +103,7 @@ export function DashboardTabs(props: {
                     type="button"
                     aria-label="حذف اللوحة"
                     onClick={() => void remove(d.id, d.name)}
-                    className="-my-0.5 inline-flex min-h-6 min-w-6 items-center justify-center opacity-70 hover:opacity-100"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full opacity-80 hover:opacity-100"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -114,7 +119,7 @@ export function DashboardTabs(props: {
           type="button"
           aria-label="لوحة جديدة"
           onClick={props.onAdd}
-          className="shrink-0 rounded-full border border-border bg-card p-1.5 text-muted-foreground hover:text-foreground"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground hover:text-foreground"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>

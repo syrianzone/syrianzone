@@ -101,6 +101,12 @@ final class Pages
         return self::get($path)['schema'] ?? 'WebPage';
     }
 
+    /** The licence of a `Dataset` page's data; CC BY 4.0 unless the record says otherwise (data derived from a stricter source). */
+    public static function license(string $path): string
+    {
+        return self::get($path)['license'] ?? 'https://creativecommons.org/licenses/by/4.0/';
+    }
+
     /** The og:type of the page; `website` unless the record says otherwise. */
     public static function type(string $path): string
     {

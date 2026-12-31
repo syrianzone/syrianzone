@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
   Grip,
+  Search,
   X,
   ChevronDown,
   Bus,
@@ -17,6 +18,7 @@ import {
   Clock,
   BookOpen,
   Radio,
+  ScrollText,
   Calendar,
   Compass,
   SunMoon,
@@ -40,6 +42,7 @@ import { Separator } from '@/Components/ui/separator';
 
 import UserNav from './UserNav';
 import AppearanceMenu from './AppearanceMenu';
+import InstallBand from './InstallBand';
 import { DesktopSearchTrigger } from './DesktopSearchTrigger';
 import { Logo } from '@/Components/brand/Logo';
 import { Node } from '@/Components/brand/Node';
@@ -203,6 +206,8 @@ const NavTile = React.forwardRef<
     <Link
       ref={ref}
       href={href}
+      prefetch={!href.startsWith('/muslim/qibla')}
+      cacheFor="30s"
       onClick={handleClick}
       aria-current={current ? 'page' : undefined}
       className={className}
@@ -337,6 +342,8 @@ function MorePanel({
                 {index > 0 && <span>•</span>}
                 <Link
                   href={link.href}
+                  prefetch
+                  cacheFor="30s"
                   onClick={() => {
                     trackEvent('nav_select', {
                       module: navModuleFromHref(link.href),
@@ -447,6 +454,8 @@ function DomainPanel({
               ) : (
                 <Link
                   href={link.href}
+                  prefetch={!link.href.startsWith('/muslim/qibla')}
+                  cacheFor="30s"
                   onClick={() => {
                     trackEvent('nav_select', {
                       module: navModuleFromHref(link.href, link.id),
@@ -488,6 +497,7 @@ function NavTopLink({
   imageDark,
   external,
   active,
+  compact = false,
 }: {
   href: string;
   label: string;
@@ -496,10 +506,12 @@ function NavTopLink({
   imageDark?: string;
   external?: boolean;
   active?: boolean;
+  compact?: boolean;
 }) {
   const cls = cn(
     NAV_TRIGGER_CLASS,
     'bg-transparent hover:bg-accent/50',
+    compact && 'px-2 xl:px-2',
     active && 'text-primary bg-accent/50',
   );
   const content = (
@@ -535,7 +547,14 @@ function NavTopLink({
   }
 
   return (
-    <Link href={href} onClick={handleClick} aria-current={active ? 'page' : undefined} className={cls}>
+    <Link
+      href={href}
+      prefetch={!href.startsWith('/muslim/qibla')}
+      cacheFor="30s"
+      onClick={handleClick}
+      aria-current={active ? 'page' : undefined}
+      className={cls}
+    >
       {content}
     </Link>
   );
@@ -547,8 +566,8 @@ function NavTopLink({
  */
 const MoreTrigger = React.forwardRef<
   HTMLButtonElement,
-  { label: string; open: boolean; active?: boolean; showGridIcon?: boolean; controlsId?: string; onToggle: () => void }
->(function MoreTrigger({ label, open, active, showGridIcon = true, controlsId = 'sz-more-panel', onToggle }, ref) {
+  { label: string; open: boolean; active?: boolean; showGridIcon?: boolean; compact?: boolean; controlsId?: string; onToggle: () => void }
+>(function MoreTrigger({ label, open, active, showGridIcon = true, compact = false, controlsId = 'sz-more-panel', onToggle }, ref) {
   return (
     <button
       ref={ref}
@@ -559,6 +578,7 @@ const MoreTrigger = React.forwardRef<
       className={cn(
         NAV_TRIGGER_CLASS,
         'bg-transparent px-3 hover:bg-accent/50',
+        compact && 'px-2 xl:px-2',
         (open || active) && 'text-primary bg-accent/50',
       )}
     >
@@ -576,6 +596,7 @@ const MUSLIM_HUB_LINKS = [
   { href: '/muslim/ramadan', label: 'رمضان', icon: Calendar },
   { href: '/muslim/qibla', label: 'القبلة', icon: Compass },
   { href: '/muslim/adhkar', label: 'الأذكار', icon: SunMoon },
+  { href: '/muslim/sham', label: 'أحاديث الشام', icon: ScrollText },
   { href: '/muslim/radio', label: 'الإذاعة', icon: Radio },
 ] as const;
 
@@ -584,7 +605,7 @@ const GAMES_HUB_LINKS = [
   { href: '/games/tarneeb', label: 'طرنيب' },
   { href: '/games/trix', label: 'تركس' },
   { href: '/guesswho', label: 'من هو؟' },
-  { href: '/games/solitare', label: 'سوليتير' },
+  { href: '/games/solitaire', label: 'سوليتير' },
   { href: '/games/2048', label: '2048' },
 ] as const;
 
@@ -611,6 +632,9 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
   const transitCityId = routeSegment(pathname, `${transitHref}/city`);
   const studioHref = transitCityId ? `${studioPath}?city=${transitCityId}` : studioPath;
   const [isOpen, setIsOpen] = React.useState(false);
+  React.useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
   const { user } = useAuth();
   const { navbarLinks, groups } = useSiteNavigation();
 
@@ -687,6 +711,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
   // The buttons the navbar carries for one page's own dialog. The page owns the
   // dialog; the shell only knows which route shows which trigger.
   const setBookmarksOpen = useAppShell((s) => s.setBookmarksOpen);
+  const setSearchOpen = useAppShell((s) => s.setSearchOpen);
   const openPageDialog = useAppShell((s) => s.openPageDialog);
   const quranFocus = useAppShell((s) => s.quranFocus);
   const pageActions = [
@@ -779,6 +804,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
 
               <div className="flex flex-1 flex-col justify-between gap-4 px-4 pt-3 pb-6">
                 <div className="flex flex-col gap-4">
+                  <InstallBand surface="menu" />
                   {isTransitPage && (
                     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 bg-muted/20 px-3 py-2">
                       <Link
@@ -862,6 +888,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
 
                 {/* Always-visible Footer Links (About / Stats / Privacy / Terms) */}
                 <div>
+                  <InstallBand surface="menu" when="put-off" className="mb-4" />
                   <Separator className="my-2" />
                   <div className="grid grid-cols-2 gap-x-4 gap-y-3 px-2 pt-2 pb-2 text-xs text-muted-foreground">
                     {FOOTER_LINKS.map((link) => (
@@ -905,11 +932,21 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
             </SheetContent>
           </Sheet>
           )}
+          {/* Beside the menu: the other end of the row is full on a phone. */}
+          <Button
+            aria-label="بحث سريع في المنصة"
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 sm:h-10 sm:w-10"
+            onClick={() => setSearchOpen(true)}
+          >
+            <Search className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
+          </Button>
         </div>
 
         {/* Logo */}
         <div className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 flex shrink-0 lg:me-3 xl:me-6">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" prefetch cacheFor="30s" className="flex items-center gap-2">
             <SiteLogo className="h-8 sm:h-10" />
           </Link>
         </div>
@@ -922,7 +959,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
             <>
               <NavTopLink href={transitHref} icon={Bus} label="الرئيسية" active={pathname === transitHref} />
               <NavTopLink href={studioHref} icon={Sparkles} label="إضافة خط / الاستوديو" active={isActive(studioPath, pathname)} />
-              <MoreTrigger label="أقسام الموقع" open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
+              <MoreTrigger label="أقسام الموقع" compact open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
             </>
           ) : isMuslimPage ? (
             <>
@@ -930,12 +967,13 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
                 <NavTopLink
                   key={item.href}
                   href={item.href}
-                  icon={item.icon}
+                  icon={'exact' in item && item.exact ? item.icon : undefined}
                   label={item.label}
+                  compact
                   active={'exact' in item && item.exact ? pathname === item.href : isActive(item.href, pathname)}
                 />
               ))}
-              <MoreTrigger label="أقسام الموقع" open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
+              <MoreTrigger label="أقسام الموقع" compact open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
             </>
           ) : isGamesPage ? (
             <>
@@ -948,7 +986,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
                   active={'exact' in item && item.exact ? pathname === item.href : isActive(item.href, pathname)}
                 />
               ))}
-              <MoreTrigger label="أقسام الموقع" open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
+              <MoreTrigger label="أقسام الموقع" compact open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
             </>
           ) : (
             <>
@@ -1025,6 +1063,8 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
                               {index > 0 && <span>•</span>}
                               <Link
                                 href={link.href}
+                                prefetch
+                                cacheFor="30s"
                                 onClick={() => {
                                   trackEvent('nav_select', {
                                     module: navModuleFromHref(link.href),
@@ -1099,9 +1139,9 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
             <Button
               asChild
               variant="outline"
-              className="h-9 w-9 gap-2 px-0 sm:h-10 sm:w-10 xl:w-auto xl:px-4"
+              className="h-9 w-9 shrink-0 whitespace-nowrap gap-2 px-0 sm:h-10 sm:w-10 xl:w-auto xl:px-3.5"
             >
-              <a href="/auth/google" aria-label="تسجيل الدخول" className="flex items-center gap-2">
+              <a href="/auth/google" aria-label="تسجيل الدخول" className="flex items-center gap-2 whitespace-nowrap">
                 <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24">
                   <path
                     fill="currentColor"

@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\Polls;
 use App\Mcp\Tools\AuditedTool;
 use App\Services\Directories\SquareWebpImageService;
 use App\Services\Polls\PollRules;
+use App\Support\MediaStore;
 use App\Support\Security\SafeRemoteImageFetcher;
 
 /**
@@ -21,7 +22,8 @@ abstract class PollTool extends AuditedTool
 
     /**
      * Ingest an external HTTP(S) image URL as a 200x200 square WebP on R2.
-     * Existing R2 or relative site asset URLs are preserved as-is.
+     * A URL on a host of our media store (MediaStore::hosts()) and a relative
+     * site path are kept as they are.
      */
     protected function resolveImageUrl(?string $imageUrl, string $basename): ?string
     {
@@ -38,10 +40,9 @@ abstract class PollTool extends AuditedTool
             return $trimmed;
         }
 
-        // Keep URLs already hosted on our R2 bucket without re-downloading.
-        $r2Url = (string) config('filesystems.disks.r2.url', '');
-        if (($r2Url !== '' && str_starts_with($trimmed, rtrim($r2Url, '/')))
-            || str_contains($trimmed, '.r2.dev/')) {
+        // Keep URLs already on our media store without re-downloading.
+        $host = parse_url($trimmed, PHP_URL_HOST);
+        if (is_string($host) && in_array(strtolower($host), MediaStore::hosts(), true)) {
             return $trimmed;
         }
 

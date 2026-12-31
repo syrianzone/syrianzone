@@ -6,9 +6,12 @@ import { createInertiaApp, router } from '@inertiajs/react';
 import { pageResolver } from '@/Lib/pages';
 import { watchSystemTheme } from '@/Lib/theme';
 import { watchFontStorage } from '@/Lib/font';
+import { watchInstallPrompt } from '@/Lib/installApp';
+import { watchFailedVisits } from '@/Lib/failedVisit';
 import { loadAnalytics, trackPageView } from '@/Lib/analyticsConsent';
 import { AppRoot } from '@/Providers/AppRoot';
 import { clientHintsFrom } from '@/Lib/clientHints';
+import MainLayout from '@/Layouts/MainLayout';
 
 // errors + sampled tracing. no-op locally: the dsn is only injected in ci builds.
 // rate comes from the VITE_SENTRY_TRACES_SAMPLE_RATE repo variable (baked at build).
@@ -21,11 +24,8 @@ if (import.meta.env.VITE_SENTRY_DSN) {
             sendDefaultPii: false,
             integrations: [
                 Sentry.browserTracingIntegration(),
-                // forwards console.warn/error to sentry logs; plain console.log stays local
-                Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] }),
             ],
             tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE) || 0,
-            enableLogs: true,
         });
     });
 }
@@ -34,6 +34,25 @@ if (import.meta.env.VITE_SENTRY_DSN) {
 // 'system', and theme/font with choices made in other tabs
 watchSystemTheme();
 watchFontStorage();
+watchInstallPrompt();
+watchFailedVisits();
+
+// Only a visitor who allowed notifications can have a subscription to repair.
+if ('Notification' in window && Notification.permission === 'granted') {
+    void import('@/Domain/push/push').then((push) => push.repairPushSubscription()).catch(() => undefined);
+}
+
+// If a visitor's tab or cached HTML references a Vite chunk hash from an older
+// deploy, reload once so the browser picks up the new manifest cleanly instead
+// of failing with an uncaught dynamic-import 404.
+window.addEventListener('vite:preloadError', (event) => {
+    const key = 'sz_chunk_reload_at';
+    const last = Number(sessionStorage.getItem(key) || '0');
+    if (Date.now() - last < 15_000) return;
+    event.preventDefault();
+    sessionStorage.setItem(key, String(Date.now()));
+    window.location.reload();
+});
 
 const appName = import.meta.env.VITE_APP_NAME || 'Syrian Zone';
 
@@ -62,6 +81,7 @@ createInertiaApp({
     // callback is identity rather than appending the app name again.
     title: (title) => title || appName,
     resolve: pageResolver(pages),
+    layout: () => MainLayout,
     defaults: {
         visitOptions: (_href, options) => qiblaDocument
             ? { headers: { ...options.headers, 'X-Qibla-Document': '1' } }
@@ -95,7 +115,7 @@ createInertiaApp({
 // queued by the module when it loads gtag.js).
 loadAnalytics();
 
-// Inertia v2 fires `navigate` on the initial visit as well; bootstrap() in
+// Inertia fires `navigate` on the initial visit as well; bootstrap() in
 // Lib/analyticsConsent.ts already queues the initial page view when gtag loads,
 // so skip the first navigate event to prevent double-counting on cached loads.
 let initialNavigatePending = true;

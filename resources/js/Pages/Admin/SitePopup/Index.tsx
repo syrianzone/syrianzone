@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Com
 import { Switch } from '@/Components/ui/switch';
 import { Megaphone } from 'lucide-react';
 import { notify } from '@/Lib/notify';
-import { adminWrite } from '@/Lib/useJsonForm';
+import { siteSettingsApi } from '@/Domain/siteSettings/api';
 import type { SitePopup } from '@/Domain/settings/popup';
 
 export default function SitePopupAdminIndex({ popup }: { popup: SitePopup }) {
@@ -23,7 +23,7 @@ export default function SitePopupAdminIndex({ popup }: { popup: SitePopup }) {
         e.preventDefault();
         if (saving) return;
         setSaving(true);
-        void adminWrite('put', '/api/v1/admin/site-popup', { ...form }, {
+        void siteSettingsApi.updateSitePopup(form, {
             onFieldErrors: (errors) => notify.error(Object.values(errors)[0] ?? 'تعذّر حفظ النافذة المنبثقة'),
         }).finally(() => setSaving(false));
     };

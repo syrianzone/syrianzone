@@ -5,6 +5,9 @@ use App\Models\OfficialEntity;
 use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
 use App\Models\Place;
+use App\Models\Recipe;
+use App\Models\RecipeIngredient;
+use App\Models\RecipeIngredientItem;
 use App\Models\Stop;
 use App\Support\ArabicSearch;
 use App\Support\SearchFold;
@@ -77,6 +80,14 @@ test('an unfolded query still finds its row', function () {
     $this->getJson('/api/v1/search/global?q=133')
         ->assertOk()
         ->assertJsonPath('data.phonebook.0.id', 'sarc-damascus');
+
+    // A number typed with Arabic-Indic or Persian digits finds the stored
+    // Western-digit number.
+    foreach (['١٣٣', '۱۳۳'] as $typed) {
+        $this->getJson('/api/v1/search/global?q='.urlencode($typed))
+            ->assertOk()
+            ->assertJsonPath('data.phonebook.0.id', 'sarc-damascus');
+    }
 });
 
 test('the description is searched folded too', function () {
@@ -162,4 +173,67 @@ test('the backfill command repairs a stale fold', function () {
 
     $this->artisan('search:backfill-fold', ['--table' => 'no_such_table'])
         ->assertFailed();
+});
+
+test('the backfill re-keys recipe ingredients the old fold left behind', function () {
+    $recipe = fn (string $slug): Recipe => Recipe::create([
+        'name' => "وصفة {$slug}",
+        'slug' => $slug,
+        'steps' => [['name' => 'التحضير', 'items' => ['الخطوة الأولى']]],
+        'status' => Recipe::STATUS_APPROVED,
+        'approved_at' => now(),
+        'is_anonymous' => false,
+    ]);
+    $line = fn (Recipe $r, RecipeIngredient $i) => RecipeIngredientItem::create(['recipe_id' => $r->id, 'ingredient_id' => $i->id]);
+
+    // Keys written before digits were folded: «١١٠» stayed as typed.
+    $stale = RecipeIngredient::create(['name' => 'سكر ١١٠', 'legacy_id' => 77]);
+    DB::table('recipe_ingredients_catalog')->where('id', $stale->id)->update(['normalized_name' => 'سكر ١١٠']);
+    $duplicate = RecipeIngredient::create(['name' => 'طحين ٠٠٠']);
+    DB::table('recipe_ingredients_catalog')->where('id', $duplicate->id)->update(['normalized_name' => 'طحين ٠٠٠']);
+    $current = RecipeIngredient::create(['name' => 'طحين 000']);
+    $line($first = $recipe('re-key-one'), $current);
+    $line($second = $recipe('re-key-two'), $duplicate);
+
+    $this->artisan('search:backfill-fold')
+        ->expectsOutput('1 ingredient key(s) updated, 1 duplicate(s) merged.')
+        ->assertSuccessful();
+
+    // The free key is taken; the duplicate's recipe now points at the row that
+    // already held its key, and the duplicate is gone.
+    expect($stale->fresh()->normalized_name)->toBe('سكر 110')
+        ->and(RecipeIngredient::find($duplicate->id))->toBeNull()
+        ->and($second->ingredients()->pluck('recipe_ingredients_catalog.id')->all())->toBe([$current->id])
+        ->and($first->ingredients()->pluck('recipe_ingredients_catalog.id')->all())->toBe([$current->id]);
+
+    $this->artisan('search:backfill-fold')
+        ->expectsOutput('0 ingredient key(s) updated, 0 duplicate(s) merged.')
+        ->assertSuccessful();
+});
+
+test('a merged duplicate hands its legacy id to the row that keeps the key', function () {
+    $duplicate = RecipeIngredient::create(['name' => 'ملح ٥', 'legacy_id' => 501]);
+    DB::table('recipe_ingredients_catalog')->where('id', $duplicate->id)->update(['normalized_name' => 'ملح ٥']);
+    $current = RecipeIngredient::create(['name' => 'ملح 5']);
+
+    $this->artisan('search:backfill-fold')->assertSuccessful();
+
+    expect(RecipeIngredient::find($duplicate->id))->toBeNull()
+        ->and($current->fresh()->legacy_id)->toBe(501);
+});
+
+test('a row holding a stale key is re-keyed, not merged into', function () {
+    // «خل» holds the key «ملح ١» now folds to, but that key is not its own.
+    // «ملح ١» comes first, so it has to wait a pass for «خل» to move.
+    $salt = RecipeIngredient::create(['name' => 'ملح ١']);
+    DB::table('recipe_ingredients_catalog')->where('id', $salt->id)->update(['normalized_name' => 'ملح ١']);
+    $holder = RecipeIngredient::create(['name' => 'خل']);
+    DB::table('recipe_ingredients_catalog')->where('id', $holder->id)->update(['normalized_name' => 'ملح 1']);
+
+    $this->artisan('search:backfill-fold')
+        ->expectsOutput('2 ingredient key(s) updated, 0 duplicate(s) merged.')
+        ->assertSuccessful();
+
+    expect($holder->fresh()->normalized_name)->toBe('خل')
+        ->and($salt->fresh()->normalized_name)->toBe('ملح 1');
 });

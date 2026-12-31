@@ -73,7 +73,7 @@ test('revoking a permission from the user stops the token on the next call', fun
     expect($authorizer->allows($user, 'places.approve', $token))->toBeTrue();
 
     // Revoke live, without touching the token.
-    $user->update(['permissions' => ['places.review']]);
+    $user->forceFill(['permissions' => ['places.review']])->save();
 
     expect($authorizer->allows($user, 'places.approve', $token))->toBeFalse();
 });
@@ -134,7 +134,7 @@ test('narrowing the governorate scope applies immediately', function () {
 
     expect($authorizer->allowsInCity($user, 'transit.approve', 'aleppo', $token))->toBeTrue();
 
-    $user->update(['permission_scopes' => ['transit' => ['damascus']]]);
+    $user->forceFill(['permission_scopes' => ['transit' => ['damascus']]])->save();
 
     expect($authorizer->allowsInCity($user, 'transit.approve', 'aleppo', $token))->toBeFalse();
 });

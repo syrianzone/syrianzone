@@ -16,6 +16,17 @@
     }
 }
 
+/* Skip layout and paint for off-screen directory cards and mobile list rows. */
+@utility sz-cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
+}
+
+@utility sz-cv-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 76px;
+}
+
 /* IBM Plex Sans Arabic — the UI webfont, served from this origin instead of
    fonts.googleapis.com (which cost two extra preconnects plus a render-blocking
    stylesheet). Files come from the @ibm/plex-sans-arabic npm package, OFL-1.1
@@ -193,11 +204,13 @@
     align-items: center;
     font-size: calc(var(--sz-card-w, 4rem) * 0.155);
     font-weight: 800;
+    font-variant-numeric: lining-nums;
     line-height: 1;
 }
 
 .sz-card__corner-suit {
-    font-size: 1.15em;
+    width: 0.95em;
+    height: 0.95em;
 }
 
 /* The pip field fills the card; each pip is placed by percentage from the
@@ -210,8 +223,8 @@
 .sz-card__pip {
     position: absolute;
     transform: translate(-50%, -50%);
-    font-size: calc(var(--sz-card-w, 4rem) * 0.145);
-    line-height: 1;
+    width: 14%;
+    aspect-ratio: 1;
 }
 
 /* A real deck mirrors everything under the middle line, so the card reads
@@ -220,39 +233,47 @@
     transform: translate(-50%, -50%) rotate(180deg);
 }
 
-/* An ace is one oversized pip, centred. Both centre treatments are inset
-   horizontally so they can never reach the corner index, which they otherwise
-   overlap on a small card. */
-.sz-card__ace {
+/* An ace is one oversized pip and a court card one picture, inset so neither
+   reaches the corner index. */
+.sz-card__picture {
     position: absolute;
-    inset: 12% 22%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(var(--sz-card-w, 4rem) * 0.34);
-    line-height: 1;
+    left: 50%;
+    top: 52%;
+    width: 46%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
 }
 
-/* A jack, queen or king is its letter with the suit beneath it. */
-.sz-card__court {
-    position: absolute;
-    inset: 10% 24%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.1rem;
+/* The large face: an index twice the size, over one picture that fills the
+   opposite corner. Only the card's left strip shows in a held hand, and that
+   strip says everything. */
+.sz-card--large .sz-card__corner {
+    top: 4%;
+    left: 5.5%;
+    gap: 0.08em;
+    font-size: calc(var(--sz-card-w, 4rem) * 0.225);
+    letter-spacing: -0.06em;
 }
 
-.sz-card__court-letter {
-    font-size: calc(var(--sz-card-w, 4rem) * 0.28);
-    font-weight: 800;
-    line-height: 1;
+/* "10" is the one index with two digits; it keeps to the same strip. */
+.sz-card--large .sz-card__corner--wide {
+    left: 2.5%;
+    font-size: calc(var(--sz-card-w) * 0.205);
+    letter-spacing: -0.1em;
 }
 
-.sz-card__court-suit {
-    font-size: calc(var(--sz-card-w, 4rem) * 0.18);
-    line-height: 1;
+.sz-card--large .sz-card__corner-suit {
+    width: 0.86em;
+    height: 0.86em;
+}
+
+.sz-card--large .sz-card__picture {
+    left: auto;
+    top: auto;
+    right: 7%;
+    bottom: 6%;
+    width: 60%;
+    transform: none;
 }
 
 /* The back follows the site theme: a gradient built from the active theme's
@@ -397,6 +418,16 @@ html body[data-scroll-locked] {
 }
 
 @custom-variant dark (&:where([data-scheme="dark"], [data-scheme="dark"] *));
+/* A phone, upright or on its side; and only on its side. */
+@custom-variant phone {
+    @media (width < 40rem) {
+        @slot;
+    }
+    @media (width >= 35rem) and (height < 30rem) {
+        @slot;
+    }
+}
+@custom-variant sideways (@media (width >= 35rem) and (height < 30rem));
 
 @theme {
     --font-sans: var(--site-font, 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', sans-serif);
@@ -429,7 +460,7 @@ html body[data-scroll-locked] {
     --color-sz-node-foreground: hsl(var(--sz-node-foreground));
     --color-sz-politics: hsl(var(--sz-politics));
     --color-sz-utility: hsl(var(--sz-utility));
-    --color-sz-maps: hsl(var(--sz-maps));
+    --color-sz-maps: hsl(var(--sz-maps, var(--info)));
     --color-sz-community: hsl(var(--sz-community));
     --color-sz-external: hsl(var(--sz-external));
     --color-success: hsl(var(--success));
@@ -443,6 +474,33 @@ html body[data-scroll-locked] {
     --color-chart-3: hsl(var(--chart-3));
     --color-chart-4: hsl(var(--chart-4));
     --color-chart-5: hsl(var(--chart-5));
+    --color-atlas-seq-1: var(--atlas-seq-1);
+    --color-atlas-seq-2: var(--atlas-seq-2);
+    --color-atlas-seq-3: var(--atlas-seq-3);
+    --color-atlas-seq-4: var(--atlas-seq-4);
+    --color-atlas-seq-5: var(--atlas-seq-5);
+    --color-atlas-div-dry-2: var(--atlas-div-dry-2);
+    --color-atlas-div-dry-1: var(--atlas-div-dry-1);
+    --color-atlas-div-mid: var(--atlas-div-mid);
+    --color-atlas-div-wet-1: var(--atlas-div-wet-1);
+    --color-atlas-div-wet-2: var(--atlas-div-wet-2);
+    --color-atlas-aqi-1: var(--atlas-aqi-1);
+    --color-atlas-aqi-2: var(--atlas-aqi-2);
+    --color-atlas-aqi-3: var(--atlas-aqi-3);
+    --color-atlas-aqi-4: var(--atlas-aqi-4);
+    --color-atlas-aqi-5: var(--atlas-aqi-5);
+    --color-atlas-aqi-6: var(--atlas-aqi-6);
+    --color-atlas-speed-1: var(--atlas-speed-1);
+    --color-atlas-speed-2: var(--atlas-speed-2);
+    --color-atlas-speed-3: var(--atlas-speed-3);
+    --color-atlas-speed-4: var(--atlas-speed-4);
+    --color-atlas-speed-5: var(--atlas-speed-5);
+    --color-atlas-veg-1: var(--atlas-veg-1);
+    --color-atlas-veg-2: var(--atlas-veg-2);
+    --color-atlas-veg-3: var(--atlas-veg-3);
+    --color-atlas-veg-4: var(--atlas-veg-4);
+    --color-atlas-veg-5: var(--atlas-veg-5);
+    --color-atlas-none: var(--atlas-none);
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -455,6 +513,9 @@ html body[data-scroll-locked] {
     color-scheme: light;
     --site-font: 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', sans-serif;
     --site-display-font: 'Beiruti', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', sans-serif;
+    /* Beiruti's space is 0.10em against 0.24em in the UI font, so words ran
+       together («السير الذاتية»). This makes up the difference. */
+    --site-display-word-spacing: 0.14em;
     --background: 0 0% 100%;
     --foreground: 0 0% 3.9%;
     --card: 0 0% 100%;
@@ -490,6 +551,15 @@ html body[data-scroll-locked] {
     --sz-node-soft: 43 77.8% 91.2%;
     --sz-node-ink: 40 91.0% 30.6%;
     --sz-node-foreground: 232 33.3% 13.5%;
+    /* Six glazes of Damascene tile, for telling six things apart (the files of
+       /priorities). Every pair is distinct with colour-blind vision too, so any
+       two may sit side by side. */
+    --tile-saffron: 40.6 91.5% 37.1%;
+    --tile-indigo: 231.7 48.5% 46.5%;
+    --tile-brick: 2.4 42.2% 35.3%;
+    --tile-olive: 70 96.4% 22%;
+    --tile-aubergine: 299 26.1% 46.7%;
+    --tile-turquoise: 179.5 68.1% 36.9%;
     /* The sticky navbar's total height: the `h-16` row in
        Components/Navbar.tsx plus its 1px bottom border. Full-viewport pages
        subtract it instead of restating the arithmetic. */
@@ -556,6 +626,12 @@ html body[data-scroll-locked] {
     --border: 0 0% 100% / 10%;
     --input: 0 0% 100% / 10%;
     --ring: 105 15.2% 36.1%;
+    --tile-saffron: 41.3 75.2% 44.3%;
+    --tile-indigo: 232.7 74.2% 65.1%;
+    --tile-brick: 0.9 61% 58.8%;
+    --tile-olive: 81.5 100% 25.7%;
+    --tile-aubergine: 300.7 35.2% 49.6%;
+    --tile-turquoise: 180.5 57.9% 42%;
     /* Fallback brand mark tokens for legacy dark themes. */
     --sz-orbit: 233 100.0% 78.8%;
     --sz-bowl: 232 52.6% 55.3%;
@@ -1090,6 +1166,465 @@ html body[data-scroll-locked] {
     --radius: 0.75rem;
 }
 
+/* The atlas's choropleth classes (/atlas, docs/modules/atlas.md § Colour).
+   Derived from each theme's own tokens, so every theme and scheme gets its
+   ramps with no per-theme values: they resolve on <html>, where the theme's
+   attributes are. The sequential hue is the maps family where a theme defines
+   one, and the info colour otherwise. Lib/atlasPalette.test.ts checks them in
+   all 14 themes. */
+:root {
+    --atlas-hue: var(--sz-maps, var(--info));
+    --atlas-seq-1: color-mix(in oklab, hsl(var(--atlas-hue)) 14%, hsl(var(--card)));
+    --atlas-seq-2: color-mix(in oklab, hsl(var(--atlas-hue)) 32%, hsl(var(--card)));
+    --atlas-seq-3: color-mix(in oklab, hsl(var(--atlas-hue)) 52%, hsl(var(--card)));
+    --atlas-seq-4: color-mix(in oklab, hsl(var(--atlas-hue)) 76%, hsl(var(--card)));
+    --atlas-seq-5: color-mix(in oklab, hsl(var(--atlas-hue)) 80%, hsl(var(--foreground)));
+    /* Diverging, read from low to high: dry (warning) to wet (info) for rainfall,
+       and the same ramp reversed for the temperature now. */
+    --atlas-div-dry-2: color-mix(in oklab, hsl(var(--warning)) 85%, hsl(var(--card)));
+    --atlas-div-dry-1: color-mix(in oklab, hsl(var(--warning)) 40%, hsl(var(--card)));
+    --atlas-div-mid: color-mix(in oklab, hsl(var(--muted-foreground)) 10%, hsl(var(--card)));
+    --atlas-div-wet-1: color-mix(in oklab, hsl(var(--info)) 40%, hsl(var(--card)));
+    --atlas-div-wet-2: color-mix(in oklab, hsl(var(--info)) 85%, hsl(var(--card)));
+    /* The US AQI's six categories: good, moderate, unhealthy for sensitive
+       groups, unhealthy, very unhealthy, hazardous. */
+    --atlas-aqi-1: color-mix(in oklab, hsl(var(--success)) 45%, hsl(var(--card)));
+    --atlas-aqi-2: color-mix(in oklab, hsl(var(--warning)) 35%, hsl(var(--card)));
+    --atlas-aqi-3: color-mix(in oklab, hsl(var(--warning)) 80%, hsl(var(--card)));
+    --atlas-aqi-4: color-mix(in oklab, hsl(var(--destructive)) 55%, hsl(var(--card)));
+    --atlas-aqi-5: color-mix(in oklab, hsl(var(--destructive)) 90%, hsl(var(--card)));
+    --atlas-aqi-6: color-mix(in oklab, hsl(var(--destructive)) 70%, hsl(var(--foreground)));
+    /* Connection speed, slow to fast (/atlas/telecom): warm to the maps hue.
+       Every step is drawn as a small dot on the card, so none is pale. */
+    --atlas-speed-1: color-mix(in oklab, hsl(var(--warning)) 92%, hsl(var(--card)));
+    --atlas-speed-2: color-mix(in oklab, hsl(var(--warning)) 58%, hsl(var(--card)));
+    --atlas-speed-3: color-mix(in oklab, hsl(var(--atlas-hue)) 38%, hsl(var(--card)));
+    --atlas-speed-4: color-mix(in oklab, hsl(var(--atlas-hue)) 70%, hsl(var(--card)));
+    --atlas-speed-5: color-mix(in oklab, hsl(var(--atlas-hue)) 74%, hsl(var(--foreground)));
+    /* Vegetation condition, decline to improvement (/atlas/vegetation): destructive → warning → neutral → success. */
+    --atlas-veg-1: color-mix(in oklab, hsl(var(--destructive)) 72%, hsl(var(--foreground)));
+    --atlas-veg-2: color-mix(in oklab, hsl(var(--warning)) 72%, hsl(var(--card)));
+    --atlas-veg-3: color-mix(in oklab, hsl(var(--muted-foreground)) 14%, hsl(var(--card)));
+    --atlas-veg-4: color-mix(in oklab, hsl(var(--success)) 45%, hsl(var(--card)));
+    --atlas-veg-5: color-mix(in oklab, hsl(var(--success)) 82%, hsl(var(--foreground)));
+    /* No data: the muted ground, hatched in the drawing. */
+    --atlas-none: hsl(var(--muted));
+}
+
+/* Celestial observatory tokens (/roznama — Al-Madar lunar & daylight dials).
+   Derived from each theme's tokens so the Moon aperture, sunlit regolith,
+   solar daylight arcs, and nocturnal orbit rings stay legible in all 14 themes. */
+:root {
+    --sz-celestial-sky: color-mix(in oklab, hsl(var(--foreground)) 88%, hsl(var(--sz-orbit)) 12%);
+    --sz-celestial-sky-deep: color-mix(in oklab, hsl(var(--foreground)) 95%, hsl(var(--background)) 5%);
+    --sz-celestial-lunar-lit: color-mix(in oklab, hsl(var(--background)) 90%, hsl(var(--warning)) 10%);
+    --sz-celestial-lunar-maria: color-mix(in oklab, hsl(var(--foreground)) 30%, hsl(var(--background)) 70%);
+    --sz-celestial-lunar-dark: color-mix(in oklab, hsl(var(--foreground)) 78%, hsl(var(--sz-orbit)) 22%);
+    --sz-celestial-day: hsl(var(--warning));
+    --sz-celestial-day-soft: color-mix(in oklab, hsl(var(--warning)) 16%, hsl(var(--card)));
+    --sz-celestial-night: color-mix(in oklab, hsl(var(--sz-orbit)) 78%, hsl(var(--info)) 22%);
+    --sz-celestial-night-soft: color-mix(in oklab, hsl(var(--sz-orbit)) 14%, hsl(var(--card)));
+}
+
+[data-scheme="dark"] {
+    --sz-celestial-sky: color-mix(in oklab, hsl(var(--background)) 84%, hsl(var(--card)) 16%);
+    --sz-celestial-sky-deep: hsl(var(--background));
+    --sz-celestial-lunar-lit: color-mix(in oklab, hsl(var(--foreground)) 90%, hsl(var(--warning)) 10%);
+    --sz-celestial-lunar-maria: color-mix(in oklab, hsl(var(--background)) 36%, hsl(var(--foreground)) 64%);
+    --sz-celestial-lunar-dark: color-mix(in oklab, hsl(var(--card)) 76%, hsl(var(--foreground)) 24%);
+    --sz-celestial-day-soft: color-mix(in oklab, hsl(var(--warning)) 20%, hsl(var(--card)));
+    --sz-celestial-night-soft: color-mix(in oklab, hsl(var(--sz-orbit)) 18%, hsl(var(--card)));
+}
+
+/* The no-data hatch outside the drawing (the legend's swatch, the list's bar),
+   matching the SVG pattern in Pages/Atlas/_components/AtlasMap.tsx. */
+.sz-atlas-hatch {
+    background-image: repeating-linear-gradient(45deg, hsl(var(--muted-foreground) / 0.35) 0 1.5px, transparent 1.5px 4px);
+}
+
+@theme inline {
+    --color-nights-bg: hsl(var(--nights-bg));
+    --color-nights-surface: hsl(var(--nights-surface));
+    --color-nights-raised: hsl(var(--nights-raised));
+    --color-nights-ink: hsl(var(--nights-ink));
+    --color-nights-muted: hsl(var(--nights-muted));
+    --color-nights-border: hsl(var(--nights-border));
+    --color-nights-land-line: hsl(var(--nights-land-line));
+    --color-nights-accent: hsl(var(--nights-accent));
+    --color-nights-accent-ink: hsl(var(--nights-accent-ink));
+}
+
+/* The /house stage: one night-blue room in every theme, so the seats' colours mean
+   and look the same for everyone. The theme's colour names are set again inside
+   it, so the shared controls fit in without dark copies of their own. */
+@property --seat {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+/* The same on the stage and beside a name elsewhere. */
+.sz-assembly-stage,
+.sz-seat-colors {
+    --seat-elected: 234 87% 71%;
+    --seat-elected-ink: 234 100% 96%;
+    --seat-appointed: 38 88% 59%;
+    --seat-appointed-ink: 35 100% 17%;
+    --seat-quiet: 231 26% 47%;
+    --seat-quiet-ink: 231 60% 88%;
+    --seat-women: 334 100% 82%;
+    --seat-women-ink: 335 62% 26%;
+    --seat-online: 163 58% 64%;
+    --seat-online-ink: 166 72% 14%;
+    --seat-age-1: 140 62% 89%;
+    --seat-age-1-ink: 170 60% 18%;
+    --seat-age-2: 158 54% 72%;
+    --seat-age-2-ink: 170 60% 16%;
+    --seat-age-3: 172 45% 52%;
+    --seat-age-3-ink: 176 72% 12%;
+    --seat-age-4: 184 52% 39%;
+    --seat-age-4-ink: 180 60% 92%;
+    --seat-age-5: 195 50% 28%;
+    --seat-age-5-ink: 186 50% 88%;
+}
+
+.sz-assembly-stage {
+    --background: 232 54% 11%;
+    --stage-glow: 232 51% 28%;
+    --foreground: 43 27% 94%;
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-card: hsl(232 40% 21%);
+    --color-card-foreground: hsl(var(--foreground));
+    --color-popover: hsl(232 42% 17%);
+    --color-popover-foreground: hsl(var(--foreground));
+    --color-muted: hsl(232 36% 25%);
+    --muted-foreground: 232 48% 80%;
+    --color-muted-foreground: hsl(var(--muted-foreground));
+    --color-accent: hsl(232 36% 28%);
+    --color-accent-foreground: hsl(var(--foreground));
+    --color-primary: hsl(var(--foreground));
+    --color-primary-foreground: hsl(var(--background));
+    --color-border: hsl(232 33% 38%);
+    --color-input: hsl(232 33% 42%);
+    --color-ring: hsl(38 88% 66%);
+
+    background-image: radial-gradient(90% 85% at 36% 46%, hsl(var(--stage-glow)), hsl(232 52% 18%) 48%, transparent);
+}
+
+/* The governorates' land under their members; the wide border keeps neighbours apart. */
+.sz-assembly-land {
+    fill: hsl(232 44% 30%);
+    stroke: hsl(232 53% 15%);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+/* Damascus lies inside its countryside, too small for faces: a beam opens from it to the same city, enlarged. */
+.sz-assembly-city {
+    fill: hsl(var(--foreground));
+}
+
+.sz-assembly-capital {
+    stroke: hsl(var(--muted-foreground));
+    stroke-width: 1.5;
+}
+
+.sz-seat {
+    transition: --seat 0.4s, opacity 0.3s;
+}
+
+.sz-seat-raised {
+    --seat-ring: hsl(var(--foreground));
+}
+
+.sz-seat-faded {
+    opacity: 0.16;
+}
+
+/* The first time the map is seen, its tiles light up from Damascus outwards. */
+.sz-seat-dawn {
+    animation: sz-seat-dawn 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes sz-seat-dawn {
+    from { opacity: 0; transform: scale(0.3); }
+}
+
+/* Words wait for the seats that fly to them. */
+.sz-seat-text {
+    animation: sz-seat-text 0.4s 0.9s backwards;
+}
+
+@keyframes sz-seat-text {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-seat { transition: none; }
+    .sz-seat-dawn,
+    .sz-seat-text { animation: none; }
+}
+
+/* The /atlas/nights observatory stage: a fixed dark chamber, independent of the
+   reader's theme and scheme, so the night-lights ramp reads the same for
+   everyone. The ramp tokens are HSL triplets so the canvas can
+   resolve the same ramp as the legend. */
+.sz-nights-stage {
+    --nights-bg: 222 36% 6%;
+    --nights-surface: 223 30% 9%;
+    --nights-raised: 222 24% 14%;
+    --nights-ink: 40 30% 94%;
+    --nights-muted: 218 16% 67%;
+    --nights-border: 219 22% 22%;
+    --nights-accent: 42 92% 62%;
+    --nights-accent-ink: 222 36% 8%;
+    --nights-sea: 218 34% 10%;
+    --nights-land: 223 20% 13%;
+    --nights-land-line: 219 17% 42%;
+    --nights-outline: 40 55% 78%;
+    --nights-ramp-0: 212 52% 15.5%;
+    --nights-ramp-1: 210 47% 26.5%;
+    --nights-ramp-2: 285 22% 47%;
+    --nights-ramp-3: 13 46% 57.6%;
+    --nights-ramp-4: 27 82% 64.3%;
+    --nights-ramp-5: 38 100% 74.7%;
+    --nights-ramp-6: 49 100% 90.6%;
+    --nights-aonly: 197 72% 54%;
+    --nights-bonly: 25 89% 62%;
+    --nights-both: 220 10% 62%;
+    --nights-neither: 222 26% 17%;
+    --nights-uncertain: 220 5% 42%;
+    --nights-zero: 222 26% 17%;
+    --nights-rare: 216 55% 36%;
+    --nights-occasional: 205 68% 52%;
+    --nights-frequent: 186 66% 64%;
+    --nights-all: 42 92% 70%;
+    --nights-sky-pristine: 228 46% 17%;
+    --nights-sky-dark: 214 50% 32%;
+    --nights-sky-fair: 184 36% 45%;
+    --nights-sky-bright: 40 74% 62%;
+    --nights-sky-city: 48 95% 88%;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+}
+
+/* Shared swatch & ramp tokens for themed side-rail and places cards outside the
+   dark map viewport (mirrors `.sz-nights-stage` data colours). */
+.sz-nights-scope {
+    --nights-bg: 222 36% 6%;
+    --nights-ink: 40 30% 94%;
+    --nights-land: 223 20% 13%;
+    --nights-land-line: 219 17% 42%;
+    --nights-ramp-0: 212 52% 15.5%;
+    --nights-ramp-1: 210 47% 26.5%;
+    --nights-ramp-2: 285 22% 47%;
+    --nights-ramp-3: 13 46% 57.6%;
+    --nights-ramp-4: 27 82% 64.3%;
+    --nights-ramp-5: 38 100% 74.7%;
+    --nights-ramp-6: 49 100% 90.6%;
+    --nights-aonly: 197 72% 54%;
+    --nights-bonly: 25 89% 62%;
+    --nights-both: 220 10% 62%;
+    --nights-neither: 222 26% 17%;
+    --nights-uncertain: 220 5% 42%;
+    --nights-zero: 222 26% 17%;
+    --nights-rare: 216 55% 36%;
+    --nights-occasional: 205 68% 52%;
+    --nights-frequent: 186 66% 64%;
+    --nights-all: 42 92% 70%;
+    --nights-sky-pristine: 228 46% 17%;
+    --nights-sky-dark: 214 50% 32%;
+    --nights-sky-fair: 184 36% 45%;
+    --nights-sky-bright: 40 74% 62%;
+    --nights-sky-city: 48 95% 88%;
+}
+
+.sz-nights-date {
+    font-family: var(--site-display-font);
+    word-spacing: var(--site-display-word-spacing);
+    font-variant-numeric: tabular-nums;
+}
+
+.sz-nights-map {
+    width: 100%;
+    height: min(64svh, 40rem);
+    min-height: 10rem;
+    background: hsl(var(--nights-surface));
+}
+
+@media (width < 1024px) {
+    .sz-nights-map {
+        height: auto;
+        max-height: 56svh;
+        aspect-ratio: 675 / 620;
+    }
+}
+
+.sz-nights-sea {
+    fill: hsl(var(--nights-sea));
+}
+
+.sz-nights-land {
+    fill: hsl(var(--nights-land));
+}
+
+.sz-nights-cells {
+    image-rendering: pixelated;
+}
+
+.sz-nights-place-label {
+    fill: hsl(var(--nights-ink));
+    font-weight: 500;
+}
+
+.sz-nights-place-label path {
+    stroke: hsl(var(--nights-muted));
+}
+
+.sz-nights-place-label circle {
+    stroke: hsl(var(--nights-bg));
+    vector-effect: non-scaling-stroke;
+}
+
+.sz-nights-place-label text {
+    stroke: hsl(var(--nights-bg));
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    paint-order: stroke;
+}
+
+.sz-nights-plot {
+    margin-inline: 0.675rem;
+}
+
+.sz-nights-inner-line {
+    stroke: hsl(var(--nights-land-line) / 0.55);
+}
+
+.sz-nights-outline {
+    stroke: hsl(var(--nights-outline) / 0.85);
+}
+
+.sz-nights-ramp {
+    background: linear-gradient(
+        to right in srgb,
+        hsl(var(--nights-ramp-0)),
+        hsl(var(--nights-ramp-1)),
+        hsl(var(--nights-ramp-2)),
+        hsl(var(--nights-ramp-3)),
+        hsl(var(--nights-ramp-4)),
+        hsl(var(--nights-ramp-5)),
+        hsl(var(--nights-ramp-6))
+    );
+}
+
+.sz-nights-legend {
+    container-type: inline-size;
+}
+
+.sz-nights-legend-tick::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 0;
+    block-size: 0.5rem;
+    border-inline-start: 1px solid hsl(var(--nights-ink));
+    box-shadow: 1px 0 hsl(var(--nights-bg));
+}
+
+@container (width < 17rem) {
+    .sz-nights-legend-tick[data-tick="50"] {
+        display: none;
+    }
+}
+
+@container (width < 12rem) {
+    .sz-nights-legend-tick[data-tick="5"] {
+        display: none;
+    }
+}
+
+.sz-nights-hatch {
+    background: repeating-linear-gradient(45deg, hsl(var(--nights-land-line) / 0.75) 0 1.5px, transparent 1.5px 5.65px) hsl(var(--nights-land));
+}
+
+/* The month slider: RTL, so the earliest month is at the start (right) and the
+   fill grows from that side. */
+.sz-nights-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2.25rem;
+    background: transparent;
+    cursor: pointer;
+}
+
+.sz-nights-range::-webkit-slider-runnable-track {
+    height: 0.35rem;
+    border-radius: 9999px;
+    background: linear-gradient(
+        to left,
+        hsl(var(--nights-accent)) 0 var(--sz-range-progress, 0%),
+        hsl(var(--nights-border)) var(--sz-range-progress, 0%) 100%
+    );
+}
+
+.sz-nights-range::-moz-range-track {
+    height: 0.35rem;
+    border-radius: 9999px;
+    background: linear-gradient(
+        to left,
+        hsl(var(--nights-accent)) 0 var(--sz-range-progress, 0%),
+        hsl(var(--nights-border)) var(--sz-range-progress, 0%) 100%
+    );
+}
+
+.sz-nights-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: calc((0.35rem - 1.35rem) / 2);
+    border-radius: 9999px;
+    border: 3px solid hsl(var(--nights-accent));
+    background: hsl(var(--nights-ink));
+    box-shadow: 0 0 0 4px hsl(var(--nights-accent) / 0.18);
+}
+
+.sz-nights-range::-moz-range-thumb {
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 9999px;
+    border: 3px solid hsl(var(--nights-accent));
+    background: hsl(var(--nights-ink));
+    box-shadow: 0 0 0 4px hsl(var(--nights-accent) / 0.18);
+}
+
+/* The slider over the bars of /atlas/my-town: a thumb one bar wide, so a tap picks the bar under it. */
+.sz-town-slider {
+    appearance: none;
+    touch-action: pan-y;
+}
+
+.sz-town-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: 4rem;
+}
+
+.sz-town-slider::-moz-range-thumb {
+    width: var(--thumb);
+    height: 4rem;
+    border: 0;
+}
+
+.sz-nights-range:focus-visible {
+    outline: 2px solid hsl(var(--nights-accent));
+    outline-offset: 4px;
+    border-radius: 9999px;
+}
+
 /* Mobile menu reveal: the full-screen sheet opens as a circle growing from the
    trigger button (its centre is passed in as --sz-menu-x/--sz-menu-y). Unlayered
    so it wins over the sheet's default slide-in/out utilities. */
@@ -1223,6 +1758,15 @@ html body[data-scroll-locked] {
 
     h1, h2, h3 {
         font-family: var(--site-display-font, 'Beiruti', var(--site-font));
+        text-wrap-style: balance;
+    }
+
+    h1, h2, h3, .font-display, .sz-display {
+        word-spacing: var(--site-display-word-spacing);
+    }
+
+    p {
+        text-wrap-style: pretty;
     }
 
     button, 
@@ -1349,6 +1893,7 @@ html[data-font="system"],
 html[data-font="system"] body {
     --site-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --site-display-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --site-display-word-spacing: 0;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
 }
 
@@ -1537,5 +2082,287 @@ html[data-font="ibm-plex"] body {
     body {
         background: #ffffff !important;
         color: #000000 !important;
+    }
+}
+
+
+.sz-nights-divider {
+    background: hsl(var(--nights-ink));
+    box-shadow: 0 0 0 1px hsl(var(--nights-bg));
+}
+
+.sz-nights-grip {
+    border-color: hsl(var(--nights-ink));
+    box-shadow: 0 0 0 2px hsl(var(--nights-bg));
+}
+
+.sz-nights-swatch[data-category="uncertain"] {
+    background: radial-gradient(hsl(var(--nights-ink)) 0.6px, transparent 0.8px) 0 0 / 3px 3px,
+        hsl(var(--nights-uncertain));
+}
+
+.sz-nights-focus {
+    transform-origin: 0 0;
+    transition: transform 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-nights-focus {
+        transition: none;
+    }
+}
+
+.sz-nights-cell-mark {
+    outline: 1px solid hsl(var(--nights-ink));
+    box-shadow: 0 0 0 2px hsl(var(--nights-bg));
+}
+
+/* ---------------------------------------------------------------------------
+   Syrian Ministries interactive stage (/ministries & /ministries/{slug}):
+   Inherits every surface, ink, border, and primary token from the active
+   Syrian Zone theme (all 14 light & dark themes), adding only light/dark
+   contrast-tuned semantic pathway accents for mergers, splits, and handovers.
+   --------------------------------------------------------------------------- */
+.sz-ministries-stage {
+    --min-track-steady: var(--primary);
+    --min-track-merge: 32 88% 42%;
+    --min-track-split: 204 82% 38%;
+    --min-track-new: 158 68% 33%;
+    --min-track-reshuffle: 266 64% 48%;
+    --min-track-abolished: 348 72% 45%;
+    --min-track-sovereign: 38 80% 40%;
+
+    background-image: radial-gradient(85% 75% at 65% 12%, hsl(var(--primary) / 0.08), transparent 62%);
+}
+
+[data-scheme='dark'] .sz-ministries-stage {
+    --min-track-steady: var(--primary);
+    --min-track-merge: 38 92% 60%;
+    --min-track-split: 198 86% 64%;
+    --min-track-new: 162 60% 56%;
+    --min-track-reshuffle: 274 78% 74%;
+    --min-track-abolished: 346 78% 66%;
+    --min-track-sovereign: 44 86% 62%;
+
+    background-image: radial-gradient(85% 75% at 65% 12%, hsl(var(--primary) / 0.14), transparent 62%);
+}
+
+.sz-flow-transition {
+    transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), stroke-width 220ms ease;
+}
+
+.sz-flow-track:focus {
+    outline: none;
+}
+
+.sz-flow-focus-ring {
+    opacity: 0;
+    transition: opacity 160ms ease;
+}
+
+.sz-flow-track:focus-visible .sz-flow-focus-ring {
+    opacity: 1;
+}
+
+.sz-flow-scrub {
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+}
+
+.sz-flow-scrub:focus,
+.sz-flow-scrub:focus-visible {
+    outline: none;
+}
+
+.sz-flow-scrub::-webkit-slider-thumb {
+    appearance: none;
+    width: 2.5px;
+    height: 14px;
+    border-radius: 1.5px;
+    background: hsl(var(--primary));
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.sz-flow-scrub::-moz-range-thumb {
+    width: 2.5px;
+    height: 14px;
+    border: 0;
+    border-radius: 1.5px;
+    background: hsl(var(--primary));
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.sz-flow-told {
+    transform: scaleX(var(--flow-progress, 0));
+    transform-origin: right;
+}
+
+/* Pure GPU-friendly side edge fades placed on the non-scrolling frame (never uses
+   mask-image on the scroll container, which breaks GPU composited scrolling in Blink). */
+.sz-flow-edge-start {
+    background: linear-gradient(to left, hsl(var(--background)) 0%, transparent 100%);
+}
+
+.sz-flow-edge-end {
+    background: linear-gradient(to right, hsl(var(--background)) 0%, transparent 100%);
+}
+
+/* Hide native clunky scrollbars on the timeline viewport; replaced by a calm 4px floating thumb strictly above the compass bar. */
+.sz-scrollbar-hidden {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sz-scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+}
+
+/* Soft top & bottom dissolves along the viewport edges so scrolled tracks fade gently. */
+.sz-flow-top-fade {
+    background: linear-gradient(
+        to bottom,
+        hsl(var(--background)) 0%,
+        hsl(var(--background) / 0.72) 48%,
+        transparent 100%
+    );
+}
+
+.sz-flow-bottom-fade {
+    background: linear-gradient(
+        to top,
+        hsl(var(--background)) 0%,
+        hsl(var(--background) / 0.72) 48%,
+        transparent 100%
+    );
+}
+
+/* Feathered top-start (top-right in RTL) overlay veil inside the timeline canvas on sm+ screens:
+   on mobile (< 640px) the caption sits cleanly docked above the canvas so zero tracks are covered. */
+@media (width >= 40rem) {
+    .sz-flow-caption-veil {
+        background: radial-gradient(
+            ellipse 100% 100% at 100% 0%,
+            hsl(var(--background)) 0%,
+            hsl(var(--background)) 48%,
+            hsl(var(--background) / 0.9) 62%,
+            hsl(var(--background) / 0.55) 76%,
+            hsl(var(--background) / 0.16) 89%,
+            transparent 99%
+        );
+    }
+}
+
+@keyframes sz-text-roll-in {
+    from {
+        opacity: 0;
+        transform: translateY(34%);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sz-text-roll-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-34%);
+    }
+}
+
+@keyframes sz-caption-cross-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sz-caption-cross-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-3px);
+    }
+}
+
+.sz-smooth-slot {
+    transition:
+        width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-inline-end 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sz-smooth-height {
+    transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sz-text-roll-in {
+    animation: sz-text-roll-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sz-text-roll-out {
+    animation: sz-text-roll-out 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sz-caption-cross-in {
+    animation: sz-caption-cross-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sz-caption-cross-out {
+    animation: sz-caption-cross-out 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sz-badge-tip-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.sz-badge-tip-enter {
+    animation: sz-badge-tip-in 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sz-rolling-digit-track {
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-flow-transition,
+    .sz-smooth-slot,
+    .sz-smooth-height,
+    .sz-rolling-digit-track {
+        transition: none;
+    }
+
+    .sz-text-roll-in,
+    .sz-caption-cross-in,
+    .sz-badge-tip-enter {
+        animation: none;
+    }
+
+    .sz-text-roll-out,
+    .sz-caption-cross-out {
+        display: none;
     }
 }

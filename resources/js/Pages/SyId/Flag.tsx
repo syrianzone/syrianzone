@@ -112,7 +112,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                     alt={flag.hero_image.alt_ar}
                                     width={flag.hero_image.width}
                                     height={flag.hero_image.height}
-                                    className="w-full h-auto rounded-lg border border-border shadow-xs"
+                                    className="w-full h-auto rounded-xl shadow-xs"
                                 />
                                 <figcaption className="space-y-1.5">
                                     <p className="text-xs text-muted-foreground leading-relaxed">
@@ -138,10 +138,10 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                     </p>
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5">
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card/90 p-3.5 shadow-2xs">
                                     <div className="flex items-center gap-3">
                                         <span
-                                            className="select-all text-4xl leading-none px-2 py-1 rounded-lg bg-muted/50 border border-border"
+                                            className="select-all text-4xl leading-none px-2.5 py-1.5 rounded-lg bg-muted/50"
                                             aria-label="إيموجي علم سوريا"
                                         >
                                             {flag.emoji}
@@ -254,7 +254,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                             slug: file.id,
                                         })
                                     }
-                                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-card hover:bg-muted px-4 h-10 text-xs font-medium text-foreground transition-colors"
+                                    className="inline-flex items-center gap-2 rounded-lg bg-card hover:bg-muted px-4 h-10 text-xs font-medium text-foreground shadow-2xs transition-colors"
                                 >
                                     <Download className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden="true" />
                                     <span>{file.label_ar}</span>
@@ -295,7 +295,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                                 type="button"
                                                 onClick={() => handleCopyColor(color.hex, hexKey, 'hex', color.hex)}
                                                 aria-label={`نسخ كود اللون ${color.hex}`}
-                                                className="flex items-center justify-between w-full rounded-md border border-border bg-muted/40 hover:bg-muted px-2.5 py-1.5 text-foreground transition-colors"
+                                                className="flex items-center justify-between w-full rounded-lg bg-muted/35 hover:bg-muted/70 px-2.5 py-1.5 text-foreground transition-colors"
                                             >
                                                 <span>{color.hex}</span>
                                                 {copiedColorKey === hexKey ? (
@@ -308,7 +308,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                                 type="button"
                                                 onClick={() => handleCopyColor(color.rgb, rgbKey, 'rgb', color.hex)}
                                                 aria-label={`نسخ كود اللون ${color.rgb}`}
-                                                className="flex items-center justify-between w-full rounded-md border border-border bg-muted/40 hover:bg-muted px-2.5 py-1.5 text-muted-foreground hover:text-foreground transition-colors"
+                                                className="flex items-center justify-between w-full rounded-lg bg-muted/35 hover:bg-muted/70 px-2.5 py-1.5 text-muted-foreground hover:text-foreground transition-colors"
                                             >
                                                 <span className="truncate">{color.rgb}</span>
                                                 {copiedColorKey === rgbKey ? (
@@ -343,7 +343,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                                     type="button"
                                                     onClick={() => handleCopyColor(color.hex, pKey, 'hex', color.hex)}
                                                     aria-label={`نسخ كود اللون ${color.hex} من لوحة ${palette.name}`}
-                                                    className="rounded-lg border border-border p-2.5 text-center transition-transform hover:scale-[1.02]"
+                                                    className="rounded-lg ring-1 ring-inset ring-foreground/10 p-2.5 text-center transition-transform hover:scale-[1.02]"
                                                     style={{
                                                         backgroundColor: color.hex,
                                                         color: color.textColor,
@@ -390,7 +390,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                         width={wallpaper.width}
                                         height={wallpaper.height}
                                         loading="lazy"
-                                        className="max-h-64 w-auto rounded-lg object-contain border border-border"
+                                        className="max-h-64 w-auto rounded-lg object-contain shadow-xs"
                                     />
                                 </div>
                                 <CardContent className="p-5 flex-1 flex flex-col justify-between space-y-4">
@@ -421,7 +421,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                                 className={
                                                     idx === 0
                                                         ? 'inline-flex items-center justify-center gap-2 flex-1 rounded-lg bg-primary px-3.5 h-10 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors'
-                                                        : 'inline-flex items-center justify-center gap-2 flex-1 rounded-lg border border-border bg-secondary px-3.5 h-10 text-xs font-medium text-secondary-foreground hover:bg-secondary/80 transition-colors'
+                                                        : 'inline-flex items-center justify-center gap-2 flex-1 rounded-lg bg-secondary px-3.5 h-10 text-xs font-medium text-secondary-foreground hover:bg-secondary/80 transition-colors'
                                                 }
                                             >
                                                 <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -451,7 +451,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                     width={flag.guide.preview_width}
                                     height={flag.guide.preview_height}
                                     loading="lazy"
-                                    className="max-h-52 w-auto rounded-lg border border-border object-contain"
+                                    className="max-h-52 w-auto rounded-lg shadow-xs object-contain"
                                 />
                                 <figcaption className="text-[11px] text-muted-foreground text-center">
                                     {flag.guide.title_ar} (PDF)

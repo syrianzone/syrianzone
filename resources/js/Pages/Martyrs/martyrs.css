@@ -1,0 +1,395 @@
+/* The martyrs memorial: lit blocks on one straight wall, after the martyrs' corner
+   of the 2025 military exhibition in Damascus. Every block has the same size and
+   faces the visitor; only the sides of the blocks are 3D, and the perspective of
+   the scroller reveals them as it moves. */
+
+/* Tailwind resolves its colours on the root, so a part of the page in another
+   theme states the ones it uses again. */
+.martyr-stone {
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-card: hsl(var(--card));
+    --color-card-foreground: hsl(var(--card-foreground));
+    --color-primary: hsl(var(--primary));
+    --color-muted: hsl(var(--muted));
+    --color-muted-foreground: hsl(var(--muted-foreground));
+    --color-accent: hsl(var(--accent));
+    --color-accent-foreground: hsl(var(--accent-foreground));
+    --color-border: hsl(var(--border));
+    --color-input: hsl(var(--input));
+    --color-ring: hsl(var(--ring));
+    --color-sz-node: hsl(var(--sz-node));
+
+    color: hsl(var(--foreground));
+}
+
+/* The hall takes the page's own theme. By day: white stone in open light, with no
+   wall or floor line behind it, and shades mixed from the page's own colours so that
+   they stay clean on every light theme. By night: a dark hall that the blocks light. */
+.martyr-hall {
+    --tone: color-mix(in srgb, hsl(var(--foreground)) 84%, hsl(var(--sz-orbit)));
+    --stone: color-mix(in srgb, white 62%, hsl(var(--background)));
+    --edge-light: white;
+    --side-near: color-mix(in srgb, hsl(var(--background)) 96%, var(--tone));
+    --side-far: color-mix(in srgb, hsl(var(--background)) 86%, var(--tone));
+    --side-fall: color-mix(in srgb, var(--tone) 9%, transparent);
+    --air: color-mix(in srgb, hsl(var(--background)) 96%, var(--tone));
+    --pool: transparent;
+    /* How much of a block the polished floor gives back. */
+    --polish: 0.55;
+    /* A fine edge, the line where the block touches the floor, its shadow on the floor, and the air around it. */
+    --lift:
+        inset 0 0 0 1px color-mix(in srgb, var(--tone) 7%, transparent), 0 2px 3px -1px color-mix(in srgb, var(--tone) 38%, transparent),
+        0 1.125rem 1.25rem -0.875rem color-mix(in srgb, var(--tone) 34%, transparent), 0 1rem 3rem -0.5rem color-mix(in srgb, var(--tone) 13%, transparent);
+    --shade: color-mix(in srgb, var(--tone) 9%, transparent);
+
+    padding-block: 0.75rem 0;
+}
+
+[data-scheme='dark'] .martyr-hall {
+    --wall: color-mix(in oklab, hsl(var(--background)) 48%, black);
+    --edge-light: hsl(40 31% 94%);
+    --side-near: hsl(0 0% 100%);
+    --side-far: hsl(40 24% 88%);
+    --side-fall: transparent;
+    --pool: hsl(40 31% 94% / 0.11);
+    --polish: 0.5;
+    --lift: none;
+    --shade: hsl(210 10% 12% / 0.3);
+
+    background: linear-gradient(hsl(var(--background)), var(--wall) 12rem calc(100% - 14rem), hsl(var(--background)));
+}
+
+/* On a phone the neighbours of the block in view sit back by `--inward`. */
+.hall {
+    --w: 14rem;
+    --h: 24.5rem;
+    --gap: 2.5rem;
+    --depth: 2.5rem;
+    --inward: 170px;
+    --lens: 800px;
+    --top: 1.25rem;
+    --foot: 7rem;
+    --spill: 4rem;
+    --edge: calc((100% - var(--w)) / 2);
+
+    position: relative;
+    overflow: hidden;
+    /* The reflections reach a little into the next section, which lies above them. */
+    margin-bottom: calc(var(--spill) * -1);
+}
+
+.hall--wide {
+    --w: 17rem;
+    --gap: 3rem;
+    --depth: 5rem;
+    --h: 25rem;
+    --foot: 4.25rem;
+    --spill: 1.25rem;
+}
+
+/* Three blocks stand in the middle of the page's column. A side is never deeper than
+   the gap beside it can show, so that it does not cover the next block. */
+@media (min-width: 48rem) {
+    .hall {
+        --w: 18.25rem;
+        --h: 32rem;
+        --gap: 7.5rem;
+        --depth: 3.75rem;
+        --inward: 0px;
+        --lens: 1100px;
+        --top: 1.75rem;
+        --foot: 9.5rem;
+        --spill: 5.5rem;
+        --edge: max(2rem, calc((100% - 3 * var(--w) - 2 * var(--gap)) / 2));
+    }
+
+    .hall--wide {
+        --w: 22rem;
+        --h: 30rem;
+        --gap: 3rem;
+        --depth: 3.25rem;
+        --foot: 5.25rem;
+        --spill: 1.25rem;
+    }
+}
+
+/* The air is a breath darker where the blocks stand, and clears again below. */
+.martyr-hall .hall {
+    background: linear-gradient(transparent 25%, var(--air) calc(var(--top) + var(--h)), transparent);
+}
+
+[data-scheme='dark'] .martyr-hall .hall {
+    background: none;
+}
+
+/* By night the wall runs on into the dark at both sides of the screen. */
+[data-scheme='dark'] .hall::before,
+[data-scheme='dark'] .hall::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    width: min(6rem, 6vw, var(--edge));
+    pointer-events: none;
+    mask-image: linear-gradient(black calc(var(--top) + var(--h)), transparent);
+}
+
+[data-scheme='dark'] .hall::before {
+    left: 0;
+    background: linear-gradient(to right, var(--wall), transparent);
+}
+
+[data-scheme='dark'] .hall::after {
+    right: 0;
+    background: linear-gradient(to left, var(--wall), transparent);
+}
+
+.hall-stage {
+    display: flex;
+    gap: var(--gap);
+    padding: var(--top) var(--edge) var(--foot);
+    overflow: auto hidden;
+    perspective: var(--lens);
+    perspective-origin: 50% calc(var(--top) + var(--h) * 0.42);
+    scroll-padding-inline: var(--edge);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    cursor: grab;
+}
+
+.hall-stage::-webkit-scrollbar {
+    display: none;
+}
+
+.hall-stage:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -4px;
+}
+
+.hall-stage[data-moving] {
+    scroll-snap-type: none;
+}
+
+.hall-stage[data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+}
+
+/* A block casts a shadow by day; by night it is the light. */
+.hall-block {
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    scroll-snap-align: start;
+}
+
+.hall-box {
+    position: relative;
+    height: 100%;
+}
+
+/* `Hall.tsx` names the one side a block shows, or `front`, and only for blocks near the view. */
+.hall-block[data-side],
+.hall-block[data-side] > .hall-box {
+    transform-style: preserve-3d;
+}
+
+/* A side, and below it the side's image on the floor. */
+.hall-block:is([data-side='left'], [data-side='right']) > .hall-box::before,
+.hall-block:is([data-side='left'], [data-side='right']) > .hall-box::after {
+    content: '';
+}
+
+.hall-block[data-side] > .hall-box::after {
+    position: absolute;
+    inset-block: 0;
+    width: var(--depth);
+}
+
+.hall-block[data-side='right'] > .hall-box::after {
+    left: 100%;
+    background: linear-gradient(transparent 45%, var(--side-fall)), linear-gradient(to right, var(--edge-light), var(--side-near) 6%, var(--side-far));
+    transform: rotateY(90deg);
+    transform-origin: left;
+}
+
+.hall-block[data-side='left'] > .hall-box::after {
+    right: 100%;
+    background: linear-gradient(transparent 45%, var(--side-fall)), linear-gradient(to left, var(--edge-light), var(--side-near) 6%, var(--side-far));
+    transform: rotateY(-90deg);
+    transform-origin: right;
+}
+
+.hall-face {
+    position: relative;
+    height: 100%;
+    background:
+        radial-gradient(95% 46% at 50% 27%, white, transparent),
+        linear-gradient(hsl(var(--card) / 0.6), transparent 60%),
+        hsl(var(--background));
+    box-shadow: var(--lift);
+}
+
+[data-scheme='light'] .martyr-hall .hall-face {
+    background: linear-gradient(white 45%, var(--stone));
+}
+
+/* Blocks that sit back get less light. */
+.hall-shade {
+    position: absolute;
+    inset: 0;
+    background: var(--shade);
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+    .hall-shade {
+        display: none;
+    }
+}
+
+/* By night a block also lights the floor around its reflection. */
+.hall-face::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    inset-inline: -22%;
+    height: calc(var(--foot) * 0.8);
+    background: radial-gradient(50% 100% at 50% 0, var(--pool), transparent);
+    pointer-events: none;
+}
+
+/* The polished floor: the block itself upside down, a little out of focus, fading with
+   the distance. Its side goes on below in the same way, in the same perspective. */
+.hall-mirror,
+.hall-block[data-side] > .hall-box::before {
+    position: absolute;
+    top: calc(100% + 3px);
+    height: calc(var(--foot) - 0.5rem);
+    opacity: var(--polish);
+    filter: blur(1.25px);
+    pointer-events: none;
+}
+
+.hall-mirror {
+    inset-inline: 0;
+}
+
+.hall-mirror-face {
+    display: grid;
+    grid-template-rows: var(--h);
+    align-content: end;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(to top, var(--stone), white);
+    transform: scaleY(-1);
+    mask-image: linear-gradient(to top, black, rgb(0 0 0 / 0.5) 28%, rgb(0 0 0 / 0.16) 62%, transparent);
+}
+
+.hall-block[data-side] > .hall-box::before {
+    width: var(--depth);
+    mask-image: linear-gradient(black, rgb(0 0 0 / 0.5) 28%, rgb(0 0 0 / 0.16) 62%, transparent);
+}
+
+.hall-block[data-side='right'] > .hall-box::before {
+    left: 100%;
+    background: linear-gradient(to right, var(--side-near), var(--side-far));
+    transform: rotateY(90deg);
+    transform-origin: left;
+}
+
+.hall-block[data-side='left'] > .hall-box::before {
+    right: 100%;
+    background: linear-gradient(to left, var(--side-near), var(--side-far));
+    transform: rotateY(-90deg);
+    transform-origin: right;
+}
+
+/* As in Damascus, a pale square is printed behind the start of the honorific, of the
+   text and of the year, strongest at the outer edge and fading inwards. The words
+   above it stay clickable as part of the block. */
+.martyr-patch {
+    --patch: 2.75rem;
+
+    position: relative;
+    isolation: isolate;
+    pointer-events: none;
+}
+
+.martyr-patch::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -0.375rem;
+    inset-inline-start: -0.5rem;
+    width: var(--patch);
+    height: var(--patch);
+    background: linear-gradient(to left, hsl(var(--foreground) / 0.12), hsl(var(--foreground) / 0.075) 45%, transparent);
+}
+
+.martyr-patch--end::before {
+    top: -0.625rem;
+    inset-inline: auto -0.5rem;
+    background: linear-gradient(to right, hsl(var(--foreground) / 0.12), hsl(var(--foreground) / 0.075) 45%, transparent);
+}
+
+@media (min-width: 48rem) {
+    .martyr-patch {
+        --patch: 3.5rem;
+    }
+}
+
+/* A person's year, printed large and pale on the block; the date above says it in ink. */
+.martyr-year {
+    color: hsl(var(--input));
+}
+
+.martyr-mark {
+    padding-inline: 0.25rem;
+    border-radius: 0.125rem;
+    color: hsl(var(--sz-node-foreground));
+    background: hsl(var(--sz-node));
+}
+
+.martyr-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 0.75rem 1rem;
+    text-align: center;
+    background:
+        radial-gradient(90% 45% at 50% 28%, hsl(var(--card)), transparent),
+        hsl(var(--background));
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 1px 2px hsl(var(--foreground) / 0.08);
+}
+
+/* A family's photo is wide, so it uses the card's side padding too. */
+.martyr-family-photo {
+    width: calc(100% + 1.5rem);
+    max-width: none;
+    height: auto;
+    margin-inline: -0.75rem;
+}
+
+.honorific-mark {
+    aspect-ratio: 1072 / 349;
+    background: currentcolor;
+    mask: url('/images/martyrs/shahid.svg') center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .martyr-card {
+        transition:
+            transform 0.3s,
+            box-shadow 0.3s;
+    }
+
+    .martyr-card:hover {
+        transform: translateY(-0.25rem);
+        box-shadow: 0 0.75rem 1.5rem hsl(var(--foreground) / 0.16);
+    }
+}

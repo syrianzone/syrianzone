@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { AlertCircle, Calendar, ChevronLeft, Compass, HelpCircle, Image as ImageIcon, MapPin, MoonStar, Settings } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Badge } from '@/Components/ui/badge';
@@ -28,6 +28,7 @@ import {
 import { qiblaBearing } from '../../../Domain/qibla/bearing';
 import { governoratesByPickerOrder } from '../../../Domain/geography/governorates';
 import { usePageDialog } from '@/Lib/appShell';
+import { savedOnAnotherDay } from '@/Lib/savedCopy';
 import QiblaDial from '../Qibla/_components/QiblaDial';
 import SharePrayerCalendarDialog from './SharePrayerCalendarDialog';
 
@@ -99,9 +100,9 @@ function PrayerCountdownHero({
     : 0;
 
   return (
-    <div className="mb-5 rounded-2xl border border-border/80 bg-background/60 p-5 sm:p-6">
+    <div className="mb-5 rounded-2xl bg-muted/35 p-5 sm:p-6">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_auto_1.35fr] md:items-center">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
             <span>الصلاة القادمة</span>
@@ -119,7 +120,7 @@ function PrayerCountdownHero({
 
         <div className="hidden h-24 w-px bg-border/70 md:block" aria-hidden="true" />
 
-        <div className="text-center">
+        <div className="min-w-0 text-center">
           <p className="text-xs font-medium text-muted-foreground">
             متبقّي على الأذان
           </p>
@@ -180,15 +181,18 @@ export default function PrayerView({
   const matchesInitialCity = !followPreference
     || (!initialCity && !isDeviceLocation(storedLocation) && !usesCustomCoordinates(storedLocation)
       && storedLocation.city === (initialPrayer?.governorate ?? 'damascus'));
+  const { savedCopyAt } = usePage().props;
   const { timings, hijri, loading, error: prayerError, timeZone, reload } = usePrayerTimes(location, prefs.method, {
     timeoutMs: 12_000,
     initialData: matchesInitialCity && initialPrayer && initialPrayer.method === prefs.method
       ? { timings: initialPrayer.timings, hijri: initialPrayer.hijri }
       : null,
+    initialIsOld: savedOnAnotherDay(savedCopyAt),
   });
   // A timed-out request keeps the previous list on screen (no error copy) on
-  // this page; the "إعادة المحاولة" button appears only for real failures.
-  const error = prayerError && !prayerError.timedOut
+  // this page; the "إعادة المحاولة" button appears only when there is no list to
+  // keep and for real failures.
+  const error = prayerError && (!prayerError.timedOut || !timings)
     ? prayerError.message || 'حدث خطأ أثناء الاتصال'
     : null;
 
@@ -253,7 +257,7 @@ export default function PrayerView({
   );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto min-w-0 max-w-4xl space-y-6">
       <Card className="border-border bg-card/60">
         <CardContent className="p-6">
           <div className="mb-4 flex items-center justify-between gap-2 border-b border-border/60 pb-3">
@@ -280,7 +284,7 @@ export default function PrayerView({
               <span
                 dir="ltr"
                 aria-label={`تم إنجاز ${doneCount} من 5 صلوات اليوم`}
-                className="inline-flex h-9 items-center rounded-md border border-border/70 bg-muted/40 px-3 font-mono text-xs font-semibold tabular-nums text-foreground"
+                className="inline-flex h-9 items-center rounded-md bg-muted/50 px-3 font-mono text-xs font-semibold tabular-nums text-foreground"
               >
                 {doneCount}/5
               </span>
@@ -327,12 +331,12 @@ export default function PrayerView({
                 const isNext = schedule?.next?.key === key;
                 const trackable = (TRACKED_PRAYERS as readonly string[]).includes(key);
                 const checked = trackable && !!doneToday[key];
-                const cardClass = `flex flex-col items-center justify-between rounded-xl border px-2.5 py-2.5 text-center transition-colors ${
+                const cardClass = `flex flex-col items-center justify-between rounded-xl px-2.5 py-2.5 text-center transition-colors ${
                   isNext
-                    ? 'border-primary bg-primary/10 ring-1 ring-primary/20'
+                    ? 'bg-primary/12 ring-1 ring-primary/30'
                     : checked
-                      ? 'border-border bg-muted/60'
-                      : 'border-border/60 bg-background/50 hover:border-border hover:bg-muted/30'
+                      ? 'bg-muted/65'
+                      : 'bg-muted/35 hover:bg-muted/55'
                 }`;
                 const content = (
                   <>
@@ -406,7 +410,7 @@ export default function PrayerView({
             description="تفاصيل الطريقة المعتمدة لحساب مواقيت الصلاة"
           >
             <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-              <div className="rounded-xl border border-border/70 bg-muted/30 p-3.5 text-foreground">
+              <div className="rounded-xl bg-muted/40 p-3.5 text-foreground">
                 <p className="font-semibold">
                   {activeMethod ? activeMethod.nameAr : 'رابطة العالم الإسلامي'}
                 </p>
@@ -450,7 +454,7 @@ export default function PrayerView({
                     {resolvedQibla.description_ar}
                   </p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                    <span dir="ltr" className="rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-sm font-bold tabular-nums text-primary">
+                    <span dir="ltr" className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-sm font-bold tabular-nums text-primary">
                       {resolvedQibla.degrees}°
                     </span>
                     <span className="text-xs font-medium text-muted-foreground">{resolvedQibla.direction_ar}</span>
@@ -466,7 +470,7 @@ export default function PrayerView({
                 <div>
                   <Link
                     href="/muslim/qibla"
-                    className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary no-underline transition-colors hover:bg-primary/15"
+                    className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-semibold text-primary no-underline transition-colors hover:bg-primary/15"
                   >
                     <Compass className="h-4 w-4" aria-hidden="true" />
                     <span>استخدم بوصلة القبلة التفاعلية</span>
@@ -491,13 +495,13 @@ export default function PrayerView({
                     جدول الشهر المبارك كاملاً مع مواعيد الإمساك والفجر والإفطار (المغرب) ونسخة جاهزة للطباعة.
                   </p>
                 </div>
-                <span className="shrink-0 rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold text-primary">
+                <span className="shrink-0 rounded-md bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold text-primary">
                   1448 هـ
                 </span>
               </div>
 
               {timings && (
-                <div className="grid grid-cols-2 gap-2 rounded-xl border border-border/70 bg-background/50 p-3 text-center">
+                <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/35 p-3 text-center">
                   <div>
                     <span className="block text-[11px] text-muted-foreground">الفجر اليوم</span>
                     <span className="mt-0.5 block text-sm font-bold tabular-nums text-foreground">
@@ -516,7 +520,7 @@ export default function PrayerView({
             <div>
               <Link
                 href={ramadanHref}
-                className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary no-underline transition-colors hover:bg-primary/15"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-semibold text-primary no-underline transition-colors hover:bg-primary/15"
               >
                 <span>عرض إمساكية رمضان 1448</span>
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -638,14 +642,12 @@ export default function PrayerView({
       })()}
 
       {/* Arabic FAQ section */}
-      <section aria-labelledby="prayer-faq-heading">
-        <Card className="border-border bg-card/60">
-          <CardContent className="p-5 sm:p-6">
-            <h2 id="prayer-faq-heading" className="mb-4 flex items-center gap-2 text-lg font-bold text-foreground">
-              <HelpCircle className="h-5 w-5 text-primary" aria-hidden="true" />
-              <span>أسئلة شائعة حول مواقيت الصلاة</span>
-            </h2>
-            <Accordion type="multiple" defaultValue={['method']}>
+      <section aria-labelledby="prayer-faq-heading" className="space-y-4 pt-2">
+        <h2 id="prayer-faq-heading" className="flex items-center gap-2 text-lg font-bold text-foreground">
+          <HelpCircle className="h-5 w-5 text-primary" aria-hidden="true" />
+          <span>أسئلة شائعة حول مواقيت الصلاة</span>
+        </h2>
+        <Accordion type="multiple" defaultValue={['method']}>
               <AccordionItem value="method">
                 <AccordionTrigger>ما طريقة الحساب المعتمدة لمواقيت الصلاة في سوريا ولماذا؟</AccordionTrigger>
                 <AccordionContent>
@@ -693,9 +695,7 @@ export default function PrayerView({
                   </p>
                 </AccordionContent>
               </AccordionItem>
-            </Accordion>
-          </CardContent>
-        </Card>
+        </Accordion>
       </section>
 
       {/* Syrian Governorates Prayer Times Directory (internal SEO links) */}
@@ -709,7 +709,7 @@ export default function PrayerView({
             <Link
               key={gov.id}
               href={`/muslim/prayer/${gov.id}`}
-              className="rounded-lg border border-border/60 bg-background/70 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+              className="rounded-lg bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
             >
               {gov.nameAr}
             </Link>

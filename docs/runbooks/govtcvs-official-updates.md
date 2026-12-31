@@ -126,9 +126,10 @@ PY
    - إذا حلّ مسؤول جديد محل مسؤول سابق في شاغر مفرد (`is_single_seat: true`)، يجب إنهاء ولاية السلف (`status: "ended"`, `ended_at`, `end_reason` من القائمة المعتمدة مثل `reassigned` أو `replaced` أو `promoted`، و`end_decree_ref`).
 4. **مراجعة الشواغر الوزارية عند الدمج أو الفصل (`office_slots`):**
    - عند استحداث وزارة أو فصل حقيبة (مثل فصل «الصناعة والتجارة الداخلية وحماية المستهلك» بالمرسوم 189 ثم إعادة تسمية «الاقتصاد والتجارة الخارجية» بالمرسوم 203)، حدّث حالة الشاغر في `office_slots` (`active` / `merged` / `abolished`) واربطه بـ `institution_id` الصحيح من `official_entities`.
-5. **سحب بطاقة السيرة الذاتية والصورة الرسمية:**
+5. **سحب بطاقة السيرة الذاتية والصورة الرسمية والحسابات الرسمية (`SSoT`):**
    - تحقق دوماً من `https://sana.sy/government/feed/` ومقالات السيرة على `alikhbariah.com` (تُنشر غالباً خلال 24 ساعة من صدور المرسوم) لتعبئة `bio_summary_ar` و`cv_entries` وترقية `cv_completeness` إلى `full_cv`.
-   - للصورة الشخصية: احفظها بصيغة WebP مربعة (512×512 بكسل مع قص محكم للوجه والكتفين) في `public/images/govtcvs/{slug}.webp`.
+   - للصورة الشخصية: احفظها بصيغة WebP مربعة (512×512 بكسل مع قص محكم للوجه والكتفين) عبر لوحة الإدارة أو أداة `upload-govt-official-portrait`.
+   - **مصدر الحقيقة الوحيد للأشخاص (`govt_officials`):** جدول `govt_officials` هو المرجع الوحيد للوزراء والمحافظين والشخصيات العامة. لا تُنشئ سجلّاً جديداً لشخص في `official_entities` (`/syofficial`)؛ بدلاً من ذلك أدخل حساباته الموثّقة في `socials` وحدّد `syofficial_category_id` (`ministers` / `governors` / `public_figures`) ليظهر تلقائياً في `/syofficial` عند نشر الملف. واربط أي سجل مقابل في `promise_speakers` أو `candidates` أو `house_members_2026` عبر `govt_official_id` (وراجع `/admin/parity` أو `php artisan directory:audit-parity` لاكتشاف أي سجل غير مربوط).
 
 ---
 
@@ -140,11 +141,11 @@ PY
   1. `list-govt-officials` / `get-govt-official` للتحقق مما إذا كان المسؤول موجوداً مسبقاً (مثال: معاون وزير أو رئيس هيئة رُقّي إلى وزير).
   2. `save-govt-slot` لإنشاء أو تحديث الشاغر الوظيفي.
   3. `update-govt-tenure` لإنهاء ولاية السلف (مع `end_reason` و`end_decree_ref`).
-  4. `create-govt-official` (إن كان جديداً) أو `update-govt-official` لتحديث السيرة والمستوى (`highest_tier`).
+  4. `create-govt-official` (إن كان جديداً) أو `update-govt-official` لتحديث السيرة والمستوى (`highest_tier`) والحسابات الرسمية (`socials`) وتصنيف الإسقاط في الدليل الرسمي (`syofficial_category_id`).
   5. `add-govt-tenure` لإضافة الولاية الجديدة مع رقم المرسوم وتاريخه (`start_decree_ref`, `started_at`).
-  6. `upsert-govt-cv-entry` لإضافة محطات التعليم والخبرات من بطاقة سانا أو الإخبارية.
+  6. `save-govt-cv-entry` لإضافة محطات التعليم والخبرات من بطاقة سانا أو الإخبارية.
   7. `add-govt-evidence` لتوثيق روابط سانا والإخبارية داخلياً في لوحة الإدارة.
-  8. `publish-govt-official` عند جاهزية ملف جديد للنشر.
+  8. `publish-govt-official` عند جاهزية ملف جديد للنشر، ثم `audit-directory-parity` للتحقق من عدم وجود متحدث وعود أو مرشح استبيان غير مربوط.
 
 ### المسار ب — التحديث في ملف البيانات المصدري بالمستودع *(للحفاظ على تزامن الـ Seeder)*
 1. حدّث [`database/seeders/data/govtcvs_research.json`](../../database/seeders/data/govtcvs_research.json) (الشواغر + المسؤولين + الولايات + السيرة + روابط التوثيق).

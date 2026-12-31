@@ -1,8 +1,10 @@
 import { MapPin } from 'lucide-react';
+import { WidgetList } from '../../_components/WidgetList';
 import { WidgetShell } from '../../_components/WidgetShell';
 import { useGeo } from '../../_components/GeoProvider';
 import { useWidgetQuery } from '../../_lib/query';
 import { sources } from '../../_lib/sources';
+import { CATEGORY_LABELS } from '@/Domain/places/categories';
 import type { WidgetProps } from '../../_lib/types';
 import { placesNearbyWidget, type PlacesNearbyConfig } from './index';
 
@@ -30,21 +32,21 @@ export default function PlacesNearbyView({ config }: WidgetProps<PlacesNearbyCon
       empty={!query.isPending && !query.isError && places.length === 0}
       emptyText="لا توجد أماكن ضمن هذا النطاق"
     >
-      <ul className="divide-y divide-border">
+      <WidgetList>
         {places.map((p) => (
           <li key={p.id}>
             <a href={`/mishwar?place=${p.id}`} className="flex items-center gap-2 px-3 py-2 hover:bg-accent/50">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm text-foreground">{p.name}</p>
-                <p className="text-xs text-muted-foreground">{p.category}</p>
+                <p className="break-words text-sm text-foreground">{p.name}</p>
+                <p className="text-xs text-muted-foreground">{CATEGORY_LABELS[p.category]}</p>
               </div>
-              <span dir="ltr" className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                {(p.distance_m / 1000).toFixed(1)} كم
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {p.distance_m < 1000 ? `${Math.round(p.distance_m)} م` : `${(p.distance_m / 1000).toFixed(1)} كم`}
               </span>
             </a>
           </li>
         ))}
-      </ul>
+      </WidgetList>
     </WidgetShell>
   );
 }

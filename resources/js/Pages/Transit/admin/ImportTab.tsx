@@ -11,6 +11,7 @@ import {
 import { ROUTE_PALETTE } from '../_lib/mapColors'
 import { transitApi, type ImportCandidate } from '../_lib/api'
 import { apiErrorMessage } from '@/Lib/api'
+import { useCan } from '@/Lib/useCan'
 import {
   Link2, Upload, Loader2, CheckCircle2, Trash2, PencilLine, FileUp, X,
 } from 'lucide-react'
@@ -55,7 +56,20 @@ function lineFromGeojson(geojson: any): any | null {
   return null
 }
 
-export default function ImportTab({ cities, canReview = true, canEdit = true, canApprove = true, showToast, onPreview, onDraftCreated, onRoutePublished }: ImportTabProps) {
+export default function ImportTab({
+  cities,
+  canReview: canReviewProp,
+  canEdit: canEditProp,
+  canApprove: canApproveProp,
+  showToast,
+  onPreview,
+  onDraftCreated,
+  onRoutePublished,
+}: ImportTabProps) {
+  const can = useCan()
+  const canReview = canReviewProp ?? can('transit.review_drafts')
+  const canEdit = canEditProp ?? can('transit.edit_routes')
+  const canApprove = canApproveProp ?? can('transit.approve')
   const [url, setUrl] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [cityOverride, setCityOverride] = useState('auto')
@@ -213,7 +227,7 @@ export default function ImportTab({ cities, canReview = true, canEdit = true, ca
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://www.google.com/maps/d/...?mid=..."
           dir="ltr"
-          className="h-9 text-xs text-left"
+          className="h-9 text-xs text-start"
         />
         <div className="flex items-center gap-2">
           {/* the input stays in the tab order (sr-only, not display:none); the label shows its focus */}
@@ -430,7 +444,7 @@ export default function ImportTab({ cities, canReview = true, canEdit = true, ca
                 )}
               </>
             )}
-            {createdDraftId && (
+            {createdDraftId && canReview && (
               <Button variant="outline" className="w-full h-9 text-xs gap-2" onClick={onDraftCreated}>
                 <CheckCircle2 className="h-4 w-4" />
                 انتقال لتبويب المسودات للموافقة

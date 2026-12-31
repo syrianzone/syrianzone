@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -14,6 +15,10 @@ class Crossing extends Model
     use HasUniqueSlug;
 
     public const CACHE_KEY = 'crossings:public_v1';
+
+    private const DIRECTIONS = ['north', 'west', 'east', 'south', 'sea'];
+
+    private const CLOCK = '(?:[01]\d|2[0-3]):[0-5]\d';
 
     protected $fillable = [
         'slug',
@@ -40,6 +45,31 @@ class Crossing extends Model
         'is_active' => 'boolean',
         'meta' => 'array',
     ];
+
+    /**
+     * The admin form edits the hours and the traffic as text, while the page
+     * works from `meta.windows` and `meta.opType`. A save that changes only the
+     * text carries it over, so the page never shows the old hours as new.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $crossing): void {
+            $meta = is_array($crossing->meta) ? $crossing->meta : [];
+            $before = $crossing->getOriginal('meta') ?? [];
+            $same = fn (string $key): bool => ($meta[$key] ?? null) == ($before[$key] ?? null);
+
+            if ($crossing->isDirty('hours_ar') && $same('windows')) {
+                $windows = self::windowsFromText($crossing->hours_ar);
+                $meta = $windows === ($meta['windows'] ?? []) ? $meta : [...$meta, 'windows' => $windows];
+            }
+            if ($crossing->isDirty('notes_ar') && $same('opType') && isset($meta['opType'])) {
+                $meta['opType'] = $crossing->notes_ar;
+            }
+            if ($meta !== ($crossing->meta ?? [])) {
+                $crossing->meta = $meta;
+            }
+        });
+    }
 
     public function scopeActive(Builder $query): Builder
     {
@@ -82,7 +112,10 @@ class Crossing extends Model
                 $rows = self::active()->ordered()->get();
                 $dataset = [
                     'meta' => $fallback['meta'],
-                    'crossings' => $rows->map(fn (self $c) => $c->toPublicPayload())->values()->all(),
+                    'crossings' => $rows->map(fn (self $c) => [
+                        ...$c->toPublicPayload(),
+                        'asOf' => $c->asOf($fallback),
+                    ])->values()->all(),
                 ];
                 Cache::put(self::CACHE_KEY, $dataset, 300);
 
@@ -96,11 +129,35 @@ class Crossing extends Model
     }
 
     /**
+     * The day this row's facts date from: its last edit, or the snapshot's own
+     * date while the row is still as it was seeded. A newer file does not
+     * change a seeded row, so its newer date is only for a row that agrees.
+     *
+     * @param  array{meta: array<string, mixed>, crossings: list<array<string, mixed>>}  $snapshot
+     */
+    private function asOf(array $snapshot): ?string
+    {
+        $edited = $this->updated_at?->gt($this->created_at) ?? false;
+        $seeded = collect($snapshot['crossings'])->firstWhere('slug', $this->slug);
+
+        if ($seeded === null || $edited) {
+            return $this->updated_at?->timezone('Asia/Damascus')->toDateString();
+        }
+
+        $facts = ['status', 'hours_ar', 'notes_ar'];
+
+        return $this->only($facts) == Arr::only($seeded, $facts)
+            ? $seeded['asOf']
+            : ($snapshot['meta']['asOf'] ?? null);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toPublicPayload(): array
     {
         $meta = is_array($this->meta) ? $this->meta : [];
+        $direction = $meta['direction'] ?? null;
 
         return [
             'id' => $this->id,
@@ -119,20 +176,60 @@ class Crossing extends Model
             'sort_order' => $this->sort_order,
             'meta' => $meta,
             // Backwards-compatible keys matching resources/data/crossings.json
-            'n' => $meta['n'] ?? $this->sort_order,
+            // The bundled rows are numbered; a row added later is numbered clear of them.
+            'n' => (int) ($meta['n'] ?? 1000 + $this->id),
             'name' => $this->name_ar,
-            'intl' => $this->phone,
+            'intl' => self::internationalPhone($this->phone),
             'category' => $this->type,
-            'direction' => $meta['direction'] ?? null,
+            'direction' => in_array($direction, self::DIRECTIONS, true) ? $direction : null,
             'lon' => $this->lng,
-            'opType' => $meta['opType'] ?? $this->notes_ar,
-            'windows' => $meta['windows'] ?? [],
+            'opType' => is_string($meta['opType'] ?? null) ? $meta['opType'] : $this->notes_ar,
+            'windows' => self::usableWindows($meta['windows'] ?? null),
             'mapsUrl' => $meta['mapsUrl'] ?? ($this->lat !== null && $this->lng !== null
                 ? sprintf('https://maps.google.com/?q=%s,%s', $this->lat, $this->lng)
                 : null),
-            'openingSoon' => (bool) ($meta['openingSoon'] ?? ($this->status === 'opening_soon')),
-            'override' => $meta['override'] ?? null,
+            // The status column is what the admin form edits, so it decides.
+            'openingSoon' => $this->status === 'opening_soon',
+            'override' => self::usableOverride($meta['override'] ?? null),
         ];
+    }
+
+    /**
+     * The windows as saved, or none at all when one of them cannot be read:
+     * the rest alone could show a crossing closed, or open to trade only.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function usableWindows(mixed $windows): array
+    {
+        $clock = fn (mixed $time): bool => is_string($time) && preg_match('/^'.self::CLOCK.'$/', $time) === 1;
+        $usable = fn (mixed $win): bool => is_array($win)
+            && (! isset($win['label']) || is_string($win['label']))
+            && (! isset($win['h24']) || is_bool($win['h24']))
+            && (($win['h24'] ?? false) === true || ($clock($win['start'] ?? null) && $clock($win['end'] ?? null)));
+
+        return is_array($windows) && array_is_list($windows) && collect($windows)->every($usable) ? $windows : [];
+    }
+
+    /** @return array{status?: string, message?: string}|null */
+    private static function usableOverride(mixed $override): ?array
+    {
+        if (! is_array($override)) {
+            return null;
+        }
+
+        return array_filter([
+            'status' => in_array($override['status'] ?? null, ['open', 'closed'], true) ? $override['status'] : null,
+            'message' => is_string($override['message'] ?? null) ? $override['message'] : null,
+        ]) ?: null;
+    }
+
+    /** The digits a WhatsApp link needs: `0989 860 267` and `+963 989 860 267` are both 963989860267. */
+    private static function internationalPhone(?string $phone): ?string
+    {
+        $digits = preg_replace(['/\D+/', '/^00/', '/^0/'], ['', '', '963'], (string) $phone);
+
+        return $digits === '' ? null : $digits;
     }
 
     /**
@@ -202,6 +299,7 @@ class Crossing extends Model
                 'mapsUrl' => $item['mapsUrl'] ?? null,
                 'openingSoon' => $openingSoon,
                 'override' => $override,
+                'asOf' => $item['asOf'] ?? $decoded['meta']['asOf'] ?? null,
             ];
         }
 
@@ -234,5 +332,28 @@ class Crossing extends Model
         }
 
         return $parts === [] ? null : implode(' | ', $parts);
+    }
+
+    /**
+     * The windows `formatWindowsAr()` would write as this text, with «يومياً»
+     * allowed before the hours. Text that says anything else gives none.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function windowsFromText(?string $text): array
+    {
+        $pattern = '/^(?:(?<label>[^:\d]+):\s*)?(?:يومي[اً]{1,2}\s+)?(?:(?<h24>على مدار الساعة)|(?<start>'.self::CLOCK.')\s*[-–]\s*(?<end>'.self::CLOCK.'))$/u';
+        $windows = [];
+        foreach (explode('|', (string) $text) as $part) {
+            if (preg_match($pattern, trim($part), $m, PREG_UNMATCHED_AS_NULL) !== 1) {
+                return [];
+            }
+            $windows[] = [
+                ...($m['label'] !== null ? ['label' => trim($m['label'])] : []),
+                ...($m['h24'] !== null ? ['h24' => true] : ['start' => $m['start'], 'end' => $m['end']]),
+            ];
+        }
+
+        return $windows;
     }
 }

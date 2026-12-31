@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowLeft, Archive, CalendarClock, ExternalLink, Flag } from 'lucide-react';
 import StateBadge from './StateBadge';
 import { formatDate, formatNumber, safeHref } from './format';
-import { UPDATE_TYPE_LABEL, VENUE_LABEL } from './status';
+import { UPDATE_TYPE_LABEL, venueText } from './status';
 import type { PromiseUpdateData } from './types';
 
 interface Props {
@@ -22,6 +22,7 @@ interface Props {
  */
 export default function Timeline({ statementDate, statementVenue, updates, unit, actions }: Props) {
     const suffix = unit ? ` ${unit}` : '';
+    const venue = venueText(statementVenue);
 
     return (
         <ol className="relative space-y-6 border-s border-border ps-6">
@@ -31,7 +32,7 @@ export default function Timeline({ statementDate, statementVenue, updates, unit,
                 </span>
                 <p className="text-xs text-muted-foreground">{formatDate(statementDate)}</p>
                 <p className="mt-1 font-semibold text-foreground">أُطلق الوعد</p>
-                <p className="text-sm text-muted-foreground">{VENUE_LABEL[statementVenue] ?? ''}</p>
+                {venue && <p className="text-sm text-muted-foreground">{venue}</p>}
             </li>
 
             {updates.map((u) => {

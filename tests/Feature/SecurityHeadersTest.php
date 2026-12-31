@@ -1,58 +1,107 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\PublicHtmlEdgeCache;
+use App\Models\User;
+use App\Support\Security\InlineScripts;
+
 /*
 |--------------------------------------------------------------------------
-| Report-only CSP + Permissions-Policy
+| Report-only CSP + Permissions-Policy + Public Edge HTML Caching
 |--------------------------------------------------------------------------
 |
-| The policy ships report-only on purpose: it is observable in violation
-| reports before it is ever enforced. These tests pin that contract — the
-| header exists, the nonce in it is the one stamped on the Blade inline
-| scripts, and no enforcing header is sent.
+| Public anonymous HTML responses use deterministic SHA-256 CSP hashes, omit
+| `Set-Cookie`, and emit edge `Cache-Control` + `Link` preload headers so
+| Cloudflare can cache them cleanly across visitors. Authenticated, session-
+| bearing, and error (404) responses keep a unique per-request nonce.
 |
 */
 
-test('an html page sends a report-only csp carrying the page nonce', function () {
+test('public anonymous html sends sha256 csp hashes, edge cache headers, no cookies, and early-hint preloads', function () {
     $response = $this->get('/games')->assertOk();
 
     $csp = $response->headers->get('Content-Security-Policy-Report-Only');
 
     expect($csp)->toBeString()
-        ->and($csp)->toContain('object-src \'none\'')
-        ->and($csp)->toContain('base-uri \'none\'')
-        ->and($csp)->toContain('frame-ancestors \'self\'')
-        ->and($csp)->toContain('\'strict-dynamic\'')
-        ->and($csp)->toContain('\'report-sample\'');
+        ->and($csp)->toContain("script-src 'self'")
+        ->and($csp)->toContain("object-src 'none'")
+        ->and($csp)->toContain("base-uri 'none'")
+        ->and($csp)->toContain("frame-ancestors 'self'")
+        ->and($csp)->toContain("form-action 'self'")
+        ->and($csp)->toContain("'report-sample'")
+        ->and($csp)->not->toContain("'nonce-")
+        ->and($csp)->not->toContain("'unsafe-inline'")
+        ->and($csp)->not->toMatch('/\shttps:(?:\s|;|$)/')
+        ->and($csp)->not->toContain('https://www.googletagmanager.com');
 
-    expect(preg_match("/'nonce-([^']+)'/", $csp, $matches))->toBe(1);
+    foreach (InlineScripts::cspHashes() as $hash) {
+        expect($csp)->toContain($hash);
+    }
 
-    $nonce = $matches[1];
+    expect($response->headers->has('Content-Security-Policy'))->toBeFalse()
+        ->and($response->headers->get('Cache-Control'))->toBe(PublicHtmlEdgeCache::CACHE_CONTROL)
+        ->and($response->headers->getCookies())->toBeEmpty()
+        ->and($response->headers->has('Set-Cookie'))->toBeFalse()
+        ->and($response->headers->get('Vary'))->toContain('X-Inertia')
+        ->and($response->headers->get('Vary'))->toContain('CF-IPCountry')
+        ->and($response->getContent())->not->toContain('nonce=')
+        ->and($response->getContent())->not->toContain('name="csrf-token"')
+        ->and($response->getContent())->toContain('id="sz-boot"');
 
-    expect($nonce)->not->toBeEmpty()
-        // app.blade.php stamps the same value on its inline scripts.
-        ->and($response->getContent())->toContain('nonce="'.$nonce.'"');
-
-    // Report-only means nothing is blocked yet: there must be no enforcing header.
-    expect($response->headers->has('Content-Security-Policy'))->toBeFalse();
+    $link = $response->headers->get('Link');
+    expect($link)->toBeString()
+        ->and($link)->toContain('ibm-plex-sans-arabic-regular.woff2>; rel=preload; as=font');
 });
 
-test('every page load gets its own nonce', function () {
-    $first = $this->get('/games')->headers->get('Content-Security-Policy-Report-Only');
-    $second = $this->get('/games')->headers->get('Content-Security-Policy-Report-Only');
+test('syrian ip requests omit webfont preloads from early-hint link headers', function () {
+    $response = $this->withHeaders(['CF-IPCountry' => 'SY'])->get('/games')->assertOk();
 
-    preg_match("/'nonce-([^']+)'/", $first, $a);
-    preg_match("/'nonce-([^']+)'/", $second, $b);
-
-    expect($a[1])->not->toBe($b[1]);
+    $link = (string) $response->headers->get('Link', '');
+    expect($link)->not->toContain('ibm-plex-sans-arabic-regular.woff2')
+        ->and($link)->not->toContain('Beiruti-VariableFont_wght.woff2');
 });
 
-test('html pages also send a permissions policy', function () {
+test('authenticated html pages bypass edge cache and carry a unique per-request nonce', function () {
+    $user = User::factory()->create();
+
+    $firstResponse = $this->actingAs($user)->get('/games')->assertOk();
+    $secondResponse = $this->actingAs($user)->get('/games')->assertOk();
+
+    $first = $firstResponse->headers->get('Content-Security-Policy-Report-Only');
+    $second = $secondResponse->headers->get('Content-Security-Policy-Report-Only');
+
+    expect($first)->toBeString()
+        ->and($first)->toContain("'strict-dynamic'")
+        ->and($firstResponse->headers->hasCacheControlDirective('public'))->toBeFalse();
+
+    expect(preg_match("/'nonce-([^']+)'/", $first, $a))->toBe(1)
+        ->and(preg_match("/'nonce-([^']+)'/", $second, $b))->toBe(1)
+        ->and($a[1])->not->toBeEmpty()
+        ->and($a[1])->not->toBe($b[1])
+        ->and($firstResponse->getContent())->toContain('nonce="'.$a[1].'"')
+        ->and($firstResponse->getContent())->toContain('name="csrf-token"');
+});
+
+test('public html edge caching can be disabled via config without a deploy', function () {
+    config(['cache.public_html_enabled' => false]);
+
+    $response = $this->get('/games')->assertOk();
+    $csp = $response->headers->get('Content-Security-Policy-Report-Only');
+
+    expect($response->headers->hasCacheControlDirective('public'))->toBeFalse()
+        ->and(preg_match("/'nonce-([^']+)'/", (string) $csp, $m))->toBe(1)
+        ->and($response->getContent())->toContain('nonce="'.$m[1].'"');
+});
+
+test('html pages also send a permissions policy and cross-origin-opener-policy', function () {
     $response = $this->get('/games')->assertOk();
 
     expect($response->headers->get('Permissions-Policy'))
         ->toBeString()
         ->toContain('geolocation=(self)')
-        ->toContain('camera=()');
+        ->toContain('camera=()')
+        ->and($response->headers->get('Cross-Origin-Opener-Policy'))
+        ->toBe('same-origin-allow-popups');
 });
 
 test('only the qibla document permits the orientation sensors', function () {
@@ -67,7 +116,7 @@ test('only the qibla document permits the orientation sensors', function () {
 test('inertia navigation reloads the document across the qibla boundary', function () {
     $headers = [
         'X-Inertia' => 'true',
-        'X-Inertia-Version' => app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request()),
+        'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(request()),
     ];
 
     $this->get('/muslim/qibla', $headers)
@@ -81,6 +130,27 @@ test('inertia navigation reloads the document across the qibla boundary', functi
 
     $this->get('/muslim/qibla', $fromQibla)->assertOk()->assertHeaderMissing('Permissions-Policy');
     $this->get('/muslim', $headers)->assertOk()->assertHeaderMissing('Permissions-Policy');
+});
+
+test('hash csp includes googletagmanager only when google analytics is configured', function () {
+    config(['services.google_analytics.id' => 'G-TEST12345']);
+
+    $response = $this->get('/games')->assertOk();
+    $csp = (string) $response->headers->get('Content-Security-Policy-Report-Only');
+
+    expect($csp)->toContain('https://www.googletagmanager.com')
+        ->and($csp)->not->toContain("'unsafe-inline'")
+        ->and($csp)->not->toMatch('/\shttps:(?:\s|;|$)/');
+});
+
+test('enforcing csp sends Content-Security-Policy instead of report-only', function () {
+    config(['security.csp_enforce' => true]);
+
+    $response = $this->get('/games')->assertOk();
+
+    expect($response->headers->has('Content-Security-Policy'))->toBeTrue()
+        ->and($response->headers->has('Content-Security-Policy-Report-Only'))->toBeFalse()
+        ->and($response->headers->get('Content-Security-Policy'))->toContain("form-action 'self'");
 });
 
 test('the report-only policy can be switched off without a code deploy', function () {

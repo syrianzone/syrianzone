@@ -7,6 +7,7 @@ use App\Models\CompassFigure;
 use App\Models\CompassPersona;
 use App\Support\Auth\Actor;
 use App\Support\Compass\CompassStats;
+use App\Support\MediaStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -120,7 +121,7 @@ final class CompassEditor
             $disk = str_starts_with($imagePath, 'images/compass/')
                 ? 'public'
                 : ($this->usesR2() ? 'r2' : 'public');
-            Storage::disk($disk)->delete($imagePath);
+            MediaStore::delete($disk, $imagePath);
         } catch (\Throwable $e) {
             report($e);
         }
@@ -138,8 +139,11 @@ final class CompassEditor
     {
         $this->policy->authorize($actor, CompassPolicy::FIGURES);
 
+        // The extension comes from the content, never from the client's file name:
+        // the media store sets the Content-Type from the key, and an image stored
+        // as `.html` would be served as a page.
         $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'figure';
-        $filename = $base.'-'.Str::random(8).'.'.strtolower($file->getClientOriginalExtension());
+        $filename = $base.'-'.Str::random(8).'.'.$file->extension();
 
         if ($this->usesR2()) {
             $path = 'compass/figures/'.$filename;

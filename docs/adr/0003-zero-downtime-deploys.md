@@ -116,7 +116,25 @@ for one release. Both are now removed: an old path answers `404` or `405` and
 a response carries only the envelope. The rule above is unchanged for future
 changes: expand first, contract in a later release.
 
+2026-12-09: evolved into a **Tier 3 Hybrid Release** architecture (commits
+`8fddc480`, `83e85e0a`, `b780fa32`, `3ea9c132`, `3163bbd3`). Code-only pushes
+to `main` now skip rebuilding and pushing a full Docker image: CI builds the
+Vite client + SSR + Brotli-9/Gzip-9 assets in parallel with the 3-sharded PHP
+gate, delta-syncs the release into `/opt/syrianzone/releases/<sha>/` via
+`rsync --link-dest`, hard-links `vendor/` from `/opt/syrianzone/deps/<base>/`
+(keeping `vendor/composer/` as a real copy), and **still cold-starts the idle
+blue/green container** (`docker compose up -d --force-recreate --wait`) with
+`RELEASE_FAST=1`. Booting a fresh idle container rather than flipping a symlink
+under a live PHP-FPM process eliminates OPcache/realpath symlink races, allows
+`opcache.validate_timestamps = 0` + tracing JIT safely, and ensures Inertia SSR,
+Reverb, queue worker, and scheduler all restart cleanly against the new release.
+Any change to `Dockerfile*`, `.dockerignore`, `docker/**`, `composer.*`,
+`package.json`, `bun.lock`, or `deploy/production/**` automatically falls back
+to a full Docker build (which also syncs `deploy/production/*` and refreshes
+`/opt/syrianzone/deps/<sha>/`). Shared cache, sessions, and queues moved from
+MySQL to an internal `valkey` container (`syrianzone-valkey`).
+
 ## More information
 
-Operations (manual deploy, rollback, running artisan, troubleshooting):
-[docs/getting-started/deployment.md](../getting-started/deployment.md).
+Operations (manual deploy, fast hybrid release, rollback, running artisan,
+troubleshooting): [docs/getting-started/deployment.md](../getting-started/deployment.md).

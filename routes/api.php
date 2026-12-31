@@ -2,17 +2,21 @@
 
 use App\Http\Controllers\AmanController;
 use App\Http\Controllers\AnswersController;
+use App\Http\Controllers\Api\AtlasController;
 use App\Http\Controllers\Api\CompassResultController;
 use App\Http\Controllers\Api\CompassShareController;
 use App\Http\Controllers\Api\CompassStatsController;
-use App\Http\Controllers\Api\PopulationAtlasController;
 use App\Http\Controllers\Api\V1\GlobalSearchController;
 use App\Http\Controllers\Api\V1\PoiSearchController;
 use App\Http\Controllers\Api\V1\TransitController;
 use App\Http\Controllers\Api\V1\VotingDataController;
 use App\Http\Controllers\AppIconController;
+use App\Http\Controllers\ArbaaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\CardController;
+use App\Http\Controllers\ChessController;
+use App\Http\Controllers\ChessReactionController;
 use App\Http\Controllers\ContributorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DirectorySuggestionController;
@@ -23,6 +27,8 @@ use App\Http\Controllers\GovtCvController;
 use App\Http\Controllers\GuessWhoController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\MetricsController;
+use App\Http\Controllers\NotificationsController;
+use App\Http\Controllers\OfficialsGameController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PlaceDiscoveryController;
 use App\Http\Controllers\PlaceEditSuggestionController;
@@ -41,6 +47,7 @@ use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\TransitStudioController;
 use App\Http\Controllers\UserSettingsController;
 use App\Http\Controllers\WeatherController;
+use App\Services\Atlas\AtlasRules;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -70,6 +77,165 @@ Route::prefix('v1/guesswho')->group(function () {
     Route::post('/broadcasting/auth', [GuessWhoController::class, 'authenticateBroadcasting'])
         ->middleware('throttle:30,1')
         ->name('api.v1.guesswho.broadcasting.auth');
+});
+
+// Online «الأربعة تربح» (four in a row). Reads are public (spectators
+// welcome); writes need a signed-in account (session + CSRF or Bearer).
+// Each throttle has its own key (the third argument), so one endpoint's
+// traffic never counts against another's.
+Route::prefix('v1/arbaa')->group(function () {
+    Route::get('/games', [ArbaaController::class, 'lobby'])
+        ->middleware('throttle:60,1,arbaa-lobby')
+        ->name('api.v1.arbaa.games.index');
+    Route::get('/games/{code}', [ArbaaController::class, 'show'])
+        ->where('code', '[a-z0-9]{8}')
+        ->middleware('throttle:120,1,arbaa-show')
+        ->name('api.v1.arbaa.games.show');
+    Route::get('/leaderboard', [ArbaaController::class, 'leaderboard'])
+        ->middleware('throttle:60,1,arbaa-leaderboard')
+        ->name('api.v1.arbaa.leaderboard');
+    Route::get('/players/{handle}', [ArbaaController::class, 'player'])
+        ->where('handle', '[^/]{1,40}')
+        ->middleware('throttle:60,1,arbaa-player')
+        ->name('api.v1.arbaa.players.show');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [ArbaaController::class, 'me'])
+            ->middleware('throttle:60,1,arbaa-me')
+            ->name('api.v1.arbaa.me.show');
+        Route::put('/me', [ArbaaController::class, 'updateMe'])
+            ->middleware('throttle:10,1,arbaa-handle')
+            ->name('api.v1.arbaa.me.update');
+        Route::post('/games', [ArbaaController::class, 'store'])
+            ->middleware('throttle:10,1,arbaa-create')
+            ->name('api.v1.arbaa.games.store');
+        Route::post('/games/{code}/join', [ArbaaController::class, 'join'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,arbaa-join')
+            ->name('api.v1.arbaa.games.join');
+        Route::post('/games/{code}/moves', [ArbaaController::class, 'move'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:120,1,arbaa-move')
+            ->name('api.v1.arbaa.games.moves.store');
+        Route::post('/games/{code}/resign', [ArbaaController::class, 'resign'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,arbaa-resign')
+            ->name('api.v1.arbaa.games.resign');
+        Route::post('/games/{code}/cancel', [ArbaaController::class, 'cancel'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,arbaa-cancel')
+            ->name('api.v1.arbaa.games.cancel');
+    });
+});
+
+// Online «شطرنج» (chess), built like «الأربعة تربح» above: public reads,
+// signed-in writes, one throttle key per endpoint.
+Route::prefix('v1/chess')->group(function () {
+    Route::get('/games', [ChessController::class, 'lobby'])
+        ->middleware('throttle:60,1,chess-lobby')
+        ->name('api.v1.chess.games.index');
+    Route::get('/games/{code}', [ChessController::class, 'show'])
+        ->where('code', '[a-z0-9]{8}')
+        ->middleware('throttle:120,1,chess-show')
+        ->name('api.v1.chess.games.show');
+    Route::get('/leaderboard', [ChessController::class, 'leaderboard'])
+        ->middleware('throttle:60,1,chess-leaderboard')
+        ->name('api.v1.chess.leaderboard');
+    Route::get('/players/{handle}', [ChessController::class, 'player'])
+        ->where('handle', '[^/]{1,40}')
+        ->middleware('throttle:60,1,chess-player')
+        ->name('api.v1.chess.players.show');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [ChessController::class, 'me'])
+            ->middleware('throttle:60,1,chess-me')
+            ->name('api.v1.chess.me.show');
+        Route::put('/me', [ChessController::class, 'updateMe'])
+            ->middleware('throttle:10,1,chess-handle')
+            ->name('api.v1.chess.me.update');
+        Route::post('/games', [ChessController::class, 'store'])
+            ->middleware('throttle:10,1,chess-create')
+            ->name('api.v1.chess.games.store');
+        Route::post('/games/{code}/join', [ChessController::class, 'join'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,chess-join')
+            ->name('api.v1.chess.games.join');
+        Route::get('/games/{code}/reactions', [ChessReactionController::class, 'index'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:120,1,chess-reactions-read')
+            ->name('api.v1.chess.games.reactions.index');
+        Route::post('/games/{code}/reactions', [ChessReactionController::class, 'store'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:12,1,chess-reactions-write')
+            ->name('api.v1.chess.games.reactions.store');
+        Route::post('/games/{code}/moves', [ChessController::class, 'move'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:180,1,chess-move')
+            ->name('api.v1.chess.games.moves.store');
+        Route::post('/games/{code}/resign', [ChessController::class, 'resign'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,chess-resign')
+            ->name('api.v1.chess.games.resign');
+        Route::post('/games/{code}/draw', [ChessController::class, 'draw'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,chess-draw')
+            ->name('api.v1.chess.games.draw');
+        Route::post('/games/{code}/cancel', [ChessController::class, 'cancel'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,chess-cancel')
+            ->name('api.v1.chess.games.cancel');
+    });
+});
+
+// Online tables: «طرنيب» and «تركس» (four-seat card tables), «لودو» and «برسيس»
+// (two to four seats, dice and shells drawn on the server). Built like the
+// games above: public reads, signed-in writes, one throttle key per endpoint.
+// A table read is session-or-bearer (api_user), so a seated player gets its
+// own hand back; nobody else's is ever sent.
+Route::prefix('v1/cards/{game}')->where(['game' => 'tarneeb|trix|ludo|barsis', 'code' => '[a-z0-9]{8}'])->group(function () {
+    Route::get('/tables', [CardController::class, 'lobby'])
+        ->middleware('throttle:60,1,cards-lobby')
+        ->name('api.v1.cards.tables.index');
+    Route::get('/tables/{code}', [CardController::class, 'show'])
+        ->middleware(['api_user', 'throttle:240,1,cards-show'])
+        ->name('api.v1.cards.tables.show');
+    Route::get('/leaderboard', [CardController::class, 'leaderboard'])
+        ->middleware('throttle:60,1,cards-leaderboard')
+        ->name('api.v1.cards.leaderboard');
+    Route::get('/players/{handle}', [CardController::class, 'player'])
+        ->where('handle', '[^/]{1,40}')
+        ->middleware('throttle:60,1,cards-player')
+        ->name('api.v1.cards.players.show');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [CardController::class, 'me'])
+            ->middleware('throttle:60,1,cards-me')
+            ->name('api.v1.cards.me.show');
+        Route::put('/me', [CardController::class, 'updateMe'])
+            ->middleware('throttle:10,1,cards-handle')
+            ->name('api.v1.cards.me.update');
+        Route::post('/tables', [CardController::class, 'store'])
+            ->middleware('throttle:10,1,cards-create')
+            ->name('api.v1.cards.tables.store');
+        Route::post('/tables/{code}/join', [CardController::class, 'join'])
+            ->middleware('throttle:30,1,cards-join')
+            ->name('api.v1.cards.tables.join');
+        Route::post('/tables/{code}/leave', [CardController::class, 'leave'])
+            ->middleware('throttle:30,1,cards-leave')
+            ->name('api.v1.cards.tables.leave');
+        Route::post('/tables/{code}/start', [CardController::class, 'start'])
+            ->middleware('throttle:30,1,cards-start')
+            ->name('api.v1.cards.tables.start');
+        Route::post('/tables/{code}/actions', [CardController::class, 'act'])
+            ->middleware('throttle:120,1,cards-act')
+            ->name('api.v1.cards.tables.actions.store');
+        Route::post('/tables/{code}/reclaim', [CardController::class, 'reclaim'])
+            ->middleware('throttle:30,1,cards-reclaim')
+            ->name('api.v1.cards.tables.reclaim');
+        Route::post('/tables/{code}/cancel', [CardController::class, 'cancel'])
+            ->middleware('throttle:30,1,cards-cancel')
+            ->name('api.v1.cards.tables.cancel');
+    });
 });
 
 Route::prefix('v1')->group(function () {
@@ -188,6 +354,7 @@ Route::prefix('v1')->group(function () {
                 ->middleware('throttle:60,1')
                 ->name('api.v1.transit.studio.routes.index');
             Route::get('/studio/routes/{id}', [TransitStudioController::class, 'show'])
+                ->middleware('throttle:60,1')
                 ->name('api.v1.transit.studio.routes.show');
             Route::put('/studio/routes/{id}', [TransitStudioController::class, 'update'])
                 ->middleware('throttle:60,1')
@@ -196,6 +363,7 @@ Route::prefix('v1')->group(function () {
                 ->middleware('throttle:10,1')
                 ->name('api.v1.transit.studio.routes.destroy');
             Route::get('/studio/routes/{id}/from-route', [TransitStudioController::class, 'showForEdit'])
+                ->middleware('throttle:60,1')
                 ->name('api.v1.transit.studio.routes.from-route');
         });
     });
@@ -354,9 +522,10 @@ Route::prefix('v1')->group(function () {
     });
 
     // Public add / suggest-change submissions across directory modules
+    // (`martyrs` is temporarily omitted while /martyrs is disabled.)
     Route::middleware(['auth:sanctum', 'throttle:15,60'])->group(function () {
         Route::post('/suggestions/{module}', [DirectorySuggestionController::class, 'store'])
-            ->whereIn('module', ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites'])
+            ->whereIn('module', ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites', 'jobs', 'codex', 'justice'])
             ->name('api.v1.suggestions.store');
     });
 
@@ -401,12 +570,23 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:10,1')
         ->name('api.v1.metrics.index');
 
-    Route::middleware('throttle:60,1')->group(function () {
-        Route::get('/atlas', [PopulationAtlasController::class, 'getData'])
+    Route::middleware('throttle:public-api')->group(function () {
+        Route::get('/atlas', [AtlasController::class, 'index'])
             ->name('api.v1.atlas.index');
-        Route::get('/atlas/environment', [PopulationAtlasController::class, 'getEnvironmentalDetails'])
+        Route::get('/atlas/environment', [AtlasController::class, 'environment'])
             ->name('api.v1.atlas.environment');
+        // Before units.show, whose pattern would take `gov:aleppo/history` for a unit id.
+        Route::get('/atlas/units/{unit}/history', [AtlasController::class, 'history'])
+            ->where('unit', AtlasRules::UNIT_PATTERN)
+            ->name('api.v1.atlas.units.history');
+        Route::get('/atlas/units/{unit}', [AtlasController::class, 'unit'])
+            ->where('unit', AtlasRules::UNIT_PATTERN)
+            ->name('api.v1.atlas.units.show');
     });
+
+    Route::put('/push-subscription', [NotificationsController::class, 'update'])
+        ->middleware('throttle:60,1,push-subscription')
+        ->name('api.v1.push-subscription.update');
 
     Route::prefix('fakenews')->group(function () {
         Route::get('/stats', [FakeNewsTestController::class, 'stats'])->middleware('throttle:60,1,fakenews-stats')->name('api.v1.fakenews.stats');
@@ -418,6 +598,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/stats', [AmanController::class, 'stats'])->middleware('throttle:60,1,aman-stats')->name('api.v1.aman.stats');
         Route::post('/answer', [AmanController::class, 'recordAnswer'])->middleware('throttle:120,1')->name('api.v1.aman.answer');
         Route::post('/result', [AmanController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.aman.result');
+    });
+
+    Route::prefix('games/officials')->group(function () {
+        Route::get('/stats', [OfficialsGameController::class, 'stats'])->middleware('throttle:60,1,officials-quiz-stats')->name('api.v1.games.officials.stats');
+        Route::post('/answer', [OfficialsGameController::class, 'recordAnswer'])->middleware('throttle:180,1')->name('api.v1.games.officials.answer');
+        Route::post('/result', [OfficialsGameController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.games.officials.result');
     });
 
     // Wasfatna (وصفاتنا): public reads + authenticated contributor writes.

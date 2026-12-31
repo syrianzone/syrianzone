@@ -6,8 +6,10 @@ use App\Models\Crossing;
 use App\Models\GovtOfficial;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
+use App\Services\Sites\SyrianSitesDirectory;
 use App\Support\ArabicSearch;
 use App\Support\Facts;
+use App\Support\Governorates;
 use App\Support\HouseMembers;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -21,6 +23,10 @@ use Illuminate\Support\Facades\Schema;
  */
 class CivicDirectory
 {
+    public function __construct(
+        private readonly ?SyrianSitesDirectory $sitesDirectory = null,
+    ) {}
+
     // ── Border crossings ───────────────────────────────────────────────
 
     /**
@@ -172,31 +178,15 @@ class CivicDirectory
     }
 
     /**
-     * The active sites as the public API serves them, from the cache when it
-     * holds them. A failed read is logged and gives none.
+     * The active projected sites as the public API serves them, from the cache
+     * when it holds them. Combines OfficialEntity websites, GovApp official
+     * portals, and curated SyrianSite entries.
      *
      * @return list<array<string, mixed>>
      */
     public function activeSitePayloads(): array
     {
-        $cached = Cache::get(SyrianSite::CACHE_KEY);
-        if (is_array($cached)) {
-            return $cached;
-        }
-
-        try {
-            $rows = SyrianSite::active()->ordered()->get();
-            if ($rows->isNotEmpty()) {
-                $list = $rows->map(fn (SyrianSite $s) => $s->toPublicPayload())->values()->all();
-                Cache::put(SyrianSite::CACHE_KEY, $list, 300);
-
-                return $list;
-            }
-        } catch (\Throwable $e) {
-            Log::warning('syrian_sites DB read failed', ['error' => $e->getMessage()]);
-        }
-
-        return [];
+        return ($this->sitesDirectory ?? app(SyrianSitesDirectory::class))->all();
     }
 
     /**
@@ -239,7 +229,7 @@ class CivicDirectory
      *
      * @return Collection<int, HouseMember2026>
      */
-    public function searchHouseMembers(?string $governorate, ?string $status, ?string $gender, ?string $q): Collection
+    public function searchHouseMembers(?string $governorate, ?string $status, ?string $gender, ?string $q, ?string $governorateId = null): Collection
     {
         $query = HouseMember2026::query()
             ->orderBy('governorate_ar')
@@ -247,6 +237,9 @@ class CivicDirectory
 
         if ($governorate !== null) {
             $query->where('governorate_ar', $governorate);
+        }
+        if ($governorateId !== null) {
+            $query->where('governorate_id', $governorateId);
         }
         if ($status !== null) {
             $query->where('status', $status);
@@ -348,18 +341,28 @@ class CivicDirectory
     private function normalizeHouseRow(array $row): array
     {
         $govRaw = trim((string) ($row['governorate_ar'] ?? ''));
-        $gov = $govRaw !== '' ? Facts::governorateByAnyName($govRaw) : null;
+        $storedGovId = trim((string) ($row['governorate_id'] ?? ''));
+        $storedLabel = $storedGovId !== '' ? Governorates::label($storedGovId) : null;
+
+        if ($storedLabel !== null) {
+            $govId = $storedGovId;
+            $govDisplayAr = $storedLabel;
+        } else {
+            $gov = $govRaw !== '' ? Facts::governorateByAnyName($govRaw) : null;
+            $govId = $gov !== null ? (string) $gov['id'] : null;
+            $govDisplayAr = $gov !== null ? (string) $gov['name_ar'] : $govRaw;
+        }
 
         return array_merge($row, [
-            'governorate_display_ar' => $gov !== null ? (string) $gov['name_ar'] : $govRaw,
-            'governorate_id' => $gov !== null ? (string) $gov['id'] : null,
+            'governorate_display_ar' => $govDisplayAr,
+            'governorate_id' => $govId,
             'status' => ($row['status'] ?? 'active') ?: 'active',
         ]);
     }
 
     /**
-     * One member's page from the table: the member and the other members of
-     * their governorate. Either is null when the table has no such member or
+     * One member's page from the table: the member and the other sitting members
+     * of their governorate. Either is null when the table has no such member or
      * the read failed (logged), and the page falls back to the snapshot.
      *
      * @return array{0: array<string, mixed>|null, 1: list<array<string, string>>|null}
@@ -376,7 +379,18 @@ class CivicDirectory
 
             if ($row !== null) {
                 $govRaw = trim((string) ($row->governorate_ar ?? ''));
-                $gov = $govRaw !== '' ? Facts::governorateByAnyName($govRaw) : null;
+                $storedGovId = trim((string) ($row->governorate_id ?? ''));
+                $storedLabel = $storedGovId !== '' ? Governorates::label($storedGovId) : null;
+
+                if ($storedLabel !== null) {
+                    $govId = $storedGovId;
+                    $govDisplayAr = $storedLabel;
+                } else {
+                    $gov = $govRaw !== '' ? Facts::governorateByAnyName($govRaw) : null;
+                    $govId = $gov !== null ? (string) $gov['id'] : null;
+                    $govDisplayAr = $gov !== null ? (string) $gov['name_ar'] : $govRaw;
+                }
+
                 $officialSlug = null;
                 try {
                     $officialSlug = GovtOfficial::published()
@@ -389,8 +403,8 @@ class CivicDirectory
                 $member = [
                     'name_ar' => (string) $row->name_ar,
                     'governorate_ar' => $govRaw,
-                    'governorate_display_ar' => $gov !== null ? (string) $gov['name_ar'] : $govRaw,
-                    'governorate_id' => $gov !== null ? (string) $gov['id'] : null,
+                    'governorate_display_ar' => $govDisplayAr,
+                    'governorate_id' => $govId,
                     'official_slug' => is_string($officialSlug) && $officialSlug !== '' ? $officialSlug : null,
                     'district' => (string) ($row->district ?? ''),
                     'town' => (string) ($row->town ?? ''),
@@ -407,9 +421,25 @@ class CivicDirectory
                     'source_url' => HouseMembers::sourceUrl(),
                 ];
 
-                $sameGovernorateMembers = HouseMember2026::query()
-                    ->where('governorate_ar', $govRaw)
-                    ->where('member_number', '!=', $memberNumber)
+                $sameGovernorateQuery = HouseMember2026::query()
+                    ->where('status', 'active')
+                    ->where('member_number', '!=', $memberNumber);
+
+                if ($govId !== null) {
+                    $sameGovernorateQuery->where(function ($q) use ($govId, $govRaw): void {
+                        $q->where('governorate_id', $govId);
+                        if ($govRaw !== '') {
+                            $q->orWhere(function ($sub) use ($govRaw): void {
+                                $sub->whereNull('governorate_id')
+                                    ->where('governorate_ar', $govRaw);
+                            });
+                        }
+                    });
+                } else {
+                    $sameGovernorateQuery->where('governorate_ar', $govRaw);
+                }
+
+                $sameGovernorateMembers = $sameGovernorateQuery
                     ->orderBy('name_ar')
                     ->get(['member_number', 'name_ar', 'district', 'management_position', 'selection_method'])
                     ->map(fn (HouseMember2026 $peer) => [

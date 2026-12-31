@@ -1,6 +1,6 @@
 // A display preference shared by every card game: draw the full pip pattern, or
-// one big rank with its suit under it — the "K Q J" treatment for every card,
-// which is far easier to read on a small screen. Stored device-locally under
+// a big corner index over one picture, which is far easier to read on a small
+// screen and is what a visitor gets until they choose. Stored device-locally under
 // the games namespace, like the scores, and read by each game on mount so the
 // choice carries between solitaire and tarneeb.
 
@@ -15,12 +15,12 @@ function store(): Storage | null {
   }
 }
 
-/** Whether cards should be drawn as one big rank instead of pips. */
+/** Whether cards should be drawn with the big index instead of pips. */
 export function readLargeCards(): boolean {
   try {
-    return store()?.getItem(KEY) === '1';
+    return store()?.getItem(KEY) !== '0';
   } catch {
-    return false;
+    return true;
   }
 }
 

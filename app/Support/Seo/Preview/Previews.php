@@ -5,14 +5,19 @@ namespace App\Support\Seo\Preview;
 use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Preview\Resolvers\AbroadCountryPreview;
 use App\Support\Seo\Preview\Resolvers\AmanPreview;
+use App\Support\Seo\Preview\Resolvers\AtlasPreview;
+use App\Support\Seo\Preview\Resolvers\CodexProjectPreview;
 use App\Support\Seo\Preview\Resolvers\CompassSharePreview;
 use App\Support\Seo\Preview\Resolvers\CrossingPreview;
 use App\Support\Seo\Preview\Resolvers\CurrencyPreview;
+use App\Support\Seo\Preview\Resolvers\GharsPlantPreview;
 use App\Support\Seo\Preview\Resolvers\GovAppPreview;
 use App\Support\Seo\Preview\Resolvers\GovernoratePreview;
 use App\Support\Seo\Preview\Resolvers\GovtOfficialPreview;
+use App\Support\Seo\Preview\Resolvers\GovWebSitePreview;
 use App\Support\Seo\Preview\Resolvers\GuessWhoRoomPreview;
 use App\Support\Seo\Preview\Resolvers\HouseMemberPreview;
+use App\Support\Seo\Preview\Resolvers\JobsPreview;
 use App\Support\Seo\Preview\Resolvers\MealPlanSharedPreview;
 use App\Support\Seo\Preview\Resolvers\MinistryPreview;
 use App\Support\Seo\Preview\Resolvers\PhonebookPreview;
@@ -30,6 +35,7 @@ use App\Support\Seo\Preview\Resolvers\RecipePreview;
 use App\Support\Seo\Preview\Resolvers\RoznamaPreview;
 use App\Support\Seo\Preview\Resolvers\SyIdPreview;
 use App\Support\Seo\Preview\Resolvers\SyOfficialPreview;
+use App\Support\Seo\Preview\Resolvers\TownPreview;
 use App\Support\Seo\Preview\Resolvers\TransitCityPreview;
 use App\Support\Seo\Preview\Resolvers\TransitRoutePreview;
 use App\Support\Seo\Preview\Resolvers\WildSpeciesPreview;
@@ -48,6 +54,7 @@ final class Previews
         PromisePreview::class,
         GovtOfficialPreview::class,
         MinistryPreview::class,
+        GovWebSitePreview::class,
         GovAppPreview::class,
         HouseMemberPreview::class,
         PlaceHubPreview::class,
@@ -57,7 +64,11 @@ final class Previews
         TransitCityPreview::class,
         CrossingPreview::class,
         WildSpeciesPreview::class,
+        GharsPlantPreview::class,
+        CodexProjectPreview::class,
         GovernoratePreview::class,
+        AtlasPreview::class,
+        TownPreview::class,
         PrayerCityPreview::class,
         RamadanCityPreview::class,
         RoznamaPreview::class,
@@ -69,6 +80,7 @@ final class Previews
         CurrencyPreview::class,
         PhonebookPreview::class,
         AbroadCountryPreview::class,
+        JobsPreview::class,
         AmanPreview::class,
         RecipeCityPreview::class,
         RecipeListPreview::class,

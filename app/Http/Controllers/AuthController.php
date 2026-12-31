@@ -25,13 +25,44 @@ class AuthController extends Controller
     {
         if ($request->has('redirect')) {
             $redirect = $request->query('redirect');
-            // Reject scheme-relative URLs (//evil.com) and non-path values to prevent open-redirect
-            if (is_string($redirect) && str_starts_with($redirect, '/') && ! str_starts_with($redirect, '//')) {
+            if ($this->isSafeRedirectPath($redirect)) {
                 session(['url.intended' => $redirect]);
             }
         }
 
         return Socialite::driver('google')->redirect();
+    }
+
+    /**
+     * Accept only relative single-slash paths with no backslashes, control
+     * characters, or URL authority/scheme components to prevent open redirects.
+     */
+    private function isSafeRedirectPath(mixed $redirect): bool
+    {
+        if (! is_string($redirect) || $redirect === '') {
+            return false;
+        }
+
+        if (str_contains($redirect, '\\')) {
+            return false;
+        }
+
+        if (preg_match('/^\/(?!\/)[^\x00-\x1f\x7f]*$/', $redirect) !== 1) {
+            return false;
+        }
+
+        $parsed = parse_url($redirect);
+        if (! is_array($parsed)) {
+            return false;
+        }
+
+        foreach (['scheme', 'host', 'user', 'pass'] as $forbidden) {
+            if (isset($parsed[$forbidden])) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function handleProviderCallback()

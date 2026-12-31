@@ -776,6 +776,7 @@ export function RecipesModerationTab({
                       type="button"
                       size="sm"
                       variant="ghost"
+                      aria-label={`حذف ${recipe.name}`}
                       disabled={busyKey === `delete-${recipe.id}`}
                       onClick={() => handleDelete(recipe)}
                     >

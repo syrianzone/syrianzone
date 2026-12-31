@@ -363,7 +363,7 @@ interface Rgba {
 }
 
 /** An app.css token value (`203 13.3% 11.8%`, alpha optional) as channels. */
-function parseHslToken(value: string): Rgba | null {
+export function parseHslToken(value: string): Rgba | null {
   const match = value.trim().match(/^([\d.]+)[\s,]+([\d.]+)%[\s,]+([\d.]+)%(?:\s*\/\s*([\d.]+)%)?$/);
   if (!match) return null;
   const hue = Number(match[1]) / 30;

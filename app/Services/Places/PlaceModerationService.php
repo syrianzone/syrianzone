@@ -6,6 +6,7 @@ use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Places\PlaceActionException;
 use App\Models\Place;
 use App\Models\PlacePhoto;
+use App\Services\Edge\CloudflareEdgePurge;
 use App\Services\Governorates\GovernorateDataService;
 use App\Services\PlaceImageService;
 use App\Support\Auth\Actor;
@@ -399,5 +400,6 @@ class PlaceModerationService
         Cache::forget(self::MAP_CACHE_KEY);
         PlaceGovernorates::forget();
         Cache::forget(GovernorateDataService::PLACES_CACHE_KEY);
+        CloudflareEdgePurge::purgePaths(['/mishwar', '/places', '/api/v1/places/map']);
     }
 }

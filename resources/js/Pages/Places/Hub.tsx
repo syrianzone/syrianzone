@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { MishwarIcon } from '@/Components/Icons/ProjectIcons';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -50,7 +51,7 @@ function PlaceHubCard({ place, index }: { place: PlaceHubItem; index: number }) 
   return (
     <Link
       href={place.url}
-      className="group flex h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="group flex h-full w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <Card className="flex w-full flex-row items-stretch gap-3 overflow-hidden border-border bg-card/70 p-2.5 transition-all group-hover:border-primary/50 group-hover:shadow-sm sm:flex-col sm:gap-0 sm:p-0">
         <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-muted sm:aspect-[3/2] sm:h-auto sm:max-h-48 sm:w-full sm:rounded-none">
@@ -74,15 +75,9 @@ function PlaceHubCard({ place, index }: { place: PlaceHubItem; index: number }) 
 
         <CardContent className="flex min-w-0 flex-1 flex-col justify-between gap-1.5 p-0 sm:gap-3 sm:p-4">
           <div className="space-y-1 sm:space-y-2">
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="line-clamp-1 text-sm font-bold text-foreground transition-colors group-hover:text-primary sm:text-base">
-                {place.name}
-              </h3>
-              <Badge variant="secondary" className="shrink-0 gap-1 text-[11px]">
-                <Icon className="h-3 w-3" aria-hidden="true" />
-                <span>{place.category_label}</span>
-              </Badge>
-            </div>
+            <h3 className="break-words text-sm font-bold text-foreground transition-colors group-hover:text-primary sm:text-base">
+              {place.name}
+            </h3>
 
             {place.description && (
               <p className="line-clamp-2 text-xs leading-snug text-muted-foreground sm:leading-relaxed">
@@ -91,20 +86,27 @@ function PlaceHubCard({ place, index }: { place: PlaceHubItem; index: number }) 
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-1 text-xs text-muted-foreground sm:border-t sm:border-border/60 sm:pt-2.5">
-            <span className="inline-flex items-center gap-1.5">
-              <Camera className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>{formatPhotosCount(place.photos_count)}</span>
-            </span>
-
-            {place.saves_count > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-                <span dir="ltr" className="font-mono tabular-nums">
-                  {place.saves_count}
-                </span>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1 text-xs text-muted-foreground sm:border-t sm:border-border/60 sm:pt-2.5">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5">
+                <Camera className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>{formatPhotosCount(place.photos_count)}</span>
               </span>
-            )}
+
+              {place.saves_count > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span dir="ltr" className="font-mono tabular-nums">
+                    {place.saves_count}
+                  </span>
+                </span>
+              )}
+            </div>
+
+            <Badge variant="secondary" className="shrink-0 gap-1 text-[11px]">
+              <Icon className="h-3 w-3" aria-hidden="true" />
+              <span>{place.category_label}</span>
+            </Badge>
           </div>
         </CardContent>
       </Card>
@@ -127,75 +129,51 @@ export default function PlaceHub({
 }: PlaceHubProps) {
   return (
     <MainLayout>
-      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-        {/* Breadcrumb */}
-        <nav aria-label="مسار التنقل" className="text-xs text-muted-foreground">
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li className="flex items-center gap-1.5">
-              <Link href="/mishwar" className="transition-colors hover:text-foreground">
-                مشوار
-              </Link>
-              <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </li>
-            {category ? (
-              <>
-                <li className="flex items-center gap-1.5">
-                  <Link href={hubUrl} className="transition-colors hover:text-foreground">
-                    {governorate.name_ar}
-                  </Link>
-                  <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                </li>
-                <li>
-                  <span aria-current="page" className="font-medium text-foreground">
-                    {category.label}
-                  </span>
-                </li>
-              </>
-            ) : (
-              <li>
-                <span aria-current="page" className="font-medium text-foreground">
-                  {governorate.name_ar}
-                </span>
-              </li>
-            )}
-          </ol>
-        </nav>
-
-        {/* Header with Mishwar section chrome */}
-        <header className="space-y-4">
-          <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
+      <div dir="rtl">
+        <PageHeader
+          breadcrumbs={
+            category
+              ? [
+                  { label: 'مشوار', href: '/mishwar' },
+                  { label: governorate.name_ar, href: hubUrl },
+                  { label: category.label },
+                ]
+              : [
+                  { label: 'مشوار', href: '/mishwar' },
+                  { label: governorate.name_ar },
+                ]
+          }
+          leading={
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
               <MishwarIcon className="h-7 w-7" />
             </span>
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                {h1}
-              </h1>
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {intro}
-              </p>
+          }
+          title={h1}
+          description={intro}
+          footer={
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                href={mapUrl}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <Compass className="h-4 w-4" aria-hidden="true" />
+                <span>افتح {governorate.name_ar} على خريطة مشوار</span>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
+
+              {category && (
+                <Button asChild variant="outline" className="gap-1.5">
+                  <Link href={hubUrl}>
+                    <span>جميع الأماكن في {governorate.name_ar}</span>
+                  </Link>
+                </Button>
+              )}
             </div>
-          </div>
+          }
+          divider
+        />
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href={mapUrl}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <Compass className="h-4 w-4" aria-hidden="true" />
-              <span>افتح {governorate.name_ar} على خريطة مشوار</span>
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </Link>
-
-            {category && (
-              <Button asChild variant="outline" className="gap-1.5">
-                <Link href={hubUrl}>
-                  <span>جميع الأماكن في {governorate.name_ar}</span>
-                </Link>
-              </Button>
-            )}
-          </div>
-        </header>
+        <PageBody className="space-y-6 pt-6">
 
         {/* Category chips on governorate hubs */}
         {!category && categories.length > 0 && (
@@ -258,9 +236,9 @@ export default function PlaceHub({
         </section>
 
         {/* Cross-links */}
-        <section aria-labelledby="crosslinks-heading" className="rounded-2xl border border-border bg-card/60 p-4 sm:p-5 space-y-4">
+        <section aria-labelledby="crosslinks-heading" className="space-y-4 border-t border-border pt-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="crosslinks-heading" className="text-base font-bold text-foreground">
+            <h2 id="crosslinks-heading" className="font-display text-lg font-extrabold tracking-tight text-foreground">
               روابط ذات صلة
             </h2>
             <Link
@@ -274,7 +252,7 @@ export default function PlaceHub({
           </div>
 
           {otherHubs.length > 0 && (
-            <div className="space-y-2 border-t border-border/60 pt-3">
+            <div className="space-y-2.5">
               <h3 className="text-xs font-semibold text-muted-foreground">
                 أماكن سياحية في محافظات أخرى
               </h3>
@@ -296,6 +274,7 @@ export default function PlaceHub({
             </div>
           )}
         </section>
+        </PageBody>
       </div>
     </MainLayout>
   );

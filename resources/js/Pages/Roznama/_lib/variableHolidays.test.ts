@@ -20,14 +20,15 @@ describe('computus', () => {
 describe('lunar holidays (Umm al-Qura)', () => {
   // The calendar is astronomical; the announced dates follow the moon
   // sighting, so they can differ by a day (2026's Mawlid: 25 vs 26 August).
-  it('lands within a day of the reviewed 2026 and 2027 dates', () => {
-    for (const year of [2026, 2027]) {
-      const computed = lunarHolidayDates(year);
-      const reviewed = VARIABLE_HOLIDAYS_MAP[year];
+  it('lands within a day of the reviewed dates', () => {
+    for (const [year, reviewed] of Object.entries(VARIABLE_HOLIDAYS_MAP)) {
+      const computed = lunarHolidayDates(Number(year));
       for (const id of ['eid-fitr', 'eid-adha', 'hijri-new-year', 'mawlid'] as const) {
+        const announced = reviewed[id];
+        if (!announced) continue;
         const [got] = computed[id] ?? [];
         expect(got).toBeDefined();
-        const diff = Date.UTC(year, got.month - 1, got.day) - Date.UTC(year, reviewed[id].month - 1, reviewed[id].day);
+        const diff = Date.UTC(Number(year), got.month - 1, got.day) - Date.UTC(Number(year), announced.month - 1, announced.day);
         expect(Math.abs(diff)).toBeLessThanOrEqual(86_400_000);
       }
     }

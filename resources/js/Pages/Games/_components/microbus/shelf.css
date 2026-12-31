@@ -1,0 +1,408 @@
+/* The shelf beside the driver: the road so far, what is held, and the tray of notes
+   (`Shelf.tsx`, `Way.tsx`). The bus around it is in `microbus.css`. */
+
+.sz-bus__lap {
+    --lane: 1.9rem;
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-area: 3 / 1;
+    gap: 0.55rem;
+    justify-items: center;
+    width: 100%;
+    padding: calc(var(--lane) + 0.75rem) 0.6rem calc(0.65rem + env(safe-area-inset-bottom));
+    border-top: 4px solid var(--bus-ink);
+    background: repeating-conic-gradient(from 45deg at 50% 50%, #0000 0 25%, #00000022 0 50%) 0 0 / 22px 22px, #8d2436;
+    box-shadow: inset 0 calc(var(--lane) + 0.25rem) #1c5a6b, 0 30px 0 #8d2436;
+}
+
+/* The road of the line, with a dash for each passenger. The little bus drives along it to
+   the stop, and it lights up behind the bus: `--way` is from 0 to 1. */
+.sz-bus__way {
+    --road: 100cqw;
+    --bus: calc(var(--lane) * 1.45);
+    /* The middle of the bus: from the edge of the shelf at first, and at the stop. */
+    --from: calc(0.4rem + var(--bus) / 2);
+    --far: calc(var(--road) - var(--bus) - var(--lane) * 0.62 - 1.2rem);
+    --gone: calc(var(--way) * var(--far));
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--lane);
+    background: #35264f;
+}
+
+.sz-bus__way::before,
+.sz-bus__way::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.sz-bus__way::before {
+    inset-inline: var(--from) auto;
+    width: var(--far);
+    background: linear-gradient(90deg, #0000 27%, #ffffffb3 0 73%, #0000 0) 0 50% / calc(100% / var(--customers)) 0.2rem repeat-x;
+}
+
+/* As far as the middle of the bus. */
+.sz-bus__way::after {
+    background: linear-gradient(#ffd968 34%, var(--bus-sun) 0);
+    clip-path: inset(0 0 0 calc(100% - var(--from) - var(--gone)));
+    transition: clip-path 0.5s ease-out;
+}
+
+.sz-bus__way svg {
+    position: absolute;
+    z-index: 1;
+    right: 0.4rem;
+    bottom: 7%;
+    width: var(--bus);
+    transform: translateX(calc(-1 * var(--gone)));
+    transition: transform 0.5s ease-out;
+}
+
+.sz-bus__way .sz-bus__stop {
+    right: auto;
+    left: 0.4rem;
+    width: calc(var(--lane) * 0.62);
+    transform: none;
+}
+
+.sz-bus__hold {
+    --round: 3.9rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) var(--round);
+    gap: 0.55rem;
+    align-items: center;
+    width: min(100%, 34rem);
+    height: var(--round);
+}
+
+.sz-bus__fare {
+    display: grid;
+    justify-items: center;
+    padding: 0.1rem 0.7rem 0.2rem;
+    border: 3px solid var(--bus-ink);
+    border-radius: 0.7rem;
+    background: var(--bus-sun);
+    font-weight: 700;
+    line-height: 1.05;
+    transform: rotate(-4deg);
+}
+
+.sz-bus__fare span {
+    font-size: 0.8125rem;
+}
+
+.sz-bus__fare b {
+    font-size: 1.75rem;
+}
+
+.sz-bus__palm {
+    position: relative;
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    height: 100%;
+    padding-inline: 0.35rem 0.5rem;
+    overflow: hidden;
+    border: 2.5px dashed #ffffff8a;
+    border-radius: 0.9rem;
+    background: #00000030;
+    color: #fff;
+    font-weight: 700;
+}
+
+/* However many notes are held, they fit: they lie over each other. */
+.sz-bus__notes {
+    --w: 4.7rem;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+
+.sz-bus__notes span {
+    flex: 0 1 calc((100% - var(--w)) / var(--gaps));
+    min-width: 0;
+    max-width: 2.9rem;
+    animation: sz-bus-land 0.16s ease-out;
+}
+
+.sz-bus__notes span:last-child {
+    flex: none;
+    max-width: none;
+}
+
+.sz-bus__notes span:nth-child(odd) {
+    rotate: -3deg;
+}
+
+.sz-bus__notes span:nth-child(even) {
+    rotate: 3deg;
+}
+
+.sz-bus__notes .sz-bus__note {
+    width: var(--w);
+    max-width: none;
+}
+
+@keyframes sz-bus-land {
+    from {
+        opacity: 0;
+        transform: translateY(80%) scale(0.7);
+    }
+}
+
+.sz-bus__total {
+    font-size: 1.9rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.sz-bus__sum {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    align-content: center;
+    align-items: baseline;
+    justify-content: center;
+    font-size: clamp(1rem, 4.4cqw, 1.3rem);
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.sz-bus__sum b {
+    color: var(--bus-sun);
+    font-size: 1.35em;
+}
+
+.sz-bus__horn {
+    display: grid;
+    place-items: center;
+    width: var(--round);
+    height: var(--round);
+    border: 4px solid var(--bus-ink);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 36%, #fff 0 18%, #ffe9ad 55%, var(--bus-sun));
+    box-shadow: 0 5px 0 #1b1035aa;
+    transition: transform 0.08s;
+}
+
+.sz-bus__horn svg {
+    display: block;
+    width: 72%;
+}
+
+.sz-bus__horn:active {
+    transform: translateY(4px);
+}
+
+/* Somebody sleeps, or a painted car waits for an answer. */
+.sz-bus__horn::before {
+    content: '';
+    position: absolute;
+    width: var(--round);
+    height: var(--round);
+    border-radius: 50%;
+    box-shadow: 0 0 0 6px var(--bus-sun);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sz-bus__horn--now::before {
+    animation: sz-bus-ring 0.6s ease-out infinite;
+}
+
+@keyframes sz-bus-ring {
+    from {
+        opacity: 1;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.3);
+    }
+}
+
+.sz-bus__tray {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    width: min(100%, 34rem);
+}
+
+.sz-bus__note {
+    display: block;
+    width: 100%;
+}
+
+.sz-bus__pile {
+    position: relative;
+    border-radius: 0.5rem;
+}
+
+.sz-bus__pile > .sz-bus__note {
+    border-radius: 0.4rem;
+    box-shadow: 0 calc(var(--thick) * 1.1px) 0 #1b103599, 0 calc(var(--thick) * 1.1px + 3px) 6px #0006;
+}
+
+.sz-bus__pile em {
+    position: absolute;
+    top: -0.4rem;
+    right: -0.3rem;
+    min-width: 1.55rem;
+    height: 1.55rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: var(--bus-ink);
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.5rem;
+    text-align: center;
+}
+
+.sz-bus__pile--empty > .sz-bus__note {
+    opacity: 0.3;
+}
+
+.sz-bus__none {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 2.5px dashed #fffc;
+    border-radius: 0.55rem;
+    background: #1b1035a6;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.sz-bus__pile--asked .sz-bus__none {
+    background: var(--bus-teal);
+    animation: sz-bus-fume 0.09s linear infinite alternate;
+}
+
+/* The animal printed on the note, when it jumps out of it (`moves.ts`). */
+.sz-bus__hop {
+    position: absolute;
+    z-index: 5;
+    top: 10%;
+    left: calc(50% - 1.3rem);
+    width: 2.6rem;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sz-bus__hop svg {
+    display: block;
+    width: 100%;
+}
+
+/* ---- Sizes ---------------------------------------------------------------- */
+@container bus (min-width: 48rem) {
+    .sz-bus__tray {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        width: min(100%, 52rem);
+    }
+
+    .sz-bus__hold {
+        width: min(100%, 52rem);
+    }
+}
+
+@container bus (min-width: 48rem) and (min-height: 34rem) {
+    .sz-bus__lap {
+        --lane: 2.3rem;
+        padding-bottom: 1.2rem;
+    }
+
+    .sz-bus__hold {
+        --round: 4.6rem;
+    }
+
+    .sz-bus__fare b {
+        font-size: 2.1rem;
+    }
+
+    .sz-bus__notes {
+        --w: 6.4rem;
+    }
+
+    .sz-bus__notes span {
+        max-width: 4.4rem;
+    }
+
+    .sz-bus__total,
+    .sz-bus__rise {
+        font-size: 2.4rem;
+    }
+
+    .sz-bus__pile em {
+        min-width: 1.9rem;
+        height: 1.9rem;
+        font-size: 1.125rem;
+        line-height: 1.85rem;
+    }
+}
+
+/* Most phones, once the browser has taken its bars. */
+@container bus (max-width: 23rem) or (max-height: 34rem) {
+    .sz-bus__lap {
+        --lane: 1.55rem;
+        gap: 0.45rem;
+    }
+
+    .sz-bus__hold {
+        --round: 3.3rem;
+    }
+
+    .sz-bus__fare b {
+        font-size: 1.4rem;
+    }
+
+    .sz-bus__notes {
+        --w: 4rem;
+    }
+
+    .sz-bus__total {
+        font-size: 1.6rem;
+    }
+
+    .sz-bus__tray {
+        gap: 0.5rem 0.6rem;
+    }
+}
+
+/* A phone on its side: the shelf stands beside the seats. */
+@container bus (max-height: 26rem) and (min-width: 35rem) {
+    .sz-bus__lap {
+        grid-area: 1 / 2 / -1 / 3;
+        align-content: center;
+        height: calc(100% + 2rem);
+        margin-top: -2rem;
+        padding-top: calc(var(--lane) + 2rem);
+        border-top: 0;
+        border-inline-end: 4px solid var(--bus-ink);
+        box-shadow: none;
+    }
+
+    .sz-bus__way {
+        --road: 17rem;
+        top: 1.65rem;
+    }
+
+    .sz-bus__sum {
+        font-size: 0.9375rem;
+    }
+
+    .sz-bus__tray {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

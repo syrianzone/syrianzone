@@ -37,23 +37,29 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `roznama` | الروزنامة | daily | Wall calendar |
 | `currency` | محوّل الليرة | daily | Banknote between two exchange arrows |
 | `muslim` | الركن الإسلامي | daily | Crescent |
+| `sham` | أحاديث الشام | daily | Dome and minaret of the Umayyad Mosque |
 | `quran` | قارئ القرآن | daily | Open mushaf under the saffron circle |
 | `quran_radio` | إذاعة القرآن | daily | Tabletop radio with antenna and tuning dial |
 | `board` | لوح | daily | Tiled board |
 | `crossings` | المنافذ الحدودية | daily | Border barrier |
 | `abroad` | السوريون في الخارج | daily | Globe with a suitcase |
+| `jobs` | فرص العمل | daily | Briefcase |
 | `phonebook` | دليل الهاتف | daily | Handset with a call wave |
 | `govapps` | التطبيقات الحكومية | daily | App grid, the fourth app is the badge |
+| `on_this_day` | في مثل هذا اليوم | daily | Clock turned back |
 | `ministries` | وزارات سوريا | state | Pediment building |
 | `promises` | عداد الوعود | state | Hourglass: sand left on top, the node is the pile below |
 | `govtcvs` | السير الذاتية للمسؤولين | state | CV document with a portrait |
 | `syofficial` | الحسابات الرسمية | state | Shield with a check |
 | `house` | مجلس الشعب 2026 | state | Domed parliament |
 | `justice` | العدالة الانتقالية | state | Scales |
+| `martyrs` | شهداء الثورة | state | Standing memorial panel |
+| `liberation` | هكذا تحررت | state | Crossed swords |
 | `transit` | ترانزيت | maps | Bus |
 | `mishwar` | مشوار | maps | Aleppo citadel: walls on the glacis, the gate tower and its rising bridge |
 | `atlas` | أطلس | maps | Globe under a magnifier |
 | `governorates` | محافظات سوريا | maps | Syria's outline |
+| `news_map` | ما الذي تغيّر؟ | maps | Folded map under a pin |
 | `wild` | الحياة البرية | maps | Gazelle head with lyre horns |
 | `compass` | بوصلة سوريا | interactive | Two-axis political chart |
 | `games` | الألعاب | interactive | Die, the centre pip is the spark |
@@ -61,6 +67,9 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `solitaire` | سوليتير | interactive | Cascading playing cards |
 | `tarneeb` | طرنيب | interactive | Trump spade emblem |
 | `trix` | تركس | interactive | Kingdom crown with jewel |
+| `microbus` | ورا الشوفير | interactive | Microbus from the side |
+| `tawla` | طاولة الزهر | interactive | Open backgammon board |
+| `kahraba` | إجت الكهربا | interactive | Light bulb |
 | `guesswho` | من هو؟ | interactive | Mystery silhouette with a question mark |
 | `fakenews` | هل تميّزها؟ | interactive | Magnifier that spots something |
 | `tierlist` | تقييم الحكومة | interactive | Podium |
@@ -70,6 +79,7 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `answers` | إجابات سوريا | community | Question and answer bubbles |
 | `sites` | دليل المواقع | community | Chain link |
 | `syid` | الهوية البصرية | community | The identity eagle, solid; its three stars are the saffron accent |
+| `museum` | كنوز سوريا | community | Columns of Palmyra under a broken beam, one of them snapped |
 | `codex` | مجتمع كوديكس | community | Discord-style face under three stars |
 
 Two icons trace official artwork instead of being drawn:

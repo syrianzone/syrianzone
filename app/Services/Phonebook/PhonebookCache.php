@@ -4,6 +4,7 @@ namespace App\Services\Phonebook;
 
 use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
+use App\Services\Edge\CloudflareEdgePurge;
 use App\Support\ArabicSearch;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -19,14 +20,14 @@ final class PhonebookCache
 {
     public const CATEGORIES_KEY = 'phonebook:db_categories_v1';
 
-    public const ENTRIES_KEY = 'phonebook:db_entries_v2';
+    public const ENTRIES_KEY = 'phonebook:db_entries_v4';
 
     /**
      * @return Collection<int, PhonebookCategory>
      */
     public static function categories(): Collection
     {
-        return Cache::remember(self::CATEGORIES_KEY, 600, function () {
+        return Cache::flexible(self::CATEGORIES_KEY, [600, 1200], function () {
             return PhonebookCategory::where('is_active', true)
                 ->orderBy('order_column')
                 ->get();
@@ -34,14 +35,17 @@ final class PhonebookCache
     }
 
     /**
-     * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string}>
+     * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string, governorate_id: ?string, official_entity_id: ?string}>
      */
     public static function entries(): array
     {
-        return Cache::remember(self::ENTRIES_KEY, 600, function () {
+        return Cache::flexible(self::ENTRIES_KEY, [600, 1200], function () {
             $entries = PhonebookEntry::with('category')
                 ->where('is_active', true)
                 ->whereHas('category', fn ($q) => $q->where('is_active', true))
+                // An entry's order counts from 1 inside its category, so the category's order comes first.
+                ->orderBy(PhonebookCategory::select('order_column')->whereColumn('phonebook_categories.id', 'phonebook_entries.category_id'))
+                ->orderBy('category_id')
                 ->orderBy('order_column')
                 ->get();
 
@@ -57,6 +61,8 @@ final class PhonebookCache
                     'number' => (string) $item->number,
                     'is_whatsapp' => (bool) $item->is_whatsapp,
                     'source_url' => (string) ($item->source_url ?? ''),
+                    'governorate_id' => $item->governorate_id !== null ? (string) $item->governorate_id : null,
+                    'official_entity_id' => $item->official_entity_id !== null ? (string) $item->official_entity_id : null,
                 ];
             }
 
@@ -69,14 +75,17 @@ final class PhonebookCache
      * across both names, the number and the category labels, folding Arabic
      * spelling variants. A blank query matches every entry.
      *
-     * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string}>
+     * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string, governorate_id: ?string, official_entity_id: ?string}>
      */
-    public static function search(string $categoryId, string $query): array
+    public static function search(string $categoryId, string $query, string $governorateId = ''): array
     {
         $folded = ArabicSearch::fold($query);
         $matches = [];
         foreach (self::entries() as $item) {
             if ($categoryId !== '' && $item['category_id'] !== $categoryId) {
+                continue;
+            }
+            if ($governorateId !== '' && ($item['governorate_id'] ?? null) !== $governorateId) {
                 continue;
             }
             if ($folded !== '' && ! str_contains(ArabicSearch::fold(implode(' ', [
@@ -115,5 +124,6 @@ final class PhonebookCache
     {
         Cache::forget(self::CATEGORIES_KEY);
         Cache::forget(self::ENTRIES_KEY);
+        CloudflareEdgePurge::purgePaths(['/phonebook', '/api/v1/phonebook']);
     }
 }

@@ -36,6 +36,7 @@ import type {
     GovtDatePrecision,
     GovtEndReason,
     GovtEvidenceType,
+    GovtMovementEvent,
     GovtOfficeStatus,
     GovtPhase,
     GovtPublishStatus,
@@ -63,7 +64,7 @@ export const OFFICE_STATUS_META: Record<GovtOfficeStatus, VocabItemMeta<GovtOffi
     in_office: {
         key: 'in_office',
         label: 'على رأس عمله',
-        variant: 'default',
+        variant: 'outline',
         icon: BadgeCheck,
         tone: 'text-primary',
     },
@@ -100,7 +101,7 @@ export const TIER_META: Record<GovtTier, VocabItemMeta<GovtTier>> = {
         label: 'رئاسة الجمهورية',
         shortLabel: 'الرئاسة',
         rank: 1,
-        variant: 'default',
+        variant: 'outline',
         icon: Crown,
         tone: 'text-primary',
     },
@@ -109,7 +110,7 @@ export const TIER_META: Record<GovtTier, VocabItemMeta<GovtTier>> = {
         label: 'وزير',
         shortLabel: 'وزراء',
         rank: 2,
-        variant: 'default',
+        variant: 'outline',
         icon: Landmark,
         tone: 'text-primary',
     },
@@ -118,7 +119,7 @@ export const TIER_META: Record<GovtTier, VocabItemMeta<GovtTier>> = {
         label: 'محافظ',
         shortLabel: 'محافظون',
         rank: 3,
-        variant: 'secondary',
+        variant: 'outline',
         icon: Building2,
         tone: 'text-foreground',
     },
@@ -127,7 +128,7 @@ export const TIER_META: Record<GovtTier, VocabItemMeta<GovtTier>> = {
         label: 'رئيس هيئة أو مؤسسة',
         shortLabel: 'رؤساء هيئات',
         rank: 4,
-        variant: 'secondary',
+        variant: 'outline',
         icon: Building2,
         tone: 'text-foreground',
     },
@@ -145,7 +146,7 @@ export const TIER_META: Record<GovtTier, VocabItemMeta<GovtTier>> = {
         label: 'سلطة قضائية أو دستورية',
         shortLabel: 'قضاء ودستور',
         rank: 6,
-        variant: 'secondary',
+        variant: 'outline',
         icon: Scale,
         tone: 'text-foreground',
     },
@@ -196,21 +197,21 @@ export const PHASE_META: Record<GovtPhase, { key: GovtPhase; label: string; shor
         key: 'caretaker_2024',
         label: 'حكومة تسيير الأعمال (2024)',
         shortLabel: 'تسيير الأعمال 2024',
-        variant: 'secondary',
+        variant: 'outline',
         tone: 'text-muted-foreground',
     },
     transitional_2025: {
         key: 'transitional_2025',
         label: 'الحكومة الانتقالية (2025)',
         shortLabel: 'الحكومة الانتقالية 2025',
-        variant: 'default',
+        variant: 'outline',
         tone: 'text-primary',
     },
     reshuffle_2026: {
         key: 'reshuffle_2026',
         label: 'تعديلات وتعيينات (2026)',
         shortLabel: 'تعيينات 2026',
-        variant: 'default',
+        variant: 'outline',
         tone: 'text-primary',
     },
     other: {
@@ -270,7 +271,7 @@ export const END_REASON_META: Record<GovtEndReason, { key: GovtEndReason; label:
     promoted: {
         key: 'promoted',
         label: 'ترقية إلى منصب أعلى',
-        variant: 'default',
+        variant: 'secondary',
         tone: 'text-primary',
     },
     dismissed: {
@@ -523,6 +524,12 @@ export const DATE_PRECISION_LABELS: Record<GovtDatePrecision, string> = {
     inferred_successor: 'مُستنتج من تعيين الخلف',
 };
 
+/** What to print beside a date nobody announced; null for a known date, a month or a year. */
+export function estimatedDateNote(precision: string | null | undefined, event: GovtMovementEvent): string | null {
+    if (precision === 'first_seen' && event === 'ended') return 'أول رصد للمغادرة';
+    return precision === 'first_seen' || precision === 'inferred_successor' ? DATE_PRECISION_LABELS[precision] : null;
+}
+
 export const SLOT_STATUS_META: Record<GovtSlotStatus, { key: GovtSlotStatus; label: string; variant: BadgeVariant; tone: string }> = {
     active: {
         key: 'active',
@@ -553,16 +560,12 @@ export const GENDER_LABELS: Record<string, string> = {
     female: 'أنثى',
 };
 
-export const MOVEMENT_KIND_META: Record<'appointment' | 'transition' | 'exit', { label: string; variant: BadgeVariant }> = {
-    appointment: {
-        label: 'تعيين',
-        variant: 'default',
-    },
-    transition: {
-        label: 'انتقال / تسليم واستلام',
+export const MOVEMENT_KIND_META: Record<GovtMovementEvent, { label: string; variant: BadgeVariant }> = {
+    appointed: {
+        label: 'تولّي المنصب',
         variant: 'secondary',
     },
-    exit: {
+    ended: {
         label: 'مغادرة المنصب',
         variant: 'outline',
     },

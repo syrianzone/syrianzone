@@ -35,7 +35,7 @@ return new class extends Migration
                 }
 
                 if (!empty($perms)) {
-                    $user->update(['permissions' => $perms]);
+                    $user->forceFill(['permissions' => $perms])->save();
                 }
             }
         });

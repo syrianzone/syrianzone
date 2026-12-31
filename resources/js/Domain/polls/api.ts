@@ -1,4 +1,5 @@
 import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
 import type { TierKey } from './tiers';
 import type {
   CandidateArchiveInput,
@@ -9,7 +10,13 @@ import type {
   PollGroup,
 } from './types';
 
-/** One daily ranking as the tier board submits it. */
+export type PollLeaderboardData = NonNullable<
+  paths['/v1/polls/{slug}/leaderboard']['get']['responses'][200]['content']['application/json']['data']
+>;
+
+export type UploadedCandidateImage = NonNullable<
+  paths['/v1/admin/assets/upload']['post']['responses'][201]['content']['application/json']['data']
+>;
 export interface RankingSubmission {
   pollSlug: string;
   deviceId: string;
@@ -98,6 +105,6 @@ export const pollsApi = {
     const form = new FormData();
     form.append('file', file);
     form.append('folder', 'candidates');
-    return (await client.post<ApiEnvelope<{ url: string }>>(`${API_V1}/admin/assets/upload`, form)).data;
+    return (await client.post<ApiEnvelope<UploadedCandidateImage>>(`${API_V1}/admin/assets/upload`, form)).data;
   },
 };

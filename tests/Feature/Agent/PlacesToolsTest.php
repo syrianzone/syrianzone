@@ -230,7 +230,7 @@ test('losing a capability hides the tool on the next listing', function () {
 
     expect((new ApprovePlaceTool)->shouldRegister())->toBeTrue();
 
-    $user->update(['permissions' => []]);
+    $user->forceFill(['permissions' => []])->save();
 
     // Same token, still holding the ability, but the user grant is gone.
     expect((new ApprovePlaceTool)->shouldRegister())->toBeFalse();

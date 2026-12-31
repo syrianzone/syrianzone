@@ -1,0 +1,1803 @@
+{
+  "version": 3,
+  "eras": [
+    {
+      "id": "beginnings",
+      "name": "فجر الحضارة",
+      "years": "6000 – 3300 ق.م",
+      "start": "6000 ق.م",
+      "text": "على ضفاف الفرات والخابور قامت قرى من أقدم قرى العالم. صنع أهلها فخارًا ملوّنًا دقيقًا، وتركوا تماثيل صغيرة ما زال معناها سرًّا.",
+      "place": {
+        "name": "الفرات عند الصالحية",
+        "by": "Arian Zwegers",
+        "license": "CC BY 2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Dura_Europos,_Euphrates_(6362405375).jpg"
+      }
+    },
+    {
+      "id": "mari",
+      "name": "إبلا وماري",
+      "years": "2500 – 1760 ق.م",
+      "start": "2500 ق.م",
+      "text": "إبلا قرب إدلب، وماري على الفرات. مملكتان تنافستا قبل أكثر من أربعة آلاف عام، وتركتا قصورًا ومعابد وآلاف الألواح الطينية.",
+      "place": {
+        "name": "أطلال ماري، قرب البوكمال",
+        "by": "Haubi|Gerhard Haubold",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:19.3_Mari.jpg"
+      }
+    },
+    {
+      "id": "ugarit",
+      "name": "أوغاريت",
+      "years": "1450 – 1185 ق.م",
+      "start": "1450 ق.م",
+      "text": "ميناء على الساحل السوري التقت فيه لغات الشرق القديم. ومنه وصلتنا واحدة من أقدم الأبجديات في العالم، وأقدم لحن مدوّن نعرفه.",
+      "place": {
+        "name": "أطلال أوغاريت، قرب اللاذقية",
+        "by": "Haubi|Gerhard Haubold",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:5.6_Ugarit.jpg"
+      }
+    },
+    {
+      "id": "aram",
+      "name": "الممالك الآرامية",
+      "years": "1200 – 720 ق.م",
+      "start": "1200 ق.م",
+      "text": "قامت في حماة ودمشق وغوزانا ممالك نحتت ملوكها وأسودها في البازلت الأسود. ثم صارت لغتها الآرامية لغة الشرق القديم كلّه.",
+      "place": {
+        "name": "نسخة من بوابة قصر تل حلف، عند مدخل متحف حلب",
+        "by": "Dosseman",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Aleppo_Tell_Halaf_replica_in_National_Museum_0086.jpg"
+      }
+    },
+    {
+      "id": "palmyra",
+      "name": "تدمر",
+      "years": "القرن 1 ق.م – 273 م",
+      "start": "القرن 1 م",
+      "text": "واحة في قلب البادية صارت ملتقى القوافل بين الشرق والغرب. وفي عهد الملكة زنوبيا تحدّت روما نفسها، وبلغ سلطانها مصر.",
+      "place": {
+        "name": "تدمر عند الغروب",
+        "by": "James Gordon from Los Angeles, California, USA",
+        "license": "CC BY 2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Palmyra,_Syria_-_3.jpg"
+      }
+    },
+    {
+      "id": "rome",
+      "name": "روما وبيزنطة",
+      "years": "64 ق.م – 636 م",
+      "start": "القرن 2 م",
+      "text": "كانت سوريا نحو سبعة قرون من أغنى ولايات الإمبراطورية. وبقيت من مدنها شوارع الأعمدة وأرضيات الفسيفساء، وخرج من أهلها أباطرة ومهندسون.",
+      "place": {
+        "name": "شارع الأعمدة في أفاميا",
+        "by": "yeowatzup",
+        "license": "CC BY 2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Apamea,_Syria_(5079984093).jpg"
+      }
+    },
+    {
+      "id": "umayyad",
+      "name": "الدولة الأموية",
+      "years": "41 – 132 هـ / 661 – 750 م",
+      "start": "661 م",
+      "text": "من دمشق حكم بنو أمية بلادًا امتدت من الأندلس إلى السند. وفي عهد الوليد بن عبد الملك بُني الجامع الأموي، وكُسيت جدرانه بفسيفساء الزجاج والذهب.",
+      "place": {
+        "name": "الجامع الأموي في دمشق",
+        "by": "Lazhar Neftien",
+        "license": "CC BY 2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:CSC_0129_(5299564079).jpg"
+      }
+    },
+    {
+      "id": "abbasid",
+      "name": "العصر العباسي",
+      "years": "132 – 358 هـ / 750 – 969 م",
+      "start": "750 م",
+      "text": "اختار هارون الرشيد الرقة مقامًا له، ومنها رصد البتّاني النجوم أربعين عامًا. وفي دمشق حُفظت مصاحف من القرون الأولى.",
+      "place": {
+        "name": "إيوان هرقلة، قرب الرقة",
+        "by": "Bertramz",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Heraqla,Iwan.jpg"
+      }
+    },
+    {
+      "id": "ayyubid",
+      "name": "الزنكيون والأيوبيون",
+      "years": "522 – 658 هـ / 1128 – 1260 م",
+      "start": "1128 م",
+      "text": "عهد نور الدين وصلاح الدين. في حلب صُنع منبر للمسجد الأقصى وشُيّد مدخل القلعة المهيب، وفي الرقة ودمشق أبدع الصنّاع في الخزف والنحاس.",
+      "place": {
+        "name": "مدخل قلعة حلب",
+        "by": "Dosseman",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Aleppo_citadel_entrance_-_seen_from_southwest_9306.jpg"
+      }
+    },
+    {
+      "id": "mamluk",
+      "name": "دولة المماليك",
+      "years": "658 – 922 هـ / 1260 – 1516 م",
+      "start": "1260 م",
+      "text": "كانت دمشق ثانية مدن السلطنة بعد القاهرة، وفيها دُفن الظاهر بيبرس. ومن مصر والشام طلب العالم الزجاج المذهّب والنحاس المنقوش.",
+      "place": {
+        "name": "ضريح الظاهر بيبرس في دمشق",
+        "by": "Khaled ajlani",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:%D8%AF%D9%85%D8%B4%D9%82_%D8%A7%D9%84%D9%85%D9%83%D8%AA%D8%A8%D8%A9_%D8%A7%D9%84%D8%B8%D8%A7%D9%87%D8%B1%D9%8A%D8%A9_%D8%B6%D8%B1%D9%8A%D8%AD_%D8%A7%D9%84%D8%B8%D8%A7%D9%87%D8%B1_%D8%A8%D9%8A%D8%A8%D8%B1%D8%B3.JPG"
+      }
+    },
+    {
+      "id": "ottoman",
+      "name": "العهد العثماني",
+      "years": "922 – 1336 هـ / 1516 – 1918 م",
+      "start": "1516 م",
+      "text": "أخفت بيوت دمشق وحلب جمالها وراء جدران بسيطة. فإذا فُتح الباب ظهر الماء والشجر، والرخام والخشب الملوّن.",
+      "place": {
+        "name": "قصر العظم في دمشق",
+        "by": "Dosseman",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Damascus_Azem_Palace_large_courtyard_5105.jpg"
+      }
+    }
+  ],
+  "pieces": [
+    {
+      "id": "halaf-bowl",
+      "era": "beginnings",
+      "name": "وعاء من حضارة حلف",
+      "when": "6000 – 5000 ق.م",
+      "from": "تل شاغر بازار، الحسكة",
+      "now": "متحف أشموليان، أكسفورد",
+      "text": "فخار ملوّن باليد من حضارة حلف، التي أخذت اسمها من تل حلف قرب رأس العين.",
+      "more": "ازدهرت حضارة حلف في شمال سوريا والعراق بين سنتي 6100 و5100 ق.م تقريبًا. وكان صنّاعها يشكّلون الأواني بأيديهم من غير دولاب، ثم يلوّنونها بزخارف دقيقة متكررة. وبدأ التنقيب في تل حلف سنة 1911.",
+      "made": "فخار ملوّن",
+      "tall": 0.6,
+      "span": 4,
+      "rest": "stand",
+      "view": [
+        756,
+        714
+      ],
+      "form": "vessel",
+      "ratio": 1.0258,
+      "outline": [
+        0.1223,
+        0.3518,
+        0.4196,
+        0.4209,
+        0.4162,
+        0.4095,
+        0.4027,
+        0.3952,
+        0.3884,
+        0.3824,
+        0.3766,
+        0.3692,
+        0.3606,
+        0.3547,
+        0.357,
+        0.3666,
+        0.3813,
+        0.3972,
+        0.4117,
+        0.426,
+        0.4398,
+        0.4541,
+        0.4668,
+        0.4756,
+        0.4846,
+        0.492,
+        0.4976,
+        0.5031,
+        0.5074,
+        0.51,
+        0.51,
+        0.5111,
+        0.5101,
+        0.5083,
+        0.5064,
+        0.5047,
+        0.5019,
+        0.496,
+        0.4901,
+        0.4837,
+        0.4762,
+        0.4671,
+        0.4557,
+        0.4441,
+        0.4311,
+        0.4163,
+        0.4005,
+        0.3843,
+        0.3642,
+        0.344,
+        0.3219,
+        0.2966,
+        0.2741,
+        0.2352,
+        0.1692,
+        0.1641
+      ],
+      "source": {
+        "name": "متحف أشموليان",
+        "url": "https://collections.ashmolean.org/object/464196"
+      },
+      "photo": {
+        "by": "Zunkir",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Bowl_Chagar_Bazar_AN1936.74.jpg"
+      }
+    },
+    {
+      "id": "eye-idol",
+      "era": "beginnings",
+      "name": "تمثال العيون",
+      "when": "3700 – 3500 ق.م",
+      "from": "تل براك، الحسكة",
+      "now": "متحف المتروبوليتان، نيويورك",
+      "text": "وُجدت آلاف التماثيل مثله في تل براك، في مبنى سُمّي معبد العيون. ولعلها كانت نذورًا في معتقد أهله القديم.",
+      "more": "كان تل براك في أعالي الخابور من أقدم مدن العالم المعروفة. ولبعض هذه التماثيل أكثر من زوج من العيون، وعلى بعضها صورة أصغر محفورة، كأنها طفل. ولا يُعرف على وجه اليقين معنى العينين الواسعتين.",
+      "made": "مرمر جبسي",
+      "tall": 0.6,
+      "span": 4,
+      "rest": "stand",
+      "pair": true,
+      "view": [
+        573,
+        730
+      ],
+      "size": "7.3 × 5.2 سم",
+      "form": "figure",
+      "ratio": 0.7148,
+      "deep": 0.08,
+      "source": {
+        "name": "متحف المتروبوليتان",
+        "url": "https://www.metmuseum.org/art/collection/search/324152"
+      },
+      "photo": {
+        "by": "متحف المتروبوليتان",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Eye_idol_MET_DP224747.jpg"
+      }
+    },
+    {
+      "id": "bears",
+      "era": "beginnings",
+      "name": "دببة تل براك",
+      "when": "نحو 3500 ق.م",
+      "from": "تل براك، الحسكة",
+      "now": "متحف أشموليان، أكسفورد",
+      "text": "أربعة دببة صغيرة تجلس كما يجلس الناس، نُحتت قبل أكثر من خمسة آلاف عام. وُجدت في المبنى الذي خرجت منه تماثيل العيون.",
+      "more": "نقّب في تل براك عالم الآثار ماكس مالوان في أواخر ثلاثينيات القرن العشرين، وكانت ترافقه زوجته الكاتبة أغاثا كريستي. ولعل هذه الدببة كانت نذورًا. وأحدها لا يزيد ارتفاعه على 5.5 سم.",
+      "made": "حجر الجبس والحجر الأملس",
+      "tall": 0.5,
+      "span": 4,
+      "rest": "stand",
+      "pair": true,
+      "view": [
+        756,
+        403
+      ],
+      "form": "figure",
+      "ratio": 2.0416,
+      "deep": 0.16,
+      "source": {
+        "name": "متحف أشموليان",
+        "url": "https://collections.ashmolean.org/object/463731"
+      },
+      "photo": {
+        "by": "Zunkir",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Bears_stone_figurines_Tell_Brak_Ashmolean.jpg"
+      }
+    },
+    {
+      "id": "ebih-il",
+      "era": "mari",
+      "name": "إبيه إيل",
+      "when": "نحو 2400 ق.م",
+      "from": "ماري، قرب البوكمال",
+      "now": "متحف اللوفر، باريس",
+      "text": "موظف كبير في ماري يضمّ يديه خاشعًا. عيناه من صدف ولازورد، وما زالت نظرته حيّة بعد 4400 عام.",
+      "more": "يجلس على مقعد مضفور، ويلبس ثوبًا من خصل الصوف. وعلى التمثال نقش فيه اسمه. نذره لعشتار، من معبودات أهل ماري القدماء، وعُثر عليه في معبدها يوم 23 كانون الثاني 1934. أما اللازورد الذي في عينيه فكان يُجلب من جبال أفغانستان البعيدة.",
+      "made": "مرمر، وعيناه من صدف ولازورد",
+      "tall": 1.15,
+      "span": 7,
+      "rest": "stand",
+      "lead": true,
+      "view": [
+        624,
+        1140
+      ],
+      "size": "52.5 سم",
+      "form": "figure",
+      "ratio": 0.4444,
+      "deep": 0.2,
+      "source": {
+        "name": "متحف اللوفر",
+        "url": "https://collections.louvre.fr/en/ark:/53355/cl010120528"
+      },
+      "photo": {
+        "by": "Jastrow",
+        "license": "ملكية عامة",
+        "url": "https://commons.wikimedia.org/wiki/File:Ebih-Il_Louvre_AO17551_n01.jpg"
+      }
+    },
+    {
+      "id": "mari-lion",
+      "era": "mari",
+      "name": "أسد ماري",
+      "when": "القرن 18 ق.م",
+      "from": "معبد الأسود، ماري",
+      "now": "متحف اللوفر، باريس",
+      "text": "أسد من المعدن حرس باب المعبد. وله توأم في متحف حلب.",
+      "more": "عثر عليه أندريه بارو سنة 1936، محطّمًا منذ خراب المدينة، فلم يبق منه إلا مقدّمته. وتنظر عيناه المرصّعتان إلى كل داخل، كأنه ما زال يحرس الباب.",
+      "made": "نحاس",
+      "tall": 1.15,
+      "span": 5,
+      "rest": "stand",
+      "view": [
+        896,
+        674
+      ],
+      "size": "نحو 70 سم",
+      "form": "figure",
+      "ratio": 1.3383,
+      "deep": 0.28,
+      "gleam": 0.12,
+      "source": {
+        "name": "وزارة الثقافة الفرنسية، موقع ماري",
+        "url": "https://archeologie.culture.gouv.fr/mari/en/lion-protome"
+      },
+      "photo": {
+        "by": "TKLouvre",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Mari_Lion_statue_-_Louvre_AO_19520,_AO_19824.JPG"
+      }
+    },
+    {
+      "id": "ebla-tablet",
+      "era": "mari",
+      "name": "لوح من إبلا",
+      "when": "نحو 2300 ق.م",
+      "from": "القصر الملكي، إبلا (تل مرديخ)، إدلب",
+      "now": "نسخة مصبوبة في متحف بروما",
+      "text": "من أرشيف ملكي فيه آلاف الألواح. احترق القصر، فشوت النار الطين وحفظت ما كُتب عليه.",
+      "more": "كانت الألواح مرتّبة على رفوف خشبية في غرفتين صغيرتين. فلما احترقت الرفوف سقطت الألواح في أماكنها، حتى وجدتها بعثة إيطالية يقودها باولو ماتييه بين سنتي 1974 و1975. فيها حسابات المملكة، ونصوص الطقوس، ودروس لتعليم الكتبة.",
+      "made": "طين شوته النار",
+      "tall": 0.62,
+      "span": 12,
+      "rest": "hang",
+      "lead": true,
+      "view": [
+        1534,
+        1294
+      ],
+      "form": "figure",
+      "ratio": 1.1688,
+      "deep": 0.18,
+      "source": {
+        "name": "متحف المتروبوليتان",
+        "url": "https://www.metmuseum.org/essays/ebla-in-the-third-millennium-b-c"
+      },
+      "photo": {
+        "by": "Davide Mauro",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Calco_di_tavoletta_in_terracotta_da_Ebla_-_Museo_d'Arte_Orientale_Roma.jpg"
+      }
+    },
+    {
+      "id": "alphabet",
+      "era": "ugarit",
+      "name": "أبجدية أوغاريت",
+      "when": "1400 – 1200 ق.م",
+      "from": "أوغاريت (رأس شمرا)، اللاذقية",
+      "now": "متحف اللوفر، باريس",
+      "text": "حروف أبجدية أوغاريت مرتّبة على لوح يملأ راحة اليد، ولعله درس لتلميذ. وهي من أقدم الأبجديات في العالم.",
+      "more": "في هذه الأبجدية 30 حرفًا تُضغط بالقلم في الطين، وضاع من اللوح سبعة منها. وترتيبها قريب من «أبجد هوّز» الذي نعرفه. أما حروفنا العربية فجاءت من النبطية، والنبطية من الآرامية، والآرامية من الفينيقية، وكلّها على الفكرة نفسها: لكل صوت حرف. وفي أم المرا شرق حلب وُجدت أسطوانات من طين عمرها نحو 4400 عام، ولعل عليها أقدم كتابة أبجدية عُرفت حتى اليوم.",
+      "made": "طين مشويّ",
+      "tall": 0.6,
+      "span": 7,
+      "rest": "hang",
+      "lead": true,
+      "view": [
+        1180,
+        942
+      ],
+      "size": "6.7 × 4.3 سم",
+      "form": "figure",
+      "ratio": 1.2471,
+      "deep": 0.14,
+      "source": {
+        "name": "متحف اللوفر",
+        "url": "https://collections.louvre.fr/ark:/53355/cl010144705"
+      },
+      "photo": {
+        "by": "Rama",
+        "license": "CC BY-SA 3.0 FR",
+        "url": "https://commons.wikimedia.org/wiki/File:Tablet-AO_19992-P5280183-black.jpg"
+      }
+    },
+    {
+      "id": "ugarit-patera",
+      "era": "ugarit",
+      "name": "صحن الصيد الذهبي",
+      "when": "القرن 15 – 14 ق.م",
+      "from": "أوغاريت (رأس شمرا)، اللاذقية",
+      "now": "متحف اللوفر، باريس",
+      "text": "صيّاد على عربته يلاحق الثيران والوعول، في مشهد مطروق على صفيحة من الذهب قبل نحو 3400 عام.",
+      "more": "في الدائرة الداخلية أربعة وعول تحيط قرونها بقرص الشمس. وفي الخارجية الصيّاد وكلبه، وثيران وبقرة وعجلها. وعُثر عليه في أعلى المدينة، قرب معبدها القديم.",
+      "made": "ذهب مطروق",
+      "tall": 0.68,
+      "span": 5,
+      "rest": "hang",
+      "view": [
+        886,
+        866
+      ],
+      "size": "قطره نحو 19 سم",
+      "form": "figure",
+      "ratio": 0.9861,
+      "deep": 0.08,
+      "gleam": 0.6,
+      "source": {
+        "name": "جمعية الآثار الكتابية",
+        "url": "https://library.biblicalarchaeology.org/images/bsba090505420ljpg/"
+      },
+      "photo": {
+        "by": "Zunkir",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Patere_de_la_chasse_AO17208_interieur.jpg"
+      }
+    },
+    {
+      "id": "ugarit-hymn",
+      "era": "ugarit",
+      "name": "أقدم لحن مدوّن",
+      "when": "نحو 1400 ق.م",
+      "from": "القصر الملكي، أوغاريت",
+      "now": "المتحف الوطني بدمشق",
+      "text": "كلمات الأنشودة في أعلى اللوح، وعلامات عزفها في أسفله. وما زال العلماء يختلفون في لحنها.",
+      "more": "الأنشودة من طقوس أهل أوغاريت في معتقدهم القديم، وفيها ذكر معبودة سمّوها نيكال. كلماتها بالحورية، إحدى لغات المدينة، وعلامات العزف لقيثارة ذات تسعة أوتار. وُجدت معها ألواح أناشيد أخرى لم يبق منها إلا كِسَر. ولا يُعرف من ألّفها.",
+      "made": "طين",
+      "tall": 0.36,
+      "span": 12,
+      "rest": "hang",
+      "lead": true,
+      "view": [
+        1447,
+        584
+      ],
+      "form": "figure",
+      "ratio": 2.9752,
+      "deep": 0.2,
+      "source": {
+        "name": "ويكيبيديا",
+        "url": "https://en.wikipedia.org/wiki/Hurrian_songs"
+      },
+      "photo": {
+        "by": "Dosseman",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Damascus_National_Museum_musical_scales_of_Ugarit_7796.jpg"
+      }
+    },
+    {
+      "id": "hadad-yithi",
+      "era": "aram",
+      "name": "هدد يسعي، ملك غوزانا",
+      "when": "القرن 9 ق.م",
+      "from": "تل الفخيرية، الحسكة",
+      "now": "المتحف الوطني بدمشق",
+      "text": "على ثوبه نص واحد بلغتين، الأكادية والآرامية. وهو من أقدم النصوص الآرامية الطويلة.",
+      "more": "كُتب 38 سطرًا بالأكادية على مقدّمة الثوب، و23 سطرًا بالآرامية على ظهره. وقد نذر الملك التمثال لهدد، معبود قومه في معتقدهم القديم، واسمه مأخوذ من اسمه. وكُشف في تل الفخيرية قرب رأس العين في أواخر سبعينيات القرن العشرين.",
+      "made": "بازلت",
+      "tall": 2.15,
+      "span": 5,
+      "rest": "stand",
+      "view": [
+        385,
+        866
+      ],
+      "size": "نحو مترين مع القاعدة",
+      "form": "figure",
+      "ratio": 0.328,
+      "deep": 0.13,
+      "source": {
+        "name": "المتحف الافتراضي السوري",
+        "url": "https://virtual-museum-syria.org/damascus/?p=18251"
+      },
+      "photo": {
+        "by": "Wayne Pitard",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tell_Fekheriyeh_statue.jpg"
+      }
+    },
+    {
+      "id": "ain-dara",
+      "era": "aram",
+      "name": "أسد عين دارة",
+      "when": "1300 – 700 ق.م",
+      "from": "معبد عين دارة، عفرين",
+      "now": "في موقعه (الصورة قبل تضرره)",
+      "text": "من أسود البازلت في معبد عين دارة قرب عفرين، وعمره نحو ثلاثة آلاف عام. تضرر المعبد بشدة في غارة جوية في كانون الثاني 2018.",
+      "more": "على عتبات المعبد نُحتت آثار أقدام طول الواحدة منها نحو متر، كأن عملاقًا دخله حافيًا. ولا يُعرف على وجه اليقين لمن بُني. وكانت صفوف من الأسود المنحوتة تزيّن جدرانه.",
+      "made": "بازلت",
+      "tall": 1.85,
+      "span": 7,
+      "rest": "stand",
+      "lead": true,
+      "view": [
+        930,
+        1140
+      ],
+      "form": "figure",
+      "ratio": 0.75,
+      "deep": 0.24,
+      "source": {
+        "name": "المدارس الأمريكية للبحوث الشرقية (ASOR)",
+        "url": "https://www.asor.org/wp-content/uploads/2019/08/Ain-Dara-Special-Report_Updated-March-7.pdf"
+      },
+      "photo": {
+        "by": "Cagey8828",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Lion_head_ain_dara.JPG"
+      }
+    },
+    {
+      "id": "halaf-goddess",
+      "era": "aram",
+      "name": "سيدة تل حلف",
+      "when": "القرن 10 – 9 ق.م",
+      "from": "تل حلف، الحسكة",
+      "now": "صُوّرت في معرض برلين سنة 2011",
+      "text": "نُقلت تماثيل من تل حلف إلى برلين، فحطّمها القصف سنة 1943. ثم جمعها المرممون من 27 ألف شظية.",
+      "more": "حمل ماكس فون أوبنهايم تماثيله إلى متحف أقامه في برلين. فلما احترق سنة 1943 صُبّ الماء البارد على البازلت الملتهب، فتفتّت. ثم بقيت الشظايا عقودًا في قبو، وبدأ جمعها سنة 2001، وعادت التماثيل إلى الناس سنة 2011.",
+      "made": "بازلت",
+      "tall": 2.15,
+      "span": 4,
+      "rest": "stand",
+      "pair": true,
+      "view": [
+        327,
+        730
+      ],
+      "form": "figure",
+      "ratio": 0.3296,
+      "deep": 0.15,
+      "source": {
+        "name": "مجلة Archaeology",
+        "url": "https://archaeology.org/issues/online/digs-discoveries/piecing-it-all-together/"
+      },
+      "photo": {
+        "by": "Genealogist",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tell_Halaf_Goettin.jpg"
+      }
+    },
+    {
+      "id": "zakkur",
+      "era": "aram",
+      "name": "مسلّة زكور",
+      "when": "نحو 800 ق.م",
+      "from": "تل آفس، إدلب",
+      "now": "متحف اللوفر، باريس",
+      "text": "يروي فيها زكور ملك حماة، بالآرامية، كيف نجا من ملوك حاصروه. وقد ضاع أعلى المسلّة.",
+      "more": "كُشفت المسلّة سنة 1903 في تل آفس. ونقشها يروي الحكاية بلسان الملك: تحالف عليه ملوك وضربوا الحصار على مدينته، ثم نجا. وينسب الملك نجاته إلى بعل شمين، معبود قومه في معتقدهم القديم.",
+      "made": "بازلت",
+      "tall": 1.35,
+      "span": 4,
+      "rest": "stand",
+      "pair": true,
+      "view": [
+        484,
+        730
+      ],
+      "size": "ارتفاع الباقي 62 سم",
+      "form": "figure",
+      "ratio": 0.5741,
+      "deep": 0.14,
+      "source": {
+        "name": "ويكيبيديا",
+        "url": "https://en.wikipedia.org/wiki/Stele_of_Zakkur"
+      },
+      "photo": {
+        "by": "Shonagon",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:St%C3%A8le_de_Zakkur_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_orientales_AO_8185.jpg"
+      }
+    },
+    {
+      "id": "window-ivory",
+      "era": "aram",
+      "name": "امرأة عند النافذة",
+      "when": "القرن 8 ق.م",
+      "from": "أرسلان طاش، شرق حلب",
+      "now": "متحف اللوفر، باريس",
+      "text": "عاج كان يزيّن أثاثًا فاخرًا، ولعله جاء من دمشق. فعلى قطعة من المجموعة نفسها اسم ملكها حزائيل.",
+      "more": "امرأة بتسريحة مصرية تطلّ من نافذة ذات شرفة صغيرة. وُجدت القطعة سنة 1928 في أرسلان طاش قرب عين العرب. ويرى بعض العلماء أن الآشوريين أخذوا هذا العاج من دمشق حين فتحوها سنة 732 ق.م.",
+      "made": "عاج",
+      "tall": 0.58,
+      "span": 4,
+      "rest": "hang",
+      "view": [
+        756,
+        647
+      ],
+      "size": "7.9 × 9 سم",
+      "form": "figure",
+      "ratio": 1.1502,
+      "deep": 0.12,
+      "source": {
+        "name": "متحف اللوفر",
+        "url": "https://collections.louvre.fr/en/ark:/53355/cl010136184"
+      },
+      "photo": {
+        "by": "Rama",
+        "license": "CC BY-SA 3.0 FR",
+        "url": "https://commons.wikimedia.org/wiki/File:Ivory_plaque-AO_11460-IMG_0705-white.jpg"
+      }
+    },
+    {
+      "id": "palmyra-lion",
+      "era": "palmyra",
+      "name": "أسد تدمر",
+      "when": "القرن 1 ق.م",
+      "from": "تدمر",
+      "now": "المتحف الوطني بدمشق",
+      "text": "أسد يحمي غزالًا بين قائمتيه. حطّمه تنظيم داعش سنة 2015، ثم رُمّم وعُرض في دمشق سنة 2017.",
+      "more": "كان يقف عند معبد اللات، وهي من أصنام العرب قبل الإسلام. وعلى قائمته اليسرى كتابة تدمرية تدعو بالبركة لمن لا يسفك دمًا في الحرم. فالأسد هنا يحمي الضعيف ولا يفترسه. كشفته بعثة بولندية سنة 1977، قطعًا متفرقة، ثم أُعيد بناؤه.",
+      "made": "حجر كلسي",
+      "tall": 2.6,
+      "span": 7,
+      "rest": "stand",
+      "lead": true,
+      "view": [
+        879,
+        1140
+      ],
+      "size": "3.45 م، و15 طنًّا",
+      "form": "figure",
+      "ratio": 0.6991,
+      "deep": 0.18,
+      "source": {
+        "name": "مجلة سميثسونيان",
+        "url": "https://www.smithsonianmag.com/smart-news/ancient-statue-damaged-isis-resurrected-damascus-180965091/"
+      },
+      "photo": {
+        "by": "Dosseman",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Palmyra_Museum_Asad_Al-Lat_statue_later_destroyed_9985.jpg"
+      }
+    },
+    {
+      "id": "palmyra-beauty",
+      "era": "palmyra",
+      "name": "حسناء تدمر",
+      "when": "نحو 190 – 210 م",
+      "from": "مدفن «القصر الأبيض»، تدمر",
+      "now": "متحف غليبتوتيك، كوبنهاغن",
+      "text": "شاهد قبر لامرأة بكامل حليّها. كان ملوّنًا بألوان زاهية، وأعاد الباحثون رسمها من آثارها الباقية.",
+      "more": "كشفها الدنماركي هارالد إنغهولت سنة 1928، وقال إنه لم ير تمثالًا لامرأة أجمل منها. ولا نعرف اسمها. ووجد الباحثون على الحجر بقايا المغرة الحمراء والصفراء، وهي ألوان من تراب الأرض.",
+      "made": "حجر كلسي",
+      "tall": 1.35,
+      "span": 5,
+      "rest": "hang",
+      "view": [
+        630,
+        866
+      ],
+      "form": "figure",
+      "ratio": 0.6509,
+      "deep": 0.25,
+      "source": {
+        "name": "The Art Newspaper",
+        "url": "https://www.theartnewspaper.com/2019/09/23/the-most-beautiful-female-bust-brought-back-to-life-with-vivid-colour"
+      },
+      "photo": {
+        "by": "FunkMonk",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Beauty_of_Palmyra.jpg"
+      }
+    },
+    {
+      "id": "palmyra-relief",
+      "era": "palmyra",
+      "name": "مأدبة زبديبول",
+      "when": "القرن 2 – 3 م",
+      "from": "مدفن عائلي، تدمر",
+      "now": "متحف المتروبوليتان، نيويورك",
+      "text": "أب متكئ في مأدبة، وحوله ابنه مقيمو وابنتاه. وقد سمّى إحداهما «تدمر».",
+      "more": "زيّنت ألواح كهذه قبور تدمر تحت الأرض، وعليها أسماء أصحابها بالتدمرية. وبقي منها نحو أربعة آلاف وجه، فلا نكاد نعرف مدينة قديمة، بعد روما، تركت لنا من وجوه أهلها ما تركت تدمر.",
+      "made": "حجر كلسي",
+      "tall": 1.35,
+      "span": 5,
+      "rest": "hang",
+      "view": [
+        896,
+        731
+      ],
+      "size": "51.4 × 64.6 سم",
+      "form": "figure",
+      "ratio": 1.2148,
+      "deep": 0.18,
+      "source": {
+        "name": "متحف المتروبوليتان",
+        "url": "https://www.metmuseum.org/art/collection/search/322375"
+      },
+      "photo": {
+        "by": "متحف المتروبوليتان",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Funerary_relief_MET_DT915.jpg"
+      }
+    },
+    {
+      "id": "zenobia",
+      "era": "palmyra",
+      "name": "نقد الملكة زنوبيا",
+      "when": "272 م",
+      "from": "سُكّ في أنطاكية",
+      "now": "دار CNG للمسكوكات",
+      "text": "وجه الملكة التي تحدّت روما، وحوله لقب الإمبراطورات: زنوبيا أوغسطا. سُكّ سنة 272 م، قبيل سقوط تدمر.",
+      "more": "تولّت زنوبيا الحكم وصيّةً على ابنها وهب اللات، بعد مقتل زوجها أذينة سنة 267. وفي بضع سنين امتد سلطانها من أنقرة إلى مصر. ثم زحف إليها الإمبراطور أورليان، فسقطت تدمر.",
+      "made": "سبيكة نقد فيها فضة",
+      "tall": 0.46,
+      "span": 7,
+      "rest": "hang",
+      "lead": true,
+      "view": [
+        944,
+        518
+      ],
+      "size": "20 ملم",
+      "form": "figure",
+      "ratio": 1.9704,
+      "deep": 0.04,
+      "gleam": 0.5,
+      "source": {
+        "name": "دراسة في مجلة Talanta",
+        "url": "https://www.talanta.nl/wp-content/uploads/2014/08/TAL-40-412008-2009-pag-137-150-Senden.pdf"
+      },
+      "photo": {
+        "by": "CNG",
+        "license": "CC BY-SA 2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:Antoninianus_of_Zenobia.png"
+      }
+    },
+    {
+      "id": "emesa-helmet",
+      "era": "rome",
+      "name": "خوذة حمص",
+      "when": "أوائل القرن 1 م",
+      "from": "مدافن تل أبو صابون، حمص",
+      "now": "المتحف الوطني بدمشق",
+      "text": "خوذة فارس من الحديد والفضة، ووجهها على الأرجح صورة صاحبها. عُثر عليها في مدافن حمص سنة 1936.",
+      "more": "القناع معلّق بمفصل في أعلى الخوذة، يرتفع وينزل. وعلى الجبين إكليل، وحول الأذنين صفائح مزخرفة. ورُمّمت في المتحف البريطاني سنة 1955، ثم عادت إلى دمشق.",
+      "made": "حديد وفضة مذهّبة",
+      "tall": 0.72,
+      "span": 7,
+      "rest": "stand",
+      "lead": true,
+      "view": [
+        1146,
+        1140
+      ],
+      "form": "figure",
+      "ratio": 0.9657,
+      "deep": 0.28,
+      "gleam": 0.35,
+      "source": {
+        "name": "ويكيبيديا",
+        "url": "https://en.wikipedia.org/wiki/Emesa_helmet"
+      },
+      "photo": {
+        "by": "المتحف البريطاني، 1955",
+        "license": "ملكية عامة",
+        "url": "https://commons.wikimedia.org/wiki/File:Emesa_helmet_(profile).jpg"
+      }
+    },
+    {
+      "id": "apollodorus",
+      "era": "rome",
+      "name": "أبولودور الدمشقي",
+      "when": "القرن 2 م",
+      "from": "وُلد في دمشق وعمل في روما",
+      "now": "متحف غليبتوتيك، ميونخ (الصورة من معرض في روما)",
+      "text": "مهندس من دمشق بنى لروما سوق تراجان وعموده، ومدّ فوق نهر الدانوب جسرًا بقي قرونًا من أطول جسور العالم.",
+      "more": "كان كبير مهندسي الإمبراطور تراجان، وألّف كتابًا في آلات الحصار. ويُروى أن الإمبراطور هدريان نفاه لأنه انتقد رسومه، ويشكّ كثير من الباحثين في هذه الحكاية. ونُحت التمثال على الأرجح بعد موته، واسم أبولودور محفور بالحروف اليونانية على قاعدته.",
+      "made": "رخام",
+      "tall": 1.05,
+      "span": 5,
+      "rest": "stand",
+      "view": [
+        593,
+        866
+      ],
+      "form": "figure",
+      "ratio": 0.6009,
+      "deep": 0.26,
+      "source": {
+        "name": "ويكيبيديا",
+        "url": "https://en.wikipedia.org/wiki/Apollodorus_of_Damascus"
+      },
+      "photo": {
+        "by": "Wilfredo Rodríguez",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Bust_identified_as_Apollodorus_of_Damascus,_displayed_at_the_Colosseum.jpg"
+      }
+    },
+    {
+      "id": "mariamin",
+      "era": "rome",
+      "name": "العازفات",
+      "when": "أواخر القرن 4 م",
+      "from": "مريمين، بين حمص وحماة",
+      "now": "متحف حماة",
+      "text": "ست عازفات وولدان على مسرح، ومعهن أرغن ومزمار وصنوج وقيثارة. كانت أرضية بيت كبير.",
+      "more": "يرى الباحثون أنهن عازفات محترفات يتنقّلن بين المدن. والولدان بأجنحة على عادة الرسم الروماني. ورُسمت الآلات بدقة نادرة، حتى صارت اللوحة مرجعًا لمن يدرس موسيقى ذلك الزمن.",
+      "made": "فسيفساء",
+      "tall": 2.0,
+      "span": 12,
+      "rest": "frame",
+      "lead": true,
+      "view": [
+        1300,
+        787
+      ],
+      "size": "4.25 × 5.37 م",
+      "form": "picture",
+      "ratio": 1.6518,
+      "source": {
+        "name": "مجلة جامعة أوسلو",
+        "url": "https://journals.uio.no/acta/article/view/5756"
+      },
+      "photo": {
+        "by": "Dosseman",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Hama_Museum_Musicians_Mosaic_merged_straightened.jpg"
+      }
+    },
+    {
+      "id": "namara",
+      "era": "rome",
+      "name": "نقش النمارة",
+      "when": "328 م",
+      "from": "النمارة، جنوب سوريا",
+      "now": "متحف اللوفر، باريس",
+      "text": "شاهد قبر امرئ القيس، «ملك العرب كلّها». لغته عربية وحروفه نبطية، ومنها وُلد الخط العربي.",
+      "more": "كُتب سنة 328 م، قبل الهجرة بنحو ثلاثة قرون. وعثر عليه رينيه دوسو سنة 1901 في بادية جنوب سوريا. وهو من أقدم ما وصل إلينا مكتوبًا بالعربية، ومن أهم ما يُدرس به تاريخ العرب قبل الإسلام.",
+      "made": "بازلت",
+      "tall": 0.86,
+      "span": 12,
+      "rest": "hang",
+      "lead": true,
+      "view": [
+        1534,
+        577
+      ],
+      "size": "45 × 173 سم",
+      "form": "figure",
+      "ratio": 3.2927,
+      "deep": 0.12,
+      "source": {
+        "name": "متحف اللوفر",
+        "url": "https://collections.louvre.fr/en/ark:/53355/cl010123278"
+      },
+      "photo": {
+        "by": "Marie-Lan Nguyen",
+        "license": "ملكية عامة",
+        "url": "https://commons.wikimedia.org/wiki/File:Epitaph_Imru-l-Qays_Louvre_AO4083.jpg"
+      }
+    },
+    {
+      "id": "umayyad-dinar",
+      "era": "umayyad",
+      "name": "دينار الخليفة",
+      "when": "74 – 77 هـ / 693 – 697 م",
+      "from": "دمشق على الأرجح",
+      "now": "المتحف البريطاني، لندن",
+      "text": "خليفة واقف بسيفه، ولعله عبد الملك بن مروان. وبعد سنوات قليلة أخلى النقود من الصور، كما ترى في الدينار التالي.",
+      "more": "حول الصورة شهادة التوحيد. ولا تاج على رأس الخليفة، خلافًا لملوك زمنه. وعبد الملك هو من وحّد نقد الدولة، وبنى قبة الصخرة في القدس.",
+      "made": "ذهب",
+      "tall": 0.62,
+      "span": 5,
+      "rest": "hang",
+      "view": [
+        896,
+        824
+      ],
+      "form": "figure",
+      "ratio": 1.0578,
+      "deep": 0.05,
+      "gleam": 0.6,
+      "source": {
+        "name": "متحف أشموليان، عن دينار مثله",
+        "url": "https://ashmolean.org/node/179036"
+      },
+      "photo": {
+        "by": "PHGCOM",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:First_Umayyad_gold_dinar,_Caliph_Abd_al-Malik,_695_CE.jpg"
+      }
+    },
+    {
+      "id": "tawhid-dinar",
+      "era": "umayyad",
+      "name": "دينار التوحيد",
+      "when": "78 هـ / 697 – 698 م",
+      "from": "دمشق على الأرجح",
+      "now": "جمعية المسكوكات الأمريكية، نيويورك",
+      "text": "ذهبت الصور وجاءت الكلمات: على وجهه «لا إله إلا الله وحده لا شريك له»، وعلى ظهره من سورة الإخلاص.",
+      "more": "بدأ عبد الملك بن مروان سكّ هذا الدينار سنة 77 للهجرة. وحول الوجه: «محمد رسول الله أرسله بالهدى ودين الحق»، وحول الظهر البسملة وسنة الضرب. وعلى هذا المثال بقيت نقود المسلمين قرونًا، كتابةً بلا صور.",
+      "made": "ذهب",
+      "tall": 0.5,
+      "span": 7,
+      "rest": "hang",
+      "lead": true,
+      "view": [
+        1180,
+        642
+      ],
+      "form": "figure",
+      "ratio": 1.9926,
+      "deep": 0.04,
+      "gleam": 0.6,
+      "source": {
+        "name": "جمعية المسكوكات الأمريكية",
+        "url": "https://numismatics.org/collection/1917.216.878"
+      },
+      "photo": {
+        "by": "American Numismatic Society",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Gold_dinar_of_Abd_al-Malik_697-98.png"
+      }
+    },
+    {
+      "id": "hijazi-leaf",
+      "era": "umayyad",
+      "name": "ورقة من مصحف مبكر",
+      "when": "النصف الثاني من القرن 7 م",
+      "from": "الحجاز أو الشام",
+      "now": "مجموعة دافيد، كوبنهاغن",
+      "text": "بالخط الحجازي المائل على الرَّقّ، من أقدم ما بقي من المصاحف.",
+      "more": "ظهر الخط الحجازي في مكة والمدينة، وبه كُتبت أقدم المصاحف التي نعرفها. حروفه قائمة تميل إلى اليمين، وتكاد تخلو من النقط والحركات. والرَّقّ جلد رقيق كان يُكتب عليه قبل شيوع الورق.",
+      "made": "حبر على الرَّقّ",
+      "tall": 1.5,
+      "span": 12,
+      "rest": "frame",
+      "lead": true,
+      "view": [
+        1300,
+        1044
+      ],
+      "form": "picture",
+      "ratio": 1.2452,
+      "source": {
+        "name": "Islamic Awareness",
+        "url": "https://www.islamic-awareness.org/quran/text/mss/soth"
+      },
+      "photo": {
+        "by": "Richard Mortel",
+        "license": "CC BY 2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Parchment_leaf_from_a_copy_of_the_Quran_wirtten_in_Hijazi_script,_Hijaz_or_Syria,_2nd_half_of_7th_century_CE,_The_David_Collection,_Copenhagen_(4)_(36239437512).jpg"
+      }
+    },
+    {
+      "id": "umayyad-fresco",
+      "era": "umayyad",
+      "name": "العازفان والفارس",
+      "when": "نحو 727 م",
+      "from": "قصر الحير الغربي، بادية تدمر",
+      "now": "المتحف الوطني بدمشق",
+      "text": "رُسمت على أرض قصر الخليفة هشام بن عبد الملك: عازفان في الأعلى، وتحتهما فارس يصيد.",
+      "more": "غطّت اللوحة أرض غرفة في القصر، كأنها سجادة. في أعلاها عازفة عود وعازف ناي، وفي أسفلها فارس يرمي بقوسه وهو يعدو. وفيها يلتقي فنّ فارس بفنّ بيزنطة في قصر عربي.",
+      "made": "ألوان على الجص",
+      "tall": 2.3,
+      "span": 4,
+      "rest": "frame",
+      "view": [
+        582,
+        640
+      ],
+      "size": "نحو 5.2 × 4.4 م",
+      "form": "picture",
+      "ratio": 0.9094,
+      "source": {
+        "name": "Smarthistory",
+        "url": "https://smarthistory.org/?p=59142"
+      },
+      "photo": {
+        "by": "عن كتاب «التصوير العربي»",
+        "license": "ملكية عامة",
+        "url": "https://commons.wikimedia.org/wiki/File:Musicians_and_hunting_cvalier,_circa_730_CE._Floor_fresco_from_Qasr_al-Hayr_al-Gharbi,_Syria._National_Museum,_Damascus.jpg"
+      }
+    },
+    {
+      "id": "barada",
+      "era": "umayyad",
+      "name": "فسيفساء بردى",
+      "when": "705 – 715 م",
+      "from": "الجامع الأموي، دمشق",
+      "now": "في مكانها",
+      "text": "نهر وقصور وأشجار من الزجاج والذهب. أخفاها الكلس قرونًا، وكُشفت بين سنتي 1928 و1929.",
+      "more": "تمتد على جدار الرواق الغربي من صحن الجامع أكثر من 34 مترًا. ولا إنسان فيها ولا حيوان. واختلف الناس في معناها: أهي دمشق ونهرها، أم مدن الدنيا، أم الجنة؟",
+      "made": "زجاج ملوّن ومذهّب",
+      "tall": 2.2,
+      "span": 8,
+      "rest": "frame",
+      "view": [
+        1100,
+        732
+      ],
+      "size": "34.5 × 7.3 م",
+      "form": "picture",
+      "ratio": 1.5027,
+      "source": {
+        "name": "وزارة الثقافة الفرنسية، الجامع الأموي",
+        "url": "https://archeologie.culture.gouv.fr/mosquee-omeyyades/en/treasure-hidden-beneath-plaster"
+      },
+      "photo": {
+        "by": "Dosseman",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Damascus_Barada_Panel_of_Umayyad_Mosque_8132.jpg"
+      }
+    },
+    {
+      "id": "umayyad-gate",
+      "era": "umayyad",
+      "name": "واجهة قصر الحير الغربي",
+      "when": "نحو 727 م",
+      "from": "قصر الحير الغربي، بادية تدمر",
+      "now": "المتحف الوطني بدمشق",
+      "text": "نُقلت من البادية وأُعيد تركيبها، فصارت مدخل المتحف الوطني بدمشق.",
+      "more": "بنى هشام بن عبد الملك القصر سنة 727 م، على الطريق بين دمشق وتدمر. واستغرق نقل واجهته وتركيبها سنوات، وافتُتح بها المتحف سنة 1950. وعلى برجيها زخارف من الجص، من نبات وأشكال هندسية.",
+      "made": "حجر وجصّ منحوت",
+      "tall": 2.9,
+      "span": 12,
+      "rest": "frame",
+      "lead": true,
+      "view": [
+        865,
+        1300
+      ],
+      "form": "picture",
+      "ratio": 0.6654,
+      "source": {
+        "name": "ويكيبيديا",
+        "url": "https://en.wikipedia.org/wiki/National_Museum_of_Damascus"
+      },
+      "photo": {
+        "by": "Dosseman",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Damascus_National_Museum_Qasr_al-Heir_al-Gharbi_(gateway)_7763.jpg"
+      }
+    },
+    {
+      "id": "treasury-dome",
+      "era": "abbasid",
+      "name": "قبة الخزنة",
+      "when": "نحو 172 هـ / 789 م",
+      "from": "صحن الجامع الأموي، دمشق",
+      "now": "في مكانها",
+      "text": "غرفة على ثمانية أعمدة في صحن الجامع الأموي، تكسوها فسيفساء من الشجر والقصور. وفيها حُفظت أوراق من أقدم المصاحف.",
+      "more": "يُنسب بناؤها إلى الفضل بن صالح، والي دمشق في زمن العباسيين، وأعمدتها رومانية أُعيد استعمالها. ويسمّيها الناس بيت المال أيضًا. ونُقل كثير من أوراقها إلى إسطنبول في آخر العهد العثماني. أما الفسيفساء فرُمّمت في القرن 13 أو 14، ثم جُدّد أكثرها في أواخر القرن العشرين.",
+      "made": "حجر وفسيفساء من زجاج وذهب",
+      "tall": 2.0,
+      "span": 7,
+      "rest": "frame",
+      "lead": true,
+      "view": [
+        1000,
+        924
+      ],
+      "form": "picture",
+      "ratio": 1.0823,
+      "source": {
+        "name": "ويكيبيديا",
+        "url": "https://en.wikipedia.org/wiki/Qubbat_al-Khazna"
+      },
+      "photo": {
+        "by": "Dosseman",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Damascus_Qubbat_al-Khazna_1505.jpg"
+      }
+    },
+    {
+      "id": "raqqa-capital",
+      "era": "abbasid",
+      "name": "تاج عمود من الرقة",
+      "when": "القرن 9 م",
+      "from": "الرقة",
+      "now": "متحف الفن الإسلامي، برلين",
+      "text": "أغصان تلتفّ وتنتهي بأوراق، محفورة في المرمر. كان يعلو عمودًا في الرقة أيام مجدها.",
+      "more": "أقام هارون الرشيد في الرقة من سنة 796 م حتى قرب وفاته سنة 809، فاتسعت وقامت حولها القصور. وخرجت منها تيجان كثيرة كهذا، تفرّقت بين متاحف العالم. والحفر المائل الذي تراه هنا عُرفت به سامراء، عاصمة العباسيين في العراق.",
+      "made": "مرمر",
+      "tall": 0.95,
+      "span": 5,
+      "rest": "stand",
+      "view": [
+        896,
+        741
+      ],
+      "form": "figure",
+      "ratio": 1.196,
+      "deep": 0.3,
+      "source": {
+        "name": "متاحف قطر، عن تاج مشابه",
+        "url": "https://collections.qm.org.qa/objects/abbasid-alabaster-capital-sw432002"
+      },
+      "photo": {
+        "by": "Osama Shukir Muhammed Amin",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Capitals_from_ar-Raqqa,_Syria,_9th_century_CE._Islamic_Art_Museum_(Museum_f%C3%BCr_Islamische_Kunst),_Berlin.jpg"
+      }
+    },
+    {
+      "id": "amajur",
+      "era": "abbasid",
+      "name": "مصحف أماجور",
+      "when": "262 هـ / 876 م",
+      "from": "وقفه والي دمشق على مسجد في صور",
+      "now": "متحف الفنون التركية والإسلامية، إسطنبول",
+      "text": "«بعدي قالوا نعبد إلهك وإله آبائك»، من سورة البقرة. ثلاثة أسطر فقط في الصفحة، بالخط الكوفي على الرَّقّ.",
+      "more": "وقف هذا المصحف أماجور، والي دمشق في زمن العباسيين، وترى اسمه بخط دقيق في أعلى الصفحة. ولأن أسطره قليلة وحروفه كبيرة جاء في ثلاثين جزءًا. وأوراقه اليوم متفرقة بين إسطنبول ودمشق وكامبردج وأكسفورد. والنقط الحمراء هي الحركات في ذلك الزمن.",
+      "made": "حبر على الرَّقّ",
+      "tall": 1.35,
+      "span": 12,
+      "rest": "frame",
+      "lead": true,
+      "view": [
+        1265,
+        766
+      ],
+      "form": "picture",
+      "ratio": 1.6514,
+      "source": {
+        "name": "مكتبة جامعة كامبردج",
+        "url": "https://cudl.lib.cam.ac.uk/view/MS-ADD-01116"
+      },
+      "photo": {
+        "by": "TIEM",
+        "license": "ملكية عامة",
+        "url": "https://commons.wikimedia.org/wiki/File:Page_from_the_Amajur_Qur%27an_(TIEM_1023).jpg"
+      }
+    },
+    {
+      "id": "aqsa-minbar",
+      "era": "ayyubid",
+      "name": "منبر الأقصى",
+      "when": "564 هـ / 1168 – 1169 م",
+      "from": "صُنع في حلب للمسجد الأقصى",
+      "now": "احترق سنة 1969، وبقاياه في المتحف الإسلامي بالقدس",
+      "text": "أمر نور الدين زنكي بصنعه في حلب، والقدس يومئذ في يد الصليبيين. فلما فتحها صلاح الدين حمله إلى المسجد الأقصى.",
+      "more": "نحو 6500 قطعة متشابكة بلا غراء ولا مسامير من معدن، وعليه أسماء خمسة من صنّاعه. بقي في الأقصى قرابة ثمانية قرون، حتى أحرقه متطرف أسترالي في 21 آب 1969. ومنذ سنة 2007 يقوم مكانه منبر على مثاله صُنع في عمّان. والصورة من ثلاثينيات القرن العشرين.",
+      "made": "خشب مطعّم بالعاج والأبنوس والصدف",
+      "tall": 2.3,
+      "span": 5,
+      "rest": "frame",
+      "view": [
+        551,
+        760
+      ],
+      "form": "picture",
+      "ratio": 0.725,
+      "source": {
+        "name": "ويكيبيديا",
+        "url": "https://en.wikipedia.org/wiki/Minbar_of_the_al-Aqsa_Mosque"
+      },
+      "photo": {
+        "by": "Matson Collection",
+        "license": "ملكية عامة",
+        "url": "https://commons.wikimedia.org/wiki/File:El_Aksa_(i.e.,_al-Aqsa)_Mosque._Cedar_pulpit_%26_mihrab_LOC_matpc.03246.jpg"
+      }
+    },
+    {
+      "id": "saladin-tomb",
+      "era": "ayyubid",
+      "name": "ضريح صلاح الدين",
+      "when": "592 هـ / 1196 م",
+      "from": "بجوار الجامع الأموي، دمشق",
+      "now": "في مكانه",
+      "text": "هنا قبر صلاح الدين الأيوبي، محرّر القدس. توفي في دمشق سنة 589 هـ / 1193 م، وبنى له ابنه هذا الضريح.",
+      "more": "يروي ابن شدّاد، قاضيه وصاحبه، أنه مات ولم يترك في خزانته إلا سبعة وأربعين درهمًا وقطعة ذهب واحدة. وفي الضريح قبران: الأول من خشب، ويُقال إنه دُفن فيه، والثاني من رخام أُهدي في العهد العثماني.",
+      "made": "قبر مكسوّ بقماش أخضر مطرّز",
+      "tall": 1.9,
+      "span": 7,
+      "rest": "frame",
+      "lead": true,
+      "view": [
+        1000,
+        750
+      ],
+      "form": "picture",
+      "ratio": 1.3333,
+      "source": {
+        "name": "ويكيبيديا",
+        "url": "https://en.wikipedia.org/wiki/Mausoleum_of_Saladin"
+      },
+      "photo": {
+        "by": "Godfried Warreyn",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Graf_Saladin_Damascus.JPG"
+      }
+    },
+    {
+      "id": "astrolabe",
+      "era": "ayyubid",
+      "name": "أسطرلاب السرّاج",
+      "when": "628 هـ / 1230 – 1231 م",
+      "from": "دمشق",
+      "now": "المتحف البحري الوطني، غرينتش",
+      "text": "آلة لمعرفة الوقت ومواضع النجوم. صنعه السرّاج المؤذّن في دمشق، ونقش عليه اسمه وسنة صنعه.",
+      "more": "في شبكته 25 مؤشّرًا على هيئة الخناجر، يدلّ كل منها على نجم. وفي داخله جدول فيه 38 مدينة، ومع كل مدينة جهة القبلة منها، أُضيف في النصف الثاني من القرن نفسه. ومن حاجة المسلمين إلى مواقيت الصلاة وجهة القبلة ازدهر علم الفلك.",
+      "made": "نحاس أصفر",
+      "tall": 0.62,
+      "span": 4,
+      "rest": "hang",
+      "view": [
+        721,
+        730
+      ],
+      "size": "قطره 11.6 سم",
+      "form": "figure",
+      "ratio": 0.9454,
+      "deep": 0.035,
+      "gleam": 0.35,
+      "source": {
+        "name": "متاحف غرينتش الملكية",
+        "url": "https://www.rmg.co.uk/collections/objects/rmgc-object-10710"
+      },
+      "photo": {
+        "by": "Clem Rutter",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Astrolabe_1230_Damascus_6316.JPG"
+      }
+    },
+    {
+      "id": "barberini",
+      "era": "ayyubid",
+      "name": "إناء الناصر يوسف",
+      "when": "1237 – 1260 م",
+      "from": "دمشق أو حلب",
+      "now": "متحف اللوفر، باريس",
+      "text": "نحاس مطعّم بالفضة، صُنع للناصر يوسف، آخر ملوك الأيوبيين في حلب ودمشق. ثم اقتنته عائلة باربيريني في روما.",
+      "more": "الناصر يوسف هو ابن حفيد صلاح الدين، حكم حلب ثم ضمّ دمشق، وانتهى ملكه حين دخل المغول البلاد سنة 1260. ومن عائلة باربيريني البابا أوربان الثامن، وإليها يُنسب الإناء اليوم.",
+      "made": "نحاس مطعّم بالفضة",
+      "tall": 0.78,
+      "span": 4,
+      "rest": "stand",
+      "pair": true,
+      "view": [
+        588,
+        730
+      ],
+      "size": "ارتفاعه 40.9 سم",
+      "form": "vessel",
+      "ratio": 0.738,
+      "gleam": 0.3,
+      "outline": [
+        0.0496,
+        0.0945,
+        0.1133,
+        0.1176,
+        0.1163,
+        0.1137,
+        0.1124,
+        0.1143,
+        0.1165,
+        0.1193,
+        0.1216,
+        0.1231,
+        0.1253,
+        0.1274,
+        0.1301,
+        0.1411,
+        0.14,
+        0.1469,
+        0.1689,
+        0.2035,
+        0.235,
+        0.2644,
+        0.291,
+        0.3137,
+        0.3317,
+        0.3439,
+        0.3514,
+        0.3552,
+        0.358,
+        0.3636,
+        0.3674,
+        0.3637,
+        0.3615,
+        0.3546,
+        0.3498,
+        0.3464,
+        0.3418,
+        0.3356,
+        0.3274,
+        0.3154,
+        0.3028,
+        0.2902,
+        0.2768,
+        0.263,
+        0.248,
+        0.2345,
+        0.2203,
+        0.2062,
+        0.1935,
+        0.1804,
+        0.1692,
+        0.1602,
+        0.1581,
+        0.1509,
+        0.1243,
+        0.1206
+      ],
+      "source": {
+        "name": "جامعة واشنطن، مشروع طريق الحرير",
+        "url": "https://depts.washington.edu/silkroad/museums/ml/syria.html"
+      },
+      "photo": {
+        "by": "Shonagon",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Vase_Barberini_-_Mus%C3%A9e_du_Louvre_Arts_de_l'Islam_OA_4090.jpg"
+      }
+    },
+    {
+      "id": "raqqa-jar",
+      "era": "ayyubid",
+      "name": "جرّة من الرقة",
+      "when": "القرن 12 – 13 م",
+      "from": "الرقة",
+      "now": "متحف هنتنغتون للفنون، أمريكا",
+      "text": "جرّة لحفظ الزيت أو التوابل، تدور حولها زخرفة على هيئة الكتابة.",
+      "more": "صُنعت من طين أبيض يكسوه زجاج شفاف، ورُسمت زخارفها قبل التزجيج. وكان هذا الخزف من عماد تجارة الرقة في زمن الأيوبيين. أما الحروف حولها فللزينة، ولا تُقرأ.",
+      "made": "خزف مزجّج",
+      "tall": 0.78,
+      "span": 4,
+      "rest": "stand",
+      "pair": true,
+      "view": [
+        471,
+        730
+      ],
+      "form": "vessel",
+      "ratio": 0.555,
+      "gleam": 0.45,
+      "outline": [
+        0.1106,
+        0.1947,
+        0.2149,
+        0.2029,
+        0.1857,
+        0.1801,
+        0.1775,
+        0.1768,
+        0.1773,
+        0.1921,
+        0.2232,
+        0.2481,
+        0.2604,
+        0.267,
+        0.2707,
+        0.2733,
+        0.2751,
+        0.276,
+        0.2748,
+        0.2729,
+        0.2706,
+        0.2675,
+        0.264,
+        0.26,
+        0.2566,
+        0.2536,
+        0.2509,
+        0.2482,
+        0.2452,
+        0.2423,
+        0.2401,
+        0.238,
+        0.2359,
+        0.2336,
+        0.2321,
+        0.2303,
+        0.2288,
+        0.2277,
+        0.227,
+        0.2265,
+        0.2261,
+        0.2253,
+        0.2253,
+        0.2246,
+        0.223,
+        0.2215,
+        0.2189,
+        0.2139,
+        0.2039,
+        0.1896,
+        0.1733,
+        0.1584,
+        0.1428,
+        0.1212,
+        0.085,
+        0.0825
+      ],
+      "source": {
+        "name": "متحف المتروبوليتان، عن فن الأيوبيين",
+        "url": "https://www.metmuseum.org/toah/hd/ayyu/hd_ayyu.htm"
+      },
+      "photo": {
+        "by": "Daderot",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Storage_jar_for_shipping_oil_or_spices,_with_stylized_calligraphy,_Syria,_Raqqa,_12th-13th_century_AD,_composite_body_with_turquoise_glaze_-_Huntington_Museum_of_Art_-_DSC05006.JPG"
+      }
+    },
+    {
+      "id": "baybars-mihrab",
+      "era": "mamluk",
+      "name": "محراب الظاهرية",
+      "when": "676 – 680 هـ / 1277 – 1281 م",
+      "from": "المدرسة الظاهرية، دمشق",
+      "now": "في مكانه",
+      "text": "محراب من الرخام الملوّن في حجرة قبر الظاهر بيبرس. وفوقه فسيفساء من شجر وقصور، كالتي في الجامع الأموي.",
+      "more": "بنى المدرسة المهندس إبراهيم بن غنائم، بأمر الملك السعيد ابن بيبرس بعد وفاة أبيه سنة 676 للهجرة. وفي أواخر القرن التاسع عشر جعلها الشيخ طاهر الجزائري ورفاقه مكتبة عامة، فعُرفت بالمكتبة الظاهرية.",
+      "made": "رخام وفسيفساء من زجاج",
+      "tall": 2.6,
+      "span": 7,
+      "rest": "frame",
+      "lead": true,
+      "view": [
+        683,
+        1000
+      ],
+      "form": "picture",
+      "ratio": 0.683,
+      "source": {
+        "name": "ويكيبيديا",
+        "url": "https://en.wikipedia.org/wiki/Zahiriyya_Library"
+      },
+      "photo": {
+        "by": "Frank Kidner",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Madrasa_al-Zahiriyya,_Damascus_(%D8%AF%D9%85%D8%B4%D9%82),_Syria_-_Burial_chamber_mihrab_looking_southwest_-_PHBZ024_2016_1317_-_Dumbarton_Oaks_(edited).jpg"
+      }
+    },
+    {
+      "id": "mosque-lamp",
+      "era": "mamluk",
+      "name": "مشكاة من الزجاج المذهّب",
+      "when": "نحو 1350 م",
+      "from": "سوريا أو مصر",
+      "now": "المتحف البريطاني، لندن",
+      "text": "زجاج مذهّب وملوّن بالمينا، تزيّنه أزهار اللوتس. كانت تُعلَّق في الجامع وفي داخلها سراج.",
+      "more": "تخلو من الكتابة، خلافًا لأكثر المشكاوات. وأزهار اللوتس فيها من أثر الفن الصيني، الذي وصل مع التجارة. فإذا أُشعل السراج لمعت الأزهار على أرضيتها الزرقاء.",
+      "made": "زجاج مذهّب ومطليّ بالمينا",
+      "tall": 0.9,
+      "span": 5,
+      "rest": "lamp",
+      "view": [
+        608,
+        866
+      ],
+      "size": "ارتفاعها 38.5 سم",
+      "form": "lamp",
+      "ratio": 0.6214,
+      "gleam": 0.4,
+      "outline": [
+        0.1334,
+        0.2735,
+        0.3071,
+        0.3048,
+        0.2958,
+        0.2858,
+        0.2752,
+        0.2656,
+        0.2576,
+        0.2488,
+        0.239,
+        0.2295,
+        0.2198,
+        0.211,
+        0.2002,
+        0.1918,
+        0.184,
+        0.1771,
+        0.1706,
+        0.1644,
+        0.1582,
+        0.1511,
+        0.1552,
+        0.1791,
+        0.201,
+        0.2234,
+        0.2567,
+        0.2918,
+        0.3063,
+        0.3091,
+        0.3055,
+        0.3044,
+        0.3004,
+        0.299,
+        0.2968,
+        0.2938,
+        0.2882,
+        0.279,
+        0.2652,
+        0.245,
+        0.2162,
+        0.1742,
+        0.1084,
+        0.0703,
+        0.0758,
+        0.087,
+        0.1138,
+        0.1393,
+        0.156,
+        0.1646,
+        0.1671,
+        0.163,
+        0.1518,
+        0.1311,
+        0.0975,
+        0.0946
+      ],
+      "source": {
+        "name": "المتحف البريطاني",
+        "url": "https://islamicworld.britishmuseum.org/collection/RRM10296"
+      },
+      "photo": {
+        "by": "Vassil",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:British_Museum_The_Islamic_world_Mosque_lamp_with_Lotus_flowers_Egypt_About_1350_21022019_7639.jpg"
+      }
+    },
+    {
+      "id": "baptistere",
+      "era": "mamluk",
+      "name": "حوض محمد بن الزين",
+      "when": "1330 – 1340 م",
+      "from": "سوريا أو مصر",
+      "now": "متحف اللوفر، باريس",
+      "text": "وقّع الصانع اسمه عليه ست مرات. ثم انتقل إلى فرنسا، فصار حوضًا لعماد أبناء ملوكها.",
+      "more": "يدور حوله رجال البلاط والفرسان في الصيد، وتملأ قاعه الأسماك وحيوانات الماء. ولا نعرف لمن صُنع. ونُسب في فرنسا إلى الملك لويس التاسع، غير أنه صُنع بعد موته بعشرات السنين.",
+      "made": "نحاس مطعّم بالفضة والذهب",
+      "tall": 0.62,
+      "span": 7,
+      "rest": "stand",
+      "lead": true,
+      "view": [
+        1180,
+        824
+      ],
+      "size": "23.2 × 50 سم",
+      "form": "figure",
+      "ratio": 1.4614,
+      "deep": 0.3,
+      "gleam": 0.35,
+      "source": {
+        "name": "متحف اللوفر",
+        "url": "https://www.louvre.fr/expositions-et-evenements/expositions/mamlouks/oeuvres-en-lumiere/une-icone-ambigue"
+      },
+      "photo": {
+        "by": "Shonagon",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Baptist%C3%A8re_de_Saint_Louis_-_Mus%C3%A9e_du_Louvre_Arts_de_l'Islam_LP_16.jpg"
+      }
+    },
+    {
+      "id": "elephant-clock",
+      "era": "mamluk",
+      "name": "ساعة الفيل",
+      "when": "715 هـ / 1315 م",
+      "from": "سوريا",
+      "now": "متحف المتروبوليتان، نيويورك",
+      "text": "من كتاب الجزري في الآلات العجيبة: كل نصف ساعة يصفر الطائر، وتسقط كرة في فم التنين.",
+      "more": "في بطن الفيل حوض ماء، يطفو فيه وعاء مثقوب يغوص في نصف ساعة. فإذا غاص شدّ حبلًا، فتحرّك كل ما فوقه. وكان الجزري مهندسًا من أعالي الجزيرة، وصف في كتابه خمسين آلة وأتمّه سنة 1206. ومن هذه النسخة أوراق متفرقة في متاحف العالم.",
+      "made": "ألوان وذهب على الورق",
+      "tall": 1.8,
+      "span": 5,
+      "rest": "frame",
+      "view": [
+        533,
+        760
+      ],
+      "size": "30 × 19.7 سم",
+      "form": "picture",
+      "ratio": 0.7013,
+      "source": {
+        "name": "متحف المتروبوليتان",
+        "url": "https://www.metmuseum.org/art/collection/search/451402"
+      },
+      "photo": {
+        "by": "متحف المتروبوليتان",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:%22The_Elephant_Clock%22,_Folio_from_a_Book_of_the_Knowledge_of_Ingenious_Mechanical_Devices_by_al-Jazari_MET_DP234075.jpg"
+      }
+    },
+    {
+      "id": "aleppo-minbar",
+      "era": "mamluk",
+      "name": "منبر الجامع الكبير بحلب",
+      "when": "693 – 741 هـ / 1293 – 1341 م",
+      "from": "الجامع الأموي الكبير، حلب",
+      "now": "عاد إلى الجامع سنة 2025",
+      "text": "فكّكه أهل حلب سرًّا سنة 2013 لينقذوه من الحرب، وأخفوه أحد عشر عامًا. ثم عاد إلى مكانه سنة 2025.",
+      "more": "عليه اسم السلطان الناصر محمد بن قلاوون، واسم صانعه محمد بن علي الموصلي. صوّر المنقذون قطعه ولفّوها واحدة واحدة، ثم نقلوها من مخبأ إلى مخبأ في ريف حلب. وفي آخر الأمر لم يعرف مكانها إلا أربعة. والصورة من سنة 2010.",
+      "made": "خشب الأبنوس والعاج",
+      "tall": 2.2,
+      "span": 5,
+      "rest": "frame",
+      "view": [
+        651,
+        760
+      ],
+      "form": "picture",
+      "ratio": 0.8566,
+      "source": {
+        "name": "مجلة الفراتس",
+        "url": "https://alpheratzmag.com/reports/20250302402/"
+      },
+      "photo": {
+        "by": "Bernard Gagnon",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Aleppo_05.jpg"
+      }
+    },
+    {
+      "id": "muhaqqaq",
+      "era": "mamluk",
+      "name": "صفحتان بخط المحقَّق",
+      "when": "القرن 15 م",
+      "from": "مصر أو سوريا",
+      "now": "متحف الفنون الجميلة، هيوستن",
+      "text": "حبر وذهب على الورق، من مصحف من زمن المماليك. وكان المحقَّق من أحبّ الخطوط لنسخ المصاحف.",
+      "more": "المحقَّق أحد الأقلام الستة في الخط العربي، ومعنى اسمه المُتقَن. حروفه طويلة قائمة، ونهاياتها مبسوطة. وعُدّ من أجمل الخطوط وأصعبها، وبلغ ذروته في زمن المماليك.",
+      "made": "حبر وذهب على الورق",
+      "tall": 1.5,
+      "span": 7,
+      "rest": "frame",
+      "lead": true,
+      "view": [
+        1000,
+        737
+      ],
+      "size": "46.4 × 34 سم",
+      "form": "picture",
+      "ratio": 1.3569,
+      "source": {
+        "name": "متحف المتروبوليتان، عن خطوط المماليك",
+        "url": "https://www.metmuseum.org/art/collection/search/447066"
+      },
+      "photo": {
+        "by": "متحف الفنون الجميلة، هيوستن",
+        "license": "ملكية عامة",
+        "url": "https://commons.wikimedia.org/wiki/File:Unknown_Egyptian_or_Syrian_-_Qur'anic_Bifolio_in_Muhaqqaq_Script_-_Google_Art_Project.jpg"
+      }
+    },
+    {
+      "id": "aleppo-room",
+      "era": "ottoman",
+      "name": "غرفة حلب",
+      "when": "1600 – 1603 م",
+      "from": "بيت عيسى بن بطرس، حلب",
+      "now": "متحف الفن الإسلامي، برلين",
+      "text": "خشب ملوّن كسا قاعة الضيوف في بيت تاجر حلبي. تجتمع عليه الأزهار ومشاهد الصيد والكتابات العربية.",
+      "more": "صاحب البيت عيسى بن بطرس، تاجر مسيحي من حلب، والتواريخ المكتوبة على الخشب بين 1600 و1603. انتقلت الألواح إلى برلين سنة 1912، ورُمّمت في السنوات الأخيرة. ومن المقرّر أن تُعرض من جديد سنة 2027.",
+      "made": "خشب أرز ملوّن",
+      "tall": 2.5,
+      "span": 4,
+      "rest": "frame",
+      "pair": true,
+      "view": [
+        504,
+        640
+      ],
+      "form": "picture",
+      "ratio": 0.7875,
+      "source": {
+        "name": "متحف الفن الإسلامي، برلين",
+        "url": "https://www.smb.museum/museen-einrichtungen/museum-fuer-islamische-kunst/sammeln-forschen/forschung-kooperation/sonderrestaurierung-des-aleppo-zimmers/"
+      },
+      "photo": {
+        "by": "متحف الفن الإسلامي، برلين",
+        "license": "ملكية عامة",
+        "url": "https://commons.wikimedia.org/wiki/File:Aleppo_Room_-_Google_Art_Project.jpg"
+      }
+    },
+    {
+      "id": "damascus-room",
+      "era": "ottoman",
+      "name": "القاعة الشامية",
+      "when": "1119 هـ / 1707 م",
+      "from": "داخل سور دمشق القديمة",
+      "now": "متحف المتروبوليتان، نيويورك",
+      "text": "قاعة استقبال دمشقية كاملة من الخشب الملوّن والصدف والرخام. فُكّكت ونُقلت إلى نيويورك سنة 1934.",
+      "more": "في مدخلها بركة ماء، ويليه مجلس الضيوف، أعلى منه بدرجة. وعلى جدرانها أبيات من الشعر بين الزخارف البارزة. تاريخها المكتوب 1119 للهجرة، وارتفاعها أكثر من ستة أمتار.",
+      "made": "خشب ملوّن، وذهب وصدف ورخام",
+      "tall": 2.9,
+      "span": 4,
+      "rest": "frame",
+      "pair": true,
+      "view": [
+        479,
+        640
+      ],
+      "form": "picture",
+      "ratio": 0.7484,
+      "source": {
+        "name": "متحف المتروبوليتان",
+        "url": "https://www.metmuseum.org/toah/works-of-art/1970.170"
+      },
+      "photo": {
+        "by": "متحف المتروبوليتان",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Damascus_Room_MET_DP240367.jpg"
+      }
+    },
+    {
+      "id": "mahmal",
+      "era": "ottoman",
+      "name": "المحمل الشامي",
+      "when": "1067 هـ / 1656 – 1657 م",
+      "from": "صُنع في إسطنبول لقافلة الحج من دمشق",
+      "now": "مجموعة خليلي للفن الإسلامي، لندن",
+      "text": "كسوة المحمل الذي كان يسير على جمل مع قافلة الحج، من دمشق إلى مكة.",
+      "more": "المحمل هودج يرمز إلى رعاية السلطان للحرمين. وكانت دمشق مجمع حجّاج الشام والأناضول، ومنها تخرج القافلة كل عام في موكب ينتظره الناس. والكسوة من حرير أخضر مطرّز بخيوط الفضة، وعليها اسم السلطان محمد الرابع.",
+      "made": "حرير وخيوط فضة مذهّبة",
+      "tall": 2.5,
+      "span": 4,
+      "rest": "stand",
+      "view": [
+        518,
+        730
+      ],
+      "size": "355 × 190 × 174 سم",
+      "form": "figure",
+      "ratio": 0.6287,
+      "deep": 0.22,
+      "source": {
+        "name": "مجموعة خليلي",
+        "url": "https://www.khalilicollections.org/?p=2800"
+      },
+      "photo": {
+        "by": "Khalili Collections",
+        "license": "CC BY-SA 3.0 IGO",
+        "url": "https://commons.wikimedia.org/wiki/File:Khalili_Collection_Hajj_Mahmal_cover.jpg"
+      }
+    },
+    {
+      "id": "damascus-tiles",
+      "era": "ottoman",
+      "name": "لوح قاشاني",
+      "when": "نحو 1600 م",
+      "from": "دمشق",
+      "now": "متحف هونولولو للفنون",
+      "text": "محراب مرسوم فيه قنديل وشمعتان ونعلان. كست بلاطات كهذه جدران المساجد والبيوت في دمشق.",
+      "more": "ازدهرت صناعة القاشاني في دمشق في القرن السادس عشر. وعُرف صنّاعها بالأزرق والفيروزي والأخضر الهادئ على أرضية بيضاء. ولعل القنديل في المحراب إشارة إلى آية النور.",
+      "made": "خزف مزجّج",
+      "tall": 2.3,
+      "span": 12,
+      "rest": "frame",
+      "lead": true,
+      "view": [
+        381,
+        640
+      ],
+      "form": "picture",
+      "ratio": 0.5953,
+      "source": {
+        "name": "متحف بروكلين، عن لوح مثله",
+        "url": "https://brooklynmuseum.org/objects/5124"
+      },
+      "photo": {
+        "by": "Haa900",
+        "license": "CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tile_panel_from_Damascus,_Syria,_17th_century,_glazed_stone-paste,_underglaze-painted,_Honolulu_Academy_of_Arts.JPG"
+      }
+    }
+  ]
+}

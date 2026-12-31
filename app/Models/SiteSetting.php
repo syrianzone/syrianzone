@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Edge\CloudflareEdgePurge;
 use App\Support\Facts;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -15,6 +16,12 @@ class SiteSetting extends Model
     public const HOMEPAGE_POPUP_KEY = 'homepage_popup';
 
     public const SITE_NAVIGATION_KEY = 'site_navigation';
+
+    public const CODEX_CONTRIBUTORS_SNAPSHOT_KEY = 'codex_contributors_snapshot';
+
+    private const NAVIGATION_CACHE_KEY = 'site_navigation_v2';
+
+    private const SHARED_CACHE_KEY = 'site_shared_v3';
 
     /** @var array{version?: string, aliases?: array<string, string>, icons?: array<string, array{light?: string, dark?: string}>}|null */
     private static ?array $moduleIconManifest = null;
@@ -83,7 +90,7 @@ class SiteSetting extends Model
             $path .= '?v='.rawurlencode($hash);
         }
 
-        return url($path);
+        return static::canonicalUrl($path);
     }
 
     /**
@@ -110,7 +117,23 @@ class SiteSetting extends Model
             return 'https:'.$trimmed;
         }
 
-        return url($trimmed);
+        return static::canonicalUrl($trimmed);
+    }
+
+    /**
+     * Resolve a site-relative path against `config('app.url')` rather than the
+     * incoming request's Host header, because navigation payloads are cached
+     * across requests and must never capture an internal container/proxy host.
+     */
+    private static function canonicalUrl(string $path): string
+    {
+        $base = rtrim((string) config('app.url'), '/');
+
+        if ($base === '') {
+            return url($path);
+        }
+
+        return $base.'/'.ltrim($path, '/');
     }
 
     private static function isGeneratedModuleIconUrl(?string $url): bool
@@ -137,7 +160,7 @@ class SiteSetting extends Model
      */
     public static function getPopup(): array
     {
-        return Cache::remember('site_popup', 300, function () {
+        return Cache::flexible('site_popup', [300, 600], function () {
             try {
                 $row = static::where('key', static::HOMEPAGE_POPUP_KEY)->first();
                 if (! $row || ! is_array($row->value)) {
@@ -152,25 +175,130 @@ class SiteSetting extends Model
     }
 
     /**
-     * Popup and navigation for the shared Inertia props, read with one cache
-     * round trip instead of two. Every page pays for this, and on the database
-     * cache store each lookup is its own query.
+     * Popup, navigation, and their precomputed content hashes for the shared
+     * Inertia props, read in one cache round trip without re-serializing and
+     * hashing the catalog on every request.
      *
-     * @return array{popup: array<string, mixed>, navigation: array<string, mixed>}
+     * @return array{popup: array<string, mixed>, popupKey: string, navigation: array<string, mixed>, navigationKey: string}
      */
     public static function shared(): array
     {
-        $cached = Cache::many(['site_popup', 'site_navigation']);
+        return Cache::flexible(self::SHARED_CACHE_KEY, [300, 600], function (): array {
+            $cached = Cache::many(['site_popup', self::NAVIGATION_CACHE_KEY]);
+            $popup = $cached['site_popup'] ?? static::getPopup();
+            $navigation = static::webNavigation($cached[self::NAVIGATION_CACHE_KEY] ?? static::getNavigation());
+
+            return [
+                'popup' => $popup,
+                'popupKey' => static::contentKey($popup),
+                'navigation' => $navigation,
+                'navigationKey' => static::contentKey($navigation),
+            ];
+        });
+    }
+
+    /**
+     * Lean projection of `getNavigation()` for the web Inertia shared prop:
+     * drops duplicated mobile-only keys (`text`, `target`, `surfaces`) and
+     * generated `/assets/icons/modules/` URLs when `iconKey` is present (the
+     * React app draws those inline via `ProjectIcon`). Mobile `/api/v1/navigation`
+     * and the admin editor keep the full `getNavigation()` payload.
+     *
+     * @param  array<string, mixed>  $navigation
+     * @return array<string, mixed>
+     */
+    public static function webNavigation(array $navigation): array
+    {
+        $items = [];
+        foreach ((array) ($navigation['items'] ?? []) as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $rawIconKey = ! empty($item['iconKey']) ? trim((string) $item['iconKey']) : null;
+            $canonicalIconKey = $rawIconKey !== null ? static::resolveIconKey($rawIconKey) : null;
+            $iconUrl = is_string($item['iconUrl'] ?? null) && $item['iconUrl'] !== '' ? $item['iconUrl'] : null;
+            $iconUrlDark = is_string($item['iconUrlDark'] ?? null) && $item['iconUrlDark'] !== '' ? $item['iconUrlDark'] : null;
+
+            $hasCustomLight = $iconUrl !== null && ! static::isGeneratedModuleIconUrl($iconUrl);
+            $hasCustomDark = $iconUrlDark !== null && ! static::isGeneratedModuleIconUrl($iconUrlDark);
+            // Retain both image variants if either is custom artwork or if the
+            // iconKey does not resolve to an inline ProjectIcon drawing.
+            $keepImage = $canonicalIconKey === null || $hasCustomLight || $hasCustomDark;
+
+            $subs = [];
+            foreach ((array) ($item['subCategories'] ?? []) as $sub) {
+                if (! is_array($sub)) {
+                    continue;
+                }
+                $subs[] = array_filter([
+                    'id' => $sub['id'] ?? '',
+                    'title' => $sub['title'] ?? '',
+                    'subtitle' => ($sub['subtitle'] ?? '') !== '' ? $sub['subtitle'] : null,
+                    'href' => $sub['href'] ?? '',
+                    'iconKey' => $sub['iconKey'] ?? null,
+                ], static fn ($v) => $v !== null);
+            }
+
+            $slim = [
+                'id' => $item['id'] ?? '',
+                'title' => $item['title'] ?? '',
+                'href' => $item['href'] ?? '/',
+                'iconKey' => $canonicalIconKey ?? $rawIconKey,
+                'group' => $item['group'] ?? null,
+                'groupOrder' => $item['groupOrder'] ?? null,
+                'isFlag' => (bool) ($item['isFlag'] ?? false),
+                'external' => (bool) ($item['external'] ?? false),
+                'isInternal' => (bool) ($item['isInternal'] ?? true),
+                'enabled' => (bool) ($item['enabled'] ?? true),
+                'showOnHome' => (bool) ($item['showOnHome'] ?? true),
+                'showInNavbar' => (bool) ($item['showInNavbar'] ?? true),
+                'isCustom' => (bool) ($item['isCustom'] ?? false),
+            ];
+
+            if (($item['subtitle'] ?? '') !== '') {
+                $slim['subtitle'] = $item['subtitle'];
+            }
+            if ($keepImage && $iconUrl !== null) {
+                $slim['iconUrl'] = $iconUrl;
+            }
+            if ($keepImage && $iconUrlDark !== null) {
+                $slim['iconUrlDark'] = $iconUrlDark;
+            }
+            if ($subs !== []) {
+                $slim['subCategories'] = $subs;
+            }
+
+            $items[] = $slim;
+        }
+
+        $useSeparateNavbarOrder = (bool) ($navigation['useSeparateNavbarOrder'] ?? false);
 
         return [
-            'popup' => $cached['site_popup'] ?? static::getPopup(),
-            'navigation' => $cached['site_navigation'] ?? static::getNavigation(),
+            'navbarTopCount' => $navigation['navbarTopCount'] ?? 6,
+            'useSeparateNavbarOrder' => $useSeparateNavbarOrder,
+            'navbarOrder' => $useSeparateNavbarOrder ? ($navigation['navbarOrder'] ?? []) : [],
+            'groups' => $navigation['groups'] ?? [],
+            'items' => $items,
+            'version' => $navigation['version'] ?? 1,
         ];
+    }
+
+    /**
+     * A short, stable hash for an Inertia once-prop payload.
+     */
+    public static function contentKey(mixed $value): string
+    {
+        return substr(hash('xxh128', json_encode($value) ?: ''), 0, 12);
     }
 
     public static function flushPopupCache(): void
     {
         Cache::forget('site_popup');
+        Cache::forget('site_shared_v1');
+        Cache::forget('site_shared_v2');
+        Cache::forget(self::SHARED_CACHE_KEY);
+        CloudflareEdgePurge::purgePaths(['/']);
     }
 
     /**
@@ -438,7 +566,7 @@ class SiteSetting extends Model
      */
     public static function getNavigation(): array
     {
-        return Cache::remember('site_navigation', 300, function () {
+        return Cache::flexible(self::NAVIGATION_CACHE_KEY, [300, 600], function () {
             $defaults = static::navigationDefaults();
 
             try {
@@ -478,6 +606,7 @@ class SiteSetting extends Model
                         $seenIds[$canonicalId] = true;
 
                         $raw['id'] = $canonicalId;
+                        $raw = static::resolveLegacyCodexNavigation($raw, $rawHref, $base);
                         $mergedItems[] = static::normalizeNavigationItem($raw, (int) $idx, $base === null, $base);
                     }
                 }
@@ -529,8 +658,54 @@ class SiteSetting extends Model
         });
     }
 
+    /**
+     * Show the new Codex destinations without rewriting the saved menu during a deploy.
+     *
+     * @param  array<string, mixed>  $item
+     * @param  array<string, mixed>|null  $base
+     * @return array<string, mixed>
+     */
+    private static function resolveLegacyCodexNavigation(array $item, string $href, ?array $base): array
+    {
+        if ($base === null) {
+            return $item;
+        }
+
+        if ($item['id'] === 'codex' && $href === 'https://discord.gg/NqE8849VzA') {
+            $item['href'] = $base['href'];
+            $item['target'] = $base['target'];
+            $item['type'] = $base['type'];
+            $item['external'] = $base['external'];
+            if (($item['subtitle'] ?? null) === 'مجتمع المبرمجين والمصممين السوريين على ديسكورد') {
+                $item['subtitle'] = $base['subtitle'];
+            }
+
+            $children = (array) ($item['subCategories'] ?? []);
+            $savedIds = array_column($children, 'id');
+            $savedHrefs = array_column($children, 'href');
+            foreach ($base['subCategories'] as $child) {
+                if (! in_array($child['id'], $savedIds, true) && ! in_array($child['href'], $savedHrefs, true)) {
+                    $children[] = $child;
+                }
+            }
+            $item['subCategories'] = $children;
+        }
+
+        if ($item['id'] === 'contributors' && $href === '/syrian-contributors') {
+            $item['href'] = $base['href'];
+            $item['target'] = $base['target'];
+        }
+
+        return $item;
+    }
+
     public static function flushNavigationCache(): void
     {
         Cache::forget('site_navigation');
+        Cache::forget(self::NAVIGATION_CACHE_KEY);
+        Cache::forget('site_shared_v1');
+        Cache::forget('site_shared_v2');
+        Cache::forget(self::SHARED_CACHE_KEY);
+        CloudflareEdgePurge::purgePaths(['/']);
     }
 }

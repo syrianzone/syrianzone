@@ -82,25 +82,25 @@ export default function Index({ meta, images, todayInfo }: RamadanHubProps) {
                     className="grid grid-cols-4 gap-2 text-center"
                     aria-label="العد التنازلي لبداية شهر رمضان"
                   >
-                    <div className="rounded-xl border border-border bg-card px-3 py-2.5">
+                    <div className="rounded-xl bg-background/80 px-3 py-2.5">
                       <span dir="ltr" className="block font-mono text-2xl font-bold tabular-nums text-primary">
                         {countdown ? countdown.days : Math.max(0, serverDaysLeft)}
                       </span>
                       <span className="text-[11px] text-muted-foreground">يوم</span>
                     </div>
-                    <div className="rounded-xl border border-border bg-card px-3 py-2.5">
+                    <div className="rounded-xl bg-background/80 px-3 py-2.5">
                       <span dir="ltr" className="block font-mono text-2xl font-bold tabular-nums text-primary">
                         {countdown ? String(countdown.hours).padStart(2, '0') : '--'}
                       </span>
                       <span className="text-[11px] text-muted-foreground">ساعة</span>
                     </div>
-                    <div className="rounded-xl border border-border bg-card px-3 py-2.5">
+                    <div className="rounded-xl bg-background/80 px-3 py-2.5">
                       <span dir="ltr" className="block font-mono text-2xl font-bold tabular-nums text-primary">
                         {countdown ? String(countdown.minutes).padStart(2, '0') : '--'}
                       </span>
                       <span className="text-[11px] text-muted-foreground">دقيقة</span>
                     </div>
-                    <div className="rounded-xl border border-border bg-card px-3 py-2.5">
+                    <div className="rounded-xl bg-background/80 px-3 py-2.5">
                       <span dir="ltr" className="block font-mono text-2xl font-bold tabular-nums text-primary">
                         {countdown ? String(countdown.seconds).padStart(2, '0') : '--'}
                       </span>
@@ -180,14 +180,12 @@ export default function Index({ meta, images, todayInfo }: RamadanHubProps) {
           </section>
 
           {/* Arabic FAQ section matching RamadanCityPreview FAQPage JSON-LD */}
-          <section aria-labelledby="ramadan-faq-heading">
-            <Card className="border-border bg-card/60">
-              <CardContent className="space-y-4 p-5 sm:p-6">
-                <h2 id="ramadan-faq-heading" className="flex items-center gap-2 text-lg font-bold text-foreground">
-                  <HelpCircle className="h-5 w-5 text-primary" aria-hidden="true" />
-                  <span>أسئلة شائعة حول إمساكية رمضان 1448 هـ / 2027 م</span>
-                </h2>
-                <Accordion type="multiple" defaultValue={['start']}>
+          <section aria-labelledby="ramadan-faq-heading" className="space-y-4 pt-2">
+            <h2 id="ramadan-faq-heading" className="flex items-center gap-2 text-lg font-bold text-foreground">
+              <HelpCircle className="h-5 w-5 text-primary" aria-hidden="true" />
+              <span>أسئلة شائعة حول إمساكية رمضان 1448 هـ / 2027 م</span>
+            </h2>
+            <Accordion type="multiple" defaultValue={['start']}>
                   <AccordionItem value="start">
                     <AccordionTrigger>متى يبدأ شهر رمضان 1448 هـ / 2027 م في سوريا؟</AccordionTrigger>
                     <AccordionContent>
@@ -223,18 +221,16 @@ export default function Index({ meta, images, todayInfo }: RamadanHubProps) {
                       </p>
                     </AccordionContent>
                   </AccordionItem>
-                </Accordion>
-                <div className="pt-1">
-                  <Link
-                    href="/muslim/prayer"
-                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground no-underline transition-colors hover:border-primary/40 hover:text-primary"
-                  >
-                    <MoonStar className="h-4 w-4 text-primary" aria-hidden="true" />
-                    <span>الانتقال إلى مواقيت الصلاة اليومية</span>
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
+            </Accordion>
+            <div className="pt-1">
+              <Link
+                href="/muslim/prayer"
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground no-underline transition-colors hover:border-primary/40 hover:text-primary"
+              >
+                <MoonStar className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>الانتقال إلى مواقيت الصلاة اليومية</span>
+              </Link>
+            </div>
           </section>
         </div>
       </MuslimShell>

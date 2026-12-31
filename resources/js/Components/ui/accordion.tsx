@@ -88,6 +88,7 @@ export function AccordionItem({
 }) {
   const ctx = React.useContext(AccordionItemContext)
   const isOpen = ctx?.open ?? false
+  const details = React.useRef<HTMLDetailsElement>(null)
 
   // Native <details>: collapsed content stays in the DOM (find-in-page, in-page
   // anchors) and the browser expands it natively when a match is inside. The
@@ -101,8 +102,16 @@ export function AccordionItem({
     ctx.toggle()
   }
 
+  // A tap on a server-rendered page can come before React does: the browser
+  // opens the item and nobody hears its `toggle`. Report it once on arrival.
+  React.useEffect(() => {
+    if (ctx && !ctx.open && details.current?.open) ctx.toggle()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   return (
     <details
+      ref={details}
       open={isOpen}
       onToggle={handleToggle}
       className={cn(

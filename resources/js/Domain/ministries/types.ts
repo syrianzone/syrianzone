@@ -2,6 +2,69 @@ export type MinistryKind = 'ministry' | 'sovereign';
 
 export type MinistryStatus = 'current' | 'merged' | 'split' | 'abolished';
 
+export type MinistrySubordinateBodyKind =
+    | 'directorate'
+    | 'agency'
+    | 'authority'
+    | 'commission'
+    | 'company'
+    | 'committee'
+    | 'institute'
+    | 'other';
+
+export interface MinistryHierarchyMember {
+    name_ar: string;
+    role_title_ar: string;
+    tier: string;
+    tier_label_ar: string;
+    is_acting: boolean;
+    started_at: string | null;
+    first_seen_at: string | null;
+    last_seen_at: string | null;
+    mentions_count: number;
+    decree: string | null;
+    source_url: string | null;
+    govtcvs_slug: string | null;
+    govtcvs_url: string | null;
+    portrait_url: string | null;
+    institution_name_ar: string | null;
+}
+
+export interface MinistryHierarchyTier {
+    tier: string;
+    tier_label_ar: string;
+    members: MinistryHierarchyMember[];
+}
+
+export interface MinistrySubordinateBody {
+    id: string;
+    slug: string;
+    name_ar: string;
+    name_en: string | null;
+    kind: MinistrySubordinateBodyKind | string;
+    description_ar: string | null;
+    official_entity_id: string | null;
+    syofficial_url: string | null;
+    website: string | null;
+    head_name_ar: string | null;
+    head_title_ar: string | null;
+    head_govtcvs_slug: string | null;
+    head_govtcvs_url: string | null;
+    head_portrait_url: string | null;
+    source_url: string | null;
+    first_seen_at: string | null;
+    last_seen_at: string | null;
+}
+
+export interface MinistryHierarchy {
+    leadership_tiers: MinistryHierarchyTier[];
+    subordinate_bodies: MinistrySubordinateBody[];
+    stats: {
+        leadership_count: number;
+        subordinate_bodies_count: number;
+    };
+}
+
 export interface MinistryMeta {
     updated_at: string;
     source_name_ar: string;
@@ -142,14 +205,26 @@ export interface MinistriesIndexProps {
     };
 }
 
+export interface MinistryGovWebSummary {
+    slug: string;
+    url: string;
+    score: number | null;
+    automated_score: number | null;
+    health_status: string;
+    checked_at: string | null;
+    gov_web_url: string;
+}
+
 export interface MinistryShowProps {
     meta: MinistryMeta;
     eras: GovernmentEra[];
     ministry: MinistrySummary;
+    hierarchy?: MinistryHierarchy;
     official_accounts: {
         primary: MinistryOfficialAccount | null;
         affiliated: MinistryOfficialAccount[];
     };
+    gov_web?: MinistryGovWebSummary | null;
     gov_apps: MinistryGovApp[];
     promises: MinistryPromise[];
     sources: MinistrySource[];
@@ -186,6 +261,17 @@ export const RESTRUCTURING_KIND_LABELS: Record<string, string> = {
     abolished: 'إلغاء منصب',
     reshuffle: 'تعديل حكومي',
     transition: 'تحوّل دستوري',
+};
+
+export const SUBORDINATE_BODY_KIND_LABELS: Record<string, string> = {
+    directorate: 'مديرية',
+    agency: 'مؤسسة',
+    authority: 'هيئة',
+    commission: 'هيئة عامة',
+    company: 'شركة عامة',
+    committee: 'لجنة',
+    institute: 'معهد',
+    other: 'جهة تابعة',
 };
 
 /**

@@ -6,6 +6,7 @@ use App\Mcp\Tools\PublicTool;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
 use App\Services\SyOfficial\SyOfficialRules;
+use App\Support\Governorates;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -35,6 +36,10 @@ class SearchOfficialAccountsTool extends PublicTool
             'category_id' => $schema->string()
                 ->description('Optional SyOfficial category id to filter by.'),
 
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->description('Optional canonical Syrian governorate slug to filter by (e.g. "damascus", "aleppo").'),
+
             'limit' => $schema->integer()
                 ->description('Maximum entities to return (1-200, default 50).')
                 ->min(1)
@@ -54,10 +59,16 @@ class SearchOfficialAccountsTool extends PublicTool
 
         $categories = SyOfficialDirectoryService::publicCategories();
         $categoryId = trim((string) ($validated['category_id'] ?? ''));
+        $governorateId = trim((string) ($validated['governorate_id'] ?? ''));
         $query = trim((string) ($validated['q'] ?? ''));
         $limit = (int) ($validated['limit'] ?? 50);
 
-        $filtered = SyOfficialDirectoryService::searchPublicEntities(app(SyOfficialPresenter::class), $categoryId, $query);
+        $filtered = SyOfficialDirectoryService::searchPublicEntities(
+            app(SyOfficialPresenter::class),
+            $categoryId,
+            $query,
+            $governorateId,
+        );
 
         $total = count($filtered);
         $sliced = array_slice($filtered, 0, $limit);

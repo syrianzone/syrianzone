@@ -1,0 +1,141 @@
+/* A waiting online table (WaitingSeats.tsx): a round table and its seats. */
+.sz-wait {
+    container-type: inline-size;
+    position: relative;
+    width: min(100%, 27rem, 58svh);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.sz-wait__table {
+    position: absolute;
+    inset: 20%;
+    display: grid;
+    grid-template-columns: repeat(2, 21%);
+    place-content: center;
+    gap: 9%;
+    border-radius: 50%;
+    background: hsl(var(--world-deep) / 0.45);
+    color: hsl(var(--world-ink) / 0.16);
+}
+
+.sz-wait__table--race {
+    grid-template-columns: repeat(2, 14%);
+}
+
+.sz-wait__seat {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    width: 33cqw;
+    text-align: center;
+}
+
+.sz-wait__seat--n {
+    top: 0;
+    left: 33.5cqw;
+}
+.sz-wait__seat--s {
+    bottom: 0;
+    left: 33.5cqw;
+}
+.sz-wait__seat--w {
+    left: 0;
+    top: 36cqw;
+}
+.sz-wait__seat--e {
+    right: 0;
+    top: 36cqw;
+}
+
+.sz-wait__chip {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 22cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-family: var(--font-display);
+    font-size: 10cqw;
+    font-weight: 800;
+    box-shadow: 0 0 0 0.35rem hsl(var(--world-ground));
+    animation: sz-wait-in 420ms var(--world-spring) both;
+}
+
+.sz-wait__seat--ours .sz-wait__chip {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+/* An empty seat is only its outline, in its side's colour. */
+.sz-wait__chip--empty,
+.sz-wait__seat--ours .sz-wait__chip--empty {
+    background: hsl(var(--world-ground));
+    border: 2px dashed hsl(var(--world-ink) / 0.6);
+    color: hsl(var(--world-ink));
+}
+
+.sz-wait__seat--ours .sz-wait__chip--empty {
+    border-color: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp));
+}
+
+/* Whose pieces the seat plays. */
+.sz-wait__piece {
+    position: absolute;
+    right: -3cqw;
+    bottom: -1cqw;
+    width: 8cqw;
+}
+
+.sz-wait__sit .sz-wait__piece > svg,
+.sz-wait__piece > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.sz-wait__sit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    transition: transform 160ms var(--world-ease);
+}
+
+.sz-wait__sit svg {
+    width: 45%;
+    height: 45%;
+}
+
+.sz-wait__sit:active {
+    transform: scale(0.94);
+}
+
+@media (hover: hover) {
+    .sz-wait__sit:hover .sz-wait__chip {
+        background: hsl(var(--world-lamp));
+        color: hsl(var(--world-lamp-ink));
+    }
+}
+
+@keyframes sz-wait-in {
+    from {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-wait * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

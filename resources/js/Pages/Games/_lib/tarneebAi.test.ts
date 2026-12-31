@@ -73,9 +73,23 @@ describe('chooseBid', () => {
   it('bids on a strong hand and passes on a weak one', () => {
     const round = createRound(DEFAULT_TARNEEB, 0, seeded(7));
     const seat = round.turn!;
-    const strong = chooseBid(withHand(round, seat, STRONG), seat);
-    expect(strong).toBeGreaterThanOrEqual(DEFAULT_TARNEEB.minBid);
+    expect(chooseBid(withHand(round, seat, STRONG), seat)).not.toBeNull();
     expect(chooseBid(withHand(round, seat, WEAK), seat)).toBeNull();
+  });
+
+  it('bids no more than the auction needs, since a missed bid is lost', () => {
+    const round = createRound(DEFAULT_TARNEEB, 0, seeded(7));
+    const seat = round.turn!;
+    expect(chooseBid(withHand(round, seat, STRONG), seat)).toBe(DEFAULT_TARNEEB.minBid);
+    const raised = bid(round, seat, 9);
+    expect(chooseBid(withHand(raised, raised.turn!, STRONG), raised.turn!)).toBe(10);
+  });
+
+  it('leaves its partner to play a bid nobody has beaten', () => {
+    const round = createRound(DEFAULT_TARNEEB, 0, seeded(7));
+    const opened = bid(round, round.turn!, 7);
+    const partners = pass(opened, opened.turn!);
+    expect(chooseBid(withHand(partners, partners.turn!, STRONG), partners.turn!)).toBeNull();
   });
 });
 

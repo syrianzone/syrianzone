@@ -3,11 +3,13 @@
 namespace App\Services\Directories;
 
 use App\Models\DirectorySuggestion;
+use App\Services\Martyrs\MartyrRules;
 use Illuminate\Validation\Rule;
 
 /**
  * Validation rules for visitor suggestions across `govtcvs`, `syofficial`,
- * `govapps`, `phonebook` and `abroad`, and for an editor's review of one.
+ * `govapps`, `phonebook`, `abroad`, `sites`, `jobs`, `codex`, `martyrs` and
+ * `justice`, and for an editor's review of one.
  */
 final class DirectorySuggestionRules
 {
@@ -58,7 +60,20 @@ final class DirectorySuggestionRules
             'payload.official_url.url' => 'يرجى إدخال رابط موقع رسمي صحيح.',
             'payload.android_url.url' => 'يرجى إدخال رابط Google Play صحيح.',
             'payload.apple_url.url' => 'يرجى إدخال رابط App Store صحيح.',
+            'payload.url.required' => 'يرجى إدخال الرابط.',
             'payload.url.url' => 'يرجى إدخال رابط موقع صحيح يبدأ بـ https:// أو http://.',
+            'payload.organization.required' => 'يرجى كتابة اسم الجهة صاحبة الوظيفة.',
+            'payload.governorate.in' => 'يرجى اختيار المحافظة من القائمة.',
+            'payload.bio.max' => 'النبذة طويلة (الحد الأقصى 600 حرف).',
+            'payload.deadline.date_format' => 'يرجى اختيار آخر موعد للتقديم من التقويم.',
+            'payload.github_url.required' => 'يرجى إدخال رابط مستودع المشروع.',
+            'payload.github_url.url' => 'يرجى إدخال رابط مستودع صحيح يبدأ بـ https:// أو http://.',
+            'payload.homepage_url.url' => 'يرجى إدخال رابط معاينة صحيح يبدأ بـ https:// أو http://.',
+            'payload.section.in' => 'يرجى اختيار القسم من القائمة.',
+            'payload.verdict_status.in' => 'يرجى اختيار حالة الحكم أو التوقيف من القائمة.',
+            'payload.verdict_date.date_format' => 'يرجى اختيار تاريخ الحكم من التقويم.',
+            'payload.role.max' => 'الصفة أو المنصب طويل جداً (الحد الأقصى 200 حرف).',
+            'payload.court.max' => 'اسم المحكمة طويل جداً (الحد الأقصى 200 حرف).',
         ];
     }
 
@@ -148,6 +163,42 @@ final class DirectorySuggestionRules
                     'max:2048',
                 ],
                 'payload.category' => ['nullable', 'string', 'max:120'],
+            ],
+            'jobs' => [
+                'payload.url' => [
+                    Rule::requiredIf(fn () => $kind === 'add'),
+                    'nullable',
+                    'url:http,https',
+                    'max:2048',
+                ],
+                'payload.organization' => [
+                    Rule::requiredIf(fn () => $kind === 'add'),
+                    'nullable',
+                    'string',
+                    'max:200',
+                ],
+                'payload.place' => ['nullable', 'string', 'max:200'],
+                'payload.deadline' => ['nullable', 'date_format:Y-m-d'],
+            ],
+            'codex' => [
+                'payload.github_url' => [
+                    Rule::requiredIf(fn () => $kind === 'add'),
+                    'nullable',
+                    'url:http,https',
+                    'max:2048',
+                ],
+                'payload.homepage_url' => ['nullable', 'url:http,https', 'max:2048'],
+                'payload.category' => ['nullable', 'string', 'max:64'],
+                'payload.primary_language' => ['nullable', 'string', 'max:64'],
+                'payload.license' => ['nullable', 'string', 'max:64'],
+            ],
+            'martyrs' => MartyrRules::facts('payload.'),
+            'justice' => [
+                'payload.section' => ['nullable', 'string', Rule::in(['verdict', 'detainee', 'hierarchy', 'general'])],
+                'payload.role' => ['nullable', 'string', 'max:200'],
+                'payload.verdict_status' => ['nullable', 'string', Rule::in(['death', 'life', 'prison', 'trial', 'detained', 'other'])],
+                'payload.court' => ['nullable', 'string', 'max:200'],
+                'payload.verdict_date' => ['nullable', 'date_format:Y-m-d'],
             ],
             default => [],
         };

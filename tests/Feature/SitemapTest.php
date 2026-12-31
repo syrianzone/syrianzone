@@ -51,7 +51,7 @@ test('sitemap lists the public pages including games and compass stats', functio
         '/compass/stats',
         '/games',
         '/games/2048',
-        '/games/solitare',
+        '/games/solitaire',
         '/games/tarneeb',
         '/games/trix',
         '/about',

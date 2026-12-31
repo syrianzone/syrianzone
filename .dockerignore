@@ -8,17 +8,38 @@ node_modules/
 vendor/
 frontend/
 
-# Mobile apps are built separately; the web image never reads them
+# Mobile apps and non-runtime directories are never read by the web image
 mobile/
+ios-app/
+android/
 _legacy/
+study/
+dbdump/
+syrianzonepp/
+docs/
+tests/
+deploy/
+.github/
 
-# Ignore local database backups and environment files
+# Ignore local database backups, secrets, signing keys, and environment files
 *.sql
 database_dump.sql
 .env
 .env.*
 .phpunit.cache
 .phpunit.result.cache
+*.jks
+*.keystore
+key.properties
+*.pem
+*.p12
+*.key
+auth.json
+storage/*.key
+
+# Ignore local runtime binaries
+/frankenphp
+**/caddy
 
 # Ignore Laravel dynamic runtime files
 storage/framework/cache/data/*

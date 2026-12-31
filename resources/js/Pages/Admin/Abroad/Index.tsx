@@ -12,20 +12,34 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import {
     abroadAdminApi,
     type AdminAbroadCountry,
+    type AdminAbroadOfficialEntity,
     type AdminAbroadResource,
 } from '@/Domain/abroad/api';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/Components/ui/dialog';
+import FieldError, { fieldA11y } from '@/Components/ui/field-error';
+import { Input } from '@/Components/ui/input';
+import { Label } from '@/Components/ui/label';
+import { Switch } from '@/Components/ui/switch';
 import { abroadKind } from '@/Domain/abroad/vocabulary';
 import SuggestionsReviewPanel from '@/Domain/suggestions/SuggestionsReviewPanel';
-import { apiErrorMessage } from '@/Lib/api';
+import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import { useCan } from '@/Lib/useCan';
-import { Edit3, ExternalLink, Eye, EyeOff, Globe2, Inbox, Plus } from 'lucide-react';
+import { Edit3, ExternalLink, Eye, EyeOff, Flag, Globe2, Inbox, Loader2, Plus } from 'lucide-react';
 import ResourceDialog from './_components/ResourceDialog';
 
 interface AdminAbroadProps {
     countries: AdminAbroadCountry[];
     resources: AdminAbroadResource[];
+    officialEntities?: AdminAbroadOfficialEntity[];
     pendingSuggestionsCount?: number;
 }
 
@@ -48,6 +62,7 @@ function linkStatusBadge(status: string | null, httpStatus: number | null) {
 export default function AbroadAdminIndex({
     countries,
     resources,
+    officialEntities = [],
     pendingSuggestionsCount: initialPendingSuggestionsCount = 0,
 }: AdminAbroadProps) {
     const can = useCan();
@@ -60,6 +75,16 @@ export default function AbroadAdminIndex({
     const [dialogOpen, setDialogOpen] = useState(false);
     const [selectedResource, setSelectedResource] = useState<AdminAbroadResource | null>(null);
     const [togglingSlug, setTogglingSlug] = useState<string | null>(null);
+    const [countryDialogOpen, setCountryDialogOpen] = useState(false);
+    const [countryForm, setCountryForm] = useState({
+        slug: '',
+        iso2: '',
+        name_ar: '',
+        name_en: '',
+        is_active: true,
+    });
+    const [countryErrors, setCountryErrors] = useState<Record<string, string>>({});
+    const [countrySaving, setCountrySaving] = useState(false);
 
     useEffect(() => {
         setPendingSuggestionsCount(initialPendingSuggestionsCount);
@@ -110,9 +135,38 @@ export default function AbroadAdminIndex({
         }
     };
 
+    const handleCreateCountry = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setCountrySaving(true);
+        setCountryErrors({});
+        try {
+            const res = await abroadAdminApi.createCountry({
+                slug: countryForm.slug.trim().toLowerCase(),
+                iso2: countryForm.iso2.trim().toUpperCase(),
+                name_ar: countryForm.name_ar.trim(),
+                name_en: countryForm.name_en.trim(),
+                is_active: countryForm.is_active,
+            });
+            notify.success(res.message);
+            setCountryDialogOpen(false);
+            setCountryForm({ slug: '', iso2: '', name_ar: '', name_en: '', is_active: true });
+            router.reload({ only: ['countries'] });
+        } catch (err) {
+            setCountryErrors(apiFieldErrors(err));
+            notify.error(apiErrorMessage(err, 'تعذّرت إضافة الدولة'));
+        } finally {
+            setCountrySaving(false);
+        }
+    };
+
     const brokenCount = useMemo(
         () => resources.filter((r) => r.link_status === 'broken').length,
         [resources],
+    );
+
+    const entityById = useMemo(
+        () => new Map(officialEntities.map((entity) => [entity.id, entity])),
+        [officialEntities],
     );
 
     return (
@@ -124,17 +178,31 @@ export default function AbroadAdminIndex({
             publicLabel="عرض دليل السوريين في الخارج"
             actions={
                 canCreate ? (
-                    <Button
-                        size="sm"
-                        onClick={() => {
-                            setSelectedResource(null);
-                            setDialogOpen(true);
-                        }}
-                        className="gap-2"
-                    >
-                        <Plus className="size-4" aria-hidden="true" />
-                        <span>إضافة مصدر جديد</span>
-                    </Button>
+                    <>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                                setCountryErrors({});
+                                setCountryDialogOpen(true);
+                            }}
+                            className="gap-2"
+                        >
+                            <Flag className="size-4" aria-hidden="true" />
+                            <span>إضافة دولة</span>
+                        </Button>
+                        <Button
+                            size="sm"
+                            onClick={() => {
+                                setSelectedResource(null);
+                                setDialogOpen(true);
+                            }}
+                            className="gap-2"
+                        >
+                            <Plus className="size-4" aria-hidden="true" />
+                            <span>إضافة مصدر جديد</span>
+                        </Button>
+                    </>
                 ) : undefined
             }
         >
@@ -205,16 +273,24 @@ export default function AbroadAdminIndex({
                             <TableBody>
                                 {filteredResources.map((resource) => {
                                     const kind = abroadKind(resource.kind);
+                                    const linkedEntity = resource.official_entity_id
+                                        ? entityById.get(resource.official_entity_id)
+                                        : undefined;
                                     return (
                                         <TableRow
                                             key={resource.slug}
-                                            className={!resource.is_active ? 'opacity-60' : undefined}
+                                            className={!resource.is_active ? 'bg-muted/35' : undefined}
                                         >
                                             <TableCell className="min-w-0">
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex flex-wrap items-center gap-2">
                                                     <span className="font-semibold text-foreground">
                                                         {resource.name_ar}
                                                     </span>
+                                                    {resource.official_entity_id && (
+                                                        <Badge variant="secondary" className="font-normal">
+                                                            مرتبط: {linkedEntity?.name_ar || linkedEntity?.name || resource.official_entity_id}
+                                                        </Badge>
+                                                    )}
                                                     {!resource.is_active && <Badge variant="outline">مخفي</Badge>}
                                                 </div>
                                                 {resource.publisher && (
@@ -308,7 +384,98 @@ export default function AbroadAdminIndex({
                 onOpenChange={setDialogOpen}
                 resource={selectedResource}
                 countries={countries}
+                officialEntities={officialEntities}
             />
+
+            <Dialog open={countryDialogOpen} onOpenChange={setCountryDialogOpen}>
+                <DialogContent dir="rtl" className="sm:max-w-md">
+                    <form onSubmit={(e) => void handleCreateCountry(e)} className="space-y-4" noValidate>
+                        <DialogHeader>
+                            <DialogTitle>إضافة دولة جديدة</DialogTitle>
+                            <DialogDescription>
+                                أضف دولة مستضيفة جديدة لتظهر في قائمة دول دليل السوريين في الخارج.
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="space-y-1">
+                                <Label htmlFor="country-slug">المعرّف (Slug)</Label>
+                                <Input
+                                    id="country-slug"
+                                    dir="ltr"
+                                    value={countryForm.slug}
+                                    onChange={(e) => setCountryForm((f) => ({ ...f, slug: e.target.value }))}
+                                    placeholder="sweden"
+                                    {...fieldA11y('country-slug-error', countryErrors.slug)}
+                                />
+                                <FieldError id="country-slug-error" message={countryErrors.slug} />
+                            </div>
+                            <div className="space-y-1">
+                                <Label htmlFor="country-iso2">رمز ISO2</Label>
+                                <Input
+                                    id="country-iso2"
+                                    dir="ltr"
+                                    maxLength={2}
+                                    value={countryForm.iso2}
+                                    onChange={(e) => setCountryForm((f) => ({ ...f, iso2: e.target.value }))}
+                                    placeholder="SE"
+                                    {...fieldA11y('country-iso2-error', countryErrors.iso2)}
+                                />
+                                <FieldError id="country-iso2-error" message={countryErrors.iso2} />
+                            </div>
+                        </div>
+
+                        <div className="space-y-1">
+                            <Label htmlFor="country-name-ar">الاسم بالعربية</Label>
+                            <Input
+                                id="country-name-ar"
+                                value={countryForm.name_ar}
+                                onChange={(e) => setCountryForm((f) => ({ ...f, name_ar: e.target.value }))}
+                                placeholder="السويد"
+                                {...fieldA11y('country-name-ar-error', countryErrors.name_ar)}
+                            />
+                            <FieldError id="country-name-ar-error" message={countryErrors.name_ar} />
+                        </div>
+
+                        <div className="space-y-1">
+                            <Label htmlFor="country-name-en">الاسم بالإنجليزية</Label>
+                            <Input
+                                id="country-name-en"
+                                dir="ltr"
+                                value={countryForm.name_en}
+                                onChange={(e) => setCountryForm((f) => ({ ...f, name_en: e.target.value }))}
+                                placeholder="Sweden"
+                                {...fieldA11y('country-name-en-error', countryErrors.name_en)}
+                            />
+                            <FieldError id="country-name-en-error" message={countryErrors.name_en} />
+                        </div>
+
+                        <div className="flex items-center justify-between border-t border-border pt-3">
+                            <Label htmlFor="country-active">مفعّلة وتظهر في الدليل</Label>
+                            <Switch
+                                id="country-active"
+                                checked={countryForm.is_active}
+                                onCheckedChange={(checked) => setCountryForm((f) => ({ ...f, is_active: checked }))}
+                            />
+                        </div>
+
+                        <DialogFooter className="gap-2 sm:justify-start">
+                            <Button type="submit" disabled={countrySaving} className="gap-2">
+                                {countrySaving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+                                إضافة الدولة
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setCountryDialogOpen(false)}
+                                disabled={countrySaving}
+                            >
+                                إلغاء
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </AdminLayout>
     );
 }

@@ -39,7 +39,7 @@ vi.mock('@/Lib/useCan', () => ({
 }));
 
 import PromisesIndex from '@/Pages/Promises/Index';
-import MemberTable2026 from '@/Pages/House/MemberTable2026';
+import { NamesByGovernorate } from '@/Pages/House/NamesByGovernorate';
 import PhonebookIndex from '@/Pages/Phonebook/Index';
 import SyOfficialIndex from '@/Pages/SyOfficial/Index';
 
@@ -117,7 +117,7 @@ function makePhonebookEntries(count: number): PhonebookEntry[] {
             name_ar: `جهة خدمية رقم ${num}`,
             name_en: `Service Entity ${num}`,
             number: `011-900${String(num).padStart(4, '0')}`,
-            is_whatsapp: false,
+            is_whatsapp: true,
             source_url: null,
         };
     });
@@ -161,30 +161,14 @@ describe('SSR crawlability for progressive directory hubs', () => {
         expect(html).toContain('وعد حكومي رقم 40');
         expect(html).toContain('href="/promises/45"');
         expect(html).toContain('وعد حكومي رقم 45');
+        // Folded, not removed: the list sits in a closed <details>.
+        expect(html).toMatch(/<details class=[^>]*><summary[^>]*><div[^>]*><h2 id="all-promises-index-heading"/);
     });
 
-    it('renders all /house member links (#1 and #40+) in SSR HTML despite useProgressiveList', () => {
-        const members = makeMembers(45);
-        const noop = () => {};
-        const html = renderToString(
-            <MemberTable2026
-                members={members}
-                filters={{
-                    gov: 'all',
-                    gender: 'all',
-                    selection: 'all',
-                    age: 'all',
-                    social: 'all',
-                    onGov: noop,
-                    onGender: noop,
-                    onSelection: noop,
-                    onAge: noop,
-                    onSocial: noop,
-                }}
-            />,
-        );
+    it('renders all /house member links (#1 and #40+) in the folded names list of the SSR HTML', () => {
+        const html = renderToString(<NamesByGovernorate members={makeMembers(45)} />);
 
-        expect(html).toContain('all-house-members-index-heading');
+        expect(html).toContain('id="house-by-governorate"');
         expect(html).toContain('href="/house/members/1"');
         expect(html).toContain('العضو رقم 1');
         expect(html).toContain('href="/house/members/40"');
@@ -209,6 +193,8 @@ describe('SSR crawlability for progressive directory hubs', () => {
         expect(html).toContain('011-9000040');
         expect(html).toContain('جهة خدمية رقم 45');
         expect(html).toContain('011-9000045');
+        expect(html).toContain('href="tel:0119000045"');
+        expect(html).toContain('href="https://wa.me/0119000045"');
     });
 
     it('renders all /syofficial entities (#1 and #40+) in SSR HTML despite useProgressiveList', () => {

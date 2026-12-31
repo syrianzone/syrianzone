@@ -28,6 +28,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListGuessWhoCharactersTool extends AuditedTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $permissions = [PermissionCatalogue::GUESSWHO_MANAGE];
 
     public function schema(JsonSchema $schema): array
@@ -40,13 +42,18 @@ class ListGuessWhoCharactersTool extends AuditedTool
             'only_active' => $schema->boolean()
                 ->description('When true, return only active characters.')
                 ->default(false),
+
+            'limit' => $this->limitField($schema, 'characters'),
+            'offset' => $this->offsetField($schema, 'characters'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'characters' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->integer(),
@@ -75,9 +82,14 @@ class ListGuessWhoCharactersTool extends AuditedTool
         );
         $presenter = app(GuessWhoCharacterPresenter::class);
 
+        $presented = $characters->map(fn (GuessWhoCharacter $char) => $presenter->forAgent($char, withAttributes: false))->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $characters->count(),
-            'characters' => $characters->map(fn (GuessWhoCharacter $char) => $presenter->forAgent($char, withAttributes: false))->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'characters' => $sliced,
         ]);
     }
 }

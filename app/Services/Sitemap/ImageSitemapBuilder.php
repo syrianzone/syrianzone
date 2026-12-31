@@ -8,6 +8,7 @@ use App\Models\OfficialEntity;
 use App\Models\Place;
 use App\Models\Promise;
 use App\Models\Recipe;
+use App\Services\Ghars\GharsData;
 use App\Services\Governorates\GovernorateDataService;
 use App\Services\Ministries\MinistryDirectoryService;
 use App\Services\Places\PlaceIndexability;
@@ -70,6 +71,7 @@ class ImageSitemapBuilder
             $this->syidImages(),
             $this->placeImages(),
             $this->wildlifeImages(),
+            $this->gharsImages(),
             $this->recipeImages(),
         ];
     }
@@ -91,6 +93,27 @@ class ImageSitemapBuilder
             }
 
             $entries[] = new ImageSitemapUrl('/wild/'.$species['slug'], [$this->mediaBase().'/'.ltrim($key, '/')]);
+        }
+
+        return $entries;
+    }
+
+    /**
+     * The photo on each Ghars plant page (`/ghars/{slug}`), once
+     * `ghars:mirror-images` has copied it to the site's media store.
+     *
+     * @return list<ImageSitemapUrl>
+     */
+    private function gharsImages(): array
+    {
+        $entries = [];
+        foreach (app(GharsData::class)->all() as $plant) {
+            $key = $plant['image']['r2Key'] ?? null;
+            if (! is_string($key) || $key === '') {
+                continue;
+            }
+
+            $entries[] = new ImageSitemapUrl('/ghars/'.$plant['slug'], [$this->mediaBase().'/'.ltrim($key, '/')]);
         }
 
         return $entries;

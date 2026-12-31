@@ -50,11 +50,33 @@ final class PermissionCatalogue
 
     public const GOVAPPS_REORDER = 'govapps.reorder';
 
+    public const GOVWEB_EDIT = 'govweb.edit';
+
+    public const GOVWEB_SCAN = 'govweb.scan';
+
     public const ABROAD_CREATE = 'abroad.create';
 
     public const ABROAD_EDIT = 'abroad.edit';
 
     public const ABROAD_TOGGLE = 'abroad.toggle';
+
+    public const JOBS_CREATE = 'jobs.create';
+
+    public const JOBS_EDIT = 'jobs.edit';
+
+    public const JOBS_TOGGLE = 'jobs.toggle';
+
+    public const CODEX_CREATE = 'codex.create';
+
+    public const CODEX_EDIT = 'codex.edit';
+
+    public const CODEX_TOGGLE = 'codex.toggle';
+
+    public const CODEX_DELETE = 'codex.delete';
+
+    public const MARTYRS_EDIT = 'martyrs.edit';
+
+    public const JUSTICE_EDIT = 'justice.edit';
 
     public const TRANSIT_REVIEW_DRAFTS = 'transit.review_drafts';
 
@@ -183,10 +205,31 @@ final class PermissionCatalogue
                 self::GOVAPPS_DELETE => 'حذف التطبيقات',
                 self::GOVAPPS_REORDER => 'السحب والإفلات للترتيب',
             ],
+            'govweb' => [
+                self::GOVWEB_EDIT => 'إدارة مواقع مرصد المواقع الحكومية والتحقق اليدوي من بنود الدليل',
+                self::GOVWEB_SCAN => 'تسجيل فحوصات مرصد المواقع الحكومية ومزامنة الدليل',
+            ],
             'abroad' => [
                 self::ABROAD_CREATE => 'إضافة مصادر دليل السوريين في الخارج',
                 self::ABROAD_EDIT => 'تعديل المصادر وتأكيد التحقق منها ومراجعة الاقتراحات',
                 self::ABROAD_TOGGLE => 'إظهار المصادر وإخفاؤها',
+            ],
+            'jobs' => [
+                self::JOBS_CREATE => 'إضافة فرص العمل',
+                self::JOBS_EDIT => 'تعديل فرص العمل ومراجعة الاقتراحات',
+                self::JOBS_TOGGLE => 'إظهار فرص العمل وإخفاؤها',
+            ],
+            'codex' => [
+                self::CODEX_CREATE => 'إضافة مشاريع مفتوحة المصدر إلى دليل كوديكس',
+                self::CODEX_EDIT => 'تعديل مشاريع كوديكس ومراجعة اقتراحات المجتمع',
+                self::CODEX_TOGGLE => 'إظهار مشاريع كوديكس وإخفاؤها',
+                self::CODEX_DELETE => 'حذف مشاريع كوديكس',
+            ],
+            'martyrs' => [
+                self::MARTYRS_EDIT => 'مراجعة اقتراحات شهداء الثورة وتعديل من أضافهم الزوار',
+            ],
+            'justice' => [
+                self::JUSTICE_EDIT => 'مراجعة اقتراحات وبلاغات قسم العدالة الانتقالية',
             ],
             'transit' => [
                 self::TRANSIT_REVIEW_DRAFTS => 'مراجعة المسارات المقترحة',
@@ -279,7 +322,12 @@ final class PermissionCatalogue
         return [
             'syofficial' => ['label' => 'الحسابات الرسمية', 'icon' => 'syofficial'],
             'govapps' => ['label' => 'التطبيقات الحكومية', 'icon' => 'govapps'],
+            'govweb' => ['label' => 'مرصد المواقع الحكومية', 'icon' => 'sites'],
             'abroad' => ['label' => 'السوريون في الخارج', 'icon' => 'abroad'],
+            'jobs' => ['label' => 'فرص العمل', 'icon' => 'jobs'],
+            'codex' => ['label' => 'مجتمع كوديكس', 'icon' => 'codex'],
+            'martyrs' => ['label' => 'شهداء الثورة', 'icon' => 'martyrs'],
+            'justice' => ['label' => 'العدالة الانتقالية', 'icon' => 'justice'],
             'transit' => ['label' => 'ترانزيت', 'icon' => 'transit'],
             'places' => ['label' => 'مشوار', 'icon' => 'places'],
             'phonebook' => ['label' => 'دليل الهاتف', 'icon' => 'phonebook'],

@@ -70,7 +70,7 @@ export default function AlignmentCard({
                   style={{ width: `${(v / max) * 100}%`, background: BLOC_COLORS[b.id] }}
                 />
               </div>
-              <span className="w-10 shrink-0 text-left text-xs font-bold tabular-nums">
+              <span className="w-10 shrink-0 text-end text-xs font-bold tabular-nums">
                 {total > 0 ? Math.round((v / total) * 100) : 0}%
               </span>
             </div>

@@ -14,7 +14,11 @@ export function colsAt(bp: Breakpoint): number {
   return bp === 'sm' ? 2 : bp === 'md' ? 6 : GRID_COLS;
 }
 
+// Six columns cannot tile a third of the page (4 of 12) without leaving a hole
+// beside it, so a tablet has two widths: anything under half the page takes
+// half the row, the rest take all of it.
 export function spanAt(w: number, bp: Breakpoint): number {
+  if (bp === 'md' && w < 6) return 3;
   return Math.min(w, colsAt(bp));
 }
 

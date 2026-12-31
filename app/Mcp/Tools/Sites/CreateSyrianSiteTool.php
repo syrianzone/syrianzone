@@ -20,7 +20,10 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Title('Create Syrian Site')]
 #[Description(
     'Create a new entry in the Syrian sites directory and flush both the public sites cache and ExternalSheetCache. '
-    .'If slug is omitted, one is derived automatically from name and url. Superadmin only.'
+    .'Call lookup-by-host first: active official_entities and gov_apps websites project live into /sites automatically, '
+    .'so do not duplicate root ministry/app hosts here — reserve syrian_sites for independent Syrian websites or '
+    .'distinct sub-portals (linked via official_entity_id). If slug is omitted, one is derived automatically from '
+    .'name and url. Superadmin only.'
 )]
 #[IsDestructive]
 class CreateSyrianSiteTool extends SyrianSitesTool
@@ -51,6 +54,13 @@ class CreateSyrianSiteTool extends SyrianSitesTool
 
             'icon_url' => $schema->string()
                 ->description('Optional icon URL starting with http:// or https://.'),
+
+            'official_entity_id' => $schema->string()
+                ->description('Optional linked SyOfficial official_entities.id (for sub-portals/subdomains).'),
+
+            'track_in_gov_web' => $schema->boolean()
+                ->description('Whether to track this site in /gov-web (non-.gov.sy public portals). Defaults to false.')
+                ->default(false),
 
             'is_active' => $schema->boolean()
                 ->description('Whether visible on the public site. Defaults to true.')

@@ -62,7 +62,11 @@ class RequireApiToken
 
         app()->instance(AgentContext::class, AgentContext::for($user, $token));
 
-        return $next($request);
+        try {
+            return $next($request);
+        } finally {
+            app()->forgetInstance(AgentContext::class);
+        }
     }
 
     private function deny(Request $request, string $message): Response

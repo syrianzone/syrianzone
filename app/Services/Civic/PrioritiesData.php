@@ -11,7 +11,8 @@ use App\Support\Facts;
  * plan is, and the persona a finished plan earns.
  *
  * The content is `resources/data/priorities.json`, which the web page imports
- * too. Nothing a person chooses is stored: a result is shared as a link.
+ * too. Nothing a person chooses reaches the server on its own: a plan is kept in
+ * their browser, and shared as a link.
  */
 final class PrioritiesData
 {

@@ -1,0 +1,142 @@
+{
+  "comment": "Test fixture: a two-district country.",
+  "title": "fixture",
+  "national": {
+    "00": {
+      "name": "المجموع",
+      "districts": 2,
+      "subdistricts": 3,
+      "cities": 2,
+      "towns": 3,
+      "municipalities": 2,
+      "total": 7
+    },
+    "01": {
+      "name": "دمشق",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "02": {
+      "name": "حلب",
+      "districts": 2,
+      "subdistricts": 3,
+      "cities": 2,
+      "towns": 2,
+      "municipalities": 1,
+      "total": 5
+    },
+    "04": {
+      "name": "حمص",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "05": {
+      "name": "حماة",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "06": {
+      "name": "اللاذقية",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "10": {
+      "name": "طرطوس",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "09": {
+      "name": "دير الزور",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "07": {
+      "name": "إدلب",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "12": {
+      "name": "درعا",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "14": {
+      "name": "القنيطرة",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 1,
+      "municipalities": 1,
+      "total": 2
+    },
+    "13": {
+      "name": "السويداء",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "03": {
+      "name": "ريف دمشق",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "08": {
+      "name": "الحسكة",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    },
+    "11": {
+      "name": "الرقة",
+      "districts": 0,
+      "subdistricts": 0,
+      "cities": 0,
+      "towns": 0,
+      "municipalities": 0,
+      "total": 0
+    }
+  },
+  "localities_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

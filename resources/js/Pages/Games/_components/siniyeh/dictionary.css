@@ -1,0 +1,107 @@
+/* The dictionary of the shop: where in Syria a word is said, by whom, and what it means. */
+.sz-words {
+    display: grid;
+    gap: 0.35rem 1.25rem;
+}
+
+/* Two columns, each filled to the end: some towns have many words. */
+@media (min-width: 64rem) {
+    .sz-words {
+        display: block;
+        columns: 2;
+        column-gap: 1.75rem;
+    }
+
+    .sz-words > li {
+        break-inside: avoid;
+        margin-bottom: 0.35rem;
+    }
+}
+
+.sz-words > li {
+    display: grid;
+    grid-template-columns: clamp(6.5rem, 34vw, 9rem) minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: start;
+    margin-inline: -0.5rem;
+    padding: 0.5rem;
+    border-radius: 1.35rem;
+    outline: none;
+}
+
+.sz-words > .sz-words__asked {
+    background: hsl(var(--world-raised));
+}
+
+.sz-words__land {
+    position: relative;
+    aspect-ratio: 1.18;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: hsl(var(--world-deep));
+}
+
+.sz-words__land > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0.35rem;
+}
+
+.sz-words__syria {
+    fill: hsl(var(--world-glow));
+}
+
+.sz-words__lit {
+    fill: hsl(var(--world-lamp));
+}
+
+.sz-words__pin {
+    fill: hsl(var(--world-lamp-ink));
+    stroke: hsl(var(--world-lamp));
+    stroke-width: 12;
+}
+
+/* In the corner the desert leaves empty. */
+.sz-words__land > span {
+    position: absolute;
+    right: 0.1rem;
+    bottom: 0;
+    width: 35%;
+}
+
+.sz-words__land > span > svg {
+    display: block;
+    width: 100%;
+}
+
+.sz-words h3 {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.sz-words h3 span {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.sz-words dl {
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+.sz-words dt,
+.sz-words dd {
+    display: inline;
+}
+
+.sz-words dt {
+    font-weight: 800;
+    color: hsl(var(--world-lamp));
+}
+
+.sz-words dt::after {
+    content: ':';
+}

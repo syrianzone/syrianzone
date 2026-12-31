@@ -226,3 +226,94 @@ export interface AdminPlaceEditSuggestion {
     status: PlaceStatus;
   } | null;
 }
+
+export type PlaceAuditKind =
+  | 'duplicate_names'
+  | 'nearby_similar'
+  | 'latin_only_names'
+  | 'thin'
+  | 'no_governorate';
+
+export interface PlaceAuditSummaryItem {
+  id: number;
+  name: string;
+  category: string;
+  governorate: string | null;
+  photos_count: number;
+  saves_count: number;
+  word_count?: number;
+  lat?: number;
+  lng?: number;
+  url: string;
+}
+
+export interface PlaceAuditDuplicateMember extends PlaceAuditSummaryItem {
+  word_count: number;
+  lat: number;
+  lng: number;
+  km_from_first: number;
+  likely: 'duplicate' | 'check_coordinates' | 'same_name_different_place' | string;
+}
+
+export interface PlaceAuditDuplicateGroup {
+  folded_name: string;
+  count: number;
+  likely: string;
+  members: PlaceAuditDuplicateMember[];
+}
+
+export interface PlaceAuditNearbyPair {
+  distance_km: number;
+  places: PlaceAuditSummaryItem[];
+}
+
+export interface PlaceAuditResult {
+  approved_places_checked: number;
+  limit_per_kind: number;
+  counts: Record<string, number>;
+  findings: {
+    duplicate_names?: PlaceAuditDuplicateGroup[];
+    nearby_similar?: PlaceAuditNearbyPair[];
+    latin_only_names?: PlaceAuditSummaryItem[];
+    thin?: PlaceAuditSummaryItem[];
+    no_governorate?: PlaceAuditSummaryItem[];
+  };
+}
+
+export type PlaceMergeKeepDescription = 'target' | 'source' | 'longer';
+
+export interface PlaceMergeResult {
+  dry_run: boolean;
+  applied: boolean;
+  source: { id: number; name: string; url: string; status_after: string; merged_into_id: number };
+  target: { id: number; name: string; url: string };
+  redirect: { from: string; to: string; status: number };
+  photos: {
+    limit: number;
+    moved_count: number;
+    moved_ids: number[];
+    left_on_source_count: number;
+    left_on_source_ids: number[];
+    target_before: number;
+    target_after: number;
+  };
+  saves: {
+    moved_count: number;
+    deduplicated_count: number;
+    target_before: number;
+    target_after: number;
+  };
+  reports: {
+    policy: string;
+    moved_count: number;
+    moved_ids: number[];
+    resolved_conflicts_count: number;
+    resolved_conflict_ids: number[];
+  };
+  description: {
+    mode: string;
+    changed: boolean;
+    kept: string;
+  };
+  indexnow_paths: string[];
+}

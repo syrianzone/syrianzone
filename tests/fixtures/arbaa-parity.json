@@ -1,0 +1,783 @@
+[
+ {
+  "moves": "",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "4",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "1213141",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   14,
+   21,
+   28,
+   35
+  ]
+ },
+ {
+  "moves": "1122334",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   35,
+   36,
+   37,
+   38
+  ]
+ },
+ {
+  "moves": "4545454",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   17,
+   24,
+   31,
+   38
+  ]
+ },
+ {
+  "moves": "12233434474",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   17,
+   23,
+   29,
+   35
+  ]
+ },
+ {
+  "moves": "143322117271",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   14,
+   22,
+   30,
+   38
+  ]
+ },
+ {
+  "moves": "112244553",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   35,
+   36,
+   37,
+   38,
+   39
+  ]
+ },
+ {
+  "moves": "121212343434565656787",
+  "valid": false,
+  "winner": null,
+  "draw": false,
+  "turn": null,
+  "line": []
+ },
+ {
+  "moves": "1111111",
+  "valid": false,
+  "winner": null,
+  "draw": false,
+  "turn": null,
+  "line": []
+ },
+ {
+  "moves": "56565656",
+  "valid": false,
+  "winner": null,
+  "draw": false,
+  "turn": null,
+  "line": []
+ },
+ {
+  "moves": "0",
+  "valid": false,
+  "winner": null,
+  "draw": false,
+  "turn": null,
+  "line": []
+ },
+ {
+  "moves": "abc",
+  "valid": false,
+  "winner": null,
+  "draw": false,
+  "turn": null,
+  "line": []
+ },
+ {
+  "moves": "1212121212121",
+  "valid": false,
+  "winner": null,
+  "draw": false,
+  "turn": null,
+  "line": []
+ },
+ {
+  "moves": "121212212121343434434343565656656565777777",
+  "valid": true,
+  "winner": null,
+  "draw": true,
+  "turn": null,
+  "line": []
+ },
+ {
+  "moves": "5712647266724416166135",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "6722132416",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "5661163712323151172346547",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "3677667711343674",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "2352764371733166564",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   31,
+   32,
+   33,
+   34
+  ]
+ },
+ {
+  "moves": "6672371726167566715454357223114",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "2267357217371337527556654",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   35,
+   36,
+   37,
+   38
+  ]
+ },
+ {
+  "moves": "4155737245523344",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   17,
+   23,
+   29,
+   35
+  ]
+ },
+ {
+  "moves": "1667626425",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   38,
+   39,
+   40,
+   41
+  ]
+ },
+ {
+  "moves": "72654666375674116225447",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   20,
+   26,
+   32,
+   38
+  ]
+ },
+ {
+  "moves": "175322365675137165627235664",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   20,
+   26,
+   32,
+   38
+  ]
+ },
+ {
+  "moves": "",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "17263357544322716373",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   9,
+   16,
+   23,
+   30
+  ]
+ },
+ {
+  "moves": "655366214652161413511363",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   16,
+   23,
+   30,
+   37
+  ]
+ },
+ {
+  "moves": "7414176747125472521",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   14,
+   21,
+   28,
+   35
+  ]
+ },
+ {
+  "moves": "143345761226625751437",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   24,
+   25,
+   26,
+   27
+  ]
+ },
+ {
+  "moves": "32162515612523641212771475",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   18,
+   25,
+   32,
+   39
+  ]
+ },
+ {
+  "moves": "1226462",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "255624445153",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   37,
+   38,
+   39,
+   40
+  ]
+ },
+ {
+  "moves": "31617214374263155",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   30,
+   31,
+   32,
+   33
+  ]
+ },
+ {
+  "moves": "527251775612342312324",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   15,
+   23,
+   31,
+   39
+  ]
+ },
+ {
+  "moves": "23514674744474267",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   20,
+   27,
+   34,
+   41
+  ]
+ },
+ {
+  "moves": "631266512575555614126143",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "31557252214",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "53357755556",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "63466475747424",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   10,
+   17,
+   24,
+   31
+  ]
+ },
+ {
+  "moves": "477314672537673527",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   6,
+   13,
+   20,
+   27
+  ]
+ },
+ {
+  "moves": "716723367314235313",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   2,
+   9,
+   16,
+   23
+  ]
+ },
+ {
+  "moves": "5553252242573753747447734126",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   16,
+   24,
+   32,
+   40
+  ]
+ },
+ {
+  "moves": "727432",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "73136261152215",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "27133314311412466143526247234",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   3,
+   10,
+   17,
+   24
+  ]
+ },
+ {
+  "moves": "57476447166346364257",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   20,
+   27,
+   34,
+   41
+  ]
+ },
+ {
+  "moves": "12227473472327347115",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   36,
+   37,
+   38,
+   39
+  ]
+ },
+ {
+  "moves": "125771562143544721153",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "136735422341443311451462",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "353732235351435727761175",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "45534762647",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   31,
+   32,
+   33,
+   34
+  ]
+ },
+ {
+  "moves": "4353653446",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   30,
+   31,
+   32,
+   33
+  ]
+ },
+ {
+  "moves": "34",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "54427612537613712261432564623",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   8,
+   16,
+   24,
+   32
+  ]
+ },
+ {
+  "moves": "1",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "64375521",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "43632654667",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   38,
+   39,
+   40,
+   41
+  ]
+ },
+ {
+  "moves": "2",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "2351417255162752714612263155",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "4133136224317",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "5533231",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "564253373243424",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   17,
+   24,
+   31,
+   38
+  ]
+ },
+ {
+  "moves": "76772563471735754654",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   24,
+   25,
+   26,
+   27
+  ]
+ },
+ {
+  "moves": "45433112667235624444",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "32556164",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "74565547731642217414717",
+  "valid": true,
+  "winner": 1,
+  "draw": false,
+  "turn": null,
+  "line": [
+   6,
+   13,
+   20,
+   27
+  ]
+ },
+ {
+  "moves": "6",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ },
+ {
+  "moves": "1726362554",
+  "valid": true,
+  "winner": 2,
+  "draw": false,
+  "turn": null,
+  "line": [
+   38,
+   39,
+   40,
+   41
+  ]
+ },
+ {
+  "moves": "35677345",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 1,
+  "line": []
+ },
+ {
+  "moves": "1213765566266",
+  "valid": true,
+  "winner": null,
+  "draw": false,
+  "turn": 2,
+  "line": []
+ }
+]

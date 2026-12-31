@@ -21,6 +21,10 @@
   { "note": "Latin transliteration letters", "input": "Şam", "fold": "sam" },
   { "note": "apostrophe and dash are separators", "input": "Ra's al-Ayn", "fold": "ras al ayn" },
   { "note": "digits are left alone", "input": "مدرسة 123", "fold": "مدرسه 123" },
+  { "note": "Arabic-Indic digits", "input": "١١٠", "fold": "110" },
+  { "note": "Persian digits", "input": "۱۱۰", "fold": "110" },
+  { "note": "Arabic-Indic digits in a phone number", "input": "٠١١ ٢٢٣٤٥٦٧", "fold": "011 2234567" },
+  { "note": "Arabic-Indic digits beside letters", "input": "مدرسة ١٢٣", "fold": "مدرسه 123" },
   { "note": "empty string", "input": "", "fold": "" },
   { "note": "whitespace only", "input": "   ", "fold": "" }
 ]

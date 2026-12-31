@@ -61,13 +61,16 @@ export default function Index({
 }: AdminRecipesPageProps) {
   const can = useCan();
   const canReview = can('recipes.review');
+  const canApprove = can('recipes.approve');
+  const canDelete = can('recipes.delete');
+  const canModerate = canReview || canApprove || canDelete;
   const canEdit = can('recipes.edit');
   const canAi = can('recipes.ai');
   const canImport = can('recipes.import');
 
   const allowedTabs = useMemo<TabId[]>(() => {
     const list: TabId[] = [];
-    if (canReview) {
+    if (canModerate) {
       list.push('recipes', 'reports', 'lists');
     }
     if (canReview || canEdit) {
@@ -77,7 +80,7 @@ export default function Index({
       list.push('ai');
     }
     return list.length > 0 ? list : [];
-  }, [canReview, canEdit, canAi, canImport]);
+  }, [canModerate, canReview, canEdit, canAi, canImport]);
 
   const [tab, setTab] = useState<TabId>(() => readInitialTab(allowedTabs));
 
@@ -169,7 +172,7 @@ export default function Index({
     >
       <Head title="إدارة وصفاتنا" />
 
-      {canReview && (
+      {canModerate && (
         <section aria-label="ملخص حالة وصفاتنا" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {kpiItems.map((item, idx) => {
             const count = overviewCounts[item.key] ?? 0;
@@ -241,7 +244,7 @@ export default function Index({
             })}
           </div>
 
-          {tab === 'recipes' && canReview && (
+          {tab === 'recipes' && canModerate && (
             <div {...tabs.panelProps('recipes')}>
               <RecipesModerationTab
                 cities={cities}
@@ -251,7 +254,7 @@ export default function Index({
             </div>
           )}
 
-          {tab === 'reports' && canReview && (
+          {tab === 'reports' && canModerate && (
             <div {...tabs.panelProps('reports')}>
               <ReportsTab
                 initialPendingCount={overviewCounts.pending_reports}
@@ -260,7 +263,7 @@ export default function Index({
             </div>
           )}
 
-          {tab === 'lists' && canReview && (
+          {tab === 'lists' && canModerate && (
             <div {...tabs.panelProps('lists')}>
               <ListsTab
                 initialPendingCount={overviewCounts.pending_lists}

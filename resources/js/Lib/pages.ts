@@ -1,7 +1,9 @@
 import React, { type ComponentType } from 'react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 
-type PageModule = { default: ComponentType };
+type PageComponent = ComponentType<any>;
+
+type PageModule = { default: PageComponent };
 
 /**
  * Pages built as their own chunk instead of with the first Inertia bundle. The
@@ -25,15 +27,23 @@ export function pageResolver(
     pages: Record<string, () => Promise<PageModule>>,
     { deferred = true }: { deferred?: boolean } = {},
 ) {
-    return (name: string) => {
+    const deferredCache = new Map<string, PageComponent>();
+
+    return async (name: string): Promise<PageComponent> => {
         const path = `./Pages/${name}.tsx`;
         const page = pages[path];
         if (!page) throw new Error(`Page not found: ${name}`);
 
         if (deferred && isDeferredPage(name)) {
-            return { default: React.lazy(page) };
+            const cached = deferredCache.get(path);
+            if (cached) return cached;
+
+            const Lazy = React.lazy(page);
+            const DeferredPage: PageComponent = (props) => React.createElement(Lazy, props);
+            deferredCache.set(path, DeferredPage);
+            return DeferredPage;
         }
 
-        return resolvePageComponent(path, pages);
+        return (await resolvePageComponent(path, pages)).default;
     };
 }

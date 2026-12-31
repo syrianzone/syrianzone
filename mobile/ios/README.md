@@ -56,8 +56,10 @@ Logic with rules of its own (a rules engine, a parser, a schedule) gets a test h
 
 `.github/workflows/ios.yml` runs on every PR that touches `mobile/ios` or the API spec:
 
+- **generated files & scope** (Linux): runs `scripts/generate.sh --check` (with cached `Tools/.build`) to verify `Generated/`, `Resources/` and `SectionIcons/` match `docs/reference/openapi.json` and the web data. If a PR only touched `docs/reference/openapi.json` and not `mobile/ios/`, the macOS jobs are skipped once this check passes.
 - **lint** (Linux): SwiftFormat and SwiftLint, the versions pinned in the workflow.
-- **iPhone 18 Pro** and **iPhone Duo** (macOS, Xcode 27), one job per phone: `scripts/generate.sh --check`, then `scripts/ci.sh` for that phone. `scripts/ci.sh` is the whole check in one command: a Debug simulator build that fails on a warning in the app's own sources, the unit tests, then `scripts/screenshots.sh`.
+- **build & unit tests** (macOS, Xcode 27, single runner): builds the app once with cached SwiftPM packages and `DerivedData`, fails on any warning in the app's own sources, and runs the unit tests on `iPhone 18 Pro`.
+- **screenshots** (macOS, Xcode 27, one job per phone): reuses the built `SyrianZone.app` artifact from `build & unit tests` without recompiling and runs `scripts/screenshots.sh`. On PRs, add the `ios-screenshots` label to trigger it (both phones); on `workflow_dispatch`, it runs unless `links=none`.
 
 `scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on an iPhone 18 Pro and an iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, or when a link shows the same picture as the screen before it, so it is also a smoke test. In CI the PNGs are the artifacts `ios-screenshots-iphone-18-pro` and `ios-screenshots-iphone-duo`. The iPhone Duo has two displays, so each of its screens has two PNGs.
 
@@ -72,7 +74,7 @@ gh workflow run ios.yml --ref my-branch -f links='crossings promises/9'
 gh workflow run ios.yml --ref my-branch -f links='crossings' -f phones=both
 ```
 
-An empty `links` opens every screen. `links=none` skips the screenshots. A run from the command line uses the iPhone 18 Pro only, unless `phones` says `iPhone Duo` or `both`: the macOS runners are few. A PR always runs both.
+An empty `links` opens every screen. `links=none` skips the screenshots. A run from the command line uses the iPhone 18 Pro only, unless `phones` says `iPhone Duo` or `both`: the macOS runners are few. A PR with the `ios-screenshots` label runs both.
 
 To run the same check on a Mac:
 

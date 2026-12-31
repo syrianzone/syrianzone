@@ -2,9 +2,9 @@
 
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AmanController;
-use App\Http\Controllers\Api\PopulationAtlasController;
 use App\Http\Controllers\ApiTokenAdminController;
 use App\Http\Controllers\AssetUploadController;
+use App\Http\Controllers\AtlasController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CandidateController;
@@ -20,6 +20,7 @@ use App\Http\Controllers\GovAppController;
 use App\Http\Controllers\GovAppsAdminController;
 use App\Http\Controllers\GovtCvAdminController;
 use App\Http\Controllers\GovtCvController;
+use App\Http\Controllers\GovWebController;
 use App\Http\Controllers\GuessWhoAdminController;
 use App\Http\Controllers\GuessWhoController;
 use App\Http\Controllers\HomeController;
@@ -44,6 +45,7 @@ use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\SitePopupAdminController;
 use App\Http\Controllers\SyOfficialAdminController;
 use App\Http\Controllers\SyOfficialController;
+use App\Http\Middleware\FirstPartyAdminTransport;
 use App\Models\City;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -60,7 +62,7 @@ Route::get('/healthcheck', function () {
     }
 
     return response('OK', 200)->header('Content-Type', 'text/plain');
-});
+})->withoutMiddleware('web');
 
 // Generated rather than shipped as a static file: polls and transit cities come
 // from the database, so a checked-in sitemap.xml would drift the moment either
@@ -75,6 +77,8 @@ Route::get('/sitemap-images.xml', [SitemapController::class, 'images'])
 
 // A Markdown index of the site for language-model tools (see Seo\LlmsTxt).
 Route::get('/llms.txt', [LlmsTxtController::class, 'show'])
+    ->withoutMiddleware('web');
+Route::get('/llms-full.txt', [LlmsTxtController::class, 'showFull'])
     ->withoutMiddleware('web');
 
 // Recipes Markdown exports for language-model tools (outside the web group so
@@ -122,6 +126,9 @@ Route::get('/govtcvs/{slug}', [GovtCvController::class, 'show'])->where('slug', 
 // Syrian ministries, historical portfolios & sovereign bodies (وزارات سوريا).
 Route::get('/ministries', [MinistryController::class, 'index']);
 Route::get('/ministries/{slug}', [MinistryController::class, 'show'])->where('slug', '[a-z0-9-]+');
+// Government Website Observatory (مرصد المواقع الحكومية).
+Route::get('/gov-web', [GovWebController::class, 'index'])->name('gov-web.index');
+Route::get('/gov-web/{slug}', [GovWebController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('gov-web.show');
 Route::get('/priorities', function () {
     return Inertia::render('Priorities/Index');
 });
@@ -211,6 +218,9 @@ Route::get('/muslim/qibla', function () {
 Route::get('/muslim/adhkar', function () {
     return Inertia::render('Muslim/Adhkar/Index');
 })->name('muslim.adhkar');
+Route::get('/muslim/sham', function () {
+    return Inertia::render('Muslim/Sham/Index');
+})->name('muslim.sham');
 Route::get('/muslim/radio', function () {
     return Inertia::render('Muslim/Radio/Index');
 });
@@ -224,10 +234,10 @@ Route::get('/games', function () {
 Route::get('/games/2048', function () {
     return Inertia::render('Games/2048/Index');
 });
-Route::get('/games/solitare', function () {
+Route::get('/games/solitaire', function () {
     return Inertia::render('Games/Solitare/Index');
 });
-Route::redirect('/games/solitaire', '/games/solitare', 301);
+Route::redirect('/games/solitare', '/games/solitaire', 301);
 Route::get('/games/tarneeb', function () {
     return Inertia::render('Games/Tarneeb/Index');
 });
@@ -237,6 +247,62 @@ Route::get('/games/trix', function () {
 Route::get('/games/jisr', function () {
     return Inertia::render('Games/Jisr/Index');
 });
+Route::get('/games/arbaa', function () {
+    return Inertia::render('Games/Arbaa/Index');
+});
+// Online «الأربعة تربح»: the leaderboard (indexed) and a game or a profile
+// (noindex, SeoMeta::NOINDEX_PREFIXES). The JSON API is /api/v1/arbaa.
+Route::get('/games/arbaa/leaderboard', [\App\Http\Controllers\ArbaaPageController::class, 'leaderboard']);
+Route::get('/games/arbaa/play/{code}', [\App\Http\Controllers\ArbaaPageController::class, 'play'])
+    ->where('code', '[a-z0-9]{8}');
+Route::get('/games/arbaa/players/{handle}', [\App\Http\Controllers\ArbaaPageController::class, 'player'])
+    ->where('handle', '[^/]{1,40}');
+Route::get('/games/chess', function () {
+    return Inertia::render('Games/Chess/Index');
+});
+// Online «شطرنج»: the leaderboard (indexed) and a game or a profile
+// (noindex, SeoMeta::NOINDEX_PREFIXES). The JSON API is /api/v1/chess.
+Route::get('/games/chess/leaderboard', [\App\Http\Controllers\ChessPageController::class, 'leaderboard']);
+Route::get('/games/chess/play/{code}', [\App\Http\Controllers\ChessPageController::class, 'play'])
+    ->where('code', '[a-z0-9]{8}');
+Route::get('/games/chess/players/{handle}', [\App\Http\Controllers\ChessPageController::class, 'player'])
+    ->where('handle', '[^/]{1,40}');
+Route::get('/games/ludo', function () {
+    return Inertia::render('Games/Ludo/Index');
+});
+Route::get('/games/microbus', function () {
+    return Inertia::render('Games/Microbus/Index');
+});
+
+Route::get('/games/siniyeh', function () {
+    return Inertia::render('Games/Siniyeh/Index');
+});
+Route::get('/games/kahraba', function () {
+    return Inertia::render('Games/Kahraba/Index');
+});
+Route::get('/games/barsis', function () {
+    return Inertia::render('Games/Barsis/Index');
+});
+Route::get('/games/tawla', function () {
+    return Inertia::render('Games/Tawla/Index');
+});
+// «وجوه الدولة»: the pool of faces is read live from the Government CVs
+// tracker, so the page needs a controller rather than a closure.
+Route::get('/games/officials', [\App\Http\Controllers\OfficialsGameController::class, 'show']);
+// Online «طرنيب», «تركس», «لودو» and «برسيس»: the leaderboard (indexed) and a
+// table or a profile (noindex, SeoMeta::NOINDEX_PREFIXES). The JSON API is
+// /api/v1/cards.
+foreach (['tarneeb', 'trix', 'ludo', 'barsis'] as $cardGame) {
+    Route::get("/games/{$cardGame}/leaderboard", [\App\Http\Controllers\CardPageController::class, 'leaderboard'])
+        ->defaults('game', $cardGame);
+    Route::get("/games/{$cardGame}/play/{code}", [\App\Http\Controllers\CardPageController::class, 'play'])
+        ->defaults('game', $cardGame)->where('code', '[a-z0-9]{8}');
+    Route::get("/games/{$cardGame}/players/{handle}", [\App\Http\Controllers\CardPageController::class, 'player'])
+        ->defaults('game', $cardGame)->where('handle', '[^/]{1,40}');
+}
+// The games a phone can install as apps of their own (docs/modules/pwa.md).
+Route::get('/games/{game}/manifest.json', [\App\Http\Controllers\GameAppController::class, 'manifest'])
+    ->withoutMiddleware('web');
 Route::get('/phonebook', [PhonebookController::class, 'index']);
 Route::get('/shawarma', function () {
     return Inertia::render('Shawarma/Index');
@@ -244,12 +310,26 @@ Route::get('/shawarma', function () {
 Route::get('/justice', function () {
     return Inertia::render('Justice/Index');
 });
-// Working hours ship with the page and the open/closed status is computed in the
-// browser against Syria time, so there is nothing to query server-side here.
+// «في مثل هذا اليوم»: today is the date in Syria, not the visitor's or the server's.
+Route::get('/on-this-day', function () {
+    return Inertia::render('OnThisDay/Index', [
+        'today' => \App\Http\Controllers\PrayerController::todaySyriaInfo()['iso'],
+        'events' => \App\Support\Facts::json('on-this-day'),
+    ]);
+});
 // Syrians abroad: a directory of sources and resources per host country.
 Route::get('/abroad', [\App\Http\Controllers\AbroadController::class, 'index']);
 Route::get('/abroad/{slug}', [\App\Http\Controllers\AbroadController::class, 'show'])
     ->where('slug', '[a-z0-9-]+');
+// Open jobs from the official pages of Syrian institutions, read daily by jobs:sync.
+Route::get('/jobs', [\App\Http\Controllers\JobsController::class, 'index']);
+// What official channels announced that changes a place, on the map.
+Route::get('/news-map', [\App\Http\Controllers\NewsMapController::class, 'index']);
+// Temporarily disabled while the memorial is under review (data & code preserved):
+// Route::get('/martyrs', [\App\Http\Controllers\MartyrsController::class, 'index']);
+Route::redirect('/martyrs', '/', 302);
+// The story of the liberation battle and the country's reunification, on a relief of Syria.
+Route::get('/liberation', [\App\Http\Controllers\LiberationController::class, 'index']);
 Route::get('/crossings', function () {
     $data = \App\Models\Crossing::publicDataset();
 
@@ -276,23 +356,40 @@ Route::get('/crossings/{slug}', function (string $slug) {
         }
     }
 
+    // The other crossings on the same border, filled up from the rest when they are few.
+    [$sameBorder, $others] = collect($data['crossings'])
+        ->where('slug', '!=', $slug)
+        ->partition(fn (array $c): bool => $c['direction'] === $found['direction']);
+    $related = $sameBorder->count() >= 4 ? $sameBorder : $sameBorder->concat($others);
+
     return Inertia::render('Crossings/Show', [
         'slug' => $slug,
         'crossing' => $found,
+        'crossingsMeta' => $data['meta'],
+        'related' => $related->take(6)->values(),
         'governorate' => $governorate,
     ]);
 })->where('slug', '[a-z0-9-]+');
 Route::get('/wild', [\App\Http\Controllers\WildlifeController::class, 'index']);
 Route::get('/wild/{slug}', [\App\Http\Controllers\WildlifeController::class, 'show'])->where('slug', '[a-z0-9-]+');
+Route::get('/ghars', [\App\Http\Controllers\GharsController::class, 'index']);
+Route::get('/ghars/advisor', [\App\Http\Controllers\GharsController::class, 'advisor']);
+Route::get('/ghars/campaigns', [\App\Http\Controllers\GharsController::class, 'campaigns']);
+Route::redirect('/ghars/vegetation', '/atlas/vegetation', 301);
+Route::get('/ghars/{slug}', [\App\Http\Controllers\GharsController::class, 'show'])->where('slug', '[a-z0-9-]+');
+Route::get('/codex', [\App\Http\Controllers\CodexController::class, 'index']);
+Route::get('/codex/projects', [\App\Http\Controllers\CodexController::class, 'projects']);
+Route::get('/codex/projects/{slug}', [\App\Http\Controllers\CodexController::class, 'show'])->where('slug', '[a-z0-9-]+');
+Route::get('/codex/explore', [\App\Http\Controllers\CodexController::class, 'explore']);
 Route::get('/governorates', [\App\Http\Controllers\GovernorateController::class, 'index']);
 Route::get('/governorates/{id}', [\App\Http\Controllers\GovernorateController::class, 'show'])->where('id', '[a-z0-9-]+');
+Route::get('/governorates/{id}/emergency.vcf', [\App\Http\Controllers\GovernorateController::class, 'emergencyContacts'])->where('id', '[a-z0-9-]+');
 Route::get('/about', [AboutController::class, 'index']);
 Route::get('/changelog', function () {
     return Inertia::render('Changelog');
 });
-Route::get('/stats', function () {
-    return Inertia::render('Stats');
-});
+Route::get('/notifications', [\App\Http\Controllers\NotificationsController::class, 'index']);
+Route::get('/stats', [\App\Http\Controllers\StatsController::class, 'index']);
 Route::get('/privacy', function () {
     return Inertia::render('Privacy');
 });
@@ -304,6 +401,10 @@ Route::get('/currency', function () {
         'currency' => \App\Support\Facts::currency(),
     ]);
 });
+
+// كنوز سوريا: the pieces of Syria's history, wherever they are kept today.
+Route::get('/museum', [\App\Http\Controllers\MuseumController::class, 'index']);
+
 Route::get('/syid', [ExternalDataController::class, 'syid']);
 Route::redirect('/syid/materials', '/syid', 301);
 Route::get('/syid/materials/{file}', [LegacyRedirectController::class, 'syidMaterial'])
@@ -316,7 +417,7 @@ Route::redirect('/leaderboard', '/tierlist/leaderboard', 301);
 Route::redirect('/bingo', '/games', 301);
 Route::get('/syid/logo', [ExternalDataController::class, 'syidLogo']);
 Route::get('/syid/flag', [ExternalDataController::class, 'syidFlag']);
-Route::get('/syrian-contributors', [ExternalDataController::class, 'contributors']);
+Route::redirect('/syrian-contributors', '/codex/explore', 301);
 Route::get('/sites', [ExternalDataController::class, 'sites']);
 Route::redirect('/party', '/', 301);
 Route::get('/house', [ExternalDataController::class, 'house']);
@@ -324,8 +425,13 @@ Route::get('/house/members/{member_number}', [ExternalDataController::class, 'ho
 Route::get('/alignment', [ExternalDataController::class, 'alignment']);
 Route::get('/govapps', [GovAppController::class, 'index']);
 Route::get('/govapps/{id}', [GovAppController::class, 'show'])->where('id', '[a-z0-9-]+');
-Route::get('/atlas', [PopulationAtlasController::class, 'renderIndex']);
+Route::get('/atlas', [AtlasController::class, 'index']);
+Route::get('/atlas/nights', [AtlasController::class, 'nights']);
 Route::redirect('/population', '/atlas', 301);
+Route::get('/atlas/telecom', [AtlasController::class, 'telecom']);
+Route::get('/atlas/my-town', [AtlasController::class, 'myTown']);
+Route::get('/atlas/vegetation', [AtlasController::class, 'vegetation']);
+Route::get('/telecom-map', [AtlasController::class, 'legacyTelecomMap']);
 
 // The music section (/syriafy, legacy /spotify) was removed. Soft-land any
 // externally shared links on the homepage instead of returning a hard 404.
@@ -448,7 +554,9 @@ Route::get('/dev/impersonate/{role}', [DevController::class, 'impersonate'])->na
 
 Route::middleware('auth:web,sanctum')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+});
 
+Route::middleware(['auth:web,sanctum', FirstPartyAdminTransport::class])->group(function () {
     // Cross-section incoming suggestions overview (superadmins + capability-scoped moderators).
     Route::get('/admin/suggestions', [IncomingSuggestionsAdminController::class, 'renderIndex'])
         ->name('admin.suggestions.index');
@@ -541,12 +649,33 @@ Route::middleware('auth:web,sanctum')->group(function () {
             ->middleware('abroad_admin:any');
     });
 
+    Route::middleware('jobs_admin')->group(function () {
+        Route::get('/admin/jobs', [\App\Http\Controllers\JobsAdminController::class, 'renderIndex'])
+            ->middleware('jobs_admin:any');
+    });
+
+    Route::middleware('codex_admin')->group(function () {
+        Route::get('/admin/codex', [\App\Http\Controllers\Admin\CodexAdminController::class, 'renderIndex'])
+            ->middleware('codex_admin:any');
+    });
+
+    Route::middleware('martyrs_admin')->group(function () {
+        Route::get('/admin/martyrs', [\App\Http\Controllers\MartyrsAdminController::class, 'renderIndex'])
+            ->middleware('martyrs_admin:any');
+    });
+
+    Route::middleware('justice_admin')->group(function () {
+        Route::get('/admin/justice', [\App\Http\Controllers\JusticeAdminController::class, 'renderIndex'])
+            ->middleware('justice_admin:any');
+    });
+
     // 7. Compass Admin Panel: anonymised statistics + character roster.
-    // Each route names its own capability; the read pages are not tagged `any`
-    // so a future route has to declare what it needs.
+    // The index entry accepts any compass capability so figures/personas-only
+    // moderators clicking the sidebar link are redirected to their section
+    // instead of hitting a 403.
     Route::middleware('compass_admin')->group(function () {
         Route::get('/admin/compass', [CompassAdminController::class, 'renderIndex'])
-            ->middleware('compass_admin:compass.stats');
+            ->middleware('compass_admin:any');
         Route::get('/admin/compass/figures', [CompassAdminController::class, 'renderFigures'])
             ->middleware('compass_admin:compass.figures');
         Route::get('/admin/compass/personas', [CompassAdminController::class, 'renderPersonas'])
@@ -604,3 +733,4 @@ Route::redirect('/superadmin/{any}', '/admin/users', 301)->where('any', '.*');
 require __DIR__.'/admin-console.php';
 require __DIR__.'/admin-users.php';
 require __DIR__.'/admin-civic-pages.php';
+require __DIR__.'/admin-parity-pages.php';

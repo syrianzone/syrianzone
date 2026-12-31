@@ -66,6 +66,15 @@ export const fontAttributes = (weight) =>
     ? `font-family="${DISPLAY_FAMILY}" font-weight="750"`
     : `font-family="${FONT_FAMILY}" font-weight="${weight}"`
 
+const MAX_CACHE_ENTRIES = 4096
+
+function cacheSet(cache, key, value) {
+  if (cache.size >= MAX_CACHE_ENTRIES) {
+    cache.delete(cache.keys().next().value)
+  }
+  cache.set(key, value)
+}
+
 const advances = new Map()
 
 /**
@@ -82,7 +91,7 @@ function advance(text, weight) {
     const measure = (content) =>
       inkWidth(`<text x="4000" y="200" ${fontAttributes(weight)} font-size="${REFERENCE_SIZE}" text-anchor="middle">${escapeXml(rtl(content))}</text>`)
     width = measure(`|${text}|`) - measure('||')
-    advances.set(key, width)
+    cacheSet(advances, key, width)
   }
   return width
 }
@@ -99,7 +108,7 @@ function ink(text, weight) {
   let width = inks.get(key)
   if (width === undefined) {
     width = inkWidth(`<text x="4000" y="200" ${fontAttributes(weight)} font-size="${REFERENCE_SIZE}" text-anchor="middle">${escapeXml(rtl(text))}</text>`)
-    inks.set(key, width)
+    cacheSet(inks, key, width)
   }
   return width
 }

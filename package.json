@@ -16,6 +16,11 @@
     "og:tokens": "node scripts/og/export-tokens.mjs",
     "og:map": "node scripts/og/export-map.mjs",
     "map:crossings": "node scripts/export-crossings-map.mjs",
+    "map:house": "node scripts/export-house-tiles.mjs",
+    "faces:house": "node scripts/pack-house-faces.mjs",
+    "map:atlas": "node scripts/atlas/build-geometry.mjs",
+    "map:telecom": "node scripts/atlas/build-telecom.mjs",
+    "map:towns": "node scripts/atlas/build-towns.mjs",
     "brand:kit": "node scripts/brand-kit/build.mjs",
     "api:types": "openapi-typescript docs/reference/openapi.json -o resources/js/types/api.generated.ts",
     "api:types:check": "openapi-typescript docs/reference/openapi.json -o resources/js/types/api.generated.ts --check"
@@ -24,9 +29,9 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "@inertiajs/react": "^2.3.27",
+    "@inertiajs/react": "^3.12.0",
+    "@radix-ui/react-alert-dialog": "1.1.23",
     "@radix-ui/react-avatar": "^1.2.6",
-    "@radix-ui/react-alert-dialog": "^1.1.19",
     "@radix-ui/react-dialog": "^1.1.23",
     "@radix-ui/react-direction": "^1.1.4",
     "@radix-ui/react-dropdown-menu": "^2.1.24",
@@ -44,6 +49,7 @@
     "@tanstack/react-query": "^5.102.8",
     "@types/leaflet": "^1.9.22",
     "axios": "^1.20.0",
+    "chess.js": "1.4.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -80,6 +86,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "fontnik": "^0.7.7",
     "laravel-vite-plugin": "^3.2.0",
+    "mapshaper": "^0.8.21",
     "openapi-typescript": "7.13.0",
     "postcss": "^8.5.26",
     "tailwindcss": "^4.3.3",
@@ -89,7 +96,7 @@
     "vitest": "^5.0.3"
   },
   "overrides": {
-    "axios": "1.20.0",
+    "axios": "$axios",
     "form-data": "4.0.6"
   },
   "trustedDependencies": [

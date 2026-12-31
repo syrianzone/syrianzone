@@ -464,15 +464,11 @@ it('follows $ref into the shared component schemas', function () {
     expect(hasUntypedSchema(['$ref' => '#/components/schemas/Typed'], $spec, $seen))->toBeFalse();
 });
 
-it('documents a type for every public response', function () {
+it('documents a type for every API response', function () {
     $spec = json_decode(File::get(base_path('docs/reference/openapi.json')), true);
     $current = [];
 
     foreach ($spec['paths'] as $path => $operations) {
-        if (str_contains($path, '/admin/')) {
-            continue;
-        }
-
         foreach ($operations as $method => $operation) {
             if (! in_array($method, ['get', 'post', 'put', 'patch', 'delete'], true)) {
                 continue;
@@ -486,6 +482,120 @@ it('documents a type for every public response', function () {
         }
     }
 
-    // Every public response is typed: no ratchet, no exceptions.
-    expect(array_keys($current))->toBe([], 'A public response must document its shape: the public docs are generated from the contract. Type it at the source (an exact @return shape on the service), or mark a value that is open by design with App\\Support\\ApiDocs\\FreeFormJson');
+    // Every API response (public and admin) is typed: no ratchet, no exceptions.
+    expect(array_keys($current))->toBe([], 'Every API response must document its shape: the contract is generated from the code. Type it at the source (an exact @return shape on the service), or mark a value that is open by design with App\\Support\\ApiDocs\\FreeFormJson');
+});
+
+it('wraps every 2xx JSON response in the standard data envelope except documented raw endpoints', function () {
+    $spec = json_decode(File::get(base_path('docs/reference/openapi.json')), true, flags: JSON_THROW_ON_ERROR);
+
+    // Explicitly documented raw JSON endpoints (GeoJSON FeatureCollections,
+    // Pusher/Reverb broadcast auth, and legacy admin transit endpoints).
+    $rawAllowed = [
+        'GET /v1/places/map',
+        'GET /v1/hotels/map',
+        'GET /v1/admin/routes/{id}/geojson',
+        'POST /v1/guesswho/broadcasting/auth',
+        'GET /v1/metrics',
+        // Legacy admin transit routes pending envelope migration:
+        'PATCH /v1/admin/routes/{id}/status',
+        'POST /v1/admin/routes/import-publish',
+    ];
+
+    $resolve = function (array $schema) use ($spec): array {
+        while (isset($schema['$ref'])) {
+            $schema = array_reduce(
+                explode('/', substr($schema['$ref'], 2)),
+                fn (mixed $at, string $key) => is_array($at) ? ($at[$key] ?? []) : [],
+                $spec,
+            );
+        }
+
+        return is_array($schema) ? $schema : [];
+    };
+
+    $offending = [];
+
+    foreach ($spec['paths'] as $path => $operations) {
+        foreach ($operations as $method => $operation) {
+            if (! in_array($method, ['get', 'post', 'put', 'patch', 'delete'], true)) {
+                continue;
+            }
+
+            $key = strtoupper($method).' '.$path;
+            if (in_array($key, $rawAllowed, true)) {
+                continue;
+            }
+
+            foreach ($operation['responses'] ?? [] as $code => $response) {
+                if (! str_starts_with((string) $code, '2')) {
+                    continue;
+                }
+
+                $response = $resolve($response);
+                $schema = $response['content']['application/json']['schema'] ?? null;
+                if (! is_array($schema)) {
+                    continue;
+                }
+
+                $schema = $resolve($schema);
+                if (! array_key_exists('data', $schema['properties'] ?? [])) {
+                    $offending[] = "{$key} ({$code})";
+                }
+            }
+        }
+    }
+
+    expect($offending)->toBe([], 'Every 2xx JSON response must return the standard {data, included?, meta?} envelope via App\\Http\\Responses\\Envelope');
+});
+
+it('keeps every mobile-subscribed operationId present in docs/reference/openapi.json', function () {
+    $spec = json_decode(File::get(base_path('docs/reference/openapi.json')), true, flags: JSON_THROW_ON_ERROR);
+
+    $operationIds = [];
+    foreach ($spec['paths'] as $operations) {
+        foreach ($operations as $method => $operation) {
+            if (in_array($method, ['get', 'post', 'put', 'patch', 'delete'], true) && isset($operation['operationId'])) {
+                $operationIds[$operation['operationId']] = true;
+            }
+        }
+    }
+
+    $missing = [];
+
+    $androidFile = base_path('mobile/android/api/operations.txt');
+    if (File::exists($androidFile)) {
+        foreach (preg_split('/\R/', File::get($androidFile)) ?: [] as $line) {
+            $op = trim($line);
+            if ($op === '' || str_starts_with($op, '#')) {
+                continue;
+            }
+            if (! isset($operationIds[$op])) {
+                $missing[] = "android: {$op}";
+            }
+        }
+    }
+
+    $iosFile = base_path('mobile/ios/openapi-generator-config.yaml');
+    if (File::exists($iosFile)) {
+        $inOperations = false;
+        foreach (preg_split('/\R/', File::get($iosFile)) ?: [] as $line) {
+            if (preg_match('/^\s*operations:\s*$/', $line)) {
+                $inOperations = true;
+
+                continue;
+            }
+            if ($inOperations) {
+                if (preg_match('/^\s*-\s*([A-Za-z0-9._-]+)\s*$/', $line, $m)) {
+                    if (! isset($operationIds[$m[1]])) {
+                        $missing[] = "ios: {$m[1]}";
+                    }
+                } elseif (trim($line) !== '' && ! str_starts_with(trim($line), '#')) {
+                    $inOperations = false;
+                }
+            }
+        }
+    }
+
+    expect($missing)->toBe([], 'Mobile apps subscribe to these operationIds; renaming or removing them breaks Android/iOS client generation');
 });

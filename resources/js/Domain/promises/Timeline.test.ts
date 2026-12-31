@@ -51,6 +51,17 @@ describe('Timeline component', () => {
         expect(html).toContain('href="https://web.archive.org/example"');
     });
 
+    it('names no place when the venue is unknown', () => {
+        const html = renderToStaticMarkup(createElement(Timeline, {
+            statementDate: '2025-01-01',
+            statementVenue: 'other',
+            updates: [],
+        }));
+
+        expect(html).toContain('أُطلق الوعد');
+        expect(html).not.toContain('أخرى');
+    });
+
     it('handles only deadline_change updates correctly', () => {
         const deadlineOnly: PromiseUpdateData[] = [
             {

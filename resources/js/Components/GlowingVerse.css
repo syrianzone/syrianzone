@@ -1,0 +1,47 @@
+/* A verse in soft golden light. The light is painted once, on a layer of its own that only
+   changes opacity: moving a text shadow repaints every letter on each frame and holds up the scroll. */
+.glowing-verse {
+    --verse-gold: 40 76% 48.4%;
+
+    position: relative;
+    color: color-mix(in srgb, hsl(var(--foreground)) 72%, hsl(var(--verse-gold)));
+    text-shadow:
+        0 0 0.35em hsl(var(--verse-gold) / 0.55),
+        0 0 1.1em hsl(var(--verse-gold) / 0.4);
+}
+
+[data-scheme='dark'] .glowing-verse {
+    --verse-gold: 39 100% 69%;
+}
+
+.glowing-verse::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: transparent;
+    text-shadow:
+        0 0 0.45em hsl(var(--verse-gold) / 0.7),
+        0 0 1.6em hsl(var(--verse-gold) / 0.6);
+    opacity: 0.35;
+    pointer-events: none;
+    content: attr(data-verse);
+    /* The same words again, so they are not read out twice. */
+    content: attr(data-verse) / '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .glowing-verse::before {
+        animation: glowing-verse 5s ease-in-out infinite alternate;
+        will-change: opacity;
+    }
+}
+
+@keyframes glowing-verse {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\AbroadAdminController;
+use App\Http\Controllers\Admin\CodexAdminController;
 use App\Http\Controllers\Admin\CrossingAdminController;
+use App\Http\Controllers\Admin\DirectoryParityAdminController;
 use App\Http\Controllers\Admin\HouseAdminController;
+use App\Http\Controllers\Admin\NewsMapAdminController;
 use App\Http\Controllers\Admin\SyrianSiteAdminController;
 use App\Http\Controllers\Admin\UsersAdminController;
 use App\Http\Controllers\ApiTokenAdminController;
@@ -16,6 +19,8 @@ use App\Http\Controllers\GovAppsAdminController;
 use App\Http\Controllers\GovtCvAdminController;
 use App\Http\Controllers\GuessWhoAdminController;
 use App\Http\Controllers\IncomingSuggestionsAdminController;
+use App\Http\Controllers\JobsAdminController;
+use App\Http\Controllers\MartyrsAdminController;
 use App\Http\Controllers\PhonebookAdminController;
 use App\Http\Controllers\PlaceAdminController;
 use App\Http\Controllers\PlaceEditSuggestionController;
@@ -61,6 +66,10 @@ Route::prefix('v1/admin')
     ->group(function () {
         // Civic datasets: Crossings, Syrian Sites and House Members 2026.
         Route::middleware('superadmin')->group(function () {
+            Route::put('news-stories/{story}', [NewsMapAdminController::class, 'update'])
+                ->whereNumber('story')
+                ->name('api.v1.admin.news-stories.update');
+
             Route::prefix('crossings')->group(function () {
                 Route::get('/', [CrossingAdminController::class, 'index'])
                     ->name('api.v1.admin.crossings.index');
@@ -108,6 +117,13 @@ Route::prefix('v1/admin')
                 Route::delete('/{id}', [HouseAdminController::class, 'destroy'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.house.members.destroy');
+            });
+
+            Route::prefix('directories')->group(function () {
+                Route::get('/host-lookup', [DirectoryParityAdminController::class, 'hostLookup'])
+                    ->name('api.v1.admin.directories.host-lookup');
+                Route::get('/parity-audit', [DirectoryParityAdminController::class, 'parityAudit'])
+                    ->name('api.v1.admin.directories.parity-audit');
             });
         });
 
@@ -169,6 +185,9 @@ Route::prefix('v1/admin')
             Route::post('/officials/{id}/evidence', [GovtCvAdminController::class, 'storeEvidence'])
                 ->whereUuid('id')->middleware('govtcvs_admin:govtcvs.edit')
                 ->name('api.v1.admin.govtcvs.evidence.store');
+            Route::put('/evidence/{evidenceId}', [GovtCvAdminController::class, 'updateEvidence'])
+                ->whereUuid('evidenceId')->middleware('govtcvs_admin:govtcvs.edit')
+                ->name('api.v1.admin.govtcvs.evidence.update');
             Route::delete('/evidence/{evidenceId}', [GovtCvAdminController::class, 'destroyEvidence'])
                 ->whereUuid('evidenceId')->middleware('govtcvs_admin:govtcvs.edit')
                 ->name('api.v1.admin.govtcvs.evidence.destroy');
@@ -207,8 +226,14 @@ Route::prefix('v1/admin')
         // share one key and would count every request twice.
         Route::middleware(['places_admin', 'throttle:60,1,places-admin'])->group(function () {
             Route::get('/places', [PlaceAdminController::class, 'index'])
-                ->middleware('places_admin:places.review')
+                ->middleware('places_admin:any')
                 ->name('api.v1.admin.places.index');
+            Route::get('/places/audit', [PlaceAdminController::class, 'audit'])
+                ->middleware('places_admin:places.review')
+                ->name('api.v1.admin.places.audit');
+            Route::post('/places/merge', [PlaceAdminController::class, 'merge'])
+                ->middleware('places_admin:places.delete')
+                ->name('api.v1.admin.places.merge');
             Route::post('/places/{id}/approve', [PlaceAdminController::class, 'approve'])->whereNumber('id')
                 ->middleware('places_admin:places.approve')
                 ->name('api.v1.admin.places.approve');
@@ -271,13 +296,13 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.transit.drafts.reject');
 
             Route::get('/routes', [TransitAdminController::class, 'getPublishedRoutes'])
-                ->middleware('transit_admin:transit.review_drafts')
+                ->middleware('transit_admin:any')
                 ->name('api.v1.admin.transit.routes.index');
             Route::get('/routes/logs', [TransitAdminController::class, 'getLogs'])
-                ->middleware('transit_admin:transit.review_drafts')
+                ->middleware('transit_admin:any')
                 ->name('api.v1.admin.transit.routes.logs');
             Route::get('/routes/{id}/geojson', [TransitAdminController::class, 'getRouteGeoJson'])
-                ->middleware('transit_admin:transit.review_drafts')
+                ->middleware('transit_admin:any')
                 ->name('api.v1.admin.transit.routes.geojson');
             Route::patch('/routes/{id}/status', [TransitAdminController::class, 'updateRouteStatus'])
                 ->middleware('transit_admin:transit.edit_routes')
@@ -298,7 +323,7 @@ Route::prefix('v1/admin')
                 ->middleware('transit_admin:transit.edit_routes')
                 ->name('api.v1.admin.transit.routes.split');
             Route::get('/routes/{id}/stops', [TransitAdminController::class, 'getRouteStops'])
-                ->middleware('transit_admin:transit.review_drafts')
+                ->middleware('transit_admin:any')
                 ->name('api.v1.admin.transit.routes.stops');
             // Preview responses are cached per-mid for an hour, so repeated
             // reviews are cheap: allow an admin-friendly rate instead of
@@ -439,6 +464,9 @@ Route::prefix('v1/admin')
             Route::put('/categories/{id}', [SyOfficialAdminController::class, 'updateCategory'])
                 ->middleware('syofficial_admin:syofficial.edit')
                 ->name('api.v1.admin.syofficial.categories.update');
+            Route::patch('/categories/{id}/toggle', [SyOfficialAdminController::class, 'toggleCategory'])
+                ->middleware('syofficial_admin:syofficial.toggle')
+                ->name('api.v1.admin.syofficial.categories.toggle');
             // Cascades to every entity in the category, so it is gated on delete
             // alone and not on any of the other four.
             Route::delete('/categories/{id}', [SyOfficialAdminController::class, 'destroyCategory'])
@@ -456,6 +484,9 @@ Route::prefix('v1/admin')
             Route::put('/entities/{id}', [SyOfficialAdminController::class, 'updateEntity'])
                 ->middleware('syofficial_admin:syofficial.edit')
                 ->name('api.v1.admin.syofficial.entities.update');
+            Route::patch('/entities/{id}/toggle', [SyOfficialAdminController::class, 'toggleEntity'])
+                ->middleware('syofficial_admin:syofficial.toggle')
+                ->name('api.v1.admin.syofficial.entities.toggle');
             Route::delete('/entities/{id}', [SyOfficialAdminController::class, 'destroyEntity'])
                 ->middleware('syofficial_admin:syofficial.delete')
                 ->name('api.v1.admin.syofficial.entities.destroy');
@@ -496,6 +527,12 @@ Route::prefix('v1/admin')
             Route::put('/{id}', [GovAppsAdminController::class, 'update'])
                 ->middleware('govapps_admin:govapps.edit')
                 ->name('api.v1.admin.govapps.update');
+            Route::patch('/{id}/toggle', [GovAppsAdminController::class, 'toggle'])
+                ->middleware('govapps_admin:govapps.toggle')
+                ->name('api.v1.admin.govapps.toggle');
+            Route::post('/{id}/restore', [GovAppsAdminController::class, 'restore'])
+                ->middleware('govapps_admin:govapps.delete')
+                ->name('api.v1.admin.govapps.restore');
             Route::delete('/{id}', [GovAppsAdminController::class, 'destroy'])
                 ->middleware('govapps_admin:govapps.delete')
                 ->name('api.v1.admin.govapps.destroy');
@@ -511,6 +548,9 @@ Route::prefix('v1/admin')
             Route::put('/categories/{id}', [PhonebookAdminController::class, 'updateCategory'])
                 ->middleware('phonebook_admin:phonebook.edit')
                 ->name('api.v1.admin.phonebook.categories.update');
+            Route::patch('/categories/{id}/toggle', [PhonebookAdminController::class, 'toggleCategoryActive'])
+                ->middleware('phonebook_admin:phonebook.toggle')
+                ->name('api.v1.admin.phonebook.categories.toggle');
             Route::delete('/categories/{id}', [PhonebookAdminController::class, 'destroyCategory'])
                 ->middleware('phonebook_admin:phonebook.delete')
                 ->name('api.v1.admin.phonebook.categories.destroy');
@@ -573,6 +613,99 @@ Route::prefix('v1/admin')
                 ->whereNumber('id')->defaults('module', 'abroad')
                 ->middleware('abroad_admin:abroad.edit')
                 ->name('api.v1.admin.abroad.suggestions.dismiss');
+        });
+
+        Route::prefix('jobs')->middleware('jobs_admin')->where(['slug' => '[a-z0-9-]+'])->group(function () {
+            Route::post('/', [JobsAdminController::class, 'store'])
+                ->middleware('jobs_admin:jobs.create')
+                ->name('api.v1.admin.jobs.store');
+            Route::put('/{slug}', [JobsAdminController::class, 'update'])
+                ->middleware('jobs_admin:jobs.edit')
+                ->name('api.v1.admin.jobs.update');
+            Route::patch('/{slug}/toggle', [JobsAdminController::class, 'toggle'])
+                ->middleware('jobs_admin:jobs.toggle')
+                ->name('api.v1.admin.jobs.toggle');
+
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'jobs')
+                ->middleware('jobs_admin:any')
+                ->name('api.v1.admin.jobs.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'jobs')
+                ->middleware('jobs_admin:jobs.edit')
+                ->name('api.v1.admin.jobs.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'jobs')
+                ->middleware('jobs_admin:jobs.edit')
+                ->name('api.v1.admin.jobs.suggestions.dismiss');
+        });
+
+        Route::prefix('codex')->middleware('codex_admin')->group(function () {
+            Route::get('/projects', [CodexAdminController::class, 'index'])
+                ->middleware('codex_admin:any')
+                ->name('api.v1.admin.codex.projects.index');
+            Route::post('/projects', [CodexAdminController::class, 'store'])
+                ->middleware('codex_admin:codex.create')
+                ->name('api.v1.admin.codex.projects.store');
+            Route::put('/projects/{id}', [CodexAdminController::class, 'update'])
+                ->whereNumber('id')
+                ->middleware('codex_admin:codex.edit')
+                ->name('api.v1.admin.codex.projects.update');
+            Route::patch('/projects/{id}/toggle', [CodexAdminController::class, 'toggle'])
+                ->whereNumber('id')
+                ->middleware('codex_admin:codex.toggle')
+                ->name('api.v1.admin.codex.projects.toggle');
+            Route::delete('/projects/{id}', [CodexAdminController::class, 'destroy'])
+                ->whereNumber('id')
+                ->middleware('codex_admin:codex.delete')
+                ->name('api.v1.admin.codex.projects.destroy');
+
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'codex')
+                ->middleware('codex_admin:any')
+                ->name('api.v1.admin.codex.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'codex')
+                ->middleware('codex_admin:codex.edit')
+                ->name('api.v1.admin.codex.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'codex')
+                ->middleware('codex_admin:codex.edit')
+                ->name('api.v1.admin.codex.suggestions.dismiss');
+        });
+
+        Route::prefix('martyrs')->middleware('martyrs_admin')->where(['slug' => '[a-z0-9-]+'])->group(function () {
+            Route::put('/{slug}', [MartyrsAdminController::class, 'update'])
+                ->middleware('martyrs_admin:martyrs.edit')
+                ->name('api.v1.admin.martyrs.update');
+
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'martyrs')
+                ->middleware('martyrs_admin:any')
+                ->name('api.v1.admin.martyrs.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'martyrs')
+                ->middleware('martyrs_admin:martyrs.edit')
+                ->name('api.v1.admin.martyrs.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'martyrs')
+                ->middleware('martyrs_admin:martyrs.edit')
+                ->name('api.v1.admin.martyrs.suggestions.dismiss');
+        });
+
+        Route::prefix('justice')->middleware('justice_admin')->group(function () {
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'justice')
+                ->middleware('justice_admin:any')
+                ->name('api.v1.admin.justice.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'justice')
+                ->middleware('justice_admin:justice.edit')
+                ->name('api.v1.admin.justice.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'justice')
+                ->middleware('justice_admin:justice.edit')
+                ->name('api.v1.admin.justice.suggestions.dismiss');
         });
 
         Route::middleware('site_admin')->group(function () {
@@ -757,7 +890,7 @@ Route::prefix('v1/admin')
         // settings, AI assistant, and bulk JSON import.
         Route::prefix('recipes')->middleware('recipes_admin')->group(function () {
             Route::get('/', [RecipeAdminApiController::class, 'index'])
-                ->middleware('recipes_admin:recipes.review')
+                ->middleware('recipes_admin:recipes.review,recipes.approve,recipes.delete')
                 ->name('api.v1.admin.recipes.index');
 
             Route::post('/bulk', [RecipeAdminApiController::class, 'bulk'])
@@ -768,7 +901,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.recipes.bulk-import');
 
             Route::get('/reports', [RecipeAdminApiController::class, 'reportsIndex'])
-                ->middleware('recipes_admin:recipes.review')
+                ->middleware('recipes_admin:recipes.review,recipes.approve,recipes.delete')
                 ->name('api.v1.admin.recipes.reports.index');
             Route::post('/reports/bulk', [RecipeAdminApiController::class, 'reportsBulk'])
                 ->middleware('recipes_admin:recipes.approve,recipes.delete')
@@ -783,7 +916,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.recipes.reports.destroy');
 
             Route::get('/lists', [RecipeAdminApiController::class, 'listsIndex'])
-                ->middleware('recipes_admin:recipes.review')
+                ->middleware('recipes_admin:recipes.review,recipes.approve,recipes.delete')
                 ->name('api.v1.admin.recipes.lists.index');
             Route::post('/lists/bulk', [RecipeAdminApiController::class, 'listsBulk'])
                 ->middleware('recipes_admin:recipes.approve,recipes.delete')
@@ -798,7 +931,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.recipes.lists.reject');
 
             Route::get('/cities', [RecipeAdminApiController::class, 'citiesIndex'])
-                ->middleware('recipes_admin:recipes.review')
+                ->middleware('recipes_admin:recipes.review,recipes.edit')
                 ->name('api.v1.admin.recipes.cities.index');
             Route::post('/cities', [RecipeAdminApiController::class, 'citiesStore'])
                 ->middleware('recipes_admin:recipes.edit')
@@ -813,7 +946,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.recipes.cities.destroy');
 
             Route::get('/tags', [RecipeAdminApiController::class, 'tagsIndex'])
-                ->middleware('recipes_admin:recipes.review')
+                ->middleware('recipes_admin:recipes.review,recipes.edit')
                 ->name('api.v1.admin.recipes.tags.index');
             Route::post('/tags', [RecipeAdminApiController::class, 'tagsStore'])
                 ->middleware('recipes_admin:recipes.edit')
@@ -828,14 +961,14 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.recipes.tags.destroy');
 
             Route::get('/anonymous-authors', [RecipeAdminApiController::class, 'anonymousAuthorsIndex'])
-                ->middleware('recipes_admin:recipes.review')
+                ->middleware('recipes_admin:recipes.review,recipes.edit')
                 ->name('api.v1.admin.recipes.anonymous-authors.index');
             Route::post('/anonymous-authors', [RecipeAdminApiController::class, 'anonymousAuthorsStore'])
                 ->middleware('recipes_admin:recipes.edit')
                 ->name('api.v1.admin.recipes.anonymous-authors.store');
 
             Route::get('/meal-plan-presets', [RecipeAdminApiController::class, 'presetsIndex'])
-                ->middleware('recipes_admin:recipes.review')
+                ->middleware('recipes_admin:recipes.review,recipes.edit')
                 ->name('api.v1.admin.recipes.meal-plan-presets.index');
             Route::post('/meal-plan-presets', [RecipeAdminApiController::class, 'presetsStore'])
                 ->middleware('recipes_admin:recipes.edit')
@@ -850,7 +983,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.recipes.meal-plan-presets.destroy');
 
             Route::get('/settings', [RecipeAdminApiController::class, 'settingsShow'])
-                ->middleware('recipes_admin:recipes.review')
+                ->middleware('recipes_admin:recipes.review,recipes.edit')
                 ->name('api.v1.admin.recipes.settings.show');
             Route::put('/settings', [RecipeAdminApiController::class, 'settingsUpdate'])
                 ->middleware('recipes_admin:recipes.edit')
@@ -868,7 +1001,7 @@ Route::prefix('v1/admin')
 
             Route::get('/{recipe}', [RecipeAdminApiController::class, 'show'])
                 ->whereNumber('recipe')
-                ->middleware('recipes_admin:recipes.review')
+                ->middleware('recipes_admin:recipes.review,recipes.approve,recipes.delete')
                 ->name('api.v1.admin.recipes.show');
             Route::post('/{recipe}/approve', [RecipeAdminApiController::class, 'approve'])
                 ->whereNumber('recipe')
@@ -888,3 +1021,5 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.recipes.destroy');
         });
     });
+
+require __DIR__.'/admin-parity-api.php';

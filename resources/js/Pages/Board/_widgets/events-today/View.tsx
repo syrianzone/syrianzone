@@ -1,4 +1,5 @@
 import { CalendarDays, ExternalLink, MapPin } from 'lucide-react';
+import { WidgetList } from '../../_components/WidgetList';
 import { WidgetShell } from '../../_components/WidgetShell';
 import { useWidgetQuery } from '../../_lib/query';
 import { sources, type TodayEvent } from '../../_lib/sources';
@@ -38,13 +39,12 @@ export default function EventsTodayView({ config }: WidgetProps<EventsTodayConfi
       empty={!query.isPending && !query.isError && events.length === 0}
       emptyText="لا توجد فعاليات اليوم"
     >
-      {isFallback && (
-        <p className="border-b border-border bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
-          لا توجد فعاليات اليوم في {label}، نعرض فعاليات من باقي المحافظات.
-        </p>
-      )}
-
-      <ul className="divide-y divide-border">
+      <WidgetList>
+        {isFallback && (
+          <li className="bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
+            لا توجد فعاليات اليوم في {label}، نعرض فعاليات من باقي المحافظات.
+          </li>
+        )}
         {events.map((event) => {
           const time = shortTime(event.event_time);
           const price = priceLabel(event);
@@ -71,10 +71,10 @@ export default function EventsTodayView({ config }: WidgetProps<EventsTodayConfi
                 )}
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-foreground">{event.name}</p>
-                  <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="truncate">
+                  <p className="text-sm text-foreground">{event.name}</p>
+                  <p className="flex items-start gap-1 text-xs text-muted-foreground">
+                    <MapPin className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0">
                       {event.is_online ? 'عبر الإنترنت' : (event.address || 'مكان غير محدد')}
                     </span>
                   </p>
@@ -92,7 +92,7 @@ export default function EventsTodayView({ config }: WidgetProps<EventsTodayConfi
             </li>
           );
         })}
-      </ul>
+      </WidgetList>
     </WidgetShell>
   );
 }

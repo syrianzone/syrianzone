@@ -1,0 +1,32 @@
+/* The house from the street (`Facade.tsx`), dark or lit. */
+.sz-kah-face {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sz-kah-face__pane {
+    fill: #263266;
+}
+
+.sz-kah-face__dark {
+    fill: #0b1236;
+    opacity: 0.62;
+    transition: opacity 0.12s;
+}
+
+.sz-kah-face__lantern {
+    opacity: 0.35;
+}
+
+.sz-kah-face--lit .sz-kah-face__pane {
+    fill: #ffd36b;
+}
+
+.sz-kah-face--lit .sz-kah-face__dark {
+    opacity: 0;
+}
+
+.sz-kah-face--lit .sz-kah-face__lantern {
+    opacity: 1;
+}

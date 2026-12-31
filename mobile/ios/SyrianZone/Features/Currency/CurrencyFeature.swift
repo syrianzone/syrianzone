@@ -61,7 +61,7 @@ struct CurrencyFeature: Sendable {
       case .swapTapped:
         // The answer becomes the question, so swapping twice is a no-op.
         if let result = state.result, result > 0 {
-          state.amountText = PoundConverter.format(result, fraction: 6).replacingOccurrences(of: ",", with: "")
+          state.amountText = PoundConverter.typed(result)
         }
         state.direction = state.direction == .oldToNew ? .newToOld : .oldToNew
         return .none

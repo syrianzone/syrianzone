@@ -2,6 +2,7 @@
 
 namespace App\Support\Seo\Og;
 
+use App\Support\MediaStore;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
@@ -151,7 +152,8 @@ final class CardImages
     }
 
     /**
-     * Hosts images may be fetched from: this site's own media storage, plus
+     * Hosts images may be fetched from: this site's own media storage (every
+     * host it has, because rows keep the URL they were written with), plus
      * any listed in OG_IMAGE_HOSTS. Record fields can hold arbitrary URLs, and
      * the server must not be made to request whatever a record points at.
      *
@@ -162,7 +164,6 @@ final class CardImages
         $own = [
             config('app.url'),
             config('seo.base_url'),
-            config('filesystems.disks.r2.url'),
             config('filesystems.disks.s3.url'),
             rescue(fn () => Storage::disk(config('filesystems.media_disk'))->url(''), null, false),
         ];
@@ -171,6 +172,7 @@ final class CardImages
 
         return array_values(array_unique(array_map('strtolower', array_filter([
             ...$hosts,
+            ...MediaStore::hosts(),
             ...(array) config('seo.cards.image_hosts', []),
         ]))));
     }

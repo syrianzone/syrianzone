@@ -4,6 +4,15 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 const DRAG_THRESHOLD_PX = 8;
 /** How long the click that follows a release stays swallowed. */
 const SWALLOW_MS = 500;
+const CAPTURE = { capture: true };
+/** On the page while a card is carried, so the hand stays closed over whatever it passes (`world.css`). */
+const DRAGGING = 'sz-dragging';
+/** A card carried up by this much of its own height has left the hand. */
+const OUT_OF_HAND = 0.4;
+
+/** Whether a card let go of here was played: over the table, and not back in the hand it came from. */
+export const droppedOnTable = (element: Element | null, raised: number): boolean =>
+  raised >= OUT_OF_HAND && !!element?.closest('.sz-tbl');
 
 interface CardDragState<T> {
   payload: T;
@@ -21,8 +30,8 @@ interface UseCardDragOptions<T> {
   onDragStart?: (payload: T) => void;
   /** At most once a frame, with the element under the pointer (the hover highlight). */
   onOver?: (element: Element | null) => void;
-  /** On release after a real drag; the synthetic click is swallowed. */
-  onDrop: (element: Element | null, payload: T) => void;
+  /** On release after a real drag, with how far up it went in card heights; the synthetic click is swallowed. */
+  onDrop: (element: Element | null, payload: T, raised: number) => void;
   /** When the gesture ends, before `onDrop`, even when it was only a tap or was cancelled. */
   onDragEnd?: () => void;
 }
@@ -33,15 +42,24 @@ function elementUnder(clientX: number, clientY: number): Element | null {
   return element instanceof Element ? element : null;
 }
 
-/** Swallow the click the browser fires after a drag release. */
-function swallowNextClick() {
+/**
+ * Swallow the click the browser fires after a drag release. There is none when
+ * the drop took the card out of the page, so the next press ends the wait: its
+ * own click must be heard.
+ */
+export function swallowNextClick(): void {
+  const stop = () => {
+    window.removeEventListener('click', swallow, CAPTURE);
+    window.removeEventListener('pointerdown', stop, CAPTURE);
+  };
   const swallow = (ce: Event) => {
     ce.stopPropagation();
     ce.preventDefault();
-    window.removeEventListener('click', swallow, true);
+    stop();
   };
-  window.addEventListener('click', swallow, true);
-  window.setTimeout(() => window.removeEventListener('click', swallow, true), SWALLOW_MS);
+  window.addEventListener('click', swallow, CAPTURE);
+  window.addEventListener('pointerdown', stop, CAPTURE);
+  window.setTimeout(stop, SWALLOW_MS);
 }
 
 /**
@@ -72,6 +90,7 @@ export function useCardDrag<T>({ onDragStart, onOver, onDrop, onDragEnd }: UseCa
     grabX: number;
     grabY: number;
     width: number;
+    height: number;
     active: boolean;
   } | null>(null);
   const [drag, setDrag] = useState<CardDragState<T> | null>(null);
@@ -85,8 +104,8 @@ export function useCardDrag<T>({ onDragStart, onOver, onDrop, onDragEnd }: UseCa
   useEffect(() => () => teardown.current?.(), []);
 
   const startDrag = (e: ReactPointerEvent, payload: T) => {
-    // One gesture at a time: a second finger must not start another.
-    if (gesture.current) return;
+    // One gesture at a time: a second finger must not start another. And only the main button of a mouse picks up.
+    if (gesture.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     pointerType.current = e.pointerType;
     const g = {
@@ -97,6 +116,7 @@ export function useCardDrag<T>({ onDragStart, onOver, onDrop, onDragEnd }: UseCa
       grabX: e.clientX - rect.left,
       grabY: e.clientY - rect.top,
       width: rect.width,
+      height: rect.height,
       active: false,
     };
     gesture.current = g;
@@ -117,6 +137,7 @@ export function useCardDrag<T>({ onDragStart, onOver, onDrop, onDragEnd }: UseCa
       if (!g.active) {
         if (Math.hypot(ev.clientX - g.startX, ev.clientY - g.startY) < DRAG_THRESHOLD_PX) return;
         g.active = true;
+        document.documentElement.classList.add(DRAGGING);
         // The ghost is placed at the press point; translate covers the rest.
         setDrag({ payload: g.payload, x: g.startX - g.grabX, y: g.startY - g.grabY, w: g.width });
         onDragStart?.(g.payload);
@@ -136,6 +157,7 @@ export function useCardDrag<T>({ onDragStart, onOver, onDrop, onDragEnd }: UseCa
       frame = 0;
       teardown.current = null;
       gesture.current = null;
+      document.documentElement.classList.remove(DRAGGING);
       setDrag(null);
       onDragEnd?.();
     };
@@ -145,7 +167,7 @@ export function useCardDrag<T>({ onDragStart, onOver, onDrop, onDragEnd }: UseCa
       end();
       if (!g.active) return; // a tap falls through to onClick
       swallowNextClick();
-      onDrop(elementUnder(ev.clientX, ev.clientY), g.payload);
+      onDrop(elementUnder(ev.clientX, ev.clientY), g.payload, (g.startY - ev.clientY) / g.height);
     };
 
     const onKey = (ev: KeyboardEvent) => {

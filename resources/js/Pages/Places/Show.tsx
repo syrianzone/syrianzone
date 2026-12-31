@@ -11,6 +11,7 @@ import {
   Navigation,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { MishwarIcon } from '@/Components/Icons/ProjectIcons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/Components/ui/avatar';
 import { Badge } from '@/Components/ui/badge';
@@ -271,60 +272,42 @@ export default function PlaceShow({
 
   return (
     <MainLayout>
-      <div className="min-h-screen bg-background pb-16" dir="rtl">
-        {/* 1 & 2: Breadcrumb + H1 and badges */}
-        <section className="border-b border-border bg-card">
-          <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
-            <nav aria-label="مسار التنقل" className="mb-4 text-xs text-muted-foreground">
-              <ol className="flex flex-wrap items-center gap-1.5">
-                <li className="flex items-center gap-1.5">
-                  <Link href="/mishwar" className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-foreground">
-                    <MishwarIcon className="h-4 w-4 shrink-0" />
-                    <span>مشوار</span>
-                  </Link>
-                  <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                </li>
-                {governorate && (
-                  <li className="flex items-center gap-1.5">
-                    <Link
-                      href={`/mishwar/${governorate.id}`}
-                      className="transition-colors hover:text-foreground"
-                    >
-                      {governorate.name_ar}
-                    </Link>
-                    <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </li>
-                )}
-                <li className="min-w-0">
-                  <span aria-current="page" className="block truncate font-medium text-foreground">
-                    {place.name}
-                  </span>
-                </li>
-              </ol>
-            </nav>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                {place.name}
-              </h1>
+      <div dir="rtl">
+        <PageHeader
+          breadcrumbs={[
+            { label: 'مشوار', href: '/mishwar' },
+            ...(governorate
+              ? [{ label: governorate.name_ar, href: `/mishwar/${governorate.id}` }]
+              : []),
+            { label: place.name },
+          ]}
+          leading={
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
+              <MishwarIcon className="h-7 w-7" />
+            </span>
+          }
+          title={place.name}
+          meta={
+            <>
               <Badge variant="secondary" className="text-xs font-medium">
                 {categoryLabel}
               </Badge>
               {governorate && (
                 <Link
                   href={`/governorates/${governorate.id}`}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                 >
                   <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   <span>{governorate.name_ar}</span>
                 </Link>
               )}
-            </div>
-          </div>
-        </section>
+            </>
+          }
+          divider
+        />
 
         {/* Main body: CSS order switches between mobile sequence and desktop 2-col layout */}
-        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+        <PageBody className="pt-6">
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
             {/* 3 (mobile) / row 1 (desktop): Actions */}
             <div className="order-3 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:order-1 lg:col-span-3">
@@ -444,7 +427,7 @@ export default function PlaceShow({
                   </p>
 
                   {isThin && (
-                    <p className="rounded-xl border border-border/60 bg-muted/40 p-3.5 text-xs leading-relaxed text-muted-foreground">
+                    <p className="rounded-xl bg-muted/35 p-3.5 text-xs leading-relaxed text-muted-foreground">
                       {isOwner
                         ? 'وصف هذا المكان مختصر حالياً؛ يمكنك إضافة تفاصيل أوفى أو صور إضافية من تبويب «مساهماتي» في خريطة مشوار لجعل الصفحة أغنى للزوار.'
                         : 'المعلومات المتوفرة عن هذا المكان ما تزال مختصرة؛ إضافة وصف أوفى أو صور إضافية تجعل الصفحة أكثر فائدة للزوار.'}
@@ -466,7 +449,7 @@ export default function PlaceShow({
                 <CardContent>
                   <Link
                     href={contributorUrl}
-                    className="group flex items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3 transition-colors hover:border-primary/40 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group flex items-center gap-3 rounded-xl bg-muted/35 p-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Avatar className="h-10 w-10 shrink-0">
                       <AvatarImage src={place.user.avatar_url ?? undefined} alt={place.user.name} />
@@ -500,7 +483,7 @@ export default function PlaceShow({
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {locator && locatorMeta && (
-                    <div className="relative overflow-hidden rounded-xl border border-border/60 bg-muted/30">
+                    <div className="relative overflow-hidden rounded-xl bg-muted/35">
                       <svg
                         viewBox={locator.viewBox}
                         role="img"
@@ -636,24 +619,20 @@ export default function PlaceShow({
               </Card>
 
               {governorate && (
-                <Card className="border-border/70">
-                  <CardContent className="p-4">
-                    <Button asChild variant="outline" className="w-full justify-between gap-2">
-                      <Link href={`/mishwar/${governorate.id}`}>
-                        <span>المزيد في {governorate.name_ar}</span>
-                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+                <Button asChild variant="outline" className="w-full justify-between gap-2 bg-card">
+                  <Link href={`/mishwar/${governorate.id}`}>
+                    <span>المزيد في {governorate.name_ar}</span>
+                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                </Button>
               )}
             </aside>
 
             {/* 8: Nearby Places */}
             {nearby.length > 0 && (
-              <section aria-labelledby="nearby-places-heading" className="order-6 space-y-4 pt-2 lg:order-5 lg:col-span-3">
+              <section aria-labelledby="nearby-places-heading" className="order-6 space-y-4 border-t border-border pt-6 lg:order-5 lg:col-span-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 id="nearby-places-heading" className="flex items-center gap-2 text-lg font-bold text-foreground sm:text-xl">
+                  <h2 id="nearby-places-heading" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground">
                     <Navigation className="h-5 w-5 text-primary" aria-hidden="true" />
                     <span>أماكن قريبة</span>
                   </h2>
@@ -707,7 +686,7 @@ export default function PlaceShow({
               </section>
             )}
           </div>
-        </div>
+        </PageBody>
       </div>
     </MainLayout>
   );

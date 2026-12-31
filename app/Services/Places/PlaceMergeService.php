@@ -58,7 +58,18 @@ final class PlaceMergeService
     ) {}
 
     /**
-     * @return array<string, mixed>
+     * @return array{
+     *     dry_run: bool,
+     *     applied: bool,
+     *     source: array{id: int, name: string, url: string, status_after: string, merged_into_id: int},
+     *     target: array{id: int, name: string, url: string},
+     *     redirect: array{from: string, to: string, status: int},
+     *     photos: array{limit: int, moved_count: int, moved_ids: list<int>, left_on_source_count: int, left_on_source_ids: list<int>, target_before: int, target_after: int},
+     *     saves: array{moved_count: int, deduplicated_count: int, target_before: int, target_after: int},
+     *     reports: array{policy: string, moved_count: int, moved_ids: list<int>, resolved_conflicts_count: int, resolved_conflict_ids: list<int>},
+     *     description: array{mode: string, changed: bool, kept: string},
+     *     indexnow_paths: list<string>
+     * }
      *
      * @throws ActionNotAllowed<403> missing
      * @throws PlaceActionException<404> notFound

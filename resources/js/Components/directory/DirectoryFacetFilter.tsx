@@ -20,6 +20,8 @@ interface DirectoryFacetFilterProps {
     value: readonly string[];
     onChange: (next: string[]) => void;
     multiple?: boolean;
+    /** Items behind each option, shown beside it; an option without any reads 0. */
+    counts?: ReadonlyMap<string, number>;
     className?: string;
 }
 
@@ -33,6 +35,7 @@ export function DirectoryFacetFilter({
     value,
     onChange,
     multiple = false,
+    counts,
     className,
 }: DirectoryFacetFilterProps) {
     const [open, setOpen] = useState(false);
@@ -53,21 +56,21 @@ export function DirectoryFacetFilter({
     };
 
     return (
-        <div className={cn('flex items-center gap-1.5', className)}>
+        <div className={cn('flex max-w-full flex-wrap items-center gap-1.5', className)}>
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="h-9 border-dashed bg-card px-3 font-medium shadow-none hover:bg-accent"
+                        className="h-9 max-w-full border-dashed bg-card px-3 font-medium shadow-none hover:bg-accent"
                     >
                         <PlusCircle className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                         <span>{label}</span>
                         {selectedOptions.length > 0 && (
                             <>
                                 <Separator orientation="vertical" className="mx-1 h-4" />
-                                <span className="rounded bg-secondary px-1.5 py-0.5 text-xs font-semibold text-primary">
+                                <span className="truncate rounded bg-secondary px-1.5 py-0.5 text-xs font-semibold text-primary">
                                     {selectedOptions.length === 1
                                         ? selectedOptions[0].label
                                         : `${selectedOptions.length} محدد`}
@@ -102,7 +105,12 @@ export function DirectoryFacetFilter({
                                             >
                                                 {active && <Check className="h-3 w-3" />}
                                             </span>
-                                            <span className="truncate text-sm">{option.label}</span>
+                                            <span className="min-w-0 flex-1 truncate text-sm">{option.label}</span>
+                                            {counts && (
+                                                <span className="text-xs tabular-nums text-muted-foreground">
+                                                    {counts.get(option.value) ?? 0}
+                                                </span>
+                                            )}
                                         </CommandItem>
                                     );
                                 })}

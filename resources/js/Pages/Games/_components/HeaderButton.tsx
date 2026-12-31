@@ -29,7 +29,7 @@ const HeaderButton = React.forwardRef<HTMLButtonElement, Props>(function HeaderB
       {...props}
     >
       <Icon className="h-4 w-4" />
-      {children}
+      <span>{children}</span>
     </button>
   );
 });

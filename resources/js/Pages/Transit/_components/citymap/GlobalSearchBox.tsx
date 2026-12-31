@@ -191,7 +191,7 @@ export default function GlobalSearchBox({ cityId, className }: GlobalSearchBoxPr
   return (
     <div dir="rtl" className={cn("pointer-events-auto absolute top-3 inset-x-3 z-20 mx-auto max-w-md flex items-center gap-2", className)}>
       <div className="relative flex-1 min-w-0">
-        <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
         <Input aria-label="ابحث عن خط، موقف، أو مكان (مسجد، مقهى...)"
           ref={inputRef}
           type="search"
@@ -208,7 +208,7 @@ export default function GlobalSearchBox({ cityId, className }: GlobalSearchBoxPr
           placeholder="ابحث عن خط، موقف، أو مكان (مسجد، مقهى...)"
           className="h-9 rounded-full border-border bg-card/95 ps-9 pe-9 text-sm shadow-md transition-colors focus-visible:ring-1 focus-visible:ring-ring"
         />
-        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground flex items-center">
+        <div className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground flex items-center">
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : query ? (
@@ -230,7 +230,7 @@ export default function GlobalSearchBox({ cityId, className }: GlobalSearchBoxPr
             role="listbox"
             aria-label="نتائج البحث"
             onMouseDown={(e) => e.preventDefault()}
-            className="absolute right-0 top-full mt-1.5 z-20 max-h-80 w-full overflow-y-auto p-1.5 shadow-lg border-border bg-card/95 backdrop-blur-md rounded-xl"
+            className="absolute start-0 top-full mt-1.5 z-20 max-h-80 w-full overflow-y-auto p-1.5 shadow-lg border-border bg-card/95 backdrop-blur-md rounded-xl"
           >
             {results.routes.length > 0 && (
               <div className="mb-2" role="group" aria-labelledby="transit-search-group-routes">
@@ -341,7 +341,7 @@ export default function GlobalSearchBox({ cityId, className }: GlobalSearchBoxPr
         )}
 
         {isOpen && !loading && query.trim() && results.routes.length === 0 && results.stops.length === 0 && places.length === 0 && (
-          <Card className="absolute right-0 top-full mt-1.5 z-20 w-full p-3 shadow-lg border-border bg-card/95 backdrop-blur-md rounded-xl">
+          <Card className="absolute start-0 top-full mt-1.5 z-20 w-full p-3 shadow-lg border-border bg-card/95 backdrop-blur-md rounded-xl">
             <p className="text-sm text-muted-foreground text-center">لا توجد نتائج — جرّب اسماً مختلفاً</p>
           </Card>
         )}

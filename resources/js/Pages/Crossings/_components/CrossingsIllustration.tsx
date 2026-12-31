@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { cn } from '@/Lib/utils';
 import { CROSSINGS_MAP, projectPoint } from '../_lib/map';
-import { statusOf, type Crossing, type Direction, type Status } from '@/Domain/crossings/crossings';
+import { statusOf, type Crossing, type CrossingGroup, type Status } from '@/Domain/crossings/crossings';
 
 const { width, height, outline, sea, labels, governorates, scaleBar, safe } = CROSSINGS_MAP;
 
@@ -9,8 +9,10 @@ const { width, height, outline, sea, labels, governorates, scaleBar, safe } = CR
  *  light schemes so a small mark still reads against the land and the line. */
 const MARKER_FILLS: Record<Status, string> = {
     open: 'fill-emerald-600 dark:fill-emerald-500',
+    goods: 'fill-sky-600 dark:fill-sky-500',
     closed: 'fill-red-600 dark:fill-red-500',
     opening: 'fill-amber-600 dark:fill-amber-500',
+    unknown: 'fill-muted-foreground',
     pending: 'fill-muted-foreground',
 };
 
@@ -20,7 +22,7 @@ const MARKER_FILLS: Record<Status, string> = {
  * Everything here is deterministic — Syria's outline, the Mediterranean and the
  * neighbouring land come from `_lib/map.ts` as fixed path strings —
  * so there is no map engine, no tiles and no network: one SVG in the first HTML,
- * coloured by the same tokens as the rest of the site. Only the twenty markers
+ * coloured by the same tokens as the rest of the site. Only the markers
  * change: their colour, their size and the selected one's ring.
  *
  * The drawing is hidden from assistive technology: the list beside it is the
@@ -42,19 +44,23 @@ export function CrossingsIllustration({
     selectedId: number | null;
     hoveredId: number | null;
     /** Directions still present after the search filter; empty ones fade their label. */
-    visibleDirections: Set<Direction>;
+    visibleDirections: Set<CrossingGroup>;
     onSelect: (n: number) => void;
     /** Previews a crossing; the page ignores it on devices that cannot hover. */
     onHover: (n: number | null) => void;
 }) {
     const markers = useMemo(
         () =>
-            crossings.map((crossing) => ({
-                crossing,
-                ...projectPoint(crossing.lat, crossing.lon),
-                fill: MARKER_FILLS[statusOf(crossing, nowMin)],
-                port: crossing.category === 'port',
-            })),
+            crossings.flatMap((crossing) =>
+                crossing.lat === null || crossing.lon === null
+                    ? []
+                    : {
+                          crossing,
+                          ...projectPoint(crossing.lat, crossing.lon),
+                          fill: MARKER_FILLS[statusOf(crossing, nowMin)],
+                          port: crossing.category === 'port',
+                      }
+            ),
         [crossings, nowMin]
     );
 

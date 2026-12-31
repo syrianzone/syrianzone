@@ -47,8 +47,8 @@ role (`role="region"` + `aria-label`) or it counts as "content outside landmarks
 - **Outcomes** (saved, deleted, copied, failed) → `notify.success/error/info/warning/copy`.
   The `<Toaster>` is mounted once in `Layouts/MainLayout.tsx`; never mount another.
 - **Confirmations** → `await confirmDialog({ title, description, destructive })`
-  from `Lib/confirm.ts` (renders `Components/ConfirmHost.tsx`). Never
-  `window.confirm`.
+  from `Lib/confirm.ts` (renders `Components/ConfirmHost.tsx`, which gives the
+  focus back to the control that asked). Never `window.confirm`.
 - **Contextual messages** (form errors, disclaimers) → inline `<Alert>` from
   `Components/ui/alert.tsx` (`default | destructive | success | warning`).
   Errors that belong to a field get `role="alert"`.
@@ -79,8 +79,9 @@ role (`role="region"` + `aria-label`) or it counts as "content outside landmarks
 - **No nested interactive elements** — a `role="button"` card must not contain a
   `<button>`; move the inner control out as a sibling (see `TierBoard.tsx`).
 - **Maps** are canvases: provide a keyboard-operable equivalent (a list of
-  selectable features that triggers the same selection). See the Atlas province
-  table (`role="checkbox"` buttons) and the Transit route sidebar.
+  selectable features that triggers the same selection). See the `/atlas` unit
+  list (`Pages/Atlas/_components/UnitList.tsx`: one `<button aria-current>` per
+  governorate or district, beside an `aria-hidden` SVG) and the Transit route sidebar.
 - **Scrollable regions** with no focusable content need `tabIndex={0}` (handled
   centrally in `Components/ui/scroll-area.tsx`).
 
@@ -107,6 +108,11 @@ role (`role="region"` + `aria-label`) or it counts as "content outside landmarks
   `text-primary` on the theme background.
 - Prefer tinted surfaces (`bg-primary/5 text-primary`) over solid
   `bg-primary text-primary-foreground` for small text.
+- **Do not use row-level `opacity-*` to dim inactive/disabled rows**
+  (`opacity-60`, `opacity-65`) when the row contains text or status badges:
+  opacity compounds onto foreground colours and drops small-text contrast below
+  4.5:1 across themes. Use a subtle surface tint (`bg-muted/35`) and an explicit
+  status badge instead.
 
 ## Motion
 
@@ -117,7 +123,8 @@ role (`role="region"` + `aria-label`) or it counts as "content outside landmarks
 ## Touch targets
 
 - Interactive icon buttons should be ≥36px and ideally 44px. The 28px
-  (`h-7`) ones were bumped; avoid reintroducing sub-32px targets.
+  (`h-7`) ones were bumped; avoid reintroducing sub-32px targets. `FilterChip`
+  is at least 36px everywhere, so a page does not set its height.
 
 ## The automated gate
 
@@ -159,4 +166,4 @@ named, and dynamic changes are announced.
 - [ ] Field errors wired with `aria-invalid`/`aria-describedby`/`role="alert"`.
 - [ ] Logical RTL utilities; no hardcoded colours; tokens only.
 - [ ] Real tabs/chips/comboboxes use the shared primitives, not ad-hoc ARIA.
-- [ ] `axe` sweep still reports 0; `tsc`/`vitest` unaffected.
+- [ ] `axe` sweep still reports 0 (including `--admin` whenever `/dashboard` or `/admin/*` pages change); `tsc`/`vitest` unaffected.

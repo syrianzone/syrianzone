@@ -5,7 +5,7 @@ import { useCan } from '@/Lib/useCan';
 export type GovtCvsAdminSection = 'officials' | 'slots';
 
 export default function AdminNav({ current }: { current: GovtCvsAdminSection }) {
-    const can = useCan() as (cap: string) => boolean;
+    const can = useCan();
 
     const items: Array<{
         key: GovtCvsAdminSection;

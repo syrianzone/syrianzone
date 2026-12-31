@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Edit, ExternalLink, Globe, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { Edit, ExternalLink, Globe, Info, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import AdminLayout from '@/Components/admin/AdminLayout';
+import OfficialEntitySelect from '@/Components/admin/OfficialEntitySelect';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
+import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import {
@@ -31,6 +34,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import {
     sitesAdminApi,
     type AdminSyrianSite,
+    type CivicOfficialEntityOption,
     type SyrianSitePayload,
 } from '@/Domain/civicAdmin/api';
 import SuggestionsReviewPanel from '@/Domain/suggestions/SuggestionsReviewPanel';
@@ -40,8 +44,15 @@ import { notify } from '@/Lib/notify';
 import { useTabList } from '@/Lib/useTabList';
 import { cn } from '@/Lib/utils';
 
+interface SitesProjectedStats {
+    official_entities: number;
+    gov_apps: number;
+}
+
 interface SitesAdminIndexProps {
     sites: AdminSyrianSite[];
+    officialEntities?: CivicOfficialEntityOption[];
+    projectedStats?: SitesProjectedStats;
 }
 
 interface SiteFormState {
@@ -52,6 +63,8 @@ interface SiteFormState {
     description: string;
     tags: string;
     icon_url: string;
+    official_entity_id: string;
+    track_in_gov_web: boolean;
     sort_order: string;
     is_active: boolean;
 }
@@ -64,6 +77,8 @@ const EMPTY_FORM: SiteFormState = {
     description: '',
     tags: '',
     icon_url: '',
+    official_entity_id: '',
+    track_in_gov_web: false,
     sort_order: '',
     is_active: true,
 };
@@ -91,7 +106,11 @@ function isHttpUrl(value: string): boolean {
 const ADMIN_TABS = ['sites', 'suggestions'] as const;
 type AdminTab = (typeof ADMIN_TABS)[number];
 
-export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndexProps) {
+export default function SitesAdminIndex({
+    sites: initialSites,
+    officialEntities = [],
+    projectedStats,
+}: SitesAdminIndexProps) {
     const [tab, setTab] = useState<AdminTab>('sites');
     const tabs = useTabList({ ids: ADMIN_TABS, active: tab, onChange: setTab });
     const [sites, setSites] = useState<AdminSyrianSite[]>(() => sortSites(initialSites));
@@ -114,6 +133,11 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
         if (Object.keys(errors).length === 0) return;
         formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     }, [errors]);
+
+    const entityById = useMemo(
+        () => new Map(officialEntities.map((entity) => [entity.id, entity])),
+        [officialEntities],
+    );
 
     const categories = useMemo(() => {
         const unique = new Set<string>();
@@ -169,6 +193,8 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
             description: item.description ?? '',
             tags: (item.tags ?? []).join(', '),
             icon_url: item.icon_url ?? '',
+            official_entity_id: item.official_entity_id ?? '',
+            track_in_gov_web: Boolean(item.track_in_gov_web),
             sort_order: String(item.sort_order),
             is_active: item.is_active,
         });
@@ -242,6 +268,8 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
             description: form.description.trim() || null,
             tags: parsedTags,
             icon_url: trimmedIconUrl || null,
+            official_entity_id: form.official_entity_id.trim() || null,
+            track_in_gov_web: form.track_in_gov_web,
             is_active: form.is_active,
         };
 
@@ -362,6 +390,25 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
                     </div>
                 ) : (
                 <div {...tabs.panelProps('sites')} className="space-y-4">
+                <Alert variant="info" role="note">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <div className="space-y-1">
+                        <AlertTitle>إدراج تلقائي من المصادر الرسمية</AlertTitle>
+                        <AlertDescription className="leading-relaxed">
+                            تُدرج مواقع المؤسسات الرسمية (
+                            <Link href="/admin/syofficial" className="font-medium text-primary underline underline-offset-4">
+                                الحسابات الرسمية
+                            </Link>
+                            {projectedStats ? ` — ${projectedStats.official_entities} موقعاً` : ''}) وبوابات التطبيقات الحكومية (
+                            <Link href="/admin/govapps" className="font-medium text-primary underline underline-offset-4">
+                                التطبيقات الحكومية
+                            </Link>
+                            {projectedStats ? ` — ${projectedStats.gov_apps} بوابة` : ''}) تلقائياً في دليل{' '}
+                            <span dir="ltr">/sites</span>. يقتصر هذا الجدول على المواقع غير الرسمية والمجتمعية والبوابات الخدمية الفرعية المستقلة للوزارات.
+                        </AlertDescription>
+                    </div>
+                </Alert>
+
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="flex-1">
                         <DirectorySearch
@@ -427,6 +474,9 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
                         )}
                         renderDesktopRow={(item) => {
                             const tags = item.tags ?? [];
+                            const linkedEntity = item.official_entity_id
+                                ? entityById.get(item.official_entity_id)
+                                : undefined;
                             return (
                                 <TableRow key={item.id}>
                                     <TableCell>
@@ -443,6 +493,20 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
                                                 <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                                             </a>
                                         </div>
+                                        {(item.official_entity_id || item.track_in_gov_web) && (
+                                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                                {item.official_entity_id && (
+                                                    <Badge variant="outline" className="font-normal">
+                                                        {linkedEntity?.name_ar || linkedEntity?.name || item.official_entity_id}
+                                                    </Badge>
+                                                )}
+                                                {item.track_in_gov_web && (
+                                                    <Badge variant="secondary" className="font-normal">
+                                                        مرصد <span dir="ltr">/gov-web</span>
+                                                    </Badge>
+                                                )}
+                                            </div>
+                                        )}
                                     </TableCell>
                                     <TableCell>
                                         {item.category ? (
@@ -547,6 +611,18 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     {item.category && <Badge variant="outline">{item.category}</Badge>}
+                                    {item.official_entity_id && (
+                                        <Badge variant="outline" className="font-normal">
+                                            {entityById.get(item.official_entity_id)?.name_ar ||
+                                                entityById.get(item.official_entity_id)?.name ||
+                                                item.official_entity_id}
+                                        </Badge>
+                                    )}
+                                    {item.track_in_gov_web && (
+                                        <Badge variant="secondary" className="font-normal">
+                                            مرصد <span dir="ltr">/gov-web</span>
+                                        </Badge>
+                                    )}
                                     <Badge variant={item.is_active ? 'success' : 'outline'}>
                                         {item.is_active ? 'مفعّل' : 'مخفي'}
                                     </Badge>
@@ -560,7 +636,7 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
             </div>
 
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                <DialogContent className="max-w-2xl">
+                <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>{editing ? 'تعديل موقع' : 'إضافة موقع جديد'}</DialogTitle>
                         <DialogDescription>
@@ -669,6 +745,34 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
                                     id="site-active"
                                     checked={form.is_active}
                                     onCheckedChange={(checked) => setForm((prev) => ({ ...prev, is_active: checked }))}
+                                />
+                            </div>
+
+                            <div className="space-y-1.5 sm:col-span-2">
+                                <Label htmlFor="site-official-entity">الجهة الرسمية المرتبطة (اختياري)</Label>
+                                <OfficialEntitySelect
+                                    id="site-official-entity"
+                                    entities={officialEntities}
+                                    value={form.official_entity_id}
+                                    onChange={(value) => setForm((prev) => ({ ...prev, official_entity_id: value }))}
+                                    emptyLabel="بدون جهة رسمية"
+                                    invalid={Boolean(errors.official_entity_id)}
+                                    describedBy={errors.official_entity_id ? 'site-official-entity-error' : undefined}
+                                />
+                                <FieldError id="site-official-entity-error" message={errors.official_entity_id} />
+                            </div>
+
+                            <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2 sm:col-span-2">
+                                <div className="space-y-0.5">
+                                    <Label htmlFor="site-track-gov-web" className="cursor-pointer">
+                                        متابعة في مرصد المواقع الحكومية (<span dir="ltr">/gov-web</span>)
+                                    </Label>
+                                    <FieldError id="site-track-gov-web-error" message={errors.track_in_gov_web} />
+                                </div>
+                                <Switch
+                                    id="site-track-gov-web"
+                                    checked={form.track_in_gov_web}
+                                    onCheckedChange={(checked) => setForm((prev) => ({ ...prev, track_in_gov_web: checked }))}
                                 />
                             </div>
 

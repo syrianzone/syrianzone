@@ -61,6 +61,12 @@ class GovtTenure extends Model
         });
     }
 
+    /** Whether the movements log also has an entry for leaving this post. */
+    public function hasDeparture(): bool
+    {
+        return $this->status === 'ended' && ($this->ended_at !== null || $this->end_reason !== null);
+    }
+
     public function official(): BelongsTo
     {
         return $this->belongsTo(GovtOfficial::class, 'official_id');

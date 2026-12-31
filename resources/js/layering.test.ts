@@ -161,7 +161,6 @@ const LIB_TO_COMPONENTS_ALLOWED: string[] = [];
  */
 const SHARED_TO_DOMAIN_ALLOWED = [
   // Facts modules: data, lookups and route registries, no page code.
-  'Components/GlobalSearch.tsx -> Domain/crossings/crossings.ts',
   'Components/GlobalSearch.tsx -> Domain/games/games.ts',
   'Components/GlobalSearch.tsx -> Domain/muslim/tools.ts',
   'Components/GlobalSearch.tsx -> Domain/quran/quran.ts',
@@ -193,6 +192,18 @@ const CROSS_FEATURE_ALLOWED = [
   // /polls/<slug>): both page names are server contracts, so the alias stays.
   'Pages/TierList/Leaderboard.tsx -> Pages/Polls/Leaderboard.tsx',
 ];
+
+/**
+ * Pages and shared Components must call typed helpers in `Domain/<module>/api.ts`
+ * instead of spelling `/api/v1/...` string literals directly.
+ */
+const HARDCODED_API_URL_ALLOWED = new Set<string>();
+
+const HARDCODED_API_URL_RE = new RegExp('[\'"`]/api/v1/');
+
+function stripComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+}
 
 describe('layering', () => {
   it('the shared layer and Domain modules do not import Pages/**', () => {
@@ -228,5 +239,28 @@ describe('layering', () => {
       return from !== null && to !== null && from !== to;
     }).map(label);
     assertMatches('Pages → Pages', Array.from(new Set(offending)).sort(), CROSS_FEATURE_ALLOWED);
+  });
+
+  it('Pages/** and Components/** do not hardcode /api/v1/ URL literals', () => {
+    const offending: string[] = [];
+    for (const dir of ['Pages', 'Components']) {
+      for (const file of walk(path.join(JS_DIR, dir))) {
+        const rel = toRelative(file);
+        if (rel.endsWith('.test.ts') || rel.endsWith('.test.tsx')) continue;
+        const code = stripComments(readFileSync(file, 'utf8'));
+        if (HARDCODED_API_URL_RE.test(code) && !HARDCODED_API_URL_ALLOWED.has(rel)) {
+          offending.push(rel);
+        }
+      }
+    }
+    if (offending.length > 0) {
+      throw new Error(
+        [
+          'Hardcoded /api/v1/ URL literals found outside Domain/*/api.ts:',
+          ...offending.sort().map((f) => `  ${f}`),
+          'Move these calls into the module\'s Domain/<module>/api.ts client.',
+        ].join('\n'),
+      );
+    }
   });
 });

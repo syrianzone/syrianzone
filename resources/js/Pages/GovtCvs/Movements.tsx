@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, router, usePage, useRemember } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
+import NotifyLink from '@/Components/NotifyLink';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -8,9 +10,6 @@ import { FilterChip } from '@/Components/ui/filter-chip';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import SmartFilterSearch from '@/Components/SmartFilterSearch';
 import {
-    ArrowLeft,
-    ArrowLeftRight,
-    ArrowRight,
     Building2,
     CalendarDays,
     ExternalLink,
@@ -19,10 +18,12 @@ import {
 } from 'lucide-react';
 import { toggleFilterValue, type SmartFilterValue } from '@/Lib/smartFilterSearch';
 import { cn } from '@/Lib/utils';
+import HandoverStrip from '@/Domain/govtcvs/HandoverStrip';
 import OfficialAvatar from '@/Domain/govtcvs/OfficialAvatar';
-import { OfficeStatusBadge, PhaseBadge, TierBadge } from '@/Domain/govtcvs/StatusBadges';
+import { PhaseBadge, TierBadge } from '@/Domain/govtcvs/StatusBadges';
 import {
     END_REASON_META,
+    estimatedDateNote,
     formatGovtDate,
     MOVEMENT_KIND_META,
     safeHref,
@@ -37,6 +38,7 @@ import {
     filterMovements,
     matchesMovementKind,
     MOVEMENT_SORT_OPTIONS,
+    movementEvent,
     movementFilterFacets,
     movementsListUrl,
     readMovementFilters,
@@ -84,6 +86,10 @@ export default function GovtCvsMovements({
     const visible = useMemo(() => visibleMovements(base, value), [base, value]);
     const displayed = useMemo(() => visible.slice(0, visibleLimit), [visible, visibleLimit]);
     const remaining = Math.max(0, visible.length - displayed.length);
+    const portraits = useMemo(
+        () => new Map(movements.map((m) => [m.official_slug, m.official_portrait_url])),
+        [movements],
+    );
     const kindFacet = useMemo(() => facets.find((facet) => facet.key === 'kind'), [facets]);
     const searchFacets = useMemo(() => facets.filter((facet) => facet.key !== 'kind'), [facets]);
 
@@ -116,42 +122,31 @@ export default function GovtCvsMovements({
 
     return (
         <MainLayout>
-            <section className="relative overflow-hidden border-b border-border/40 bg-gradient-to-b from-primary/10 via-background to-background py-12 md:py-16">
-                <div className="container relative z-10 mx-auto max-w-4xl px-4 text-center">
-                    <div className="mb-3 flex justify-center">
-                        <Button asChild variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
-                            <Link href="/govtcvs">
-                                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                                العودة إلى دليل السير الذاتية للمسؤولين
-                            </Link>
-                        </Button>
-                    </div>
-                    <div className="mb-4 flex items-center justify-center gap-3">
-                        <span
-                            className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary md:h-12 md:w-12"
-                            aria-hidden="true"
-                        >
-                            <ArrowLeftRight className="h-6 w-6 md:h-7 md:w-7" />
-                        </span>
-                        <h1 className="text-3xl font-black leading-tight tracking-tight text-foreground md:text-5xl">
-                            سجل التعيينات والتنقلات
-                        </h1>
-                    </div>
-                    <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-                        رصد زمني للتعيينات والاستلام والتسليم والإعفاءات في المناصب الحكومية السورية منذ{' '}
-                        <span dir="ltr" className="tabular-nums font-medium text-foreground">
-                            8
-                        </span>{' '}
-                        كانون الأول{' '}
-                        <span dir="ltr" className="tabular-nums font-medium text-foreground">
-                            2024
-                        </span>
-                        .
-                    </p>
-                </div>
-            </section>
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        { label: 'السير الذاتية للمسؤولين', href: '/govtcvs' },
+                        { label: 'سجل التعيينات والتنقلات' },
+                    ]}
+                    title="سجل التعيينات والتنقلات"
+                    description={
+                        <>
+                            رصد زمني للتعيينات والاستلام والتسليم والإعفاءات في المناصب الحكومية السورية منذ{' '}
+                            <span dir="ltr" className="tabular-nums font-medium text-foreground">
+                                8
+                            </span>{' '}
+                            كانون الأول{' '}
+                            <span dir="ltr" className="tabular-nums font-medium text-foreground">
+                                2024
+                            </span>
+                            .
+                        </>
+                    }
+                    actions={<NotifyLink />}
+                    divider
+                />
 
-            <div className="container mx-auto max-w-7xl space-y-6 px-4 py-8">
+                <PageBody className="space-y-6 pt-6">
                 <div className="scroll-mt-20 rounded-xl border border-input bg-card shadow-sm transition-colors focus-within:border-foreground/25">
                     <div
                         className="flex flex-nowrap gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b border-border/70 p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible"
@@ -255,10 +250,9 @@ export default function GovtCvsMovements({
                 ) : (
                     <>
                         <ol className="relative space-y-4 border-s border-border ps-6">
-                            {displayed.map((movement, idx) => {
-                                const kindMeta =
-                                    MOVEMENT_KIND_META[movement.movement_kind] ??
-                                    MOVEMENT_KIND_META.appointment;
+                            {displayed.map((movement) => {
+                                const kindMeta = MOVEMENT_KIND_META[movementEvent(movement)];
+                                const dateNote = estimatedDateNote(movement.date_precision, movementEvent(movement));
                                 const endMeta = movement.end_reason
                                     ? END_REASON_META[movement.end_reason as GovtEndReason]
                                     : null;
@@ -272,7 +266,7 @@ export default function GovtCvsMovements({
 
                                 return (
                                     <li
-                                        key={`${movement.tenure_id}-${movement.movement_kind}-${idx}`}
+                                        key={movement.id}
                                         className="relative"
                                     >
                                         <span
@@ -286,16 +280,16 @@ export default function GovtCvsMovements({
                                                         <Badge variant={kindMeta.variant}>
                                                             {kindMeta.label}
                                                         </Badge>
-                                                        <TierBadge tier={movement.tier} short />
-                                                        <PhaseBadge
-                                                            phase={movement.government_phase}
-                                                            short
-                                                        />
                                                         {endMeta && (
                                                             <Badge variant={endMeta.variant}>
                                                                 {endMeta.label}
                                                             </Badge>
                                                         )}
+                                                        <TierBadge tier={movement.tier} short />
+                                                        <PhaseBadge
+                                                            phase={movement.government_phase}
+                                                            short
+                                                        />
                                                     </div>
 
                                                     {movement.date && (
@@ -310,84 +304,42 @@ export default function GovtCvsMovements({
                                                                     movement.date_precision,
                                                                 )}
                                                             </span>
+                                                            {dateNote && <span>({dateNote})</span>}
                                                         </span>
                                                     )}
                                                 </div>
 
-                                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                                    <div className="flex items-center gap-3">
-                                                        <OfficialAvatar
-                                                            name={movement.official_name_ar}
-                                                            portraitUrl={movement.official_portrait_url}
-                                                            size={44}
-                                                        />
-                                                        <div>
-                                                            <Link
-                                                                href={`/govtcvs/${movement.official_slug}`}
-                                                                className="text-base font-bold text-foreground hover:text-primary hover:underline"
-                                                            >
-                                                                {fullName}
-                                                            </Link>
-                                                            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                                                                <span className="font-medium text-foreground">
-                                                                    {movement.role_title_ar}
+                                                <div className="flex items-center gap-3">
+                                                    <OfficialAvatar
+                                                        name={movement.official_name_ar}
+                                                        portraitUrl={movement.official_portrait_url}
+                                                        size={44}
+                                                    />
+                                                    <div>
+                                                        <Link
+                                                            href={`/govtcvs/${movement.official_slug}`}
+                                                            className="text-base font-bold text-foreground hover:text-primary hover:underline"
+                                                        >
+                                                            {fullName}
+                                                        </Link>
+                                                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                                                            <span className="font-medium text-foreground">
+                                                                {movement.role_title_ar}
+                                                            </span>
+                                                            {movement.institution_name_ar && (
+                                                                <span className="inline-flex items-center gap-1 text-xs">
+                                                                    <Building2
+                                                                        className="h-3.5 w-3.5"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                    {movement.institution_name_ar}
                                                                 </span>
-                                                                {movement.institution_name_ar && (
-                                                                    <span className="inline-flex items-center gap-1 text-xs">
-                                                                        <span>·</span>
-                                                                        <Building2
-                                                                            className="h-3.5 w-3.5"
-                                                                            aria-hidden="true"
-                                                                        />
-                                                                        {movement.institution_name_ar}
-                                                                    </span>
-                                                                )}
-                                                            </div>
+                                                            )}
                                                         </div>
                                                     </div>
-
-                                                    <OfficeStatusBadge
-                                                        status={movement.official_office_status}
-                                                    />
                                                 </div>
 
-                                                {/* Predecessor -> Successor transition bar */}
-                                                {(movement.predecessor || movement.successor) && (
-                                                    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/40 px-3 py-2 text-xs">
-                                                        {movement.predecessor && (
-                                                            <div className="flex items-center gap-1.5">
-                                                                <span className="text-muted-foreground">
-                                                                    السلف:
-                                                                </span>
-                                                                <Link
-                                                                    href={`/govtcvs/${movement.predecessor.official_slug}`}
-                                                                    className="font-semibold text-primary hover:underline"
-                                                                >
-                                                                    {movement.predecessor.official_name_ar}
-                                                                </Link>
-                                                            </div>
-                                                        )}
-                                                        {movement.predecessor && movement.successor && (
-                                                            <ArrowLeft
-                                                                className="h-3.5 w-3.5 text-muted-foreground"
-                                                                aria-hidden="true"
-                                                            />
-                                                        )}
-                                                        {movement.successor && (
-                                                            <div className="flex items-center gap-1.5">
-                                                                <span className="text-muted-foreground">
-                                                                    الخلف:
-                                                                </span>
-                                                                <Link
-                                                                    href={`/govtcvs/${movement.successor.official_slug}`}
-                                                                    className="font-semibold text-primary hover:underline"
-                                                                >
-                                                                    {movement.successor.official_name_ar}
-                                                                </Link>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                )}
+                                                <HandoverStrip movement={movement} portraits={portraits} />
 
                                                 {(movement.decree_ref || sourceHref) && (
                                                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">
@@ -449,6 +401,7 @@ export default function GovtCvsMovements({
                         )}
                     </>
                 )}
+                </PageBody>
             </div>
         </MainLayout>
     );

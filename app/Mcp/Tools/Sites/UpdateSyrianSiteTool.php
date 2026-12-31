@@ -60,6 +60,13 @@ class UpdateSyrianSiteTool extends SyrianSitesTool
             'icon_url' => $schema->string()
                 ->description('Optional new icon URL (http:// or https://).'),
 
+            'official_entity_id' => $schema->string()
+                ->description('Optional linked SyOfficial official_entities.id (null to unlink).')
+                ->nullable(),
+
+            'track_in_gov_web' => $schema->boolean()
+                ->description('Optional toggle for tracking this site in /gov-web.'),
+
             'is_active' => $schema->boolean()
                 ->description('Optional visibility toggle.'),
 

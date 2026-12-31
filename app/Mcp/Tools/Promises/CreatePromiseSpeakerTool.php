@@ -20,10 +20,10 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Title('Create Promise Speaker')]
 #[Description(
     'Add a person promises can be attributed to. Prefer linking someone the site already knows: pass a `ref` from '
-    .'search-promise-speakers (official:, candidate: or house:), which reuses their photo and handle and never '
-    .'creates a duplicate. Only type a name when search finds nobody, after trying other spellings. Names and '
-    .'titles are in Arabic. A new person is approved straight away, and a ref to someone already listed returns '
-    .'them unchanged; either way the returned `ref` goes into create-promise.'
+    .'search-promise-speakers (prefer govt_official:, or legacy official:, candidate:, house:), which reuses their '
+    .'photo and handle and never creates a duplicate. Only type a name when search finds nobody, after trying other '
+    .'spellings. Names and titles are in Arabic. A new person is approved straight away, and a ref to someone already '
+    .'listed returns them unchanged; either way the returned `ref` goes into create-promise.'
 )]
 #[IsDestructive]
 class CreatePromiseSpeakerTool extends PromisesTool

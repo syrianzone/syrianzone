@@ -15,10 +15,19 @@ export interface AdminAbroadChannel {
     url: string;
 }
 
+export interface AdminAbroadOfficialEntity {
+    id: string;
+    name_ar: string;
+    name: string;
+    category_id: string;
+    socials: Record<string, string>;
+}
+
 export interface AdminAbroadResource {
     slug: string;
     country: string | null;
     country_name_ar: string | null;
+    official_entity_id?: string | null;
     kind: string;
     name_ar: string;
     name_original: string | null;
@@ -29,6 +38,7 @@ export interface AdminAbroadResource {
     topics: string[];
     description_ar: string;
     channels: AdminAbroadChannel[];
+    stored_channels?: AdminAbroadChannel[];
     internal_path: string | null;
     sensitive: boolean;
     source_url: string;
@@ -44,6 +54,7 @@ export interface AdminAbroadResource {
 export interface AbroadResourceWriteInput {
     slug?: string | null;
     country?: string | null;
+    official_entity_id?: string | null;
     kind: string;
     name_ar: string;
     name_original?: string | null;
@@ -63,7 +74,26 @@ export interface AbroadResourceWriteInput {
     is_active?: boolean;
 }
 
+export interface AbroadCountryWriteInput {
+    slug: string;
+    iso2: string;
+    name_ar: string;
+    name_en: string;
+    sort_order?: number;
+    is_active?: boolean;
+}
+
 export const abroadAdminApi = {
+    async createCountry(
+        input: AbroadCountryWriteInput,
+    ): Promise<{ country: AdminAbroadCountry; message: string }> {
+        const res = await api.post<
+            ApiEnvelope<AdminAbroadCountry, Record<string, never>, { message: string }>
+        >(`${API_V1}/admin/abroad/countries`, input);
+
+        return { country: res.data, message: res.meta?.message ?? 'تمت إضافة الدولة بنجاح' };
+    },
+
     async createResource(
         input: AbroadResourceWriteInput,
     ): Promise<{ resource: AdminAbroadResource; message: string }> {

@@ -2,6 +2,7 @@
 
 namespace App\Services\Civic;
 
+use App\Support\Governorates;
 use Illuminate\Validation\Rule;
 
 /**
@@ -66,6 +67,8 @@ final class CivicRules
         return [
             'name_ar' => [$required, 'string', 'max:255'],
             'governorate_ar' => ['nullable', 'string', 'max:128'],
+            'governorate_id' => ['nullable', 'string', Rule::in(Governorates::slugs())],
+            'govt_official_id' => ['nullable', 'string', 'uuid', 'exists:govt_officials,id'],
             'district' => ['nullable', 'string', 'max:128'],
             'town' => ['nullable', 'string', 'max:128'],
             'gender' => ['nullable', 'string', Rule::in(self::MEMBER_GENDERS)],
@@ -111,6 +114,8 @@ final class CivicRules
             'tags' => ['nullable', 'array', 'max:30'],
             'tags.*' => ['string', 'max:64'],
             'icon_url' => ['nullable', 'string', 'max:2048', 'starts_with:http://,https://'],
+            'official_entity_id' => ['nullable', 'string', 'max:255', Rule::exists('official_entities', 'id')],
+            'track_in_gov_web' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ];
@@ -231,6 +236,7 @@ final class CivicRules
     {
         return [
             'governorate' => ['sometimes', 'nullable', 'string', 'max:128'],
+            'governorate_id' => ['sometimes', 'nullable', 'string', Rule::in(Governorates::slugs())],
             'status' => ['sometimes', 'nullable', 'string', Rule::in(self::MEMBER_STATUSES)],
             'gender' => ['sometimes', 'nullable', 'string', Rule::in(self::MEMBER_GENDERS)],
             'q' => ['sometimes', 'nullable', 'string', 'max:120'],

@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '@/Lib/themeTokens.testing';
-import { VARIABLE_HOLIDAYS_MAP, lunarHolidayDates } from './variableHolidays';
+import { variableHolidays } from './variableHolidays';
 import {
   EVENTS, HIJRI_STARTS, MAX_PERSONAL_DATES, addMonths, dayOf, decodeState, emptyState, encodeState, hijri, hijriText,
-  isoOf, mergeStates, parsePersonalDate, parseState, personalStarts, relativeText, seasonOf, viewRange, wheelEvents,
+  isoOf, mergeStates, parsePersonalDate, parseState, personalStarts, relativeText, seasonOf, utc, viewRange, wheelEvents,
   type PersonalDate,
 } from './yearWheel';
 import { dayAtPoint, posterMarkup, wheelMarkup, angleOf } from './yearWheelSvg';
@@ -23,14 +23,12 @@ describe('calendar', () => {
   });
 
   it('gives the same 2027 lunar holidays as the Roznama', () => {
-    const reviewed = VARIABLE_HOLIDAYS_MAP[2027];
-    const computed = lunarHolidayDates(2027);
+    const roznama = variableHolidays(2027);
     for (const [id, name] of [
       ['eid-fitr', 'عيد الفطر'], ['eid-adha', 'عيد الأضحى'], ['hijri-new-year', 'رأس السنة الهجرية 1449'], ['mawlid', 'يوم المولد النبوي'],
     ] as const) {
-      const { month, day } = reviewed[id];
-      expect(of(name).s, name).toBe(isoOf(Date.UTC(2027, month - 1, day) / 86_400_000));
-      expect(computed[id], name).toEqual([reviewed[id]]);
+      const at = utc(dayOf(of(name).s));
+      expect(roznama[id], name).toEqual([{ month: at.getUTCMonth() + 1, day: at.getUTCDate() }]);
     }
   });
 
@@ -48,8 +46,8 @@ describe('calendar', () => {
     expect(seasonOf(dayOf('2027-03-19'))).toBe('winter');
     expect(seasonOf(dayOf('2027-03-20'))).toBe('spring');
     expect(isoOf(addMonths(dayOf('2027-01-31'), 1))).toBe('2027-02-28');
-    expect([0, 1, 2, 3, 11, -2, 103].map((n) => relativeText(1000 + n, 1000)))
-      .toEqual(['اليوم', 'بعد يوم واحد', 'بعد يومين', 'بعد 3 أيام', 'بعد 11 يوماً', 'قبل يومين', 'بعد 103 أيام']);
+    expect([0, 1, 2, 3, 11, -2, 100, 103].map((n) => relativeText(1000 + n, 1000)))
+      .toEqual(['اليوم', 'بعد يوم واحد', 'بعد يومين', 'بعد 3 أيام', 'بعد 11 يوماً', 'قبل يومين', 'بعد 100 يوم', 'بعد 103 أيام']);
   });
 });
 

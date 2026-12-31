@@ -1,0 +1,71 @@
+/* What a deal brought to each side, in columns (`DealScores`). */
+.sz-scores {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(3.6rem, 9rem);
+    grid-template-rows: repeat(3, auto);
+    justify-content: center;
+    max-width: 100%;
+}
+
+.sz-scores__side {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    align-items: end;
+    gap: 0.2rem;
+    padding: 0.6rem 0.25rem;
+    font-size: 0.875rem;
+}
+
+.sz-scores dt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-width: 100%;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+/* Four players each for themselves: narrow columns, one line a name. */
+.sz-scores--alone dt {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sz-scores__points {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.sz-scores__total {
+    padding: 0.05rem 0.6rem;
+    border-radius: 999px;
+    background: hsl(var(--world-deep) / 0.6);
+    font-variant-numeric: tabular-nums;
+}
+
+.sz-scores__side--first .sz-scores__total {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+/* Tricks taken of the bid, in a line of their own. */
+.sz-scores:has(.sz-scores__took) {
+    grid-template-rows: repeat(4, auto);
+}
+
+.sz-scores__took {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Four scores in two pairs. */
+.sz-scores--pairs .sz-scores__side:nth-child(3) {
+    margin-inline-start: 0.9rem;
+}

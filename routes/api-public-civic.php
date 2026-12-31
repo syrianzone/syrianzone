@@ -2,10 +2,14 @@
 
 use App\Http\Controllers\Api\AbroadApiController;
 use App\Http\Controllers\Api\CivicContentApiController;
+use App\Http\Controllers\Api\CodexApiController;
 use App\Http\Controllers\Api\CompassPublicApiController;
 use App\Http\Controllers\Api\GovAppsApiController;
 use App\Http\Controllers\Api\GovernoratesApiController;
+use App\Http\Controllers\Api\GovWebApiController;
+use App\Http\Controllers\Api\JobsApiController;
 use App\Http\Controllers\Api\MinistriesApiController;
+use App\Http\Controllers\Api\NewsStoriesApiController;
 use App\Http\Controllers\Api\PhonebookApiController;
 use App\Http\Controllers\Api\PromisesPublicApiController;
 use App\Http\Controllers\Api\SyOfficialApiController;
@@ -56,6 +60,15 @@ Route::middleware('throttle:public-api')->group(function () {
         ->where('slug', '[a-z0-9-]+')
         ->name('api.v1.ministries.show');
 
+    // Government Website Observatory (/gov-web): NANS guidelines & monthly audits.
+    Route::get('/gov-web', [GovWebApiController::class, 'index'])
+        ->name('api.v1.gov-web.index');
+    Route::get('/gov-web/rules', [GovWebApiController::class, 'rules'])
+        ->name('api.v1.gov-web.rules');
+    Route::get('/gov-web/{slug}', [GovWebApiController::class, 'show'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('api.v1.gov-web.show');
+
     Route::get('/governorates', [GovernoratesApiController::class, 'index'])
         ->name('api.v1.governorates.index');
     Route::get('/governorates/{id}', [GovernoratesApiController::class, 'show'])
@@ -70,6 +83,23 @@ Route::middleware('throttle:public-api')->group(function () {
         ->name('api.v1.abroad.countries.show');
     Route::get('/abroad/resources', [AbroadApiController::class, 'resources'])
         ->name('api.v1.abroad.resources.index');
+
+    // Jobs announced on the official pages of Syrian institutions (/jobs).
+    Route::get('/jobs', [JobsApiController::class, 'index'])
+        ->name('api.v1.jobs.index');
+
+    // What official channels announced that changes a place (the news map).
+    Route::get('/news-stories', [NewsStoriesApiController::class, 'index'])
+        ->name('api.v1.news-stories.index');
+
+    // Syrian Codex: open-source projects and GitHub contributors directory (/codex).
+    Route::get('/codex/projects', [CodexApiController::class, 'projects'])
+        ->name('api.v1.codex.projects.index');
+    Route::get('/codex/projects/{slug}', [CodexApiController::class, 'showProject'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('api.v1.codex.projects.show');
+    Route::get('/codex/developers', [CodexApiController::class, 'developers'])
+        ->name('api.v1.codex.developers.index');
 
     // Content that ships with the site: the priorities simulator and justice.
     Route::get('/priorities', [CivicContentApiController::class, 'priorities'])

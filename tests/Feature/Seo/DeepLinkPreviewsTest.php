@@ -3,10 +3,12 @@
 use App\Models\City;
 use App\Models\Place;
 use App\Models\PlacePhoto;
+use App\Models\Promise;
 use App\Support\Facts;
 use App\Support\Seo\Og\StaticCards;
 use App\Support\Seo\Preview\Previews;
 use App\Support\Seo\Preview\Resolvers\PlacePreview;
+use Database\Seeders\CrossingSeeder;
 
 /** The city row this file's deep links point at. */
 function seedDeepLinkCity(string $id, string $name): void
@@ -216,6 +218,8 @@ test('cities that share one map accept each other\'s routes', function () {
 });
 
 test('a crossing link previews as the crossing', function () {
+    $this->seed(CrossingSeeder::class);
+
     $meta = seoMetaFor('/crossings?c=1');
     $card = Previews::cardSource('crossing')->card('1');
 
@@ -223,6 +227,7 @@ test('a crossing link previews as the crossing', function () {
         ->and($meta['description'])->toContain('منفذ برّي مع تركيا')
         ->and($meta['url'])->toBe('https://syrian.zone/crossings?c=1')
         ->and($meta['canonical'])->toBe('https://syrian.zone/crossings/bab-al-hawa')
+        ->and($meta['robots'])->toBe('noindex, follow')
         ->and($meta['image'])->toBe('https://syrian.zone/og/r/crossing/1.png?v='.$card->version())
         ->and($card->model['title'])->toBe('منفذ باب الهوى الحدودي')
         ->and(array_column($card->model['pills'], 'label'))->toBe(['منفذ برّي', 'مع تركيا', 'مسافرين وتجاري']);
@@ -256,4 +261,16 @@ test('an unrelated query string leaves a fixed page exactly as it is', function 
 
     expect($withNoise)->toBe($plain)
         ->and($withNoise['canonical'])->toBe('https://syrian.zone/mishwar');
+});
+
+test('a promise link with a ?from= return parameter is noindexed and canonicalizes cleanly', function () {
+    $promise = Promise::factory()->published()->create(['number' => 53]);
+
+    $clean = seoMetaFor('/promises/53');
+    $withFrom = seoMetaFor('/promises/53?from='.urlencode('/promises?tag=درعا'));
+
+    expect($clean['robots'])->toBe('index, follow')
+        ->and($clean['canonical'])->toBe('https://syrian.zone/promises/53')
+        ->and($withFrom['robots'])->toBe('noindex, follow')
+        ->and($withFrom['canonical'])->toBe('https://syrian.zone/promises/53');
 });

@@ -37,7 +37,7 @@ export default function Scoreboard({ stats, active, onSelect }: {
                     <Tile key={item.state} pressed={active === item.state} onClick={() => onSelect(item.state)}>
                         <span className={cn('text-3xl font-black tabular-nums', item.tone ?? 'text-foreground')}>{item.value}</span>
                         <span className="mt-1 text-xs font-medium text-muted-foreground">{item.label}</span>
-                        {item.note && <span className="text-[11px] text-muted-foreground">{item.note}</span>}
+                        {item.note && <span className="text-xs text-muted-foreground">{item.note}</span>}
                     </Tile>
                 ))}
             </CardContent>

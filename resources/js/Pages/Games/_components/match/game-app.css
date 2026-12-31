@@ -1,0 +1,135 @@
+/* The game as an app of its own (`GameApp`): its icon as the phone will show it,
+   at the end of a match and in the menu. */
+.sz-app {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sz-app__icon {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 23%;
+    box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 0.35);
+}
+
+.sz-app__name {
+    flex: 1;
+    min-width: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: start;
+    text-wrap: balance;
+}
+
+.sz-app__go {
+    flex: none;
+    min-width: 4.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    border-radius: 999px;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: 1rem;
+    font-weight: 700;
+    transition: transform 160ms var(--world-ease), box-shadow 160ms;
+}
+
+.sz-app__go:active {
+    transform: scale(0.94);
+}
+
+.sz-app__steps {
+    display: grid;
+    flex: 1 0 100%;
+    gap: 1rem;
+}
+
+/* ---- At the end of a match ------------------------------------------------ */
+.sz-app--end {
+    --late: 11;
+    flex-wrap: nowrap;
+    width: min(100%, 22rem);
+    padding: 0.5rem;
+    padding-inline-end: 0.15rem;
+    gap: 0.7rem;
+    border-radius: 1.25rem;
+    background: hsl(var(--world-deep));
+    color: hsl(var(--world-ink));
+    transition: opacity 260ms, transform 260ms var(--world-ease), visibility 260ms;
+}
+
+.sz-app--end > .sz-app__go {
+    margin-inline-end: -0.7rem;
+}
+
+.sz-app--end[data-answered] {
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(0.94);
+}
+
+/* It lands on the row as it will land on the phone. */
+.sz-app--end > .sz-app__icon {
+    animation: sz-app-land 620ms var(--world-spring) calc(var(--late) * 110ms + 180ms) backwards;
+}
+
+@keyframes sz-app-land {
+    from {
+        opacity: 0;
+        transform: translateY(-1.5rem) scale(1.9) rotate(-14deg);
+    }
+}
+
+.sz-app__no {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: hsl(var(--world-soft));
+}
+
+.sz-app__no > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* The glasses beside the name of the place make room for it. */
+@container (max-height: 40rem) {
+    .sz-tbl__result:has(> .sz-app--end) > .sz-tea {
+        flex-direction: row;
+        gap: 0.6rem;
+    }
+
+    .sz-tbl__result:has(> .sz-app--end) .sz-tea__glasses {
+        gap: 0.2rem;
+    }
+
+    .sz-tbl__result:has(> .sz-app--end) .sz-tea__glass {
+        width: 1rem;
+    }
+
+    .sz-tbl__result:has(> .sz-app--end) .sz-miniboard {
+        width: min(11rem, 93cqh - 19.7rem);
+    }
+}
+
+/* Where the end of a match fills the height, the menu alone has it. */
+@container (max-height: 29.5rem) {
+    .sz-app--end {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-app *,
+    .sz-app--end {
+        animation: none !important;
+        transition: none !important;
+    }
+}

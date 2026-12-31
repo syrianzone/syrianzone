@@ -40,7 +40,7 @@ export type AnalyticsParamValue = string | number | boolean | null | undefined;
  */
 export interface AnalyticsEventMap {
     share_image_action: {
-        action: 'open' | 'download' | 'copy' | 'web_share';
+        action: 'open' | 'download' | 'copy' | 'web_share' | 'post_x';
         module?: string;
         format: 'story' | 'square';
         theme_id: string;
@@ -103,6 +103,27 @@ export interface AnalyticsEventMap {
         format?: string;
         slug?: string;
     };
+    /** PWA install card impressions, user choices, and completed installs. Zero PII. */
+    pwa_install_action: {
+        action:
+            | 'card_shown'
+            | 'steps_opened'
+            | 'prompt_clicked'
+            | 'prompt_accepted'
+            | 'prompt_dismissed'
+            | 'manual_confirmed'
+            | 'snoozed'
+            | 'installed'
+            | 'first_open';
+        guide?: 'ios' | 'android' | 'in-app' | 'desktop';
+        can_prompt?: boolean;
+        /** Where the visitor saw the offer. */
+        surface?: 'card' | 'home' | 'govapps' | 'menu' | 'game_end' | 'game_menu';
+        /** The game, when it is a game's own app and not the site. */
+        game?: string;
+        /** Why the card opened. */
+        trigger?: 'return_visit' | 'pages' | 'came_back' | 'time';
+    };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;
@@ -125,8 +146,10 @@ type ConsentWindow = Window & {
 };
 
 type ConsentListener = (consent: AnalyticsConsent | null) => void;
+type LoadListener = () => void;
 
 const listeners = new Set<ConsentListener>();
+const loadListeners = new Set<LoadListener>();
 
 // 'idle' until a load is attempted, 'loaded' once gtag.js has run and the
 // bootstrap queued the initial page view. Kept per module instance; a hot
@@ -193,8 +216,12 @@ export function resolveConsent(
     return privacySignal ? 'denied' : stored;
 }
 
+// The answer of this visit, for a browser that does not let the site store it:
+// without it the question would stay open however often it is answered.
+let answeredHere: AnalyticsConsent | null = null;
+
 export function currentConsent(): AnalyticsConsent | null {
-    return resolveConsent(readConsent(), deniedByPrivacySignal());
+    return resolveConsent(readConsent() ?? answeredHere, deniedByPrivacySignal());
 }
 
 /**
@@ -222,6 +249,18 @@ export function subscribeConsent(listener: ConsentListener): () => void {
 function notifyListeners(): void {
     const consent = currentConsent();
     for (const listener of [...listeners]) listener(consent);
+}
+
+/** Fires once gtag.js finishes loading and bootstrapping in this tab. */
+export function subscribeAnalyticsLoad(listener: LoadListener): () => void {
+    loadListeners.add(listener);
+    return () => {
+        loadListeners.delete(listener);
+    };
+}
+
+function notifyLoadListeners(): void {
+    for (const listener of [...loadListeners]) listener();
 }
 
 /** The measurement id exposed by app.blade.php; null when not configured. */
@@ -265,6 +304,7 @@ export function loadAnalytics(): boolean {
     // Already queued by an earlier module instance (hot reload): reuse it.
     if (typeof w.gtag === 'function') {
         scriptState = 'loaded';
+        notifyLoadListeners();
         return true;
     }
 
@@ -292,6 +332,7 @@ export function loadAnalytics(): boolean {
             () => {
                 scriptState = 'loaded';
                 bootstrap();
+                notifyLoadListeners();
             },
             { once: true },
         );
@@ -313,6 +354,7 @@ export function loadAnalytics(): boolean {
         () => {
             scriptState = 'loaded';
             bootstrap();
+            notifyLoadListeners();
         },
         { once: true },
     );
@@ -334,6 +376,7 @@ export function loadAnalytics(): boolean {
  * Both answers are equally easy: one call, no confirmation.
  */
 export function setConsent(consent: AnalyticsConsent): void {
+    answeredHere = consent;
     writeConsent(consent);
 
     if (consent === 'granted') {

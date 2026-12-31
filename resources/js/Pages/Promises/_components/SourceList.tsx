@@ -27,8 +27,8 @@ export default function SourceList({ sources }: { sources: PromiseSourceData[] }
                     <li key={s.id} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0">
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="font-semibold text-foreground">{s.outlet || hostOf(s.url)}</span>
-                            <Badge variant="outline" className="text-[11px]">{SOURCE_TYPE_LABEL[s.type] ?? s.type}</Badge>
-                            {s.isPrimary && <Badge variant="secondary" className="text-[11px]">المصدر الأساسي</Badge>}
+                            <Badge variant="outline">{SOURCE_TYPE_LABEL[s.type] ?? s.type}</Badge>
+                            {s.isPrimary && <Badge variant="secondary">المصدر الأساسي</Badge>}
                         </div>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                             {s.publishedDate && <span className="text-muted-foreground">{formatDate(s.publishedDate)}</span>}

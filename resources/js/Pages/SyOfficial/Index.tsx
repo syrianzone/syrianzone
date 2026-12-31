@@ -1,17 +1,19 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, Globe, Landmark, MessageSquarePlus, Pencil, PencilLine, Send, Settings } from 'lucide-react';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { Twitter } from '@/Components/ui/icons';
 import { Button } from "@/Components/ui/button";
-import { Card, CardContent } from "@/Components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/Components/ui/table";
 import { Badge } from "@/Components/ui/badge";
 import MainLayout from '@/Layouts/MainLayout';
 import { useCanAny, useCanModule } from '@/Lib/useCan';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { formatEntityImage } from '@/Lib/entityImage';
 import { socialPlatformLabel, socialVisual } from '@/Domain/syofficial/social';
 import type { OfficialCategory, OfficialEntity } from '@/Domain/syofficial/types';
 import type { SuggestionCategoryOption, SuggestionTargetOption } from '@/Domain/suggestions/types';
+import { DirectoryCard, DirectoryCardGrid } from '@/Components/directory/DirectoryCard';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import { DirectoryFacetFilter } from '@/Components/directory/DirectoryFacetFilter';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
@@ -258,6 +260,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
             <PageHeader
                 title={<span lang={ui.lang} dir={ui.dir}>{t.title}</span>}
                 description={<span lang={ui.lang} dir={ui.dir}>{t.description}</span>}
+                divider
                 actions={
                     <>
                         {canOpenPanel && (
@@ -280,7 +283,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                 }
             />
 
-            <PageBody>
+            <PageBody className="pt-6">
                 <div className="mb-4 flex flex-col gap-2.5 lg:flex-row lg:items-center">
                     <DirectorySearch
                         className="lg:max-w-xs"
@@ -368,7 +371,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                 <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
                     <DirectoryResultCount>
                         {filteredData.length > 0 ? (
-                            language === 'ar' ? `عرض ${filteredData.length} حساب رسمي` : `Showing ${filteredData.length} official accounts`
+                            language === 'ar' ? `عرض ${formatArabicCount(filteredData.length, { one: 'حساب رسمي واحد', two: 'حسابين رسميين', few: 'حسابات رسمية', many: 'حساباً رسمياً', hundred: 'حساب رسمي' })}` : `Showing ${filteredData.length} official accounts`
                         ) : t.noResults}
                     </DirectoryResultCount>
 
@@ -392,9 +395,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                 {Object.entries(groupedData).map(([catKey, items]) => (
                                     <div key={catKey}>
                                         <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-                                            <h2 className="text-2xl font-bold text-foreground">
-                                                {getCategoryLabel(catKey)}
-                                            </h2>
+                                            <SectionHeading>{getCategoryLabel(catKey)}</SectionHeading>
                                             {catKey === 'ministries' && (
                                                 <Link
                                                     href="/ministries"
@@ -405,102 +406,76 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                                 </Link>
                                             )}
                                         </div>
-                                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3.5 sm:gap-4">
+                                        <DirectoryCardGrid>
                                             {items.map(item => (
-                                                <Card
+                                                <DirectoryCard
                                                     key={item.id}
-                                                    className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between"
-                                                >
-                                                    <div className="relative aspect-square w-full overflow-hidden bg-muted/40">
-                                                        {canEditEntries && (
-                                                            <a
-                                                                href={`/admin/syofficial?edit=${item.id}`}
-                                                                className="absolute top-2 start-2 z-10 p-1.5 rounded-lg bg-background/90 hover:bg-primary hover:text-primary-foreground text-foreground backdrop-blur-md border border-border/70 shadow-md transition-all duration-200 opacity-90 hover:opacity-100 hover:scale-110 flex items-center gap-1 text-xs font-bold"
-                                                                title="تعديل هذا الكرت في لوحة التحكم"
-                                                                aria-label={`تعديل ${item.name_ar || item.name} في لوحة التحكم`}
-                                                            >
-                                                                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                                                                <span className="hidden sm:inline">تعديل</span>
-                                                            </a>
-                                                        )}
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openEditSuggestion(item)}
-                                                            aria-label={`اقتراح تعديل — ${item.name_ar || item.name}`}
-                                                            title="اقتراح تعديل"
-                                                            className="absolute top-2 end-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-background/85 text-muted-foreground backdrop-blur-md border border-border/60 shadow-xs transition-all duration-200 opacity-80 hover:opacity-100 hover:bg-background hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                                        >
-                                                            <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-                                                        </button>
+                                                    as="h3"
+                                                    lang={contentLang}
+                                                    dir={contentDir}
+                                                    media={
                                                         <img
                                                             src={formatEntityImage(item.image)}
                                                             alt=""
                                                             loading="lazy"
                                                             decoding="async"
-                                                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                            className="h-full w-full object-cover"
                                                             onError={(e) => {
                                                                 (e.target as HTMLImageElement).src = '/placeholder-user.jpg';
                                                             }}
                                                         />
-                                                    </div>
-
-                                                    <CardContent className="p-3.5 text-center flex-1 flex flex-col justify-between">
-                                                        <div>
-                                                            <h3 lang={contentLang} dir={contentDir} className="font-bold text-sm sm:text-base text-foreground mb-1.5 leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-                                                                {item.ministry_slug ? (
-                                                                    <Link
-                                                                        href={`/ministries/${item.ministry_slug}`}
-                                                                        className="rounded-xs underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                                                    >
-                                                                        {language === 'ar' ? item.name_ar : item.name}
-                                                                    </Link>
-                                                                ) : (
-                                                                    language === 'ar' ? item.name_ar : item.name
-                                                                )}
-                                                            </h3>
-                                                            {(item.description || item.description_ar) && (
-                                                                <p lang={contentLang} dir={contentDir} className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-3">
-                                                                    {language === 'ar' ? (item.description_ar || item.description) : item.description}
-                                                                </p>
-                                                            )}
-                                                        </div>
-
-                                                        <div className="space-y-2 pt-1">
-                                                            {nonEmptySocials(item).length > 0 && (
-                                                                <div className="flex flex-wrap justify-center gap-1.5">
-                                                                    {nonEmptySocials(item).map(([plat, url]) => {
-                                                                        const visual = socialVisual(plat);
-                                                                        return (
-                                                                            <a
-                                                                                key={plat}
-                                                                                href={url}
-                                                                                target="_blank"
-                                                                                rel="noopener noreferrer"
-                                                                                className={`p-1.5 rounded-lg border border-border/50 bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 shadow-2xs ${visual.hoverClass}`}
-                                                                                title={socialPlatformLabel(plat, language === 'ar' ? 'ar' : 'en')}
-                                                                                aria-label={socialLinkLabel(plat, item)}
-                                                                            >
-                                                                                <visual.Icon className={`w-4 h-4 ${visual.iconClass}`} aria-hidden="true" />
-                                                                            </a>
-                                                                        );
-                                                                    })}
-                                                                </div>
-                                                            )}
-                                                            {item.ministry_slug && (
-                                                                <Link
-                                                                    href={`/ministries/${item.ministry_slug}`}
-                                                                    aria-label={language === 'ar' ? `ملف ${item.name_ar || item.name}` : `Profile — ${item.name}`}
-                                                                    className="inline-flex items-center justify-center gap-0.5 rounded-xs text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                    }
+                                                    title={
+                                                        item.ministry_slug ? (
+                                                            <Link
+                                                                href={`/ministries/${item.ministry_slug}`}
+                                                                className="rounded-xs underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                            >
+                                                                {language === 'ar' ? item.name_ar : item.name}
+                                                            </Link>
+                                                        ) : (
+                                                            language === 'ar' ? item.name_ar : item.name
+                                                        )
+                                                    }
+                                                    description={language === 'ar' ? (item.description_ar || item.description) : item.description}
+                                                    profileLink={
+                                                        item.ministry_slug && (
+                                                            <Link
+                                                                href={`/ministries/${item.ministry_slug}`}
+                                                                aria-label={language === 'ar' ? `ملف ${item.name_ar || item.name}` : `Profile — ${item.name}`}
+                                                                className="inline-flex items-center justify-center gap-0.5 rounded-xs text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                            >
+                                                                <span>{language === 'ar' ? 'ملف الجهة' : 'Ministry profile'}</span>
+                                                                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                                                            </Link>
+                                                        )
+                                                    }
+                                                    onSuggestEdit={() => openEditSuggestion(item)}
+                                                    suggestLabel={`اقتراح تعديل — ${item.name_ar || item.name}`}
+                                                    editHref={canEditEntries ? `/admin/syofficial?edit=${item.id}` : undefined}
+                                                    editLabel={`تعديل ${item.name_ar || item.name} في لوحة التحكم`}
+                                                    footer={
+                                                        nonEmptySocials(item).length > 0 &&
+                                                        nonEmptySocials(item).map(([plat, url]) => {
+                                                            const visual = socialVisual(plat);
+                                                            return (
+                                                                <a
+                                                                    key={plat}
+                                                                    href={url}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className={`p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted ${visual.hoverClass}`}
+                                                                    title={socialPlatformLabel(plat, language === 'ar' ? 'ar' : 'en')}
+                                                                    aria-label={socialLinkLabel(plat, item)}
                                                                 >
-                                                                    <span>{language === 'ar' ? 'ملف الجهة' : 'Ministry profile'}</span>
-                                                                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                                                                </Link>
-                                                            )}
-                                                        </div>
-                                                    </CardContent>
-                                                </Card>
+                                                                    <visual.Icon className={`w-4 h-4 ${visual.iconClass}`} aria-hidden="true" />
+                                                                </a>
+                                                            );
+                                                        })
+                                                    }
+                                                />
                                             ))}
-                                        </div>
+                                        </DirectoryCardGrid>
                                     </div>
                                 ))}
                             </div>
@@ -540,7 +515,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                                             {language === 'ar' ? item.name_ar : item.name}
                                                         </span>
                                                     )}
-                                                    <span className="block text-[11px] text-muted-foreground mt-0.5 truncate">
+                                                    <span className="block text-xs text-muted-foreground mt-0.5 truncate">
                                                         {getCategoryLabel(item.category)}
                                                     </span>
                                                 </div>
@@ -702,20 +677,15 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                         aria-labelledby="all-syofficial-index-heading"
                         className="mt-10 border-t border-border pt-8 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
                     >
-                        <div className="mb-4 flex items-center justify-between gap-2">
-                            <h2
-                                id="all-syofficial-index-heading"
-                                lang={ui.lang}
-                                dir={ui.dir}
-                                className="text-lg font-bold text-foreground"
-                            >
-                                {t.indexHeading}
-                            </h2>
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                            <SectionHeading id="all-syofficial-index-heading">
+                                <span lang={ui.lang} dir={ui.dir}>{t.indexHeading}</span>
+                            </SectionHeading>
                             <span className="text-xs tabular-nums text-muted-foreground">
-                                {language === 'ar' ? `${orderedFiltered.length} جهة` : `${orderedFiltered.length}`}
+                                {language === 'ar' ? formatArabicCount(orderedFiltered.length, { one: 'جهة واحدة', two: 'جهتان', few: 'جهات', many: 'جهة' }) : `${orderedFiltered.length}`}
                             </span>
                         </div>
-                        <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:max-w-full [&_a]:truncate [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
+                        <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
                             {orderedFiltered.map((item) => {
                                 const displayName = (language === 'ar' ? item.name_ar || item.name : item.name || item.name_ar).trim() || item.id;
                                 const rawWebsite = item.socials?.website?.trim();
@@ -744,7 +714,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                             <span
                                                 lang={contentLang}
                                                 dir={contentDir}
-                                                className="inline-block max-w-full truncate py-0.5 font-medium text-foreground"
+                                                className="inline-block py-0.5 font-medium text-foreground"
                                             >
                                                 {displayName}
                                             </span>

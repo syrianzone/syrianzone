@@ -12,6 +12,7 @@ import {
 } from '@/Components/ui/select';
 import { confirmDialog } from '@/Lib/confirm';
 import { notify } from '@/Lib/notify';
+import { useCan } from '@/Lib/useCan';
 import { api } from '@/Domain/places/api';
 import { apiErrorMessage } from '@/Lib/api';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
@@ -40,6 +41,8 @@ const PLACE_STATUS_LABELS: Record<AdminPlaceReport['place']['status'], string> =
 };
 
 export function ReportsTab() {
+  const can = useCan();
+  const canApprove = can('places.approve');
   const [status, setStatus] = useState<StatusFilter>('open');
   const [page, setPage] = useState(1);
   const [reports, setReports] = useState<Paginated<AdminPlaceReport> | null>(null);
@@ -164,7 +167,7 @@ export function ReportsTab() {
                   {formatGregorianSyrianShort(report.created_at)}
                 </time>
               </p>
-              {report.status === 'open' && (
+              {report.status === 'open' && canApprove && (
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"

@@ -3,7 +3,6 @@ import { Link } from '@inertiajs/react';
 import { Heart, Code2, Sparkles, Download, Layers, Users, ExternalLink, Palette, Check, Copy } from 'lucide-react';
 import { Github } from '@/Components/ui/icons';
 import MainLayout from '@/Layouts/MainLayout';
-import { Card, CardContent, CardHeader, CardDescription } from '@/Components/ui/card';
 import { Separator } from '@/Components/ui/separator';
 import { Button } from '@/Components/ui/button';
 import { Logo } from '@/Components/brand/Logo';
@@ -60,16 +59,16 @@ export default function About({ contributors = [] }: { contributors?: Contributo
             />
 
             <ReaderLayout>
-                <div className="space-y-6" dir="rtl">
-                    <Card className="border-border bg-card/50 backdrop-blur-sm">
-                        <CardHeader>
-                            <h2 className="text-xl font-bold leading-none tracking-tight flex items-center gap-2">
+                <div className="space-y-8" dir="rtl">
+                    <section className="space-y-3">
+                        <div>
+                            <h2 className="font-display text-xl font-bold leading-snug tracking-tight text-foreground flex items-center gap-2">
                                 <Sparkles className="w-5 h-5 text-primary" aria-hidden="true" />
                                 عن المساحة السورية (Syrian Zone)
                             </h2>
-                            <CardDescription>مبادرة تفاعلية مفتوحة وغير تجارية</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+                            <p className="mt-1 text-xs text-muted-foreground">مبادرة تفاعلية مفتوحة وغير تجارية</p>
+                        </div>
+                        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
                             <p>
                                 أهلاً بكم في <strong>المساحة السورية (Syrian Zone)</strong>. هذا المشروع جهد تعاوني مفتوح المصدر يهدف إلى توفير أدوات رقمية وبيانات موثّقة وموارد مفيدة للمجتمع السوري.
                             </p>
@@ -77,28 +76,28 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 تجمع المنصة أقساماً وأدوات متعددة في تجربة واحدة:
                             </p>
                             <ul className="list-disc list-inside space-y-1.5 ms-2">
-                                <li><strong>الدولة والمرصد:</strong> عداد الوعود، والسير الذاتية للمسؤولين، ووزارات سوريا، ومجلس الشعب 2026، والحسابات الرسمية، وبوصلة سوريا، والعدالة الانتقالية.</li>
-                                <li><strong>الخرائط والجغرافيا:</strong> مشوار للأماكن والفنادق، وترانزيت لخطوط النقل العام واستوديو الرسم التشاركي، ومحافظات سوريا، وأطلس السكان، والحياة البرية.</li>
-                                <li><strong>اليوم والخدمات:</strong> الروزنامة، والركن الإسلامي (مواقيت الصلاة والقرآن الكريم وإذاعة القرآن)، والمنافذ الحدودية، ومحوّل الليرة، ودليل الهاتف، والتطبيقات الحكومية، ولوح الأدوات اليومية.</li>
-                                <li><strong>التفاعل والهوية:</strong> الألعاب الجماعية والفردية ومنها «من هو؟» و«هل تميّزها؟»، وتقييم الحكومة، وأولويات سوريا، ودليل الهوية البصرية السورية، مع 14 مظهراً قابلاً للتخصيص.</li>
-                                <li><strong>البيانات المفتوحة:</strong> واجهات برمجية عامة للقراءة فقط (<span dir="ltr">/api/v1/*</span>) وخادم MCP عام (<span dir="ltr">/mcp/public</span>) للمطورين والباحثين.</li>
+                                <li><strong>الدولة والمرصد:</strong> عداد الوعود، والسير الذاتية للمسؤولين، ووزارات سوريا وهيئاتها التابعة، ومرصد المواقع الحكومية، ومجلس الشعب 2026، والحسابات الرسمية، وبوصلة سوريا، والعدالة الانتقالية ومتابعة الأحكام القضائية.</li>
+                                <li><strong>الخرائط والجغرافيا والبيئة:</strong> مشوار للأماكن والفنادق، وترانزيت لخطوط النقل العام واستوديو الرسم التشاركي، وأطلس سوريا (14 محافظة و70 منطقة رسمية)، وخريطة اتصالات سوريا، ومحافظات سوريا، وموسوعة «غرس» للنباتات والغطاء النباتي، ودليل الحياة البرية.</li>
+                                <li><strong>اليوم والخدمات:</strong> الروزنامة، والركن الإسلامي (مواقيت الصلاة والقرآن الكريم وإذاعة القرآن وبوصلة القبلة وأذكار الصباح والمساء)، وقسم «الوظائف»، وموسوعة «وصفاتنا» للمطبخ السوري، ومركز «أمان» للسلامة الرقمية، ودليل المغتربين، ودليل المواقع السورية، والمنافذ الحدودية، ومحوّل الليرة، ودليل الهاتف، والتطبيقات الحكومية، ولوح الأدوات اليومية.</li>
+                                <li><strong>التفاعل والهوية:</strong> ساحة الألعاب الفردية والجماعية المصنّفة عبر الإنترنت («شطرنج» و«الأربعة تربح» و«طرنيب» و«تركس» و«لودو» و«برسيس» و«من هو؟» و«وجوه الدولة» و«جسر» و2048 وسوليتير)، واختبار «هل تميّزها؟» ضمن مركز «أمان»، وتقييم الحكومة، وأولويات سوريا، ودليل الهوية البصرية السورية ونظام التصميم «معيار»، مع 14 مظهراً قابلاً للتخصيص.</li>
+                                <li><strong>البيانات المفتوحة وتطبيقات الجوال:</strong> تطبيقان أصليّان لأندرويد وiOS، وواجهات برمجية عامة للقراءة فقط (<span dir="ltr">/api/v1/*</span>)، وخادم MCP عام يضم 26 أداة (<span dir="ltr">/mcp/public</span> و<span dir="ltr">/.well-known/mcp.json</span>)، وفهارس نصية منظّمة (<span dir="ltr">/llms-full.txt</span> و<span dir="ltr">/recipes/llms-full.txt</span>) للمطورين والباحثين.</li>
                             </ul>
                             <p>
                                 نسعى من خلال هذا المشروع إلى بناء مساحة رقمية تتسم بالبساطة والقيمة العالية وسهولة الوصول، وإطلاق أدوات مفتوحة تخدم السوريين في الداخل وفي الاغتراب.
                             </p>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </section>
 
-                    <Card className="border-border bg-card/50 backdrop-blur-sm">
-                        <CardHeader>
-                            <h2 className="text-xl font-bold leading-none tracking-tight flex items-center gap-2">
+                    <section className="border-t border-border pt-6 space-y-4">
+                        <div>
+                            <h2 className="font-display text-xl font-bold leading-snug tracking-tight text-foreground flex items-center gap-2">
                                 <Users className="w-5 h-5 text-primary" aria-hidden="true" />
                                 الفريق المؤسس
                             </h2>
-                            <CardDescription>بدأ المشروع بمبادرة شخصية وتطوير من</CardDescription>
-                        </CardHeader>
-                        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="p-4 rounded-xl bg-muted/30 border border-border/50 flex flex-col">
+                            <p className="mt-1 text-xs text-muted-foreground">بدأ المشروع بمبادرة شخصية وتطوير من</p>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="p-4 rounded-xl bg-card border border-border flex flex-col">
                                 <div className="flex items-center gap-3">
                                     <img
                                         src="https://github.com/hadealahmad.png?size=160"
@@ -131,7 +130,7 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 </div>
                             </div>
 
-                            <div className="p-4 rounded-xl bg-muted/30 border border-border/50 flex flex-col">
+                            <div className="p-4 rounded-xl bg-card border border-border flex flex-col">
                                 <div className="flex items-center gap-3">
                                     <img
                                         src="https://github.com/sb-nour.png?size=160"
@@ -163,55 +162,54 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                     </a>
                                 </div>
                             </div>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </section>
 
-                    <Card className="border-border bg-card/50 backdrop-blur-sm">
-                        <CardHeader>
-                            <h2 className="text-xl font-bold leading-none tracking-tight flex items-center gap-2">
-                                <Heart className="w-5 h-5 text-rose-500 fill-rose-500/20" aria-hidden="true" />
+                    <section className="border-t border-border pt-6 space-y-4">
+                        <div>
+                            <h2 className="font-display text-xl font-bold leading-snug tracking-tight text-foreground flex items-center gap-2">
+                                <Heart className="w-5 h-5 text-destructive fill-destructive/20" aria-hidden="true" />
                                 المساهمون والإسنادات (Contributors)
                             </h2>
-                            <CardDescription>نخص بالذكر والشكر جميع المساهمين في هذا المشروع</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                            <p className="mt-1 text-xs text-muted-foreground">نخص بالذكر والشكر جميع المساهمين في هذا المشروع</p>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">مكدوس (@macdoos)</span>
                                     <span className="text-muted-foreground">أسهم في تطوير قسم تقييم الوزراء والمسؤولين بالكامل.</span>
                                 </div>
 
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">الحارث الموسى (@tirh25)</span>
                                     <span className="text-muted-foreground">أضاف قاعدة بيانات الحسابات الرسمية السورية ووثّقها.</span>
                                 </div>
 
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">haiueida (@haiueida)</span>
                                     <span className="text-muted-foreground">وفّر الترجمة الكردية لصفحة الحسابات الرسمية.</span>
                                 </div>
 
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">Waleed Khamees (@WaleedKhamees)</span>
                                     <span className="text-muted-foreground">أسهم في ضغط الصور وتحسين سرعة الموقع وأدائه.</span>
                                 </div>
 
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
-                                    <span className="font-bold text-foreground block mb-0.5">SourceM7</span>
-                                    <span className="text-muted-foreground">أسهم في تطوير أطلس سوريا، وتطوير الصفحة الرئيسية وتصميمها.</span>
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
+                                    <span className="font-bold text-foreground block mb-0.5">Mohammad Aladlan (@mohamad0x)</span>
+                                    <span className="text-muted-foreground">أسهم في تطوير أطلس سوريا وجمع البيانات، وتطوير صفحتي الحياة البرية وترانزيت.</span>
                                 </div>
 
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">وحيد شعّار (@WaheedShaar)</span>
                                     <span className="text-muted-foreground">وفّر النسخة الهندسية DWG للعلم السوري في الهوية البصرية.</span>
                                 </div>
 
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">عبد الرحمن حداد (@abd_hmh)</span>
                                     <span className="text-muted-foreground">وفّر الدليل الإرشادي لتفاصيل العلم السوري وأبعاده.</span>
                                 </div>
 
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">ولاء (@walaa_akdesign)</span>
                                     <span className="text-muted-foreground">
                                         صمّمت حزمة أيقونات المعالم البصرية للمحافظات السورية (تابعها على{' '}
@@ -222,83 +220,151 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                     </span>
                                 </div>
 
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">يوري دندشي (@yuri.dandashi)</span>
                                     <span className="text-muted-foreground">صمّم الشعار وأيقونة الموقع والهوية البصرية العامة.</span>
                                 </div>
 
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">عمر البيك (@omaralbeik)</span>
                                     <span className="text-muted-foreground">
-                                        طوّر عداد الوعود، وحسّن أداء الموقع وأمانه وظهوره في محركات البحث (تابعه على{' '}
-                                        <a href="https://x.com/omaralbeik" target="_blank" rel="noreferrer" className="hover:text-primary underline">X</a>
+                                        طوّر عداد الوعود وتطبيقَي أندرويد وiOS الأصليَّين، وقاد توحيد واجهات البرمجة OpenAPI / API v1، وحسّن أداء الموقع وأمانه وظهوره في محركات البحث (تابعه على{' '}
+                                        <a href="https://x.com/omaralbeik" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">X</a>
                                         {' و'}
-                                        <a href="https://omaralbeik.com" target="_blank" rel="noreferrer" className="hover:text-primary underline">موقعه الشخصي</a>
+                                        <a href="https://omaralbeik.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">موقعه الشخصي</a>
                                         ).
                                     </span>
                                 </div>
 
-                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
+                                    <span className="font-bold text-foreground block mb-0.5">Shahlaa (@shahlaapro)</span>
+                                    <span className="text-muted-foreground">
+                                        أعدّت النسخة الأولى من خريطة اتصالات سوريا، وقد حلّت محلها{' '}
+                                        <Link href="/atlas/telecom" className="hover:text-primary underline">خريطة الاتصالات في الأطلس</Link>
+                                        {' '}(تابعها على{' '}
+                                        <a href="https://x.com/shahlaapro" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">X</a>
+                                        {' و'}
+                                        <a href="https://shahlaa.pro" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">موقعها الشخصي</a>
+                                        ).
+                                    </span>
+                                </div>
+
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
+                                    <span className="font-bold text-foreground block mb-0.5">صبحي عبد اللطيف (@Vortex955)</span>
+                                    <span className="text-muted-foreground">
+                                        أسهم في تطوير{' '}
+                                        <Link href="/ghars" className="hover:text-primary underline">موسوعة «غرس»</Link>
+                                        {' '}و
+                                        <Link href="/muslim/qibla" className="hover:text-primary underline">بوصلة القبلة</Link>
+                                        {' و'}
+                                        <Link href="/muslim/adhkar" className="hover:text-primary underline">أذكار الصباح والمساء</Link>
+                                        {' '}في الركن الإسلامي، و
+                                        <Link href="/games/jisr" className="hover:text-primary underline">لعبة «جسر» الجغرافية</Link>
+                                        {' '}(تابعه على{' '}
+                                        <a href="https://x.com/Vortex955" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">X</a>
+                                        ).
+                                    </span>
+                                </div>
+
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
+                                    <span className="font-bold text-foreground block mb-0.5">Ibrahim Kani (@ibra315-alt)</span>
+                                    <span className="text-muted-foreground">
+                                        أسهم في تحسين{' '}
+                                        <Link href="/board" className="hover:text-primary underline">لوح الأدوات اليومية</Link>
+                                        {' و'}
+                                        <Link href="/phonebook" className="hover:text-primary underline">دليل الهاتف</Link>
+                                        {' '}وبطاقات الأدلة الرسمية والتطبيقات والمواقع، ودقّة بيانات{' '}
+                                        <Link href="/ministries" className="hover:text-primary underline">الوزارات</Link>
+                                        {' و'}
+                                        <Link href="/gov-web" className="hover:text-primary underline">مرصد المواقع الحكومية</Link>
+                                        ، والبحث وإتاحة الوصول والأداء (تابعه على{' '}
+                                        <a href="https://github.com/ibra315-alt" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">GitHub</a>
+                                        {' و'}
+                                        <a href="https://x.com/Ibrahim__kk_" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">X</a>
+                                        ).
+                                    </span>
+                                </div>
+
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">
                                         <a href="https://www.verify-sy.com/ar" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">منصة تأكد (Verify-Sy)</a>
                                     </span>
                                     <span className="text-muted-foreground">تستند غالبية مواد التحقّق في لعبة «هل تميّزها؟» إلى تقاريرها المنشورة.</span>
                                 </div>
+
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
+                                    <span className="font-bold text-foreground block mb-0.5">مرصد جَرد (jard.chat)</span>
+                                    <span className="text-muted-foreground">
+                                        يرفد{' '}
+                                        <Link href="/jobs" className="hover:text-primary underline">قسم «الوظائف»</Link>
+                                        {' '}يومياً بموجز إعلانات التوظيف الحكومية المنشورة على القنوات الرسمية في تلغرام عبر{' '}
+                                        <a href="https://jard.chat/jobs" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline" dir="ltr">jard.chat/jobs</a>
+                                        {' '}مع حفظ الروابط الأصلية.
+                                    </span>
+                                </div>
+
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
+                                    <span className="font-bold text-foreground block mb-0.5">فريق معيار التطوعي (Meayar)</span>
+                                    <span className="text-muted-foreground">
+                                        مبادرة مجتمعية مفتوحة المصدر لنظام التصميم الموحّد للخدمات الرقمية السورية (
+                                        <a href="https://meayar.sy" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline" dir="ltr">meayar.sy</a>
+                                        )، نعرضها ضمن{' '}
+                                        <Link href="/syid" className="hover:text-primary underline">صفحة الهوية البصرية</Link>
+                                        {' '}مع حفظ كامل حقوق{' '}
+                                        <a href="https://meayar.sy/volunteers" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">القائمين عليها ومساهميها</a>
+                                        .
+                                    </span>
+                                </div>
                             </div>
-                        </CardContent>
-                    </Card>
+                    </section>
 
                     {contributors.length > 0 && (
-                        <Card className="border-border bg-card/50 backdrop-blur-sm">
-                            <CardHeader>
-                                <h2 className="text-xl font-bold leading-none tracking-tight flex items-center gap-2">
-                                    <Github className="w-5 h-5 text-primary" aria-hidden="true" />
-                                    مساهمو GitHub
-                                </h2>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="flex flex-wrap gap-3">
-                                    {contributors.map((c) => (
-                                        <a
-                                            key={c.login}
-                                            href={c.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            title={`${c.login}: ${c.contributions} مساهمة`}
-                                            className="group flex items-center gap-2.5 rounded-full border border-border/50 bg-muted/20 py-1.5 pe-3 ps-1.5 transition-colors hover:border-primary/40 hover:bg-muted/40"
-                                        >
-                                            <img
-                                                src={c.avatar}
-                                                alt={c.login}
-                                                loading="lazy"
-                                                className="h-8 w-8 shrink-0 rounded-full border border-border bg-muted object-cover"
-                                            />
-                                            <span className="text-xs font-semibold text-foreground transition-colors group-hover:text-primary" dir="ltr">
-                                                {c.login}
-                                            </span>
-                                            <span className="text-[11px] tabular-nums text-muted-foreground">{c.contributions}</span>
-                                        </a>
-                                    ))}
-                                </div>
-                            </CardContent>
-                        </Card>
+                        <section className="border-t border-border pt-6 space-y-4">
+                            <h2 className="font-display text-xl font-bold leading-snug tracking-tight text-foreground flex items-center gap-2">
+                                <Github className="w-5 h-5 text-primary" aria-hidden="true" />
+                                مساهمو GitHub
+                            </h2>
+                            <div className="flex flex-wrap gap-3">
+                                {contributors.map((c) => (
+                                    <a
+                                        key={c.login}
+                                        href={c.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title={`${c.login}: ${c.contributions} مساهمة`}
+                                        className="group flex items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pe-3 ps-1.5 transition-colors hover:border-primary/40 hover:bg-muted/40"
+                                    >
+                                        <img
+                                            src={c.avatar}
+                                            alt={c.login}
+                                            loading="lazy"
+                                            className="h-8 w-8 shrink-0 rounded-full border border-border bg-muted object-cover"
+                                        />
+                                        <span className="text-xs font-semibold text-foreground transition-colors group-hover:text-primary" dir="ltr">
+                                            {c.login}
+                                        </span>
+                                        <span className="text-[11px] tabular-nums text-muted-foreground">{c.contributions}</span>
+                                    </a>
+                                ))}
+                            </div>
+                        </section>
                     )}
 
-                    <Card id="brand-kit" className="border-border bg-card/50 backdrop-blur-sm">
-                        <CardHeader>
-                            <h2 className="text-xl font-bold leading-none tracking-tight flex items-center gap-2">
+                    <section id="brand-kit" className="border-t border-border pt-6 space-y-4">
+                        <div>
+                            <h2 className="font-display text-xl font-bold leading-snug tracking-tight text-foreground flex items-center gap-2">
                                 <Palette className="w-5 h-5 text-primary" aria-hidden="true" />
                                 هوية المنصة البصرية (المدار)
                             </h2>
-                            <CardDescription>
+                            <p className="mt-1 text-xs text-muted-foreground">
                                 حزمة الشعار والألوان والخطوط الرسمية لمنصة المساحة السورية — منفصلة عن{' '}
                                 <Link href="/syid" className="text-primary hover:underline font-medium">
                                     الهوية البصرية الوطنية السورية
                                 </Link>
                                 .
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
+                            </p>
+                        </div>
+                        <div className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div
                                     data-theme="nili"
@@ -345,7 +411,7 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                             type="button"
                                             onClick={() => handleCopyHex(swatch)}
                                             aria-label={`نسخ لون ${swatch.name} ${swatch.hex}`}
-                                            className="group flex items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-2.5 py-2 text-start transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            className="group flex items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-2 text-start transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             <span
                                                 data-theme={swatch.theme}
@@ -370,7 +436,7 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 })}
                             </div>
 
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-border/50">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border/60">
                                 <p className="text-xs text-muted-foreground leading-relaxed">
                                     الخطوط: <span className="font-semibold text-foreground" dir="ltr">Beiruti</span> للعناوين، و{' '}
                                     <span className="font-semibold text-foreground" dir="ltr">IBM Plex Sans Arabic</span> للنصوص.
@@ -383,21 +449,19 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                     </a>
                                 </Button>
                             </div>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </section>
 
-                    <Card className="border-border bg-card/50 backdrop-blur-sm">
-                        <CardHeader>
-                            <h2 className="text-xl font-bold leading-none tracking-tight flex items-center gap-2">
-                                <Code2 className="w-5 h-5 text-primary" aria-hidden="true" />
-                                مشروع مفتوح المصدر (MIT License)
-                            </h2>
-                        </CardHeader>
-                        <CardContent className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+                    <section className="border-t border-border pt-6 space-y-3">
+                        <h2 className="font-display text-xl font-bold leading-snug tracking-tight text-foreground flex items-center gap-2">
+                            <Code2 className="w-5 h-5 text-primary" aria-hidden="true" />
+                            مشروع مفتوح المصدر (MIT License)
+                        </h2>
+                        <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
                             <p>
                                 هذا المشروع مرخّص برخصة <strong>MIT License</strong> الحرة، وشيفرته المصدرية متاحة للجميع على منصة GitHub.
                             </p>
-                            <div className="flex flex-wrap gap-3 pt-2">
+                            <div className="flex flex-wrap gap-3 pt-1">
                                 <Button variant="outline" asChild size="sm" className="gap-2">
                                     <a href="https://github.com/syrianzone/syrianzone" target="_blank" rel="noopener noreferrer">
                                         <Github className="w-4 h-4" aria-hidden="true" />
@@ -411,27 +475,29 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                     </Link>
                                 </Button>
                             </div>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </section>
 
-                    <Card className="border-border bg-card/50 backdrop-blur-sm">
-                        <CardHeader>
-                            <h2 className="text-xl font-bold leading-none tracking-tight flex items-center gap-2">
-                                <Layers className="w-5 h-5 text-primary" aria-hidden="true" />
-                                حقوق الموارد والأيقونات (Attributions)
-                            </h2>
-                        </CardHeader>
-                        <CardContent className="text-xs leading-relaxed text-muted-foreground space-y-2">
-                            <p>الأيقونات المستعملة في أدوات المنصة ومشاريعها مأخوذة من مجموعات Streamline Icons ومتاحة بموجب رخصة Creative Commons Attribution 4.0 International (CC BY 4.0).</p>
+                    <section className="border-t border-border pt-6 space-y-3">
+                        <h2 className="font-display text-xl font-bold leading-snug tracking-tight text-foreground flex items-center gap-2">
+                            <Layers className="w-5 h-5 text-primary" aria-hidden="true" />
+                            حقوق الموارد والأيقونات (Attributions)
+                        </h2>
+                        <div className="text-xs leading-relaxed text-muted-foreground space-y-2">
+                            <p>أيقونات معظم أقسام المنصة مرسومة خصيصاً ضمن طقم «المدار الكلاسيكي»، بينما تستند بعض أيقونات الأدوات (مثل أيقونة بوصلة القبلة) إلى مجموعات Streamline Icons بموجب رخصة Creative Commons Attribution 4.0 International (CC BY 4.0).</p>
                             <p>أيقونات واجهة المستخدم مأخوذة من Lucide عبر lucide-react بموجب رخصة ISC.</p>
                             <p>صور شخصيات «بوصلة سوريا» مصدرها Wikimedia Commons وWikipedia، أغلبها في الملكية العامة، وبعضها بموجب رخص CC BY وCC BY-SA. القائمة الكاملة بالمصادر والرخص محفوظة في ملف credits.json ضمن مجلد الصور.</p>
-                            <p>بيانات الخرائط التفاعلية في «ترانزيت» و«مشوار» مستندة إلى OpenStreetMap وMapLibre GL JS بموجب رخصة ODbL / Open Data Commons.</p>
+                            <p>بيانات الخرائط التفاعلية في «ترانزيت» و«مشوار» وخريطة بوصلة القبلة مستندة إلى OpenStreetMap وCARTO وMapLibre GL JS بموجب رخصة ODbL / Open Data Commons، وتعتمد خرائط «أطلس سوريا» و«المعابر الحدودية» على رسوم SVG مشتقة من حدود OCHA COD-AB الإدارية.</p>
+                            <p>بيانات «أطلس سوريا» المفتوحة مستمدة من IOM DTM (الجولات التاريخية 2 إلى 20) وWorldPop (R2025A) وWFP وCHIRPS للأمطار وOpen-Meteo (مناخ ERA5 والطقس وجودة الهواء الحية).</p>
+                            <p>توثيق النباتات والغطاء النباتي في موسوعة «غرس» يعتمد على POWO / WCVP (Royal Botanic Gardens, Kew) وGBIF وFAO EcoCrop وFAO GIEWS ASIS وPlants For A Future (PFAF) وWorld Flora Online (WFO)، مع صور مرخّصة من Wikimedia Commons (CC0 وPublic Domain وCC BY وCC BY-SA).</p>
+                            <p>بيانات الشبكة الرئيسية في «خريطة اتصالات سوريا» تستند إلى مصادر منشورة ومجموعة ITU BBmaps، بينما تتكامل بيانات «الوظائف» مع بوابات التوظيف الرسمية ومرصد جَرد (jard.chat/jobs) والمنظمات.</p>
                             <p>خريطة لعبة «جسر» مبنية على بيانات Natural Earth (في الملك العام، مع تعديلات لأغراض اللعبة) وتُعرض عبر MapLibre GL JS (رخصة BSD-3-Clause) وإضافة mapbox-gl-rtl-text وخطوط IBM Plex Sans Arabic (رخصة SIL OFL 1.1).</p>
                             <p>نص مصحف المدينة بخط حفص والرسم العثماني في الركن الإسلامي من مجمع الملك فهد لطباعة المصحف الشريف، وعلامة نهاية الآية من مشروع quranpedia/ayah-markers.</p>
                             <p>بيانات أذكار الصباح والمساء من مشروع Seen-Arabic/Morning-And-Evening-Adhkar-DB (رخصة MIT) المستندة إلى «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني، وحسابات الانحراف المغناطيسي في بوصلة القبلة تعتمد على مكتبة geomagnetism (رخصة Apache-2.0) ونموذج NOAA WMM2025.</p>
-                            <p>التلاوات الصوتية وتوقيتات الآيات والكلمات والحروف مقدَّمة عبر واجهة MP3Quran v4 (ملفات الصوت من cdn.mp3quran.net) مع EveryAyah مصدراً احتياطياً، ومواقيت الصلاة عبر AlAdhan API، وبيانات الطقس والمناخ من Open-Meteo وOpenWeatherMap وNASA POWER وWorld Bank Climate API، وتحديد الموقع التقريبي عبر ipwho.is.</p>
-                        </CardContent>
-                    </Card>
+                            <p>نصوص «أحاديث الشام» في الركن الإسلامي وأحكام المحدّثين عليها وتخريجها من الموسوعة الحديثية في موقع الدرر السنية (dorar.net).</p>
+                            <p>التلاوات الصوتية وتوقيتات الآيات والكلمات والحروف مقدَّمة عبر واجهة MP3Quran v4 (ملفات الصوت من cdn.mp3quran.net) مع EveryAyah مصدراً احتياطياً، ومواقيت الصلاة عبر AlAdhan API، وبيانات الطقس من Open-Meteo وOpenWeatherMap، وتحديد الموقع التقريبي عبر ipwho.is.</p>
+                        </div>
+                    </section>
                 </div>
 
                 <div className="mt-12 text-center text-xs text-muted-foreground">

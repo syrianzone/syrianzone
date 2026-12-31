@@ -136,7 +136,7 @@ export default function CompassResult({
     }
   };
 
-  /** Anonymous stats (default-on). Click sends; click again removes via token. */
+  /** Anonymous stats, only when the reader asks. Click sends; click again removes via token. */
   const handleStatsToggle = async (on: boolean) => {
     setStatsBusy(true);
     try {
@@ -184,9 +184,6 @@ export default function CompassResult({
   React.useEffect(() => {
     if (readOnly) return;
     localResultRef.current = persistLocal();
-    // Anonymous stats are ON by default: send once on mount. A failed send
-    // (e.g. rate limit) leaves the button in the "share" state so the user can retry.
-    handleStatsToggle(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -230,7 +227,7 @@ export default function CompassResult({
                 </div>
               </div>
               {!computed.hasStrongMatch && (
-                <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+                <div className="mt-3 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
                   <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
                   <span>
                     لا توجد شخصية قريبة بدرجة كافية (أقوى توافق {Math.round(top.score * 100)}%).
@@ -322,18 +319,20 @@ export default function CompassResult({
         </CardContent>
       </Card>
 
-      {!readOnly && statsShared && (
+      {!readOnly && (
         <div className="space-y-2">
           <p className="text-center text-base font-bold text-foreground leading-snug">
-            نتيجتك مشتركة مجهولة الهوية (بلا حساب ولا اسم). اختر الإزالة لسحبها.
+            {statsShared
+              ? 'نتيجتك مشتركة مجهولة الهوية (بلا حساب ولا اسم). اختر الإزالة لسحبها.'
+              : 'أضف نتيجتك إلى الإحصاءات العامة، مجهولة الهوية (بلا حساب ولا اسم).'}
           </p>
           <Button
-            variant="destructive"
-            onClick={() => handleStatsToggle(false)}
+            variant={statsShared ? 'destructive' : 'outline'}
+            onClick={() => handleStatsToggle(!statsShared)}
             disabled={statsBusy}
             className="w-full gap-2"
           >
-            <BarChart3 className="w-4 h-4" /> إزالة مشاركتي المجهولة
+            <BarChart3 className="w-4 h-4" /> {statsShared ? 'إزالة مشاركتي المجهولة' : 'شارك نتيجتي في الإحصاءات'}
           </Button>
         </div>
       )}

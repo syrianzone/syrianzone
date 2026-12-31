@@ -1,0 +1,85 @@
+{
+  "comment": "Test fixture for AtlasImportTest.",
+  "as_of": "2025-07-30",
+  "source": {
+    "title_ar": "التقسيمات الإدارية (اختبار)",
+    "publisher_ar": "جهة اختبار",
+    "publisher_en": "Fixture publisher",
+    "url": "https://example.org/report",
+    "licence": "used with credit"
+  },
+  "districts": [
+    {
+      "id": "aleppo/jebel-saman",
+      "governorate": "aleppo",
+      "name_ar": "جبل سمعان",
+      "name_en": "Jebel Saman",
+      "status": "reduced",
+      "ocha_pcode": "SY0200",
+      "carved_from": null,
+      "sort_order": 1,
+      "nahiyas": [
+        "مركز منطقة جبل سمعان",
+        "تل الضمان"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 1,
+        "municipalities": 1,
+        "localities": 10,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "aleppo/al-atarib",
+      "governorate": "aleppo",
+      "name_ar": "الأتارب",
+      "name_en": "Al-Atarib",
+      "status": "new",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY0200"
+      ],
+      "sort_order": 2,
+      "nahiyas": [
+        "مركز منطقة الأتارب"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 1,
+        "municipalities": 0,
+        "localities": 3,
+        "occupied": 0
+      }
+    }
+  ],
+  "admin3": {
+    "SY010000": "damascus",
+    "SY020000": "aleppo/jebel-saman",
+    "SY020001": "aleppo/al-atarib"
+  },
+  "splits": [
+    {
+      "admin3": "SY020002",
+      "districts": [
+        "aleppo/jebel-saman",
+        "aleppo/al-atarib"
+      ],
+      "by": "official locality polygons"
+    }
+  ],
+  "displaced_units": [
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع اختبار",
+      "class": "town",
+      "host_district": "rural-damascus/qatana"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع اختبار الثاني",
+      "class": "municipality",
+      "host_district": "rural-damascus/qatana"
+    }
+  ]
+}

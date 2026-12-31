@@ -32,7 +32,7 @@ export function OfficeStatusBadge({
 
     return (
         <Badge variant={meta.variant} className={cn('gap-1 whitespace-nowrap', className)}>
-            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+            <Icon className={cn('h-3.5 w-3.5', meta.tone)} aria-hidden="true" />
             {meta.label}
         </Badge>
     );

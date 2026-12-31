@@ -318,6 +318,36 @@ final class WildlifeRules
     }
 
     /**
+     * Version check for HTTP routes where `slug` is in the URL path.
+     *
+     * @return array<string, mixed>
+     */
+    public function versionedBody(): array
+    {
+        return ['expected_version' => 'required|integer|min:1'];
+    }
+
+    /**
+     * A new draft for an HTTP route where `slug` is in the URL path.
+     *
+     * @return array<string, mixed>
+     */
+    public function draftBody(): array
+    {
+        return [...$this->versionedBody(), 'record' => 'required|array'];
+    }
+
+    /**
+     * Moving a species for an HTTP route where `slug` is in the URL path.
+     *
+     * @return array<string, mixed>
+     */
+    public function moveBody(): array
+    {
+        return [...$this->versionedBody(), 'after_slug' => 'sometimes|nullable|string|max:80'];
+    }
+
+    /**
      * Filtering the editors' species list.
      *
      * @return array<string, mixed>

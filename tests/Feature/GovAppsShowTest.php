@@ -130,7 +130,7 @@ it('tailors gov app SEO title and meta description to available distribution cha
         ->has('faqs', 3)
     );
     $hubHtml = $hubResponse->getContent();
-    expect($hubHtml)->toContain('تطبيقات الحكومة السورية: روابط التحميل الرسمية | Syrian Zone')
+    expect($hubHtml)->toContain('تطبيقات الحكومة السورية: دليل الروابط الرسمية الموثّقة | Syrian Zone')
         ->and($hubHtml)->toContain('"@type":"ItemList"')
         ->and($hubHtml)->toContain('https://syrian.zone/govapps/sham')
         ->and($hubHtml)->toContain('"@type":"FAQPage"');

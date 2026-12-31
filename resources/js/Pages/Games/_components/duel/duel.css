@@ -1,0 +1,410 @@
+/* Two players facing each other over a board («الأربعة تربح», and the chess to come).
+
+   `.sz-duel__stage` is the board between them. On a phone the reader sits under
+   it and the other player above; on a wide screen each has a side. The game says
+   how large its board is, in `--board`. */
+.sz-duel__table {
+    container: duel / size;
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    overflow: clip;
+}
+
+.sz-duel__stage {
+    --row: clamp(3.5rem, 12cqh, 5rem);
+    --face: clamp(2.6rem, 8.5cqh, 3.6rem);
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    display: grid;
+    grid-template:
+        'far far' var(--row)
+        'board board' minmax(0, 1fr)
+        'near keys' var(--row) / auto minmax(0, 1fr);
+    align-items: center;
+    padding: 0.35rem 0.75rem;
+}
+
+.sz-duel__board {
+    grid-area: board;
+    display: grid;
+    place-items: center;
+}
+
+.sz-duel__keys {
+    grid-area: keys;
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: 0.5rem;
+}
+
+.sz-duel__key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    border-radius: 999px;
+    background: hsl(var(--world-deep));
+    color: hsl(var(--world-ink));
+    font-weight: 700;
+    white-space: nowrap;
+    transition: transform 160ms var(--world-ease), opacity 200ms, background-color 150ms;
+}
+
+.sz-duel__key:disabled {
+    opacity: 0.45;
+}
+
+.sz-duel__key:enabled:active {
+    transform: scale(0.94);
+}
+
+.sz-duel__key--lamp {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+@media (hover: hover) {
+    .sz-duel__key:enabled:hover {
+        background: hsl(var(--world-ink));
+        color: hsl(var(--world-deep));
+    }
+}
+
+/* ---- A player ------------------------------------------------------------ */
+.sz-duel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    justify-self: start;
+    padding: 0.2rem;
+    padding-inline-end: 1.1rem;
+    border-radius: 999px;
+    background: hsl(var(--world-deep));
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: background-color 200ms, color 200ms, box-shadow 200ms;
+    animation: sz-duel-in 520ms var(--world-ease) backwards;
+}
+
+.sz-duel--near {
+    grid-area: near;
+}
+
+.sz-duel--far {
+    grid-area: far;
+}
+
+@keyframes sz-duel-in {
+    from {
+        opacity: 0;
+        transform: translateX(var(--aside, 4rem));
+    }
+}
+
+.sz-duel--turn {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    box-shadow: 0 0 0 0.3rem hsl(var(--world-lamp) / 0.25);
+}
+
+.sz-duel__face {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--face);
+    height: var(--face);
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.sz-duel__words {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sz-duel__name {
+    max-width: 48cqw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sz-duel__note {
+    font-size: 0.8125rem;
+}
+
+.sz-duel__clock {
+    font-variant-numeric: tabular-nums;
+}
+
+/* The turn burning down around the face. */
+.sz-duel__fuse {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: calc(var(--face) + 0.4rem);
+    height: calc(var(--face) + 0.4rem);
+    transform: rotate(-90deg);
+    pointer-events: none;
+}
+
+.sz-duel__fuse > circle {
+    fill: none;
+    stroke: hsl(var(--world-lamp-ink));
+    stroke-width: 1.8;
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 1s linear;
+}
+
+/* What a computer player plays with, at the edge of its portrait. */
+.sz-duel__mark {
+    position: absolute;
+    inset-inline-start: calc(0.2rem + var(--face) - 0.95rem);
+    bottom: -0.1rem;
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 50%;
+}
+
+/* What they say, beside them. */
+.sz-duel__says {
+    position: absolute;
+    z-index: 3;
+    inset-inline-start: calc(100% + 0.9rem);
+    top: 50%;
+    width: max-content;
+    max-width: calc(100cqw - var(--face) - 8.2rem);
+    padding: 0.4rem 0.85rem;
+    border-radius: 1rem;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    translate: 0 -50%;
+    pointer-events: none;
+    transform-origin: right center;
+    animation: sz-tbl-says both;
+}
+
+.sz-duel__says::before {
+    content: '';
+    position: absolute;
+    inset-inline-end: 100%;
+    top: calc(50% - 0.45rem);
+    border: 0.45rem solid transparent;
+    border-inline-start-width: 0;
+    border-inline-end-color: hsl(var(--world-ink));
+}
+
+/* The last seconds. */
+.sz-duel__clock--low {
+    padding-inline: 0.5rem;
+    border-radius: 999px;
+    background: hsl(4 76% 42%);
+    color: hsl(0 0% 100%);
+}
+
+/* Online: what the other side sends lands on their portrait. */
+.sz-duel__reaction {
+    position: absolute;
+    z-index: 3;
+    inset: -0.2rem auto auto -0.2rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: hsl(var(--world-ink));
+    pointer-events: none;
+    animation: sz-tbl-pop 420ms var(--world-spring) backwards;
+}
+
+/* ---- Online, until somebody sits down: a paper on the empty board -------------- */
+.sz-duel__ask {
+    position: absolute;
+    inset: auto 50% 50% auto;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: 0.7rem;
+    width: min(18rem, var(--board) * 0.88);
+    padding: 1.1rem 1rem;
+    border-radius: 1.25rem;
+    background: hsl(var(--world-raised));
+    color: hsl(var(--world-ink));
+    text-align: center;
+    text-wrap: balance;
+    box-shadow: 0 0.6rem 1.6rem hsl(0 0% 0% / 0.4);
+    transform: translate(50%, calc(50% + var(--ask-down, 0px)));
+}
+
+.sz-duel__ask-kind {
+    font-weight: 800;
+}
+
+/* ---- The three to choose from, in the band --------------------------------------------- */
+.sz-rivals {
+    display: flex;
+    justify-content: center;
+    gap: 0.9rem;
+    padding-bottom: 0.15rem;
+}
+
+.sz-rivals__one {
+    position: relative;
+    flex: 0 1 2.5rem;
+    min-width: 0;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transition: box-shadow 300ms, transform 160ms var(--world-ease);
+}
+
+.sz-rivals__one > svg {
+    border-radius: 50%;
+}
+
+.sz-rivals__one:active {
+    transform: scale(0.92);
+}
+
+@media (hover: hover) {
+    .sz-rivals__one:hover:not(.sz-rivals__one--now) {
+        box-shadow: 0 0 0 0.16rem hsl(var(--world-deep)), 0 0 0 0.3rem hsl(var(--world-ink) / 0.5);
+    }
+}
+
+/* A small phone on its side: the band is one short row. */
+@media (min-width: 560px) and (max-width: 639px) and (max-height: 479px) {
+    .sz-rivals {
+        gap: 0.5rem;
+    }
+
+    .sz-rivals__one {
+        flex-basis: 1.75rem;
+    }
+}
+
+.sz-rivals__one--now {
+    box-shadow: 0 0 0 0.16rem hsl(var(--world-deep)), 0 0 0 0.36rem hsl(var(--world-lamp));
+}
+
+/* Beaten: what the reader plays with, on them. */
+.sz-rivals__mark {
+    position: absolute;
+    right: -0.45rem;
+    bottom: -0.2rem;
+    width: 1.3rem;
+    height: 1.3rem;
+    animation: sz-tbl-pop 480ms var(--world-spring) 700ms backwards;
+}
+
+/* ---- A wide screen: a player on each side of the board ------------------- */
+@container duel (min-aspect-ratio: 1/1) {
+    .sz-duel__stage {
+        --row: 0rem;
+        --face: min(7rem, 26cqh);
+        grid-template: 'near board far' minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr);
+        column-gap: 1rem;
+        padding: 0 1rem;
+    }
+
+    .sz-duel {
+        flex-direction: column;
+        gap: 0.45rem;
+        justify-self: center;
+        min-width: calc(var(--face) + 2rem);
+        padding: 1rem 1rem 0.8rem;
+        border-radius: 1.75rem;
+        font-size: 1.25rem;
+    }
+
+    .sz-duel--far {
+        --aside: -4rem;
+    }
+
+    .sz-duel__mark {
+        inset: calc(1rem + var(--face) - 2.2rem) auto auto calc(50% - var(--face) / 2 - 0.4rem);
+        width: 2.4rem;
+        height: 2.4rem;
+    }
+
+    .sz-duel__words {
+        align-items: center;
+    }
+
+    .sz-duel__name {
+        max-width: 11rem;
+    }
+
+    .sz-duel__fuse {
+        top: 0.8rem;
+        inset-inline-start: calc(50% - var(--face) / 2 - 0.2rem);
+    }
+
+    .sz-duel__keys {
+        grid-area: near;
+        align-self: end;
+        justify-content: center;
+        padding-bottom: 1.25rem;
+    }
+
+    /* Under the name: beside the board there is room for whole lines. */
+    .sz-duel__says {
+        inset: calc(100% + 0.7rem) auto auto 50%;
+        max-width: min(17rem, (100cqw - var(--board, 50cqw)) / 2 - 2.5rem);
+        translate: -50% 0;
+        transform-origin: top center;
+    }
+
+    .sz-duel__says::before {
+        inset: auto auto 100% calc(50% - 0.45rem);
+        border: 0.45rem solid transparent;
+        border-top-width: 0;
+        border-bottom-color: hsl(var(--world-ink));
+    }
+}
+
+/* A phone on its side. */
+@container duel (min-aspect-ratio: 1/1) and (max-height: 24rem) {
+    .sz-duel {
+        gap: 0.2rem;
+        padding: 0.6rem 0.6rem 0.4rem;
+        font-size: 1rem;
+    }
+
+    .sz-duel__fuse {
+        top: 0.4rem;
+    }
+
+    .sz-duel__mark {
+        top: calc(0.6rem + var(--face) - 1.9rem);
+        width: 1.9rem;
+        height: 1.9rem;
+    }
+
+    .sz-duel__keys {
+        padding-bottom: 0.6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-duel,
+    .sz-duel *,
+    .sz-rivals__mark {
+        animation: none;
+        transition: none;
+    }
+}

@@ -96,7 +96,7 @@ class TransitKmlImportService
     /**
      * Parse raw KML into 1..N route candidates.
      *
-     * @return array<int, array{name_ar:string, name_en:null, price:?int, notes:?string, geojson:array, vertex_count:int, stop_count:int, bounds:?array, warnings:string[], source:array}>
+     * @return list<array{name_ar: string, name_en: string|null, price: int|null, notes: string|null, geojson: array{type: 'FeatureCollection', features: list<array{type: 'Feature', properties: array{nameAr?: string}, geometry: array{type: 'LineString', coordinates: list<array{0: float, 1: float}>}|array{type: 'Point', coordinates: array{0: float, 1: float}}}>}, vertex_count: int, stop_count: int, bounds: array{0: float, 1: float, 2: float, 3: float}|null, warnings: list<string>, source: array{doc_name: string, doc_description: string|null}}>
      */
     public function parseKml(string $kml): array
     {
@@ -161,6 +161,9 @@ class TransitKmlImportService
         return $this->buildCandidates($lines, $points, $docName, $docDesc, $ignored);
     }
 
+    /**
+     * @return list<array{name_ar: string, name_en: string|null, price: int|null, notes: string|null, geojson: array{type: 'FeatureCollection', features: list<array{type: 'Feature', properties: array{nameAr?: string}, geometry: array{type: 'LineString', coordinates: list<array{0: float, 1: float}>}|array{type: 'Point', coordinates: array{0: float, 1: float}}}>}, vertex_count: int, stop_count: int, bounds: array{0: float, 1: float, 2: float, 3: float}|null, warnings: list<string>, source: array{doc_name: string, doc_description: string|null}}>
+     */
     public function parseUploadedFile(UploadedFile $file): array
     {
         if (($file->getSize() ?? 0) > self::MAX_KML_BYTES) {
@@ -194,6 +197,10 @@ class TransitKmlImportService
         return $this->parseKml($contents);
     }
 
+    /**
+     * @param  array<string, mixed>  $doc
+     * @return list<array{name_ar: string, name_en: string|null, price: int|null, notes: string|null, geojson: array{type: 'FeatureCollection', features: list<array{type: 'Feature', properties: array{nameAr?: string}, geometry: array{type: 'LineString', coordinates: list<array{0: float, 1: float}>}|array{type: 'Point', coordinates: array{0: float, 1: float}}}>}, vertex_count: int, stop_count: int, bounds: array{0: float, 1: float, 2: float, 3: float}|null, warnings: list<string>, source: array{doc_name: string, doc_description: string|null}}>
+     */
     public function parseGeoJsonDocument(array $doc, string $sourceName = ''): array
     {
         $features = $doc['features'] ?? ($doc['type'] === 'Feature' ? [$doc] : []);

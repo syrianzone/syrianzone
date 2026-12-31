@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, router, usePage, useRemember } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -20,6 +21,7 @@ import {
     SearchX,
     Settings,
 } from 'lucide-react';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { toggleFilterValue, type SmartFilterValue } from '@/Lib/smartFilterSearch';
 import { useCanModule } from '@/Lib/useCan';
 import { cn } from '@/Lib/utils';
@@ -414,18 +416,13 @@ export default function GovtCvsIndex({
                         aria-labelledby="all-officials-index-heading"
                         className="border-t border-border pt-8 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
                     >
-                        <div className="mb-4 flex items-center justify-between gap-2">
-                            <h2
-                                id="all-officials-index-heading"
-                                className="text-lg font-bold text-foreground"
-                            >
-                                جميع المسؤولين
-                            </h2>
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                            <SectionHeading id="all-officials-index-heading">جميع المسؤولين</SectionHeading>
                             <span className="text-xs tabular-nums text-muted-foreground">
-                                {allOfficialsIndex.length} مسؤولاً
+                                {formatArabicCount(allOfficialsIndex.length, { one: 'مسؤول واحد', two: 'مسؤولان', few: 'مسؤولين', many: 'مسؤولاً', hundred: 'مسؤول' })}
                             </span>
                         </div>
-                        <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:max-w-full [&_a]:truncate [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
+                        <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
                             {allOfficialsIndex.map((official) => (
                                 <li key={official.id} className="min-w-0">
                                     <Link href={`/govtcvs/${official.slug}`}>

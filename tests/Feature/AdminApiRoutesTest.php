@@ -101,7 +101,7 @@ it('refuses guests, non-superadmins and banned owners', function (string $base, 
     app('auth')->forgetGuards();
     $banned = User::factory()->superadmin()->create();
     $token = $banned->createToken('Phone', ['mobile'])->plainTextToken;
-    $banned->update(['is_banned' => true]);
+    $banned->forceFill(['is_banned' => true])->save();
     $this->withToken($token)->postJson($base, $create)->assertUnauthorized();
 })->with('civic admin resources');
 

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Responses\Envelope;
+use App\Services\Places\PlaceAuditService;
+use App\Services\Places\PlaceMergeService;
 use App\Services\Places\PlaceModerationService;
 use App\Services\Places\PlacePresenter;
 use App\Services\Places\PlaceRules;
@@ -103,5 +105,31 @@ class PlaceAdminController extends Controller
         $photo = $presenter->photoUrls($places->replacePhoto(Actor::fromRequest($request), $id, $request->file('photo')));
 
         return Envelope::make($photo);
+    }
+
+    public function audit(Request $request, PlaceAuditService $audit, PlaceRules $rules)
+    {
+        $validated = $request->validate($rules->auditFilters());
+        $kinds = $validated['kinds'] ?? null;
+        $limit = (int) ($validated['limit'] ?? PlaceAuditService::DEFAULT_LIMIT);
+
+        $result = $audit->audit($kinds, $limit);
+
+        return Envelope::make($result);
+    }
+
+    public function merge(Request $request, PlaceMergeService $merge, PlaceRules $rules)
+    {
+        $validated = $request->validate($rules->merge());
+
+        $result = $merge->merge(
+            Actor::fromRequest($request),
+            sourceId: (int) $validated['source_id'],
+            targetId: (int) $validated['target_id'],
+            keepDescription: (string) ($validated['keep_description'] ?? PlaceMergeService::KEEP_TARGET),
+            dryRun: (bool) ($validated['dry_run'] ?? true),
+        );
+
+        return Envelope::make($result);
     }
 }

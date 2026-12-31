@@ -2,7 +2,6 @@ import { Link } from '@inertiajs/react';
 import { BookOpen, FileText, Plus, ShieldCheck, UtensilsCrossed } from 'lucide-react';
 import { KpiGrid, PageBody, PageHeader } from '@/Components/layout';
 import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { toWesternDigits } from '@/Domain/recipes/formatters';
 import type { RecipeStats } from '@/Domain/recipes/types';
 import MainLayout from '@/Layouts/MainLayout';
@@ -20,13 +19,13 @@ export default function RecipeAbout({ stats }: RecipeAboutProps) {
           description="مشروع مجتمعي ضمن Syrian Zone لتوثيق المطبخ السوري بمكوناته وطرقه المتنوّعة بين المدن والأجيال."
           width="narrow"
           breadcrumbs={[
-            { label: 'الرئيسية', href: '/' },
             { label: 'وصفاتنا', href: '/recipes' },
             { label: 'عن وصفاتنا' },
           ]}
+          divider
         />
 
-        <PageBody width="narrow" className="space-y-8">
+        <PageBody width="narrow" className="space-y-8 pt-6">
           <KpiGrid
             items={[
               {
@@ -50,14 +49,12 @@ export default function RecipeAbout({ stats }: RecipeAboutProps) {
             ]}
           />
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BookOpen className="h-5 w-5 text-primary" aria-hidden="true" />
-                فكرة المبادرة
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <section className="border-t border-border pt-6 space-y-3">
+            <h2 className="font-display flex items-center gap-2 text-lg font-bold text-foreground">
+              <BookOpen className="h-5 w-5 text-primary" aria-hidden="true" />
+              فكرة المبادرة
+            </h2>
+            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
               <p>
                 «وصفاتنا» هي مساحة مفتوحة لحفظ الوصفات السورية البيتية والتقليدية بصيغة منظّمة
                 وسهلة القراءة: مكوّنات دقيقة، خطوات واضحة، ونسبة كل طبق إلى مدينته أو منطقته مع
@@ -67,17 +64,15 @@ export default function RecipeAbout({ stats }: RecipeAboutProps) {
                 يمكنك تصفّح الوصفات حسب المدينة أو الوسم، استخدام أداة «شو نطبخ اليوم؟» للاقتراح
                 العشوائي، حفظ قوائمك المفضلة، أو تخطيط وجبات الأسبوع والشهر.
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-                إرشادات المساهمة والمراجعة
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <section className="border-t border-border pt-6 space-y-3">
+            <h2 className="font-display flex items-center gap-2 text-lg font-bold text-foreground">
+              <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
+              إرشادات المساهمة والمراجعة
+            </h2>
+            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
               <ul className="space-y-2">
                 <li className="flex items-start gap-2">
                   <span
@@ -112,17 +107,15 @@ export default function RecipeAbout({ stats }: RecipeAboutProps) {
                   </span>
                 </li>
               </ul>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
-                البيانات المفتوحة ونسخ Markdown
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <section className="border-t border-border pt-6 space-y-3">
+            <h2 className="font-display flex items-center gap-2 text-lg font-bold text-foreground">
+              <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
+              البيانات المفتوحة ونسخ Markdown
+            </h2>
+            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
               <p>
                 تتوفر كل وصفة منشورة بصيغة Markdown قابلة للقراءة والاستخدام في أدوات المعرفة
                 والنماذج اللغوية، كما يتوفر الفهرس الكامل للوصفات المنشورة عبر الرابط التالي:
@@ -136,8 +129,8 @@ export default function RecipeAbout({ stats }: RecipeAboutProps) {
                   <span>/recipes/llms-full.txt — الفهرس الكامل بصيغة Markdown</span>
                 </a>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild className="gap-1.5">

@@ -33,6 +33,7 @@ class GovAppsAdminController extends Controller
     {
         return inertia('Admin/GovApps/Index', [
             'apps' => $presenter->items($this->apps->apps()),
+            'trashedApps' => $presenter->items($this->apps->trashedApps()),
             'officialEntities' => $this->apps->officialEntityOptions(),
             'pendingSuggestionsCount' => app(DirectorySuggestionService::class)->pendingCount('govapps'),
         ]);
@@ -70,6 +71,23 @@ class GovAppsAdminController extends Controller
         );
 
         return $this->done('تم تحديث بيانات التطبيق بنجاح', $this->presenter->item($app->fresh() ?? $app));
+    }
+
+    public function toggle(Request $request, string $id): JsonResponse
+    {
+        $app = $this->apps->toggleActive(Actor::fromRequest($request), $id);
+
+        return $this->done(
+            $app->is_active ? 'تم تفعيل التطبيق بنجاح' : 'تم إخفاء التطبيق بنجاح',
+            $this->presenter->item($app),
+        );
+    }
+
+    public function restore(Request $request, string $id): JsonResponse
+    {
+        $app = $this->apps->restore(Actor::fromRequest($request), $id);
+
+        return $this->done('تمت استعادة التطبيق بنجاح', $this->presenter->item($app));
     }
 
     public function destroy(Request $request, string $id): JsonResponse

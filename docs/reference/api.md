@@ -200,7 +200,7 @@ Single-call cold-start payload (`App\Http\Controllers\Api\BootstrapController`, 
   - `data.popup`: Homepage popup configuration from `SiteSetting::getPopup()`
   - `data.themes`: `{ defaults: { light, dark }, items: [{ id, nameAr, isDark, bg, primary }] }`
   - `data.reference`: `{ governorates: [{ id, name_ar, name_en, lat, lng, sort_order }], prayerMethods: { default_method, methods: [{ id, name_ar, name_en, detail }] }, mediaBaseUrl }`
-  - `data.datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, `governorates`, and `abroad` — clients compare hashes and only re-fetch datasets whose version changed.
+  - `data.datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, `governorates`, `abroad`, and `jobs` — clients compare hashes and only re-fetch datasets whose version changed.
 - The exact shape is in [`openapi.json`](openapi.json) (`GET /v1/bootstrap`), built by `App\Services\Bootstrap\BootstrapPayload`.
 
 ### 2.2 Dynamic Navigation & Exported Module Icons (`/api/v1/navigation`)
@@ -224,55 +224,57 @@ Single-source-of-truth catalog for all Syrian Zone modules, icons, titles, subti
 **Response (`200 OK`)**:
 ```json
 {
-  "navbarTopCount": 5,
-  "useSeparateNavbarOrder": false,
-  "navbarOrder": ["roznama", "muslim", "games", "transit", "mishwar"],
-  "groups": [
-    { "id": "politics", "title": "السياسة والحكومة" },
-    { "id": "utility", "title": "أدوات وخدمات" },
-    { "id": "maps", "title": "الخرائط والنقل" },
-    { "id": "community", "title": "المجتمع" },
-    { "id": "external", "title": "روابط خارجية وشقيقة" }
-  ],
-  "version": 3,
-  "items": [
-    {
-      "id": "transit",
-      "title": "ترانزيت",
-      "subtitle": "شبكة وخطوط النقل العام",
-      "iconUrl": "https://syrian.zone/assets/icons/transit.svg",
-      "iconUrlDark": null,
-      "iconKey": "transit",
-      "group": "maps",
-      "groupOrder": 1,
-      "type": "native",
-      "target": "transit_map",
-      "href": "/transit",
-      "enabled": true,
-      "surfaces": ["home", "navbar", "mobile_menu", "mobile_home"],
-      "subCategories": [
-        {
-          "id": "transit_studio",
-          "title": "استوديو المسارات",
-          "subtitle": "أضف أو عدل مساراً",
-          "iconUrl": null,
-          "iconKey": "transit",
-          "type": "native",
-          "target": "transit_studio",
-          "href": "/transit/studio"
-        }
-      ],
-      "text": "ترانزيت",
-      "image": "https://syrian.zone/assets/icons/transit.svg",
-      "imageDark": null,
-      "isFlag": false,
-      "external": false,
-      "isInternal": true,
-      "showOnHome": true,
-      "showInNavbar": true,
-      "isCustom": false
-    }
-  ]
+  "data": {
+    "navbarTopCount": 5,
+    "useSeparateNavbarOrder": false,
+    "navbarOrder": ["roznama", "muslim", "games", "transit", "mishwar"],
+    "groups": [
+      { "id": "politics", "title": "السياسة والحكومة" },
+      { "id": "utility", "title": "أدوات وخدمات" },
+      { "id": "maps", "title": "الخرائط والنقل" },
+      { "id": "community", "title": "المجتمع" },
+      { "id": "external", "title": "روابط خارجية وشقيقة" }
+    ],
+    "version": 3,
+    "items": [
+      {
+        "id": "transit",
+        "title": "ترانزيت",
+        "subtitle": "شبكة وخطوط النقل العام",
+        "iconUrl": "https://syrian.zone/assets/icons/transit.svg",
+        "iconUrlDark": null,
+        "iconKey": "transit",
+        "group": "maps",
+        "groupOrder": 1,
+        "type": "native",
+        "target": "transit_map",
+        "href": "/transit",
+        "enabled": true,
+        "surfaces": ["home", "navbar", "mobile_menu", "mobile_home"],
+        "subCategories": [
+          {
+            "id": "transit_studio",
+            "title": "استوديو المسارات",
+            "subtitle": "أضف أو عدل مساراً",
+            "iconUrl": null,
+            "iconKey": "transit",
+            "type": "native",
+            "target": "transit_studio",
+            "href": "/transit/studio"
+          }
+        ],
+        "text": "ترانزيت",
+        "image": "https://syrian.zone/assets/icons/transit.svg",
+        "imageDark": null,
+        "isFlag": false,
+        "external": false,
+        "isInternal": true,
+        "showOnHome": true,
+        "showInNavbar": true,
+        "isCustom": false
+      }
+    ]
+  }
 }
 ```
 
@@ -350,21 +352,23 @@ literal wildcard stays literal. The browser folds with the same rules
 Cross-module search returning up to 5 matches per module across Transit routes, Mishwar places, Phonebook entries, SyOfficial entities, and GovApps. Arabic columns (route/place/entity/app names and the place/entity/app descriptions) are matched folded; `name_en`, `name` and `number` are matched raw.
 ```json
 {
-  "routes": [
-    { "id": "mezzeh-bab-touma", "name_ar": "المزة - باب توما", "name_en": "Mezzeh - Bab Touma", "city_id": "damascus" }
-  ],
-  "places": [
-    { "id": 42, "title_ar": "قصر العظم", "title_en": "Azm Palace", "governorate": "damascus", "category": "culture" }
-  ],
-  "phonebook": [
-    { "id": "sarc-damascus", "name": "الهلال الأحمر العربي السوري", "phone": "133", "city": "دمشق", "category_id": "emergency" }
-  ],
-  "officials": [
-    { "id": "ministry-of-communications", "name": "وزارة الاتصالات وتقانة المعلومات", "category_id": "ministries" }
-  ],
-  "govapps": [
-    { "id": 1, "name": "وين", "description": "تطبيق البطاقة الذكية" }
-  ]
+  "data": {
+    "routes": [
+      { "id": "mezzeh-bab-touma", "name_ar": "المزة - باب توما", "name_en": "Mezzeh - Bab Touma", "city_id": "damascus" }
+    ],
+    "places": [
+      { "id": 42, "title_ar": "قصر العظم", "title_en": "Azm Palace", "governorate": "damascus", "category": "culture" }
+    ],
+    "phonebook": [
+      { "id": "sarc-damascus", "name": "الهلال الأحمر العربي السوري", "phone": "133", "city": "دمشق", "category_id": "emergency" }
+    ],
+    "officials": [
+      { "id": "ministry-of-communications", "name": "وزارة الاتصالات وتقانة المعلومات", "category_id": "ministries" }
+    ],
+    "govapps": [
+      { "id": 1, "name": "وين", "description": "تطبيق البطاقة الذكية" }
+    ]
+  }
 }
 ```
 
@@ -398,21 +402,23 @@ Public, unauthenticated read API over published transit data (cities, routes, st
 ### `GET /api/v1/transit/cities`
 Cached for 1 hour (`transit:cities:api`). Coordinates use GeoJSON `[lng, lat]` order:
 ```json
-[
-  {
-    "id": "damascus",
-    "nameAr": "دمشق",
-    "nameEn": "Damascus",
-    "status": "active",
-    "zoom": 12,
-    "center": [36.2765, 33.5138],
-    "bounds": [[35.8, 33.3], [36.8, 33.7]],
-    "routeCount": 4,
-    "mapGroup": ["damascus", "rif-dimashq"],
-    "mapGroupLabel": "دمشق الكبرى",
-    "icon": { "viewBox": "0 0 0.174653 0.124551", "path": "M0.160,0.058 L..." }
-  }
-]
+{
+  "data": [
+    {
+      "id": "damascus",
+      "nameAr": "دمشق",
+      "nameEn": "Damascus",
+      "status": "active",
+      "zoom": 12,
+      "center": [36.2765, 33.5138],
+      "bounds": [[35.8, 33.3], [36.8, 33.7]],
+      "routeCount": 4,
+      "mapGroup": ["damascus", "rif-dimashq"],
+      "mapGroupLabel": "دمشق الكبرى",
+      "icon": { "viewBox": "0 0 0.174653 0.124551", "path": "M0.160,0.058 L..." }
+    }
+  ]
+}
 ```
 
 `mapGroup` lists the city ids drawn on one shared map (the city itself included)
@@ -423,18 +429,20 @@ and `mapGroupLabel` is that map's Arabic name; for a city with a map of its own
 ### `GET /api/v1/transit/cities/{id}/routes`
 Cached for 10 minutes. Returns published routes for `{id}`:
 ```json
-[
-  {
-    "id": "mezzeh-bab-touma",
-    "cityId": "damascus",
-    "nameAr": "المزة - باب توما",
-    "nameEn": "Mezzeh - Bab Touma",
-    "colorIndex": 1,
-    "priceOld": 2000,
-    "priceNew": 3000,
-    "stopsCount": 10
-  }
-]
+{
+  "data": [
+    {
+      "id": "mezzeh-bab-touma",
+      "cityId": "damascus",
+      "nameAr": "المزة - باب توما",
+      "nameEn": "Mezzeh - Bab Touma",
+      "colorIndex": 1,
+      "priceOld": 2000,
+      "priceNew": 3000,
+      "stopsCount": 10
+    }
+  ]
+}
 ```
 
 ### `GET /api/v1/transit/cities/{id}/map-data`
@@ -444,36 +452,38 @@ Cached for 10 minutes (`Cache-Control: public, max-age=600`). Returns two GeoJSO
 
 ```json
 {
-  "routes": {
-    "type": "FeatureCollection",
-    "features": [
-      {
-        "type": "Feature",
-        "geometry": { "type": "LineString", "coordinates": [[36.24, 33.5], [36.25, 33.51]] },
-        "properties": {
-          "id": "mezzeh-bab-touma",
-          "nameAr": "المزة - باب توما",
-          "nameEn": "Mezzeh - Bab Touma",
-          "colorIndex": 1,
-          "priceOld": 2000,
-          "priceNew": 3000
+  "data": {
+    "routes": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": { "type": "LineString", "coordinates": [[36.24, 33.5], [36.25, 33.51]] },
+          "properties": {
+            "id": "mezzeh-bab-touma",
+            "nameAr": "المزة - باب توما",
+            "nameEn": "Mezzeh - Bab Touma",
+            "colorIndex": 1,
+            "priceOld": 2000,
+            "priceNew": 3000
+          }
         }
-      }
-    ]
-  },
-  "stops": {
-    "type": "FeatureCollection",
-    "features": [
-      {
-        "type": "Feature",
-        "geometry": { "type": "Point", "coordinates": [36.24, 33.5] },
-        "properties": {
-          "id": "stop-1",
-          "nameAr": "المزة",
-          "routeIds": ["mezzeh-bab-touma"]
+      ]
+    },
+    "stops": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": { "type": "Point", "coordinates": [36.24, 33.5] },
+          "properties": {
+            "id": "stop-1",
+            "nameAr": "المزة",
+            "routeIds": ["mezzeh-bab-touma"]
+          }
         }
-      }
-    ]
+      ]
+    }
   }
 }
 ```
@@ -481,27 +491,31 @@ Cached for 10 minutes (`Cache-Control: public, max-age=600`). Returns two GeoJSO
 ### `GET /api/v1/transit/stops/nearby`
 Query parameters: `lat` (required, numeric), `lng` (required, numeric), `radius` (optional, `1..5000` meters, default `500`).
 ```json
-[
-  {
-    "id": "stop-1",
-    "nameAr": "المزة فيلات غربية",
-    "cityId": "damascus",
-    "coordinates": [36.24, 33.5],
-    "routes": [{ "id": "mezzeh-bab-touma", "name_ar": "المزة - باب توما" }]
-  }
-]
+{
+  "data": [
+    {
+      "id": "stop-1",
+      "nameAr": "المزة فيلات غربية",
+      "cityId": "damascus",
+      "coordinates": [36.24, 33.5],
+      "routes": [{ "id": "mezzeh-bab-touma", "name_ar": "المزة - باب توما" }]
+    }
+  ]
+}
 ```
 
 ### `GET /api/v1/transit/search`
-Query parameters: `q` (search text), `city_id` (optional city filter). Empty `q` returns `{ "routes": [], "stops": [] }`. Route and stop names are matched folded («احمد» finds «أحمد»); route ids and city ids keep the raw pattern.
+Query parameters: `q` (search text), `city_id` (optional city filter). Empty `q` returns `{ "data": { "routes": [], "stops": [] } }`. Route and stop names are matched folded («احمد» finds «أحمد»); route ids and city ids keep the raw pattern.
 ```json
 {
-  "routes": [
-    { "type": "route", "id": "mezzeh-bab-touma", "nameAr": "المزة - باب توما", "nameEn": "Mezzeh - Bab Touma", "cityId": "damascus" }
-  ],
-  "stops": [
-    { "type": "stop", "id": "stop-1", "nameAr": "المزة", "cityId": "damascus", "coordinates": [36.24, 33.5] }
-  ]
+  "data": {
+    "routes": [
+      { "type": "route", "id": "mezzeh-bab-touma", "nameAr": "المزة - باب توما", "nameEn": "Mezzeh - Bab Touma", "cityId": "damascus" }
+    ],
+    "stops": [
+      { "type": "stop", "id": "stop-1", "nameAr": "المزة", "cityId": "damascus", "coordinates": [36.24, 33.5] }
+    ]
+  }
 }
 ```
 
@@ -509,7 +523,7 @@ Query parameters: `q` (search text), `city_id` (optional city filter). Empty `q`
 Query parameters: `q` (`3..100` chars, required), `city_id` (optional, biases search to city bounds). Backed by Photon (OSM) with automatic Google Places fallback when results are thin; expands common Arabic POI category synonyms (`جامع`/`مسجد`, `مشفى`/`مستشفى`, `صيدلية`, etc.). The query is folded with the shared Arabic fold first (diacritics, tatweel and spelling variants), so «مقهى» and «مقهي» are one cached query and one set of variants. Cached 24h (`Cache-Control: public, max-age=3600`). Never returns `500` on upstream failure.
 ```json
 {
-  "places": [
+  "data": [
     {
       "name": "جامع خالد بن الوليد",
       "category": "place_of_worship",
@@ -642,32 +656,34 @@ Transit Studio allows community members and transit moderators to draw new bus/m
 - **Description**: Reads a live published route (`routes.id = {id}`), converts its PostGIS `route_geometries` (`LineString` / `MultiLineString`) and ordered `stops` (`Point` features with `properties: { type: "stop", nameAr }`) into a single Studio-compatible GeoJSON `FeatureCollection`, and returns:
 ```json
 {
-  "id": "mezzeh-bab-touma",
-  "route_id": "mezzeh-bab-touma",
-  "city_id": "damascus",
-  "name_ar": "المزة - باب توما",
-  "name_en": "Mezzeh - Bab Touma",
-  "price": 3000,
-  "notes": null,
-  "geojson": {
-    "type": "FeatureCollection",
-    "features": [
-      {
-        "type": "Feature",
-        "properties": { "type": "route" },
-        "geometry": { "type": "LineString", "coordinates": [[36.24, 33.50], [36.31, 33.51]] }
-      },
-      {
-        "type": "Feature",
-        "properties": { "type": "stop", "nameAr": "المزة" },
-        "geometry": { "type": "Point", "coordinates": [36.24, 33.50] }
-      }
-    ]
-  },
-  "status": "published",
-  "user": { "name": "" },
-  "city": { "id": "damascus", "name_ar": "دمشق", "name_en": "Damascus" },
-  "is_published_route": true
+  "data": {
+    "id": "mezzeh-bab-touma",
+    "route_id": "mezzeh-bab-touma",
+    "city_id": "damascus",
+    "name_ar": "المزة - باب توما",
+    "name_en": "Mezzeh - Bab Touma",
+    "price": 3000,
+    "notes": null,
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": { "type": "route" },
+          "geometry": { "type": "LineString", "coordinates": [[36.24, 33.50], [36.31, 33.51]] }
+        },
+        {
+          "type": "Feature",
+          "properties": { "type": "stop", "nameAr": "المزة" },
+          "geometry": { "type": "Point", "coordinates": [36.24, 33.50] }
+        }
+      ]
+    },
+    "status": "published",
+    "user": { "name": "" },
+    "city": { "id": "damascus", "name_ar": "دمشق", "name_en": "Damascus" },
+    "is_published_route": true
+  }
 }
 ```
 > [!TIP]
@@ -784,6 +800,7 @@ rather than after the 60s TTL.
 | `GET /api/v1/abroad/countries` | `api.v1.abroad.countries.index` | `api-public-civic.php` | Host countries of the Syrians-abroad directory with resource and mission counts |
 | `GET /api/v1/abroad/countries/{slug}` | `api.v1.abroad.countries.show` | `api-public-civic.php` | One host country and its resources (`[a-z0-9-]+`) |
 | `GET /api/v1/abroad/resources` | `api.v1.abroad.resources.index` | `api-public-civic.php` | Resources filtered by `country` (a slug or `global`), `kind`, `topic`, `language`, `q` |
+| `GET /api/v1/jobs` | `api.v1.jobs.index` | `api-public-civic.php` | Open jobs, nearest deadline first, filtered by `governorate` (an id, `remote` or `abroad`), `field`, `org_type`, `employment_type`, `q`; `meta.checked_at` is the last daily check |
 | `GET /api/v1/compass/stats` | `api.v1.compass.stats.index` | Public | `public-api` (`60/min`) | Public anonymous aggregate statistics (`routes/api-public-civic.php`) |
 | `GET /api/v1/compass/config` | `api.v1.compass.config` | Public | `public-api` (`60/min`) | Public compass axes, questions, active figures & personas config (`routes/api-public-civic.php`) |
 | `POST /api/v1/compass/stats` | `api.v1.compass.stats.store` | Public | `compass-stats` | Submit opt-in anonymous compass statistics. `answers` takes statement keys only (`<axis>#<n>`, `align#<n>`) with JSON-number values `-2..2`; `scores` known axes within `-1..1`; `align` known blocs within `±100`; anything else is a `422` (saved runs and shares follow the same rules) |
@@ -823,17 +840,19 @@ Unauthenticated, strictly read-only, zero-PII civic datasets with ETag + `Cache-
 
 ## 8. Atlas, Contributors, Widgets & Utility Endpoints (`/api/v1/*`)
 
-All endpoints below are public and throttled at `60/min` (except `/api/v1/metrics` at `10/min`).
+All endpoints below are public and throttled at `60/min` (except `/api/v1/metrics` at `10/min`; the atlas uses the `public-api` limiter, also `60/min`).
 
 | Method & Canonical Path | Route Name | Description |
 |---|---|---|
-| `GET /api/v1/atlas` | `api.v1.atlas.index` | Master Population & Rainfall Atlas dataset (1h cache) |
-| `GET /api/v1/atlas/environment` | `api.v1.atlas.environment` | Environmental, air quality, and drought risk report (1h cache) |
+| `GET /api/v1/atlas` | `api.v1.atlas.index` | The atlas: current datasets, measures with their class breaks, governorates and districts, and every current value (`?level=governorate\|district` keeps one level; 1h cache, ETag) |
+| `GET /api/v1/atlas/units/{unit}` | `api.v1.atlas.units.show` | One unit (`gov:aleppo`, `dist:aleppo/dayr-hafir`) with every current figure and the datasets it cites; `404` for an unknown id (1h cache) |
+| `GET /api/v1/atlas/units/{unit}/history` | `api.v1.atlas.units.history` | One unit's population, IDPs, IDP returnees and arrivals from abroad in each available IOM DTM round from round 2, oldest first; `404` for an unknown id (1h cache) |
+| `GET /api/v1/atlas/environment` | `api.v1.atlas.environment` | Weather and air quality now at the 14 governorate capitals (Open-Meteo, CAMS), or `?unit=dist:…` for one district's centre; a failed part is `null` with `available: false`, a kept answer is `stale: true`, `503` when nothing is available (10 min cache). See [modules/atlas.md](../modules/atlas.md) |
 | `GET /api/v1/contributors` | `api.v1.contributors.index` | Community contributors leaderboard |
 | `GET /api/v1/contributors/{contributor}` | `api.v1.contributors.show` | Single contributor profile & approved contributions |
 | `GET /api/v1/weather` | `api.v1.weather.show` | Weather forecast for a governorate or custom `lat`/`lon` |
 | `GET /api/v1/prayer-times` | `api.v1.prayer-times.show` | Daily Islamic prayer times (`city`, `method`, or `lat`/`lon`) |
-| `GET /api/v1/events/today` | `api.v1.events.today` | Roznama events occurring today |
+| `GET /api/v1/events/today` | `api.v1.events.today` | Roznama events for `governorate` on the current day in Syria; `scope=upcoming` returns the next ones, soonest first |
 | `GET /api/v1/recipes/today` | `api.v1.recipes.today` | Daily Syrian recipe from Syriana (deterministic by date) |
 | `GET /api/v1/feed` | `api.v1.feed.show` | Aggregated news/community feed |
 | `GET /api/v1/answers` | `api.v1.answers.index` | Quick answers / FAQ widget items |
@@ -1023,3 +1042,331 @@ admin write endpoints are listed in §10.4 style under `/api/v1/admin/promises*`
 | `POST /api/v1/promises/{number}/vote` | `api.v1.promises.vote` | Public | `promise-voting` | "Will it be kept?" vote (`believes`, optional `device_id`; returns the updated tally) |
 
 Unpublished or unknown numbers answer `404`.
+
+---
+
+## 13. Arbaa Online API (`/api/v1/arbaa/*`)
+
+Online «الأربعة تربح» (four in a row). The game rules, clocks and ratings are
+described in [modules/games.md](../modules/games.md#arbaa-online). Reads are
+public. Writes need a signed-in account: a web session with CSRF, or a mobile
+Bearer token. Every response uses the envelope (§1.2); refusals use the error
+shape (§1.3) with an Arabic `message`.
+
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/arbaa/me` | `api.v1.arbaa.me.show` | Session or Bearer | `60/min` | `{player, games}`: the account's `ArbaaPlayer` (`null` before it picks a handle) and its waiting and active games, newest first (at most 20) |
+| `PUT /api/v1/arbaa/me` | `api.v1.arbaa.me.update` | Session or Bearer | `10/min` | Pick or change the handle (`handle`: 3-20 characters, `^[\p{Arabic}A-Za-z0-9_]+$`). Answers `{player}`; `409` when another account has it (any case) |
+| `GET /api/v1/arbaa/games` | `api.v1.arbaa.games.index` | Public | `60/min` | Open waiting games, newest first (at most 30) |
+| `POST /api/v1/arbaa/games` | `api.v1.arbaa.games.store` | Session or Bearer | `10/min` | Open a game (`pace`: `live` or `daily`). `201` with the `ArbaaGame`; `409` without a handle or beyond 3 waiting / 20 active games |
+| `GET /api/v1/arbaa/games/{code}` | `api.v1.arbaa.games.show` | Public | `120/min` | One game, its clock settled first |
+| `POST /api/v1/arbaa/games/{code}/join` | `api.v1.arbaa.games.join` | Session or Bearer | `30/min` | Take the second seat; the game starts. `409` for your own game or a game that no longer waits |
+| `POST /api/v1/arbaa/games/{code}/moves` | `api.v1.arbaa.games.moves.store` | Session or Bearer | `120/min` | Drop a disc (`column` 0-6, `ply` 0-41 = the number of moves the client saw). `403` for a non-player; `409` for a stale `ply`, not your turn, a full column or a game that is not active |
+| `POST /api/v1/arbaa/games/{code}/resign` | `api.v1.arbaa.games.resign` | Session or Bearer | `30/min` | Resign an active game; the opponent wins |
+| `POST /api/v1/arbaa/games/{code}/cancel` | `api.v1.arbaa.games.cancel` | Session or Bearer | `30/min` | Withdraw a waiting game (its creator only) |
+| `GET /api/v1/arbaa/leaderboard?page=N` | `api.v1.arbaa.leaderboard` | Public | `60/min` | Rated players, best first, with `meta: { pagination: { current_page, last_page, per_page: 50, total } }` |
+| `GET /api/v1/arbaa/players/{handle}` | `api.v1.arbaa.players.show` | Public | `60/min` | `{player, recent}`: a profile (handle in any case) and its last 20 finished games |
+
+Each endpoint has its own rate-limit counter. A guest gets `401` on the
+signed-in endpoints, an unknown code or handle `404`, and a failed validation
+`422`.
+
+**`ArbaaGame`**
+
+```json
+{
+  "code": "k3x9q2ma",
+  "status": "active",
+  "pace": "live",
+  "turn_seconds": 120,
+  "moves": "4453",
+  "turn": 1,
+  "players": { "one": { "handle": "صقر", "rating": 1216 }, "two": { "handle": "falcon", "rating": 1184 } },
+  "winner": null,
+  "end_reason": null,
+  "winning_line": [],
+  "rated": false,
+  "rating_change": null,
+  "turn_deadline_at": "2026-12-13T10:02:00+00:00",
+  "created_at": "2026-12-13T09:58:00+00:00",
+  "updated_at": "2026-12-13T10:00:00+00:00",
+  "version": 6
+}
+```
+
+- `status`: `waiting`, `active`, `finished` or `cancelled`. `end_reason`:
+  `line`, `draw`, `resign`, `timeout`, `aborted` (finished before both sides
+  moved), `expired` (nobody joined in 24 hours), `cancelled`, or `null`.
+- `moves` is the board: the columns played, as the digits 1-7 (column + 1),
+  the same string as the offline `?m=` link. A cell index is `row * 7 + col`
+  with row 0 at the top. `turn` is the side to move and is meaningful only
+  while the game is active.
+- `players.one` is the creator, who moves first. `rating` is the player's
+  current rating.
+- `winning_line` lists the winning cells (four or more; two lines at once list
+  both), `[]` when there is none.
+- `rated` is `true` only after a rated finish, and `rating_change` is set then.
+  Player two's change is the negative of player one's.
+- `turn_deadline_at` is when the side to move loses on time (active) or when
+  the game expires (waiting); `null` once the game is over.
+- `version` increases with every change. Clients drop an update whose version
+  is lower than the one they show.
+
+**`ArbaaPlayer`**: `{handle, rating, wins, losses, draws, games, rank}`. `rank`
+is `null` until the player has a rated game; equal ratings share a rank.
+
+**Realtime.** Each change is broadcast on the public channel
+`arbaa.game.{code}` as the event `arbaa.state`, with the payload `{game}` (an
+`ArbaaGame`). Clients also poll `GET /api/v1/arbaa/games/{code}`, so a missed
+broadcast only delays an update.
+
+## 14. Chess Online API (`/api/v1/chess/*`)
+
+Online «شطرنج». It is built like §13: the game rules, clocks and ratings are
+described in [modules/games.md](../modules/games.md#chess-online). Game state
+and rankings are public. Account data, reactions and all writes require a
+signed-in account (session with CSRF, or Bearer). The
+handle is the account's one games handle, shared with «الأربعة تربح»: picking
+it on either API changes it for both.
+
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/chess/me` | `api.v1.chess.me.show` | Session or Bearer | `60/min` | `{player, games}`: the account's `ChessPlayer` (`null` before it picks a handle; the starting record before its first chess game) and its waiting and active games, newest first (at most 20) |
+| `PUT /api/v1/chess/me` | `api.v1.chess.me.update` | Session or Bearer | `10/min` | Pick or change the games handle (the rules of §13). Answers `{player}`; `409` when another account has it |
+| `GET /api/v1/chess/games` | `api.v1.chess.games.index` | Public | `60/min` | Open waiting games, newest first (at most 30) |
+| `POST /api/v1/chess/games` | `api.v1.chess.games.store` | Session or Bearer | `10/min` | Match the oldest open game for `pace` (`blitz` 5+3 or `rapid` 10+5), or open a seat for 60 seconds. Returns `201` with the active or waiting `ChessGame`. Optional `colour` (`white`, `black`, default `random`) applies when opening a seat. Repeating a search resumes the wait. New `daily` games return `422`. |
+| `GET /api/v1/chess/games/{code}` | `api.v1.chess.games.show` | Public | `120/min` | One game, its clock settled first |
+| `POST /api/v1/chess/games/{code}/join` | `api.v1.chess.games.join` | Session or Bearer | `30/min` | Take the empty seat; the game starts and white's first-move clock runs |
+| `GET /api/v1/chess/games/{code}/reactions` | `api.v1.chess.games.reactions.index` | Players only | `120/min` | Current reactions, at most one per side. Each has `id`, `side`, `reaction` and `expires_at`. |
+| `POST /api/v1/chess/games/{code}/reactions` | `api.v1.chess.games.reactions.store` | Players only | `12/min` | Send one `reaction` from `good_luck`, `nice`, `wow`, `thinking`, `gg`, `thanks`. Extra fields return `422`. A four-second cooldown applies. Available during play and for 30 seconds after the finish. |
+| `POST /api/v1/chess/games/{code}/moves` | `api.v1.chess.games.moves.store` | Session or Bearer | `180/min` | Play a move (`move` in UCI: `e2e4`, `e1g1` to castle, `e7e8q` to promote; `ply` = the number of moves the client saw). `422` for an illegal move; `409` for a stale `ply`, not your turn or a game that is not active; `403` for a non-player |
+| `POST /api/v1/chess/games/{code}/resign` | `api.v1.chess.games.resign` | Session or Bearer | `30/min` | Resign an active game; the opponent wins (before both sides moved: `aborted`) |
+| `POST /api/v1/chess/games/{code}/draw` | `api.v1.chess.games.draw` | Session or Bearer | `30/min` | `action`: `offer`, `accept` or `decline`. Offering while the opponent's offer stands accepts it; `409` to accept or decline when there is no offer |
+| `POST /api/v1/chess/games/{code}/cancel` | `api.v1.chess.games.cancel` | Session or Bearer | `30/min` | Withdraw a waiting game (its creator only) |
+| `GET /api/v1/chess/leaderboard?page=N` | `api.v1.chess.leaderboard` | Public | `60/min` | Rated players, best first, with `meta: { pagination: { current_page, last_page, per_page: 50, total } }` |
+| `GET /api/v1/chess/players/{handle}` | `api.v1.chess.players.show` | Public | `60/min` | `{player, recent}`: a profile and its last 20 finished games; `404` for a handle that never played chess |
+
+**`ChessGame`**
+
+```json
+{
+  "code": "k3x9q2ma",
+  "status": "active",
+  "pace": "blitz",
+  "initial_seconds": 300,
+  "increment_seconds": 3,
+  "moves": ["e2e4", "e7e5", "g1f3"],
+  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+  "turn": "b",
+  "players": { "white": { "handle": "فارس", "rating": 1216 }, "black": { "handle": "knight", "rating": 1184 } },
+  "creator": "w",
+  "winner": null,
+  "end_reason": null,
+  "draw_offer": null,
+  "clock": { "white_ms": 296500, "black_ms": 300000, "running": "b" },
+  "turn_deadline_at": "2026-12-14T10:05:12.250Z",
+  "rated": false,
+  "rating_change": null,
+  "created_at": "2026-12-14T09:58:00+00:00",
+  "updated_at": "2026-12-14T10:00:12+00:00",
+  "server_now": "2026-12-14T10:00:12.250Z",
+  "version": 6
+}
+```
+
+- `end_reason`: `checkmate`, `stalemate`, `insufficient`, `threefold`, `fifty`,
+  `move_limit` (1200 plies), `agreement`, `resign`, `timeout`,
+  `timeout_insufficient` (a flag fall against a side that could never mate:
+  a draw), `aborted`, `expired`, `cancelled`, or `null`. `winner` is `w`, `b`
+  or `null` (a draw or no result).
+- `moves` is the whole game in UCI from the initial position; `fen` is the
+  position it reaches. `turn` is the side to move.
+- `clock`: each side's bank in milliseconds when the current turn began;
+  only `running` counts down. `turn_deadline_at` is when the side to move
+  runs out (its bank, or a live game's first-move window, or the invite's
+  expiry while waiting). `server_now` lets a client correct its own clock.
+- `version` increases with every change; clients drop older versions.
+
+**`ChessPlayer`**: `{handle, rating, wins, losses, draws, games, rank}`, as in §13.
+
+**Realtime.** Each change is broadcast on the public channel
+`chess.game.{code}` as the event `chess.state`, with the payload `{game}`.
+Clients also poll `GET /api/v1/chess/games/{code}`.
+
+## 15. Card Tables Online API (`/api/v1/cards/{game}/*`)
+
+Online «طرنيب», «تركس», «لودو» and «برسيس», `{game}` being `tarneeb`, `trix`,
+`ludo` or `barsis`. The table rules, clocks, computer seats and ratings are
+described in [modules/games.md](../modules/games.md#tarneeb-and-trix-online)
+and, for the race games, [Ludo and Barsis](../modules/games.md#ludo-and-barsis). Reads are
+public; writes need a signed-in account (session with CSRF, or Bearer). The
+handle is the account's one games handle (§13).
+
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/cards/{game}/me` | `api.v1.cards.me.show` | Session or Bearer | `60/min` | `{player, tables}`: the account's `CardPlayer` in this game (`null` before it picks a handle) and its waiting and active tables |
+| `PUT /api/v1/cards/{game}/me` | `api.v1.cards.me.update` | Session or Bearer | `10/min` | Pick or change the games handle (§13) |
+| `GET /api/v1/cards/{game}/tables` | `api.v1.cards.tables.index` | Public | `60/min` | Tables waiting for players, newest first (at most 30), as summaries without cards |
+| `POST /api/v1/cards/{game}/tables` | `api.v1.cards.tables.store` | Session or Bearer | `10/min` | Open a table (`seat`: 0-3, default 0; Trix: `teams`; Ludo: `players` 2-4; Barsis: `players` 2 or 4). `201`; `409` without a handle, beyond 2 waiting tables, beyond 5 open tables across all games, or a seat past the last |
+| `GET /api/v1/cards/{game}/tables/{code}` | `api.v1.cards.tables.show` | Public (session or Bearer resolved) | `240/min` | One table, settled first. A seated caller gets its own `hand` and `legal`; everyone else gets `null` for both |
+| `POST /api/v1/cards/{game}/tables/{code}/join` | `api.v1.cards.tables.join` | Session or Bearer | `30/min` | Sit in `seat` (or the first empty one); a seated player moves. The fourth person seated starts the table |
+| `POST /api/v1/cards/{game}/tables/{code}/leave` | `api.v1.cards.tables.leave` | Session or Bearer | `30/min` | Give up a seat before the start (not the creator) |
+| `POST /api/v1/cards/{game}/tables/{code}/start` | `api.v1.cards.tables.start` | Session or Bearer | `30/min` | Deal (the creator only); empty seats become the computer |
+| `POST /api/v1/cards/{game}/tables/{code}/actions` | `api.v1.cards.tables.actions.store` | Session or Bearer | `120/min` | `step` (the steps the client saw) and `type`: `bid` (`value` 7-13), `pass`, `trump` (`suit` S/H/D/C), `play` (`card`, e.g. `H13`), `contract` (`queens`, `diamonds`, `tricks`, `kingOfHearts`, `trix`), `double` (`cards`: a list out of `legal.doubles`, empty to double nothing); for Ludo and Barsis `roll` (the server draws the die or the shells) and `move` (`piece`: seat * 4 + piece; Barsis `index`: which thrown value). `422` for a move the rules refuse; `409` for a stale step, not your turn or a table that is not active |
+| `POST /api/v1/cards/{game}/tables/{code}/reclaim` | `api.v1.cards.tables.reclaim` | Session or Bearer | `30/min` | Take the seat back from the computer after running out of time |
+| `POST /api/v1/cards/{game}/tables/{code}/cancel` | `api.v1.cards.tables.cancel` | Session or Bearer | `30/min` | Withdraw a table that has not started (its creator only) |
+| `GET /api/v1/cards/{game}/leaderboard?page=N` | `api.v1.cards.leaderboard` | Public | `60/min` | Rated players of this game, best first, with `meta: { pagination: { current_page, last_page, per_page: 50, total } }` |
+| `GET /api/v1/cards/{game}/players/{handle}` | `api.v1.cards.players.show` | Public | `60/min` | `{player, recent}`: a profile in this game and its last 20 finished tables |
+
+**`CardTable`** (one table, for one viewer; a summary in lists drops the fields after `version`)
+
+```json
+{
+  "code": "k3x9q2ma",
+  "game": "tarneeb",
+  "status": "active",
+  "teams": true,
+  "creator_seat": 0,
+  "seats": [
+    { "seat": 0, "player": { "handle": "فارس", "rating": 1216 }, "bot": false, "away": false },
+    { "seat": 1, "player": { "handle": "rana", "rating": 1184 }, "bot": false, "away": false },
+    { "seat": 2, "player": null, "bot": true, "away": false },
+    { "seat": 3, "player": null, "bot": true, "away": false }
+  ],
+  "rated": true,
+  "result": null,
+  "rating_changes": null,
+  "end_reason": null,
+  "expires_at": null,
+  "created_at": "2026-12-15T09:58:00+00:00",
+  "updated_at": "2026-12-15T10:00:12+00:00",
+  "version": 31,
+  "step": 27,
+  "my_seat": 0,
+  "hand": ["S1", "S12", "H4"],
+  "legal": { "cards": ["S1", "S12"], "doubles": [], "bids": [], "contracts": [], "pass": false, "trump": false, "roll": false, "moves": [] },
+  "state": { "match": {}, "round": {}, "last_round": null },
+  "turn": 0,
+  "deadline_at": "2026-12-15T10:00:42.250Z",
+  "next_at": "2026-12-15T10:00:42.250Z",
+  "server_now": "2026-12-15T10:00:12.250Z"
+}
+```
+
+- `hand` and `legal` belong to the caller's own seat; nobody else's cards are
+  ever sent. `state` is the game's public view (cards on the table, the
+  auction, scores, hand sizes): `TarneebGame::view()` or `TrixGame::view()`.
+- `result`: `{totals, winner}` per scoring unit (teams `[0,2]` and `[1,3]`, or
+  each seat in solo Trix); `rating_changes` is per seat, `null` for the
+  computer. `end_reason`: `complete`, `abandoned` (everyone away for five
+  minutes; unrated), `expired`, `cancelled`.
+- `deadline_at` is when the player on turn runs out of time; `next_at` is
+  when the table acts by itself (a computer's move, a timeout, the next deal).
+- While a Trix deal is in its `doubling` phase, `turn` is `null` and `deadline_at`
+  is when the phase ends, the same for everyone; only the `legal.doubles` of a
+  seat that may double tells it so. Its answer changes neither `version` nor
+  `step`. `state.deal.doubled` (`{seat, card, held}`) stays empty until the phase
+  ends; `held` tells whether the card is still in that hand.
+
+**`CardPlayer`**: `{handle, rating, wins, losses, draws, games, rank}`, as in §13.
+
+**Realtime.** Each change is broadcast on the public channel
+`cards.table.{code}` as the event `cards.state`, with only `{code, version}`.
+A client whose version is older fetches the table, which answers its own hand.
+
+---
+
+## 16. Recipes, Lists & Meal Plans API (`/api/v1/recipes/*`, `/api/v1/recipe-lists/*`, `/api/v1/meal-plans/*`)
+
+Community Syrian recipes catalogue («وصفاتنا»), personal recipe collections, meal plans, and moderation endpoints. Every response uses the standard envelope (§1.2) and paginated lists use `meta.pagination`.
+
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/recipes` | `api.v1.recipes.index` | Public | `public-api` (`60/min`) | Paginated approved recipes (`q`, `city`, `tag`, `difficulty`, `ingredient`, `sort`, `page`) |
+| `GET /api/v1/recipes/today` | `api.v1.recipes.today` | Public | `60/min` | Deterministic daily Syrian recipe |
+| `GET /api/v1/recipes/cities` | `api.v1.recipes.cities` | Public | `public-api` (`60/min`) | Syrian cities/regions with recipe counts |
+| `GET /api/v1/recipes/tags` | `api.v1.recipes.tags` | Public | `public-api` (`60/min`) | Active recipe tags grouped by category |
+| `GET /api/v1/recipes/ingredients` | `api.v1.recipes.ingredients` | Public | `public-api` (`60/min`) | Canonical ingredient autocomplete catalogue |
+| `POST /api/v1/recipes/random` | `api.v1.recipes.random` | Public | `60/min` | Random recipe picker matching optional filters |
+| `GET /api/v1/recipes/{slug}` | `api.v1.recipes.show` | Public | `public-api` (`60/min`) | Full recipe detail, ingredients, steps, tags, and author |
+| `GET /api/v1/recipes/{slug}/variations` | `api.v1.recipes.variations` | Public | `public-api` (`60/min`) | Regional variations linked to a recipe |
+| `GET /api/v1/recipes/authors/{userId}` | `api.v1.recipes.author` | Public | `public-api` (`60/min`) | Public author profile and approved recipes |
+| `POST /api/v1/recipes` | `api.v1.recipes.store` | Session or Bearer | `30/min` | Submit a new recipe (multipart when uploading an image) |
+| `PUT /api/v1/recipes/{recipe}` | `api.v1.recipes.update` | Session or Bearer | `30/min` | Update own recipe (re-enters moderation when required) |
+| `DELETE /api/v1/recipes/{recipe}` | `api.v1.recipes.destroy` | Session or Bearer | `30/min` | Delete own recipe |
+| `GET /api/v1/recipe-lists` | `api.v1.recipe-lists.index` | Public / Auth | `60/min` | Browse public recipe lists or user's own lists |
+| `GET /api/v1/meal-plans` | `api.v1.meal-plans.index` | Session or Bearer | `60/min` | User's weekly/Ramadan meal plans and presets |
+| `POST /api/v1/recipe-reports` | `api.v1.recipe-reports.store` | Session or Bearer | `20/min` | Report an issue on a recipe or list |
+
+Admin moderation endpoints live under `/api/v1/admin/recipes/*` (capability-gated via `recipes_admin`, documented in [`openapi.json`](openapi.json)).
+
+---
+
+## 17. Jobs Directory API (`/api/v1/jobs`, `/api/v1/admin/jobs/*`)
+
+Public directory of open jobs across Syrian government portals, international agencies, and remote/abroad postings, synced daily alongside editor-curated manual listings.
+
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/jobs` | `api.v1.jobs.index` | Public | `public-api` (`60/min`) | Open jobs ordered by nearest deadline first; filters: `governorate` (governorate id, `remote`, or `abroad`), `field`, `org_type`, `employment_type`, `q`. `meta.total` gives the match count and `meta.checked_at` is the last daily sync timestamp |
+| `POST /api/v1/admin/jobs` | `api.v1.admin.jobs.store` | `jobs_admin:jobs.create` | `60/min` | Add a manual job listing |
+| `PUT /api/v1/admin/jobs/{slug}` | `api.v1.admin.jobs.update` | `jobs_admin:jobs.edit` | `60/min` | Update an existing job listing |
+| `PATCH /api/v1/admin/jobs/{slug}/toggle` | `api.v1.admin.jobs.toggle` | `jobs_admin:jobs.edit` | `60/min` | Toggle `is_active` visibility for a job listing |
+
+The martyrs memorial's admin endpoint, `PUT /api/v1/admin/martyrs/{slug}` (`api.v1.admin.martyrs.update`, `martyrs_admin:martyrs.edit`, `60/min`), corrects or hides a person a visitor added. See [martyrs.md](../modules/martyrs.md).
+
+---
+
+## 18. Aman Digital Safety API (`/api/v1/aman/*`)
+
+Anonymous aggregate counters for the «أمان» digital-safety reels and phishing simulator (`/aman`, `/aman/reels`, `/aman/simulator`). All responses return the standard envelope `{ "data": { ... } }` with refreshed counters.
+
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/aman/stats` | `api.v1.aman.stats` | Public | `60/min` | Aggregate safe/trapped counts per item (`r01`–`r20`, `sim01`–`sim08`) and simulator score distribution |
+| `POST /api/v1/aman/answer` | `api.v1.aman.answer` | Public | `60/min` | Record one reel or simulator answer (`{ "item_id": "r01", "outcome": "safe" \| "trapped" }`) |
+| `POST /api/v1/aman/result` | `api.v1.aman.result` | Public | `60/min` | Record one completed simulator run (`{ "score": 0..8 }`) |
+
+---
+
+## 19. Government Websites Audit API (`/api/v1/gov-web/*`)
+
+Public transparency directory and monthly health/compliance audit results for Syrian government websites (`.gov.sy` domains and official portals).
+
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/gov-web` | `api.v1.gov-web.index` | Public | `public-api` (`60/min`) | Audited government websites with latest health status, TLS validity, response time, and compliance score |
+| `GET /api/v1/gov-web/rules` | `api.v1.gov-web.rules` | Public | `public-api` (`60/min`) | Full audit rubric and scoring rules catalogue |
+| `GET /api/v1/gov-web/{slug}` | `api.v1.gov-web.show` | Public | `public-api` (`60/min`) | Single government website detail, rule-by-rule audit breakdown, and historical audit runs |
+
+Admin CRUD and audit recording endpoints live under `/api/v1/admin/gov-web/*` (capability-gated via `gov_web_admin`).
+
+---
+
+## 20. Ghars Native Plants (`/ghars`)
+
+The Syrian native plants guide, planting advisor, and reforestation campaigns are served as Inertia web pages (`/ghars`, `/ghars/advisor`, `/ghars/campaigns`, `/ghars/{slug}`) backed by `GharsController` and static/database catalogues; the vegetation cover observatory moved to `/atlas/vegetation` (with `/ghars/vegetation` 301-redirecting). There is currently no separate `/api/v1/ghars/*` JSON endpoint; platform metadata references Ghars in `/api/v1/navigation` and `/api/v1/bootstrap`.
+
+---
+
+## 21. Frozen Legacy `camelCase` Response Keys (Mobile Backward Compatibility)
+
+New API endpoints and fields **MUST use `snake_case`** keys. However, several pre-existing v1 endpoints already shipped to native Android and iOS clients (see `mobile/android/api/operations.txt` and `mobile/ios/openapi-generator-config.yaml`) with `camelCase` response keys. Those keys are **frozen for `/api/v1` backward compatibility** and must not be renamed in place:
+
+| Module / Endpoints | Frozen `camelCase` Keys |
+|---|---|
+| **Bootstrap & Navigation** (`/v1/bootstrap`, `/v1/navigation`) | `apiVersion`, `datasetVersions`, `mediaBaseUrl`, `prayerMethods`, `nameAr`, `isDark`, `navbarTopCount`, `useSeparateNavbarOrder`, `navbarOrder`, `iconUrl`, `iconUrlDark`, `iconKey`, `groupOrder`, `subCategories`, `imageDark`, `isFlag`, `isInternal`, `showOnHome`, `showInNavbar`, `isCustom` |
+| **Transit** (`/v1/transit/cities`, `/v1/transit/cities/{id}/routes`, `/v1/transit/cities/{id}/map-data`, `/v1/transit/stops/nearby`, `/v1/transit/search`, `/v1/transit/studio/routes/{id}/from-route`) | `nameAr`, `nameEn`, `cityId`, `colorIndex`, `priceOld`, `priceNew`, `stopsCount`, `routeCount`, `mapGroup`, `mapGroupLabel`, `viewBox`, `routeIds` |
+| **Polls Leaderboard & Ballots** (`/v1/polls/{slug}/leaderboard`, `/v1/polls/{idOrSlug}/ballots`) | `rankingKey`, `sortOrder`, `isDefault`, `deviceId`, `candidateId` |
+| **Promises** (`/v1/promises`, `/v1/promises/{number}`, `/v1/promises/options`) | Any legacy `camelCase` fields documented in `openapi.json` (new promise fields use `snake_case`) |
+| **Compass** (`/v1/compass/config`, `/v1/compass/stats`, `/v1/compass/results`, `/v1/compass/shares/{shareId}`) | `shareId` and axis/config metadata keys documented in `openapi.json` |
+| **Wildlife & Governorates** (`/v1/wildlife*`, `/v1/governorates*`) | Dataset JSON keys preserved from `resources/data/wildlife.json` and governorate metadata |
+| **Global Search** (`/v1/search/global`) | Per-module result projection keys documented in `openapi.json` |
+| **Guess Who** (`/v1/guesswho/rooms/{roomCode}/state`) | `myCharacterId`, `myEliminated`, `opponentRemaining` |
+| **Board** (`/v1/board`) | Widget layout keys preserved for synced client layouts |
+| **Site Popup** (`/v1/bootstrap` `popup`, `/v1/admin/site-popup`) | Popup configuration keys documented in `openapi.json` |
+| **User Settings** (`/v1/user`, `/v1/user/settings`) | `fontFamily`, `showWeather`, `showEvents`, `customLat`, `customLng`, `muslimLat`, `muslimLng`, `muslimMethod`, `prayerLog`, `quranLastPage`, `customLinks` |
+
+Any future breaking key normalization belongs in `/api/v2`, never as an in-place rename on `/api/v1`.
+
+

@@ -1,4 +1,5 @@
 import { api as client, API_V1, type ApiEnvelope, type ApiRequestConfig } from '@/Lib/api';
+import type { GovtOfficialSelectOption } from '@/Components/admin/GovtOfficialSelect';
 import type {
     GovtCvEntryItem,
     GovtCvsDirectoryIncluded,
@@ -6,9 +7,11 @@ import type {
     GovtEvidenceItem,
     GovtMovementItem,
     GovtOfficeSlotItem,
+    GovtOfficialPayload,
     GovtOfficialSummary,
     GovtOfficialDetail,
     GovtTenureItem,
+    UpdateGovtOfficialPayload,
 } from './types';
 
 /** A write to a record that belongs to an official: the official comes back refreshed. */
@@ -57,11 +60,11 @@ export const govtCvsApi = {
     },
 
     // Admin Official CRUD
-    createOfficial(input: unknown): Promise<ApiEnvelope<GovtOfficialDetail>> {
+    createOfficial(input: GovtOfficialPayload): Promise<ApiEnvelope<GovtOfficialDetail>> {
         return client.post(`${ADMIN}/officials`, input);
     },
 
-    updateOfficial(id: string, input: unknown): Promise<ApiEnvelope<GovtOfficialDetail>> {
+    updateOfficial(id: string, input: UpdateGovtOfficialPayload): Promise<ApiEnvelope<GovtOfficialDetail>> {
         return client.put(`${ADMIN}/officials/${encodeURIComponent(id)}`, input);
     },
 
@@ -133,6 +136,10 @@ export const govtCvsApi = {
         return client.post(`${ADMIN}/officials/${encodeURIComponent(officialId)}/evidence`, input);
     },
 
+    updateEvidence(evidenceId: string, input: unknown): Promise<WithOfficial<GovtEvidenceItem>> {
+        return client.put(`${ADMIN}/evidence/${encodeURIComponent(evidenceId)}`, input);
+    },
+
     deleteEvidence(evidenceId: string): Promise<WithOfficial<null>> {
         return client.delete(`${ADMIN}/evidence/${encodeURIComponent(evidenceId)}`);
     },
@@ -148,3 +155,31 @@ export const govtCvsApi = {
         return client.delete(`${ADMIN}/slots/${encodeURIComponent(id)}`);
     },
 };
+
+let cachedOfficialOptionsPromise: Promise<GovtOfficialSelectOption[]> | null = null;
+
+/**
+ * Shared loader for `<GovtOfficialSelect>` across admin modules (House, Polls,
+ * Promises). Uses the public published directory endpoint so any admin module
+ * moderator can link `govt_official_id` without needing `govtcvs.*` capabilities.
+ */
+export function loadGovtOfficialOptions(): Promise<GovtOfficialSelectOption[]> {
+    if (!cachedOfficialOptionsPromise) {
+        cachedOfficialOptionsPromise = govtCvsApi
+            .list()
+            .then((res) =>
+                (res.data ?? []).map((official) => ({
+                    id: official.id,
+                    name_ar: official.display_name_ar || official.full_name_ar,
+                    name_en: official.full_name_en ?? null,
+                    role_title_ar: official.active_tenure?.role_title_ar ?? null,
+                })),
+            )
+            .catch((err) => {
+                cachedOfficialOptionsPromise = null;
+                throw err;
+            });
+    }
+
+    return cachedOfficialOptionsPromise;
+}

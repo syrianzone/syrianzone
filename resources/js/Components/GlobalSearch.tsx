@@ -50,8 +50,9 @@ import { useQuranTarget } from '@/Domain/quran/targetAyah';
 import { SURAH_AYAH_COUNTS, SURAH_NAMES_AR } from '@/Domain/quran/quran';
 import { GAMES, gameEntryHref } from '@/Domain/games/games';
 import { TOOLS as MUSLIM_TOOLS, toolHref } from '@/Domain/muslim/tools';
-import { STATUS_TEXT, crossings, statusOf, syriaMinutes } from '@/Domain/crossings/crossings';
 import { useTransitCities } from '@/Domain/transit/cities';
+// Names and numbers only: whether a crossing is open is in the table, not in this file.
+import crossingsFile from '../../data/crossings.json';
 
 // All 114 Surahs (1-based index); the names and counts live in the Quran domain.
 const SURAHS: Array<{ number: number; name: string; ayahs: number }> = SURAH_NAMES_AR.slice(1).map(
@@ -71,6 +72,23 @@ function matchesSearch(query: string, ...targets: Array<string | undefined | nul
         .map((t) => normalizeArabic(String(t)))
         .join(' ');
     return tokens.every((tok) => haystack.includes(tok));
+}
+
+/** Whether a site tool answers the query: its Arabic copy, search keywords or path. */
+export function siteModuleMatches(
+    query: string,
+    item: Pick<SiteLink, 'id' | 'text' | 'subtitle' | 'href' | 'subCategories'>,
+): boolean {
+    const module = siteModule(item.id);
+    return matchesSearch(
+        query,
+        item.text,
+        item.subtitle,
+        module?.description,
+        ...(module?.keywords ?? []),
+        item.href,
+        ...(item.subCategories ?? []).flatMap((sub) => [sub.title, sub.subtitle, sub.href]),
+    );
 }
 
 export interface RemoteSearchResults {
@@ -249,16 +267,7 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
 
     const matchedSiteLinks = useMemo(() => {
         if (scope !== 'all' && scope !== 'tools') return [];
-        return allLinks.filter((item) =>
-            matchesSearch(
-                trimmedQuery,
-                item.text,
-                item.subtitle,
-                siteModule(item.id)?.description,
-                item.href,
-                ...(item.subCategories ?? []).flatMap((sub) => [sub.title, sub.subtitle, sub.href]),
-            ),
-        );
+        return allLinks.filter((item) => siteModuleMatches(trimmedQuery, item));
     }, [trimmedQuery, scope, allLinks]);
 
     const matchedCities = useMemo(() => {
@@ -279,6 +288,7 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
             ramadan: 'رمضان إمساكية سحور إفطار',
             qibla: 'قبلة بوصلة كعبة',
             adhkar: 'أذكار صباح مساء تسبيح',
+            sham: 'حديث أحاديث الشام دمشق الغوطة فضل فضائل نبوي',
             quran: 'قرآن مصحف سورة تلاوة',
             radio: 'إذاعة اذاعة راديو تلاوة',
         };
@@ -306,16 +316,11 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
     const matchedCrossings = useMemo(() => {
         if (scope !== 'all' && scope !== 'directory') return [];
         if (!trimmedQuery && scope !== 'directory') return [];
-        const nowMin = syriaMinutes();
-        return crossings
+        return crossingsFile.crossings
             .filter((c) =>
                 matchesSearch(trimmedQuery, c.name, c.intl, c.country, 'معبر منفذ حدود مرفأ'),
             )
-            .slice(0, 6)
-            .map((c) => ({
-                ...c,
-                liveStatus: statusOf(c, nowMin),
-            }));
+            .slice(0, 6);
     }, [trimmedQuery, scope]);
 
     const showRemoteRoutes = (scope === 'all' || scope === 'transit') && remote.routes.length > 0;
@@ -820,41 +825,28 @@ export function SearchResultsContent({
             {/* 6. Border Crossings */}
             {matchedCrossings.length > 0 && (
                 <GroupWrapper heading="المنافذ والمعابر الحدودية">
-                    {matchedCrossings.map((crossing) => {
-                        const isOpen = crossing.liveStatus === 'open';
-                        return (
-                            <ItemRow
-                                key={`crossing-${crossing.n}`}
-                                value={`crossing-${crossing.n}-${crossing.name}`}
-                                {...linkTo(`/crossings?c=${encodeURIComponent(crossing.n)}`, 'crossing')}
-                                className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 cursor-pointer"
-                            >
-                                <div className="flex items-center gap-3 min-w-0">
-                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/50 text-foreground">
-                                        <Signpost className="h-4 w-4 text-primary" />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <span className="font-semibold text-sm text-foreground">
-                                            معبر {crossing.name}
-                                        </span>
-                                        <span className="ms-2 text-xs text-muted-foreground">
-                                            ({crossing.intl}{crossing.country ? ` · ${crossing.country}` : ''})
-                                        </span>
-                                    </div>
+                    {matchedCrossings.map((crossing) => (
+                        <ItemRow
+                            key={`crossing-${crossing.n}`}
+                            value={`crossing-${crossing.n}-${crossing.name}`}
+                            {...linkTo(`/crossings?c=${encodeURIComponent(crossing.n)}`, 'crossing')}
+                            className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 cursor-pointer"
+                        >
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/50 text-foreground">
+                                    <Signpost className="h-4 w-4 text-primary" />
                                 </div>
-                                <Badge
-                                    variant="outline"
-                                    className={`text-[10px] shrink-0 ${
-                                        isOpen
-                                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                            : 'border-border text-muted-foreground'
-                                    }`}
-                                >
-                                    {STATUS_TEXT[crossing.liveStatus]}
-                                </Badge>
-                            </ItemRow>
-                        );
-                    })}
+                                <div className="min-w-0">
+                                    <span className="font-semibold text-sm text-foreground">
+                                        {crossing.name}
+                                    </span>
+                                    <span className="ms-2 text-xs text-muted-foreground">
+                                        ({crossing.intl}{crossing.country ? ` · ${crossing.country}` : ''})
+                                    </span>
+                                </div>
+                            </div>
+                        </ItemRow>
+                    ))}
                 </GroupWrapper>
             )}
 

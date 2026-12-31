@@ -54,17 +54,21 @@ photos, names and handles are not re-entered.
 | `institution_id` | nullable FK → `official_entities.id` (string) — current institution |
 | `image_url` | nullable; falls back to the linked record's image |
 | `x_handle` | nullable |
-| `candidate_id` | nullable unique FK → `candidates.id` (tier list) |
-| `official_entity_id` | nullable unique FK → `official_entities.id` (the person's own directory entry) |
+| `govt_official_id` | nullable unique FK → `govt_officials.id` (canonical people SSoT; synced bidirectionally with `govt_officials.promise_speaker_id`) |
+| `candidate_id` | nullable unique FK → `candidates.id` (tier list; legacy fallback) |
+| `official_entity_id` | nullable unique FK → `official_entities.id` (the person's legacy directory entry) |
 | `house_member_id` | nullable unique FK → `house_members_2026.id` |
 | `status` | `approved` \| `pending` \| `rejected` |
 | `submitted_by` / `reviewed_by` / `reviewed_at` / `rejection_reason` | moderation |
 | timestamps | |
 
-The admin speaker picker searches approved speakers **and** the three source
-tables at once; picking a not-yet-linked person creates the speaker row with the
-link (no bulk copy, no sync job). The unique link columns stop the same tier-list
-or House record from becoming two speakers.
+The admin speaker picker (`SpeakerDirectory`) searches approved speakers **and**
+published `govt_officials` first (`govt_official:<uuid>` ref), plus legacy
+unlinked records across `candidates`, `official_entities` (people categories),
+and `house_members_2026`. Picking a not-yet-linked person creates the speaker
+row with the canonical link (no bulk copy, no sync job), and `PromiseSpeaker`
+inherits portrait/handle/socials from the linked `GovtOfficial`. The unique
+`govt_official_id` column ensures one official never spawns duplicate speakers.
 
 ### `promise_sectors`
 
@@ -181,15 +185,19 @@ Open promises count down (`left`, `today`), keep counting once late
 (`since`). Closed promises, whatever the verdict, freeze on the verdict date:
 `early` / `ontime` / `late` relative to the deadline, or `took` N days after
 the statement when there was no deadline (`closed` when no verdict date is
-recorded). Arabic number agreement for «يوم» follows the last two digits
-(`dayWord()`).
+recorded). The number always counts days and carries its own unit («30 يوماً», and
+«يومان» without a numeral), because the line under it switches to months and
+years after the first month (`calendarCounterCaption()`). Arabic number agreement for «يوم» follows the
+last two digits (`dayWord()`).
 
 ### `/promises/{number}`
 
 Speaker header, status, big countdown with a live clock (server renders whole
-days; the clock starts after hydration to avoid SSR mismatch), the quote with
-venue and date, deadline wording vs interpreted date with reasoning, target
-progress, change-log timeline (incl. official responses), sources with archive
+days; the clock starts after hydration to avoid SSR mismatch), a thin line from
+the statement to the deadline that marks today or the verdict date
+(`DeadlineTrack`; time, not progress, and only when there is a deadline), the
+quote with venue (left out for `other`) and date, deadline wording vs interpreted date with reasoning,
+target progress, change-log timeline (incl. official responses), sources with archive
 links, related promises (restates / restated by), the vote, and actions:
 suggest an update, report an error, share. Per-record OG card image and JSON-LD.
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Edit, Plus, RotateCcw, Trash2, Users } from 'lucide-react';
 import AdminLayout from '@/Components/admin/AdminLayout';
+import GovtOfficialSelect from '@/Components/admin/GovtOfficialSelect';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
@@ -36,6 +37,8 @@ import {
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
 import { confirmDialog } from '@/Lib/confirm';
 import { notify } from '@/Lib/notify';
+import { governorateById, governorateOptions } from '@/Domain/geography/governorates';
+import { loadGovtOfficialOptions } from '@/Domain/govtcvs/api';
 
 interface HouseAdminIndexProps {
     members: AdminHouseMember[];
@@ -45,6 +48,8 @@ interface HouseMemberFormState {
     member_number: string;
     name_ar: string;
     governorate_ar: string;
+    governorate_id: string;
+    govt_official_id: string;
     district: string;
     town: string;
     gender: 'none' | HouseMemberGender;
@@ -81,6 +86,8 @@ const EMPTY_FORM: HouseMemberFormState = {
     member_number: '',
     name_ar: '',
     governorate_ar: '',
+    governorate_id: '',
+    govt_official_id: '',
     district: '',
     town: '',
     gender: 'none',
@@ -129,6 +136,8 @@ export default function HouseAdminIndex({ members: initialMembers }: HouseAdminI
         if (Object.keys(errors).length === 0) return;
         formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     }, [errors]);
+
+    const governorateChoices = useMemo(() => governorateOptions(), []);
 
     const governorates = useMemo(() => {
         const unique = new Set<string>();
@@ -191,6 +200,8 @@ export default function HouseAdminIndex({ members: initialMembers }: HouseAdminI
             member_number: item.member_number ?? '',
             name_ar: item.name_ar,
             governorate_ar: item.governorate_ar ?? '',
+            governorate_id: item.governorate_id ?? '',
+            govt_official_id: item.govt_official_id ?? '',
             district: item.district ?? '',
             town: item.town ?? '',
             gender: item.gender ?? 'none',
@@ -259,6 +270,8 @@ export default function HouseAdminIndex({ members: initialMembers }: HouseAdminI
             name_ar: trimmedName,
             member_number: trimmedMemberNumber || null,
             governorate_ar: form.governorate_ar.trim() || null,
+            governorate_id: form.governorate_id.trim() || null,
+            govt_official_id: form.govt_official_id.trim() || null,
             district: form.district.trim() || null,
             town: form.town.trim() || null,
             gender: form.gender === 'none' ? null : form.gender,
@@ -587,11 +600,55 @@ export default function HouseAdminIndex({ members: initialMembers }: HouseAdminI
                                 <Input
                                     id="member-governorate"
                                     value={form.governorate_ar}
-                                    onChange={(e) => setForm((prev) => ({ ...prev, governorate_ar: e.target.value }))}
+                                    onChange={(e) =>
+                                        setForm((prev) => ({
+                                            ...prev,
+                                            governorate_ar: e.target.value,
+                                            governorate_id: '',
+                                        }))
+                                    }
                                     placeholder="مثال: دمشق"
                                     {...fieldA11y('member-governorate-error', errors.governorate_ar)}
                                 />
                                 <FieldError id="member-governorate-error" message={errors.governorate_ar} />
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <Label htmlFor="member-governorate-id">رمز المحافظة الموحّد (اختياري)</Label>
+                                <Select
+                                    value={form.governorate_id || 'auto'}
+                                    onValueChange={(value) => {
+                                        const nextId = value === 'auto' ? '' : value;
+                                        setForm((prev) => {
+                                            const nextGovAr =
+                                                nextId && prev.governorate_ar.trim() === ''
+                                                    ? (governorateById(nextId)?.nameAr ?? prev.governorate_ar)
+                                                    : prev.governorate_ar;
+                                            return {
+                                                ...prev,
+                                                governorate_id: nextId,
+                                                governorate_ar: nextGovAr,
+                                            };
+                                        });
+                                    }}
+                                >
+                                    <SelectTrigger
+                                        id="member-governorate-id"
+                                        aria-label="رمز المحافظة الموحّد"
+                                        {...fieldA11y('member-governorate-id-error', errors.governorate_id)}
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="auto">تحديد تلقائي من الاسم</SelectItem>
+                                        {governorateChoices.map((opt) => (
+                                            <SelectItem key={opt.value} value={opt.value}>
+                                                {opt.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <FieldError id="member-governorate-id-error" message={errors.governorate_id} />
                             </div>
 
                             <div className="space-y-1.5">
@@ -751,6 +808,18 @@ export default function HouseAdminIndex({ members: initialMembers }: HouseAdminI
                                     {...fieldA11y('member-twitter-url-error', errors.twitter_url)}
                                 />
                                 <FieldError id="member-twitter-url-error" message={errors.twitter_url} />
+                            </div>
+                            <div className="space-y-1.5 sm:col-span-2">
+                                <Label htmlFor="member-govt-official">ربط بملف السيرة الذاتية (اختياري)</Label>
+                                <GovtOfficialSelect
+                                    id="member-govt-official"
+                                    loadOptions={loadGovtOfficialOptions}
+                                    value={form.govt_official_id}
+                                    onChange={(val) => setForm((prev) => ({ ...prev, govt_official_id: val }))}
+                                    invalid={Boolean(errors.govt_official_id)}
+                                    describedBy={errors.govt_official_id ? 'member-govt-official-error' : undefined}
+                                />
+                                <FieldError id="member-govt-official-error" message={errors.govt_official_id} />
                             </div>
                         </div>
 

@@ -75,3 +75,6 @@ key.properties
 # Local tool output
 graphify-out/
 __pycache__/
+
+**/caddy
+/frankenphp

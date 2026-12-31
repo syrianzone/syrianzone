@@ -1,5 +1,5 @@
 # Keeps only the operations in $ops, then the component schemas they reach.
-def keep_ops: .paths |= (with_entries(.value |= with_entries(select((.value | type) != "object" or (.value.operationId // "") as $id | ($ops | index($id)) != null or (.key | IN("get","post","put","patch","delete") | not))) | select([.value | to_entries[] | select(.key | IN("get","post","put","patch","delete"))] | length > 0)));
+def keep_ops: .paths |= (with_entries(.value |= with_entries(select((.value | type) != "object" or ((.value.operationId // "") as $id | ($ops | index($id)) != null) or (.key | IN("get","post","put","patch","delete") | not))) | select([.value | to_entries[] | select(.key | IN("get","post","put","patch","delete"))] | length > 0)));
 def refs: [.. | objects | .["$ref"]? // empty | select(startswith("#/components/schemas/")) | ltrimstr("#/components/schemas/")] | unique;
 keep_ops
 | . as $doc

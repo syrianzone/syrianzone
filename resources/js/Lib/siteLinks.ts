@@ -64,13 +64,13 @@ export interface SiteNavigationItemData {
     title?: string;
     subtitle?: string;
     href: string;
-    text: string;
+    text?: string;
     type?: 'native' | 'web' | 'external';
     target?: string;
     iconKey: string | null;
     iconUrl?: string | null;
     iconUrlDark?: string | null;
-    image: string | null;
+    image?: string | null;
     imageDark?: string | null;
     group?: string | null;
     groupOrder?: number | null;
@@ -103,6 +103,7 @@ export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: str
     roznama: projectIcon('roznama'),
     muslim: projectIcon('muslim'),
     adhkar: projectIcon('adhkar'),
+    sham: projectIcon('sham'),
     qibla: projectIcon('qibla'),
     quran: projectIcon('quran'),
     quran_radio: projectIcon('quran_radio'),
@@ -111,6 +112,15 @@ export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: str
     solitaire: projectIcon('solitaire'),
     tarneeb: projectIcon('tarneeb'),
     trix: projectIcon('trix'),
+    ludo: projectIcon('ludo'),
+    microbus: projectIcon('microbus'),
+    kahraba: projectIcon('kahraba'),
+    siniyeh: projectIcon('siniyeh'),
+    barsis: projectIcon('barsis'),
+    tawla: projectIcon('tawla'),
+    officials: projectIcon('officials'),
+    arbaa: projectIcon('arbaa'),
+    chess: projectIcon('chess'),
     jisr: projectIcon('jisr'),
     guesswho: projectIcon('guesswho'),
     fakenews: projectIcon('fakenews'),
@@ -127,9 +137,13 @@ export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: str
     priorities: projectIcon('priorities'),
     crossings: projectIcon('crossings'),
     abroad: projectIcon('abroad'),
+    jobs: projectIcon('jobs'),
     currency: projectIcon('currency'),
     governorates: projectIcon('governorates'),
+    news_map: projectIcon('news_map'),
+    telecom_map: projectIcon('telecom_map'),
     wild: projectIcon('wild'),
+    ghars: projectIcon('ghars'),
     recipes: projectIcon('recipes'),
     answers: projectIcon('answers'),
     syofficial: projectIcon('syofficial'),
@@ -139,10 +153,15 @@ export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: str
     govapps: projectIcon('govapps'),
     govtcvs: projectIcon('govtcvs'),
     ministries: projectIcon('ministries'),
+    gov_web: projectIcon('gov_web'),
     party: projectIcon('party'),
     house: projectIcon('house'),
     justice: projectIcon('justice'),
+    martyrs: projectIcon('martyrs'),
+    on_this_day: projectIcon('on_this_day'),
+    liberation: projectIcon('liberation'),
     syid: projectIcon('syid'),
+    museum: projectIcon('museum'),
     atlas: projectIcon('atlas'),
     codex: projectIcon('codex'),
     news: projectIcon('news'),
@@ -161,6 +180,7 @@ export const SITE_ICON_OPTIONS: Array<{ key: string; label: string }> = [
     { key: 'roznama', label: 'الروزنامة' },
     { key: 'muslim', label: 'الركن الإسلامي' },
     { key: 'adhkar', label: 'أذكار الصباح والمساء' },
+    { key: 'sham', label: 'أحاديث الشام' },
     { key: 'qibla', label: 'بوصلة القبلة' },
     { key: 'quran', label: 'القرآن الكريم' },
     { key: 'quran_radio', label: 'إذاعة القرآن' },
@@ -176,9 +196,13 @@ export const SITE_ICON_OPTIONS: Array<{ key: string; label: string }> = [
     { key: 'priorities', label: 'أولويات سوريا' },
     { key: 'crossings', label: 'المنافذ الحدودية' },
     { key: 'abroad', label: 'السوريون في الخارج' },
+    { key: 'jobs', label: 'فرص العمل' },
     { key: 'currency', label: 'محوّل الليرة' },
     { key: 'governorates', label: 'محافظات سوريا' },
+    { key: 'news_map', label: 'ما الذي تغيّر؟' },
+    { key: 'telecom_map', label: 'خريطة الاتصالات' },
     { key: 'wild', label: 'الحياة البرية' },
+    { key: 'ghars', label: 'غرس' },
     { key: 'recipes', label: 'وصفاتنا' },
     { key: 'answers', label: 'إجابات سوريا' },
     { key: 'syofficial', label: 'الحسابات الرسمية' },
@@ -188,10 +212,15 @@ export const SITE_ICON_OPTIONS: Array<{ key: string; label: string }> = [
     { key: 'govapps', label: 'تطبيقات الحكومة' },
     { key: 'govtcvs', label: 'السير الذاتية للمسؤولين' },
     { key: 'ministries', label: 'وزارات سوريا' },
+    { key: 'gov_web', label: 'مرصد المواقع الحكومية' },
     { key: 'party', label: 'دليل الأحزاب' },
     { key: 'house', label: 'المجلس التشريعي' },
     { key: 'justice', label: 'العدالة الانتقالية' },
+    { key: 'martyrs', label: 'شهداء الثورة' },
+    { key: 'on_this_day', label: 'في مثل هذا اليوم' },
+    { key: 'liberation', label: 'هكذا تحررت' },
     { key: 'syid', label: 'الهوية البصرية' },
+    { key: 'museum', label: 'كنوز سوريا' },
     { key: 'atlas', label: 'أطلس' },
     { key: 'codex', label: 'مجتمع كوديكس' },
     { key: 'news', label: 'أخبار سوريا' },
@@ -270,7 +299,7 @@ function toSiteLink(fields: SiteLinkFields): SiteLink {
 function hydrateSiteLink(raw: SiteNavigationItemData): SiteLink {
     return toSiteLink({
         id: raw.id || raw.href,
-        title: raw.title || raw.text,
+        title: raw.title || raw.text || '',
         subtitle: raw.subtitle || '',
         href: raw.href,
         type: raw.type || (raw.external ? 'external' : 'web'),

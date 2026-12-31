@@ -42,11 +42,11 @@ export default function RecipeEdit({
           description={`تحديث بيانات ومكونات وخطوات وصفة «${recipe.name}».`}
           width="narrow"
           breadcrumbs={[
-            { label: 'الرئيسية', href: '/' },
             { label: 'وصفاتنا', href: '/recipes' },
             { label: recipe.name, href: `/recipes/${recipe.slug}` },
             { label: 'تعديل' },
           ]}
+          divider
           actions={
             <Button
               type="button"

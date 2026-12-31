@@ -7,6 +7,7 @@ use App\Services\Civic\CivicDirectory;
 use App\Services\Civic\CivicPresenter;
 use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Governorates;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -27,11 +28,18 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListHouseMembersAdminTool extends HouseTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function schema(JsonSchema $schema): array
     {
         return [
             'governorate' => $schema->string()
                 ->description('Optional Arabic governorate filter (exact match against governorate_ar).'),
+
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->nullable()
+                ->description('Optional canonical governorate slug filter (e.g. "damascus", "aleppo").'),
 
             'status' => $schema->string()
                 ->enum(['active', 'resigned', 'dead', 'inactive'])
@@ -43,13 +51,18 @@ class ListHouseMembersAdminTool extends HouseTool
 
             'q' => $schema->string()
                 ->description('Optional search text matched against name_ar, governorate_ar, district, town, member_number, or management_position.'),
+
+            'limit' => $this->limitField($schema, 'members'),
+            'offset' => $this->offsetField($schema, 'members'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'members' => $schema->array()
                 ->items($schema->object($this->memberOutputProperties($schema))),
         ];
@@ -70,13 +83,19 @@ class ListHouseMembersAdminTool extends HouseTool
             status: ($validated['status'] ?? null) ?: null,
             gender: ($validated['gender'] ?? null) ?: null,
             q: $q !== '' ? $q : null,
+            governorateId: ($validated['governorate_id'] ?? null) ?: null,
         );
 
         $presenter = app(CivicPresenter::class);
 
+        $presented = $members->map(fn (HouseMember2026 $member) => $presenter->houseMember($member))->values()->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $members->count(),
-            'members' => $members->map(fn (HouseMember2026 $member) => $presenter->houseMember($member))->values()->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'members' => $sliced,
         ]);
     }
 }

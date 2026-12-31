@@ -23,8 +23,15 @@ const stacks = [
 
 // 256-codepoint blocks: latin+digits, Arabic, Arabic Supplement, general
 // punctuation, and the Arabic Presentation Forms the RTL shaper emits.
+// 256-1279 cover the accented Latin, modifier letters and diacritics of
+// transliterated basemap names; the map requests them, and a missing block is
+// a 404. 1024-1279 has no glyphs in this font: its file is empty but valid.
 const ranges = [
   [0, 255],
+  [256, 511],
+  [512, 767],
+  [768, 1023],
+  [1024, 1279],
   [1536, 1791],
   [1792, 2047],
   [8192, 8447],

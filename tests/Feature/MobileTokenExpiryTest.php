@@ -124,7 +124,7 @@ test('an expired token cannot be refreshed', function () {
 test('a banned user cannot refresh', function () {
     $user = User::factory()->create();
     $old = mobileTokenFor($user);
-    $user->update(['is_banned' => true]);
+    $user->forceFill(['is_banned' => true])->save();
 
     $this->withToken($old)->postJson('/api/v1/auth/token/refresh')->assertUnauthorized();
 });

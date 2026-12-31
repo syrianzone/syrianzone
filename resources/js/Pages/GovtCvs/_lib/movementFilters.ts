@@ -1,13 +1,12 @@
 import { normalizeArabic } from '@/Lib/arabic';
 import type { SmartFilterFacet, SmartFilterOption, SmartFilterValue } from '@/Lib/smartFilterSearch';
 import { END_REASON_META, MOVEMENT_KIND_META } from '@/Domain/govtcvs/constants';
-import type { GovtMovementItem, InstitutionOption } from '@/Domain/govtcvs/types';
+import type { GovtMovementEvent, GovtMovementItem, InstitutionOption } from '@/Domain/govtcvs/types';
 import { PHASE_FILTERS, TIER_FILTERS } from './filters';
 
 export const MOVEMENT_KIND_FILTERS: readonly SmartFilterOption[] = [
-    { value: 'appointment', label: 'تعيينات' },
-    { value: 'transition', label: MOVEMENT_KIND_META.transition.label },
-    { value: 'exit', label: MOVEMENT_KIND_META.exit.label },
+    { value: 'appointed', label: MOVEMENT_KIND_META.appointed.label },
+    { value: 'ended', label: MOVEMENT_KIND_META.ended.label },
 ];
 
 export const END_REASON_FILTERS: readonly SmartFilterOption[] = Object.values(END_REASON_META).map(
@@ -50,9 +49,13 @@ export function movementFilterFacets(
     return facets.map((facet) => ({ ...facet, selectionMode: 'multiple' }));
 }
 
-const LEGACY_TIER_GROUP_MAP: Record<string, string[]> = {
-    judicial_security: ['judicial', 'military_security'],
-    advisory: ['advisory', 'diplomat', 'director'],
+/** Values in links shared before the options changed. */
+const LEGACY_VALUES: Record<string, Record<string, string[]>> = {
+    tier: {
+        judicial_security: ['judicial', 'military_security'],
+        advisory: ['advisory', 'diplomat', 'director'],
+    },
+    kind: { appointment: ['appointed'], exit: ['ended'] },
 };
 
 /** Accept scalar links and PHP arrays, including Inertia's normalized indices and `institution_id` alias. */
@@ -98,9 +101,7 @@ export function readMovementFilters(
             if (fallback) candidates.push(fallback);
         }
 
-        const expanded = candidates.flatMap((c) =>
-            facet.key === 'tier' && LEGACY_TIER_GROUP_MAP[c] ? LEGACY_TIER_GROUP_MAP[c] : [c],
-        );
+        const expanded = candidates.flatMap((c) => LEGACY_VALUES[facet.key]?.[c] ?? [c]);
         const valid = [...new Set(expanded)].filter((v) =>
             facet.options.some((o) => o.value === v),
         );
@@ -132,8 +133,13 @@ export function movementsListUrl(value: SmartFilterValue): string {
     return `/govtcvs/movements${params.size ? `?${params}` : ''}`;
 }
 
+/** The list has one card for taking a post and one for leaving it; `movement_kind` calls both a transition after a handover. */
+export function movementEvent(movement: Pick<GovtMovementItem, 'id'>): GovtMovementEvent {
+    return movement.id.endsWith(':ended') ? 'ended' : 'appointed';
+}
+
 export function matchesMovementKind(movement: GovtMovementItem, kind: string): boolean {
-    return movement.movement_kind === kind;
+    return movementEvent(movement) === kind;
 }
 
 /** Leave `kind` filtering to `visibleMovements` so top kind-chip counts use this full base set. */

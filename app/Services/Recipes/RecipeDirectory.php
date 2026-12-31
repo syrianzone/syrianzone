@@ -37,12 +37,46 @@ final class RecipeDirectory
             $term = $folded !== '' ? $folded : $raw;
             $like = '%'.addcslashes($term, '%_\\').'%';
 
-            $query->where(function (Builder $q) use ($like): void {
+            // Pre-resolve matching taxonomy/ingredient IDs once instead of running
+            // correlated EXISTS subqueries with LIKE scans per recipe row.
+            $matchingCityIds = RecipeCity::query()
+                ->where('name_fold', 'like', $like)
+                ->pluck('id')
+                ->all();
+            $matchingTagIds = RecipeTag::query()
+                ->where('name_fold', 'like', $like)
+                ->pluck('id')
+                ->all();
+            $matchingIngredientIds = RecipeIngredient::query()
+                ->where('normalized_name', 'like', $like)
+                ->pluck('id')
+                ->all();
+
+            $query->where(function (Builder $q) use ($like, $matchingCityIds, $matchingTagIds, $matchingIngredientIds): void {
                 $q->where('name_fold', 'like', $like)
-                    ->orWhere('description_fold', 'like', $like)
-                    ->orWhereHas('ingredients', fn (Builder $iq) => $iq->where('normalized_name', 'like', $like))
-                    ->orWhereHas('city', fn (Builder $cq) => $cq->where('name_fold', 'like', $like))
-                    ->orWhereHas('tags', fn (Builder $tq) => $tq->where('name_fold', 'like', $like));
+                    ->orWhere('description_fold', 'like', $like);
+
+                if ($matchingCityIds !== []) {
+                    $q->orWhereIn('recipe_city_id', $matchingCityIds);
+                }
+
+                if ($matchingIngredientIds !== []) {
+                    $q->orWhereExists(function ($sub) use ($matchingIngredientIds): void {
+                        $sub->selectRaw('1')
+                            ->from('recipe_ingredient_items')
+                            ->whereColumn('recipe_ingredient_items.recipe_id', 'recipes.id')
+                            ->whereIn('recipe_ingredient_items.ingredient_id', $matchingIngredientIds);
+                    });
+                }
+
+                if ($matchingTagIds !== []) {
+                    $q->orWhereExists(function ($sub) use ($matchingTagIds): void {
+                        $sub->selectRaw('1')
+                            ->from('recipe_tag_assignments')
+                            ->whereColumn('recipe_tag_assignments.recipe_id', 'recipes.id')
+                            ->whereIn('recipe_tag_assignments.recipe_tag_id', $matchingTagIds);
+                    });
+                }
             });
         }
 

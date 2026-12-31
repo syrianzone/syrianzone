@@ -19,7 +19,7 @@ test('currency page renders with verified currency facts props', function () {
         );
 
     $html = $response->getContent();
-    expect($html)->toMatch('/<title[^>]*>.*تحويل الليرة السورية الجديدة والقديمة.*<\/title>/u');
+    expect($html)->toMatch('/<title[^>]*>.*حاسبة العملة السورية الجديدة والقديمة — تحويل الليرة.*<\/title>/u');
     expect($html)->toMatch('/<meta[^>]+name="description"[^>]+content="[^"]*100 إلى 1[^"]*"/u');
     expect($html)->not->toMatch('/[\x{0660}-\x{0669}]/u');
 });

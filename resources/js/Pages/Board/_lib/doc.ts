@@ -4,6 +4,9 @@ import { GRID_COLS, GRID_ROWS } from './types';
 // The document's building blocks, kept apart from the reducer so the widget
 // registry can seed a document without importing — and depending on — it.
 
+/** The dashboard every new board starts with. */
+export const DEFAULT_DASHBOARD_NAME = 'الرئيسية';
+
 export function newId(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
 }

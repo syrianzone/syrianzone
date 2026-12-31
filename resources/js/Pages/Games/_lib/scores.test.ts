@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearSave, readRecord, readSave, readStats, recordMatch, recordResult, writeSave } from './scores';
+import { clearSave, readRecord, readSave, readStats, recordMatch, recordResult, totalWins, writeSave } from './scores';
 
 /** A Map-backed localStorage, since the node test environment has no window. */
 function fakeStorage(): Storage {
@@ -43,20 +43,33 @@ describe('best-record games', () => {
 
 describe('match tallies', () => {
   it('starts empty', () => {
-    expect(readStats('tarneeb')).toEqual({ played: 0, wins: 0, losses: 0, draws: 0 });
+    expect(readStats('tarneeb')).toEqual({ played: 0, wins: 0, losses: 0, draws: 0, streak: 0 });
   });
 
   it('counts each finished match, and reads the tally back', () => {
     recordMatch('tarneeb', 'win');
     const afterTwo = recordMatch('tarneeb', 'loss');
-    expect(afterTwo).toEqual({ played: 2, wins: 1, losses: 1, draws: 0 });
-    expect(recordMatch('tarneeb', 'draw')).toEqual({ played: 3, wins: 1, losses: 1, draws: 1 });
-    expect(readStats('tarneeb')).toEqual({ played: 3, wins: 1, losses: 1, draws: 1 });
+    expect(afterTwo).toEqual({ played: 2, wins: 1, losses: 1, draws: 0, streak: 0 });
+    expect(recordMatch('tarneeb', 'draw')).toEqual({ played: 3, wins: 1, losses: 1, draws: 1, streak: 0 });
+    expect(readStats('tarneeb')).toEqual({ played: 3, wins: 1, losses: 1, draws: 1, streak: 0 });
+  });
+
+  it('counts wins in a row, and wins over every game', () => {
+    recordMatch('tarneeb', 'win');
+    expect(recordMatch('tarneeb', 'win').streak).toBe(2);
+    recordMatch('trix', 'win');
+    expect(recordMatch('tarneeb', 'loss').streak).toBe(0);
+    expect(totalWins()).toBe(3);
+  });
+
+  it('reads a tally saved before wins in a row were counted', () => {
+    window.localStorage.setItem('sz-games-stats-trix', '{"v":1,"played":4,"wins":3,"losses":1,"draws":0}');
+    expect(readStats('trix')).toEqual({ played: 4, wins: 3, losses: 1, draws: 0, streak: 0 });
   });
 
   it('survives a corrupt stored value', () => {
     window.localStorage.setItem('sz-games-stats-tarneeb', '{not json');
-    expect(readStats('tarneeb')).toEqual({ played: 0, wins: 0, losses: 0, draws: 0 });
+    expect(readStats('tarneeb')).toEqual({ played: 0, wins: 0, losses: 0, draws: 0, streak: 0 });
   });
 });
 
@@ -64,7 +77,7 @@ describe('without a browser', () => {
   it('reads as empty and swallows writes', () => {
     vi.unstubAllGlobals();
     expect(readRecord('2048')).toBe(0);
-    expect(readStats('tarneeb')).toEqual({ played: 0, wins: 0, losses: 0, draws: 0 });
+    expect(readStats('tarneeb')).toEqual({ played: 0, wins: 0, losses: 0, draws: 0, streak: 0 });
     expect(() => recordMatch('tarneeb', 'win')).not.toThrow();
   });
 });

@@ -12,6 +12,8 @@ x-app: &app
   depends_on:
     db:
       condition: service_healthy
+    valkey:
+      condition: service_healthy
   networks:
     - default
     - caddy_shared
@@ -29,7 +31,7 @@ x-app: &app
     timeout: 5s
     retries: 3
     start_period: 180s
-    start_interval: 3s
+    start_interval: 1s
   mem_limit: 4g
   cpus: "4"
   logging:
@@ -80,6 +82,40 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  valkey:
+    image: valkey/valkey:8-alpine
+    container_name: syrianzone-valkey
+    restart: unless-stopped
+    command:
+      - valkey-server
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - volatile-lru
+      - --appendonly
+      - "yes"
+      - --save
+      - ""
+    volumes:
+      - valkey_data:/data
+    networks:
+      # not on caddy_shared: unreachable from other stacks
+      - default
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+      start_interval: 1s
+    mem_limit: 512m
+    cpus: "1"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 networks:
   caddy_shared:
     external: true
@@ -87,3 +123,4 @@ networks:
 volumes:
   app_public:
   db_data:
+  valkey_data:

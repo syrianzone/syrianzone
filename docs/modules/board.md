@@ -48,7 +48,7 @@ Two invariants, both covered by tests or manual checks:
 ## 4. GRID
 
 - Position is array index. Reordering is a splice. There is no `x`/`y`, no compaction pass.
-- Columns: `sm` 2, `md` 6, `lg` 12, from `colsAt()`. A widget renders at `Math.min(w, cols)`, so one stored width covers all three breakpoints.
+- Columns: `sm` 2, `md` 6, `lg` 12, from `colsAt()`. A widget renders at `spanAt(w, bp)`: `Math.min(w, cols)`, except at `md`, where anything under half the page takes half the row, so a third leaves no hole beside it. One stored width covers all three breakpoints.
 - `grid-template-columns` and spans are **inline styles** driven by the `useBreakpoint()` media-query hook, not `md:`/`lg:` utilities: code-split CSS chunks each emit their own Tailwind layer, so responsive classes lose cascade order in a page chunk (`Pages/Places/_components/Lightbox.tsx` documents the same trap).
 - Row height 76px, gap 12px, `grid-auto-flow: dense`.
 - Reorder uses `@dnd-kit/sortable` with `rectSortingStrategy`, an 8px pointer activation distance, and the keyboard sensor. dnd-kit is transform-based, so RTL needs no mirroring. The drag surface is the header handle only, so scrolling a list widget on touch never starts a drag.
@@ -100,7 +100,8 @@ declaration never imports the widget's own code.
 - `refresh: { staleMs, intervalMs }` feeds `useWidgetQuery`. `refetchIntervalInBackground` is always false: several polling widgets across many open tabs is real load for no benefit while hidden.
 - `multiple: false` disables the widget in the gallery once placed.
 - `category` must be one of `CATEGORIES`; the gallery's sections are exactly the categories its widgets use.
-- `seed` sets both the default board's array order (one order is one visual row) and its size there. `null` keeps the widget in the gallery only.
+- A View must fit every size its declaration offers. It gets its height as the `rows` prop and lays itself out to it; only lists scroll, through `WidgetList`.
+- `seed` sets both the default board's array order (one order is one visual row) and its size there. The seeded sizes leave no hole at any breakpoint (`layout.test.ts`). `null` keeps the widget in the gallery only.
 - `source` names the fetcher in `_lib/sources.ts` that the widget's queries go
   through (`null` for a widget that reads nothing outside the document). The
   registry publishes the resulting table as `WIDGET_SOURCES`, and
@@ -129,7 +130,7 @@ Backend:
 Frontend, `resources/js/Pages/Board/`:
 - `Index.tsx` owns the document and passes it down, matching `Pages/Places/Index.tsx`. No zustand.
 - `_lib/`: `types.ts`, `doc.ts`, `layout.ts`, `registry.ts`, `storage.ts`, `api.ts`, `sync.ts`, `query.ts`, `sources.ts`
-- `_components/`: `BoardGrid`, `BoardTile`, `BoardToolbar`, `DashboardTabs`, `WidgetShell`, `TileChrome`, `SizeMenu`, `MissingWidget`, `WidgetGallery`, `WidgetConfigDialog`, `GeoProvider`
+- `_components/`: `BoardGrid`, `BoardTile`, `BoardToolbar`, `DashboardTabs`, `WidgetShell`, `TileChrome`, `SizeMenu`, `WidgetList`, `MissingWidget`, `WidgetGallery`, `WidgetConfigDialog`, `GeoProvider`
 - `_widgets/<id>/{index.ts,View.tsx}`: `clock`, `weather`, `prayer`, `quran`, `pomodoro`, `todo`, `notes`, `rss`, `answers`, `events-today`, `guides`, `places-nearby`, `transit-cities`, `recipe`
 
 Shared: `resources/js/Providers/QueryProvider.tsx`.
@@ -180,8 +181,9 @@ The pure frontend engines are covered by Vitest (`bun run test:js`) in
 `_lib/registry.test.ts`: the declarations (ids, categories, sizes inside the
 grid and their own bounds, source table, seed order), the clamped resize, and a
 stored v1 document — including an unknown widget id and PHP's `[]` for an empty
-config — round-tripping unchanged through `migrate()`. The Board UI itself has no
-unit tests, so it was verified by driving the running app. What was checked, and
+config — round-tripping unchanged through `migrate()`. `layout.test.ts` checks
+that the seeded board leaves no hole at any breakpoint. Apart from the dashboard
+tabs, the Board UI has no unit tests, so it was verified by driving the running app. What was checked, and
 what a future change should re-check:
 
 - Renders at 375 / 820 / 1280: 2 / 6 / 12 columns, spans clamped, no horizontal overflow.

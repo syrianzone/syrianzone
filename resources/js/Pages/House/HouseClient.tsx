@@ -1,11 +1,13 @@
 import { useState, useEffect, useMemo, useId, useCallback } from 'react';
 import { useTabList } from '@/Lib/useTabList';
 import { HouseRow, PROVINCES, Mode } from './types';
-import { fetchHouseData } from './data';
+import { formatArabicCount } from '@/Lib/arabicCount';
+import { archiveFacets, fetchHouseData, isWinnerRow } from './data';
 import { RotateCcw, ChartBar, Users, Sparkles } from 'lucide-react';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import DirectoryLoadMore from '@/Components/directory/DirectoryLoadMore';
-import { useDirectory, type DirectoryFacet } from '@/Components/directory/useDirectory';
+import { useDirectory } from '@/Components/directory/useDirectory';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 interface HouseClientProps {
@@ -53,14 +55,6 @@ const PAGE_SIZE = 200;
 /** Module-level so the hook's memo sees one stable function. */
 const houseSearchText = (row: HouseRow) => `${row.__nameNorm} ${row.__placeNorm}`;
 
-const AGE_GROUPS = [
-    { value: 'lt30', label: 'أقل من 30' },
-    { value: '30s', label: '30-39' },
-    { value: '40s', label: '40-49' },
-    { value: '50s', label: '50-59' },
-    { value: '60p', label: '+60' },
-];
-
 /** The charts' numbers for screen readers; the SVG charts are hidden from them. */
 function ChartTable({ caption, rows }: { caption: string; rows: { name: string; value: number }[] }) {
     return (
@@ -91,20 +85,10 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
     const [province, setProvince] = useState('damascus');
     const [data, setData] = useState<HouseRow[]>(initialData);
     const [headers, setHeaders] = useState<string[]>(initialHeaders);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(initialData.length === 0);
     const [loadError, setLoadError] = useState<string | null>(null);
 
-    const isWinnerRow = (row: HouseRow) => (row['النتيجة'] || row['Result'] || '').trim() === 'فائز';
-
-    // Filters: one facet per select below. Only the facets the current mode has
-    // carry a value, so a filter left over from another tab cannot hide rows.
-    const facets = useMemo<DirectoryFacet<HouseRow>[]>(() => [
-        { key: 'sex', label: 'الجنس', options: [{ value: 'ذكر', label: 'ذكر' }, { value: 'أنثى', label: 'أنثى' }], valueOf: (row) => row.__sexNorm },
-        { key: 'age', label: 'العمر', options: AGE_GROUPS, valueOf: (row) => row.__ageGroup },
-        { key: 'appeal', label: 'حالة الطعن', options: [{ value: 'appealed', label: 'مطعون' }, { value: 'notAppealed', label: 'سليم' }], valueOf: (row) => mode === 'voters' ? (row.__appealStatus === 'مطعون' ? 'appealed' : 'notAppealed') : undefined },
-        { key: 'result', label: 'النتيجة', options: [{ value: 'winner', label: 'فائز' }, { value: 'notWinner', label: 'غير فائز' }], valueOf: (row) => mode === 'candidates' ? (isWinnerRow(row) ? 'winner' : 'notWinner') : undefined },
-        { key: 'district', label: 'الدائرة الانتخابية', options: [], valueOf: (row) => mode === 'winners' ? (row['Electoral District (الدائرة الانتخابية)'] || '').trim() : undefined },
-    ], [mode]);
+    const facets = useMemo(() => archiveFacets(mode), [mode]);
 
     const [sortColumn, setSortColumn] = useState('Name'); // or 'الاسم'
     const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -212,6 +196,12 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
         return { total, male, female, appealed, ageGroups };
     }, [filteredData]);
 
+    // Until a sheet has been read its numbers are unknown, not zero.
+    const loaded = !loading && !loadError;
+    const failed = !loading && loadError !== null;
+    const count = (n: number) => (loaded ? n : '—');
+    const share = (n: number) => (loaded ? `${stats.total > 0 ? ((n / stats.total) * 100).toFixed(1) : '0.0'}%` : '\u00a0');
+
     const sexChartData = [
         { name: 'ذكر', value: stats.male },
         { name: 'أنثى', value: stats.female }
@@ -290,10 +280,10 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
             </div>
 
             <div {...tabs.panelProps(mode)} className="space-y-6">
-            <div className="bg-amber-500/10 border-e-4 border-amber-500 p-4 rounded-s shadow-sm">
-                <p className="text-sm text-amber-600 dark:text-amber-400">
+            <div className="bg-warning/10 border-e-4 border-warning p-4 rounded-s shadow-sm">
+                <p className="text-sm text-warning">
                     هذه مبادرة فردية غير حكومية. البيانات مجمعة من موقع اللجنة العليا للانتخابات:
-                    <a href="https://hcepa.gov.sy" target="_blank" className="underline me-1 font-bold hover:text-amber-700">hcepa.gov.sy</a>
+                    <a href="https://hcepa.gov.sy" target="_blank" rel="noopener noreferrer" className="underline me-1 font-bold hover:opacity-80">hcepa.gov.sy</a>
                 </p>
             </div>
 
@@ -306,24 +296,27 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                                 {mode === 'winners' ? 'الدائرة الانتخابية' : 'المحافظة'}
                             </label>
                             {mode === 'winners' ? (
-                                <select
-                                    id={`${fieldId}-place`}
-                                    className="w-full h-10 px-3 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                    value={districtFilter}
-                                    onChange={e => setFacet('district', e.target.value === 'all' ? '' : e.target.value)}
+                                <Select
+                                    value={districtFilter || 'all'}
+                                    onValueChange={(value) => setFacet('district', value === 'all' ? '' : value)}
                                 >
-                                    <option value="all" className="bg-card">الكل</option>
-                                    {districts.map(d => <option key={d} value={d} className="bg-card">{d}</option>)}
-                                </select>
+                                    <SelectTrigger id={`${fieldId}-place`} className="h-10 w-full bg-muted/50">
+                                        <SelectValue placeholder="الكل" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">الكل</SelectItem>
+                                        {districts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
                             ) : (
-                                <select
-                                    id={`${fieldId}-place`}
-                                    className="w-full h-10 px-3 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                    value={province}
-                                    onChange={e => setProvince(e.target.value)}
-                                >
-                                    {PROVINCES.map(p => <option key={p.key} value={p.key} className="bg-card">{p.label}</option>)}
-                                </select>
+                                <Select value={province} onValueChange={setProvince}>
+                                    <SelectTrigger id={`${fieldId}-place`} className="h-10 w-full bg-muted/50">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {PROVINCES.map((p) => <SelectItem key={p.key} value={p.key}>{p.label}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
                             )}
                         </div>
                     )}
@@ -341,63 +334,63 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                     <div className="md:col-span-2 grid grid-cols-2 md:grid-cols-4 gap-3">
                         <div>
                             <label htmlFor={`${fieldId}-sex`} className="block text-xs font-medium text-muted-foreground mb-1">الجنس</label>
-                            <select
-                                id={`${fieldId}-sex`}
-                                className="w-full h-10 px-2 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                value={sexFilter}
-                                onChange={e => setFacet('sex', e.target.value)}
-                            >
-                                <option value="" className="bg-card">الكل</option>
-                                <option value="ذكر" className="bg-card">ذكر</option>
-                                <option value="أنثى" className="bg-card">أنثى</option>
-                            </select>
+                            <Select value={sexFilter || '__all__'} onValueChange={(value) => setFacet('sex', value === '__all__' ? '' : value)}>
+                                <SelectTrigger id={`${fieldId}-sex`} className="h-10 w-full bg-muted/50">
+                                    <SelectValue placeholder="الكل" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="__all__">الكل</SelectItem>
+                                    <SelectItem value="ذكر">ذكر</SelectItem>
+                                    <SelectItem value="أنثى">أنثى</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
                         <div>
                             <label htmlFor={`${fieldId}-age`} className="block text-xs font-medium text-muted-foreground mb-1">العمر</label>
-                            <select
-                                id={`${fieldId}-age`}
-                                className="w-full h-10 px-2 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                value={ageFilter}
-                                onChange={e => setFacet('age', e.target.value)}
-                            >
-                                <option value="" className="bg-card">الكل</option>
-                                <option value="lt30" className="bg-card">أقل من 30</option>
-                                <option value="30s" className="bg-card">30-39</option>
-                                <option value="40s" className="bg-card">40-49</option>
-                                <option value="50s" className="bg-card">50-59</option>
-                                <option value="60p" className="bg-card">+60</option>
-                            </select>
+                            <Select value={ageFilter || '__all__'} onValueChange={(value) => setFacet('age', value === '__all__' ? '' : value)}>
+                                <SelectTrigger id={`${fieldId}-age`} className="h-10 w-full bg-muted/50">
+                                    <SelectValue placeholder="الكل" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="__all__">الكل</SelectItem>
+                                    <SelectItem value="lt30">أقل من 30</SelectItem>
+                                    <SelectItem value="30s">30-39</SelectItem>
+                                    <SelectItem value="40s">40-49</SelectItem>
+                                    <SelectItem value="50s">50-59</SelectItem>
+                                    <SelectItem value="60p">+60</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
 
                         {mode === 'voters' && (
                             <div>
                                 <label htmlFor={`${fieldId}-appeal`} className="block text-xs font-medium text-muted-foreground mb-1">حالة الطعن</label>
-                                <select
-                                    id={`${fieldId}-appeal`}
-                                    className="w-full h-10 px-2 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                    value={appealFilter}
-                                    onChange={e => setFacet('appeal', e.target.value)}
-                                >
-                                    <option value="" className="bg-card">الكل</option>
-                                    <option value="appealed" className="bg-card">مطعون</option>
-                                    <option value="notAppealed" className="bg-card">سليم</option>
-                                </select>
+                                <Select value={appealFilter || '__all__'} onValueChange={(value) => setFacet('appeal', value === '__all__' ? '' : value)}>
+                                    <SelectTrigger id={`${fieldId}-appeal`} className="h-10 w-full bg-muted/50">
+                                        <SelectValue placeholder="الكل" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="__all__">الكل</SelectItem>
+                                        <SelectItem value="appealed">مطعون</SelectItem>
+                                        <SelectItem value="notAppealed">سليم</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                         )}
 
                         {mode === 'candidates' && (
                             <div>
                                 <label htmlFor={`${fieldId}-result`} className="block text-xs font-medium text-muted-foreground mb-1">النتيجة</label>
-                                <select
-                                    id={`${fieldId}-result`}
-                                    className="w-full h-10 px-2 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                    value={resultFilter}
-                                    onChange={e => setFacet('result', e.target.value)}
-                                >
-                                    <option value="" className="bg-card">الكل</option>
-                                    <option value="winner" className="bg-card">فائز</option>
-                                    <option value="notWinner" className="bg-card">غير فائز</option>
-                                </select>
+                                <Select value={resultFilter || '__all__'} onValueChange={(value) => setFacet('result', value === '__all__' ? '' : value)}>
+                                    <SelectTrigger id={`${fieldId}-result`} className="h-10 w-full bg-muted/50">
+                                        <SelectValue placeholder="الكل" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="__all__">الكل</SelectItem>
+                                        <SelectItem value="winner">فائز</SelectItem>
+                                        <SelectItem value="notWinner">غير فائز</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                         )}
 
@@ -414,43 +407,44 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                 </div>
             </div>
 
-            {(mode === 'voters' || mode === 'winners' || mode === 'presidential') && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {!failed && (mode === 'voters' || mode === 'winners' || mode === 'presidential') && (
+                <div className={`grid gap-4 ${mode === 'voters' ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-3'}`}>
                     <div className="bg-card p-4 rounded-lg shadow-sm border border-border text-center">
                         <div className="text-xs text-muted-foreground mb-1">الإجمالي</div>
-                        <div className="text-2xl font-bold text-primary">{stats.total}</div>
+                        <div className="text-2xl font-bold text-primary">{count(stats.total)}</div>
                     </div>
                     <div className="bg-card p-4 rounded-lg shadow-sm border border-border text-center">
                         <div className="text-xs text-muted-foreground mb-1">ذكور</div>
-                        <div className="text-2xl font-bold text-foreground">{stats.male}</div>
-                        <div className="text-xs text-muted-foreground/60">{stats.total > 0 ? ((stats.male / stats.total) * 100).toFixed(1) : '0.0'}%</div>
+                        <div className="text-2xl font-bold text-foreground">{count(stats.male)}</div>
+                        <div className="text-xs text-muted-foreground">{share(stats.male)}</div>
                     </div>
                     <div className="bg-card p-4 rounded-lg shadow-sm border border-border text-center">
                         <div className="text-xs text-muted-foreground mb-1">إناث</div>
-                        <div className="text-2xl font-bold text-foreground">{stats.female}</div>
-                        <div className="text-xs text-muted-foreground/60">{stats.total > 0 ? ((stats.female / stats.total) * 100).toFixed(1) : '0.0'}%</div>
+                        <div className="text-2xl font-bold text-foreground">{count(stats.female)}</div>
+                        <div className="text-xs text-muted-foreground">{share(stats.female)}</div>
                     </div>
                     {mode === 'voters' && (
                         <div className="bg-card p-4 rounded-lg shadow-sm border border-border text-center">
                             <div className="text-xs text-muted-foreground mb-1">مطعونين</div>
-                            <div className="text-2xl font-bold text-destructive">{stats.appealed}</div>
-                            <div className="text-xs text-muted-foreground/60">{stats.total > 0 ? ((stats.appealed / stats.total) * 100).toFixed(1) : '0.0'}%</div>
+                            <div className="text-2xl font-bold text-destructive">{count(stats.appealed)}</div>
+                            <div className="text-xs text-muted-foreground">{share(stats.appealed)}</div>
                         </div>
                     )}
                 </div>
             )}
 
-            {(mode === 'voters' || mode === 'winners' || mode === 'presidential') && (
+            {!failed && (mode === 'voters' || mode === 'winners' || mode === 'presidential') && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="bg-card p-6 rounded-lg shadow-sm border border-border flex flex-col items-center">
                         <h3 className="text-sm font-semibold mb-4 text-foreground flex items-center gap-2">
                             <Users className="h-4 w-4" /> توزيع الجنس
                         </h3>
-                        <ChartTable caption="توزيع الجنس" rows={sexChartData} />
-                        <div className="w-48" aria-hidden="true">
+                        {loaded && <ChartTable caption="توزيع الجنس" rows={sexChartData} />}
+                        <div className={`w-48 ${loaded ? '' : 'invisible'}`} aria-hidden="true">
                             <ResponsiveContainer width="100%" height={192}>
                                 <PieChart accessibilityLayer={false}>
                                     <Pie
+                                        rootTabIndex={-1}
                                         data={sexChartData}
                                         cx="50%"
                                         cy="50%"
@@ -473,8 +467,8 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                         <h3 className="text-sm font-semibold mb-4 text-foreground flex items-center gap-2">
                             <ChartBar className="h-4 w-4" /> توزيع الأعمار
                         </h3>
-                        <ChartTable caption="توزيع الأعمار" rows={ageChartData} />
-                        <div className="w-full h-48" aria-hidden="true">
+                        {loaded && <ChartTable caption="توزيع الأعمار" rows={ageChartData} />}
+                        <div className={`w-full h-48 ${loaded ? '' : 'invisible'}`} aria-hidden="true">
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={ageChartData} accessibilityLayer={false}>
                                     <XAxis dataKey="name" tick={AXIS_TICK} stroke="hsl(var(--border))" />
@@ -492,7 +486,7 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                 </div>
             )}
 
-            {newNames.length > 0 && (
+            {loaded && newNames.length > 0 && (
                 <div className="bg-primary/5 border border-primary/20 rounded-lg p-6">
                     <h3 className="text-lg font-bold text-primary mb-2 flex items-center gap-2">
                         <Sparkles className="h-5 w-5" /> أسماء جديدة
@@ -517,14 +511,14 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                     <div>
                         <h3 className="font-bold text-foreground">القائمة الرئيسية</h3>
                         <p role="status" className="text-xs text-muted-foreground mt-1">
-                            عرض {sortedData.length} سجل
+                            {loaded ? `عرض ${formatArabicCount(sortedData.length, { one: 'سجل واحد', two: 'سجلين', few: 'سجلات', many: 'سجلاً', hundred: 'سجل' })}` : '\u00a0'}
                         </p>
                     </div>
                     <div role="status" className="text-sm text-muted-foreground font-medium">{loading ? 'جارٍ التحميل…' : ''}</div>
                 </div>
 
                 {loadError && sortedData.length === 0 && !loading && (
-                    <div className="px-6 py-4 bg-destructive/10 border-b border-destructive/30 text-destructive text-sm flex items-center justify-between gap-3">
+                    <div role="alert" className="px-6 py-4 bg-destructive/10 border-b border-destructive/30 text-destructive text-sm flex items-center justify-between gap-3">
                         <span>{loadError}</span>
                         <button onClick={() => window.location.reload()} className="underline font-bold">إعادة المحاولة</button>
                     </div>
@@ -578,7 +572,7 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                                         </tr>
                                     );
                                 })
-                            ) : (
+                            ) : loaded && (
                                 <tr>
                                     <td colSpan={displayColumns.length} className="px-6 py-12 text-center text-muted-foreground">
                                         لا توجد بيانات مطابقة لبحثك أو خيارات التصفية
@@ -588,7 +582,7 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                         </tbody>
                     </table>
                 </div>
-                {directory.hasMore && (
+                {loaded && directory.hasMore && (
                     <DirectoryLoadMore
                         onClick={directory.loadMore}
                         label={`عرض المزيد (${directory.shown} من ${directory.total})`}

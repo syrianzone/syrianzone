@@ -1,0 +1,317 @@
+/* The end of a match against the computer (`MatchEnd`), in any game with a world. */
+
+/* Over a board, a page of its own: nothing of the board shows through. */
+.sz-end__panel {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: safe center center;
+    padding: 0.75rem;
+    overflow: hidden auto;
+    background: radial-gradient(90% 60% at 50% 45%, hsl(var(--world-glow)), hsl(var(--world-ground)));
+    animation: sz-end-panel 400ms ease both;
+}
+
+@keyframes sz-end-panel {
+    from {
+        opacity: 0;
+    }
+}
+
+.sz-end__panel > .sz-tbl__result {
+    position: relative;
+    z-index: 1;
+}
+
+.sz-tea {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.sz-tea b {
+    color: hsl(var(--world-lamp));
+}
+
+.sz-tea__glasses {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.sz-tea__glass {
+    width: 1.75rem;
+    color: hsl(var(--world-soft));
+}
+
+/* A new place: its glass is poured while the row looks on. */
+.sz-tea--promoted .sz-tea__glass--last {
+    color: hsl(var(--world-ink));
+    animation: sz-tea-new 700ms 900ms var(--world-spring) backwards;
+}
+
+.sz-tea--promoted .sz-tea__glass--last .sz-tea__level {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: sz-tea-pour 900ms 1300ms var(--world-ease) backwards;
+}
+
+@keyframes sz-tea-new {
+    from {
+        transform: translateY(0.4rem) scale(0.6);
+    }
+}
+
+@keyframes sz-tea-pour {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+.sz-end__streak {
+    padding: 0.2rem 0.9rem;
+    border-radius: 999px;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-weight: 700;
+}
+
+/* What somebody at the table says about it, beside their face. As high as two
+   lines, so an answer in its place moves nothing. */
+.sz-end__said {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    min-height: 3.35rem;
+    padding-inline: 0.5rem;
+}
+
+.sz-end__face {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: hsl(var(--world-ink));
+}
+
+.sz-end__words {
+    position: relative;
+    max-width: 15rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 1rem;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: start;
+    text-wrap: balance;
+}
+
+.sz-end__words::before {
+    content: '';
+    position: absolute;
+    inset-inline-end: 100%;
+    top: calc(50% - 0.45rem);
+    border: 0.45rem solid transparent;
+    border-inline-start-color: hsl(var(--world-ink));
+    border-inline-end-width: 0;
+}
+
+/* The score is a row of the column like the rest of them. */
+.sz-end__score {
+    display: contents;
+}
+
+.sz-end__keys {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+/* It is told in order: the title, the last word, the score, the reader's place,
+   and what to do next. */
+.sz-tbl__result:has(> .sz-end__keys) {
+    animation: none;
+}
+
+.sz-tbl__result:has(> .sz-end__keys) > *,
+.sz-end__score > * {
+    animation: sz-end-row 440ms var(--world-ease) calc(var(--late, 0) * 110ms) backwards;
+}
+
+.sz-tbl__result:has(> .sz-end__keys) > .sz-tbl__result-title {
+    animation: sz-tbl-pop 520ms var(--world-spring) backwards;
+}
+
+.sz-end__streak {
+    --late: 1;
+}
+
+.sz-end__said {
+    --late: 2;
+}
+
+.sz-end__score {
+    --late: 4;
+}
+
+.sz-end__score ~ .sz-tea {
+    --late: 6;
+}
+
+.sz-tbl__result > .sz-end__keys {
+    --late: 8;
+}
+
+@keyframes sz-end-row {
+    from {
+        opacity: 0;
+        transform: translateY(1rem);
+    }
+}
+
+/* In a game nobody else sat at, the numbers are the reader's own. */
+.sz-end__sums {
+    display: flex;
+    justify-content: center;
+    gap: 1.75rem;
+    text-align: center;
+}
+
+.sz-end__sums > div {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.sz-end__sums dt {
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.sz-end__sums dd {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.sz-end__sums .sz-end__record {
+    color: hsl(var(--world-lamp));
+}
+
+.sz-tbl__result > .sz-end__sums {
+    --late: 5;
+}
+
+/* The picture to send: beside the way on, as large, in the other colour. */
+.sz-end__share {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-inline: 1.4rem;
+    border-radius: 999px;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-weight: 700;
+    transition: transform 160ms var(--world-ease), box-shadow 160ms;
+}
+
+.sz-end__share:active {
+    transform: scale(0.95);
+}
+
+/* ---- A small phone ------------------------------------------------------- */
+@container (max-width: 21.5rem) {
+    /* Three keys in a row. */
+    .sz-end__keys > .sz-tbl__go {
+        min-width: 0;
+        padding-inline: 1.1rem;
+    }
+
+    .sz-end__keys > .sz-end__share {
+        padding-inline: 1rem;
+    }
+}
+
+@container (max-height: 36rem) {
+    .sz-tbl__result:has(> .sz-end__keys) {
+        gap: 0.5rem;
+    }
+
+    .sz-end__said {
+        min-height: 2.6rem;
+    }
+
+    .sz-end__face {
+        width: 2.6rem;
+        height: 2.6rem;
+    }
+
+    .sz-end__words {
+        font-size: 0.875rem;
+        line-height: 1.2;
+    }
+
+    .sz-stand {
+        gap: 0.25rem;
+    }
+
+    .sz-stand__row {
+        padding-block: 0.15rem;
+    }
+
+    .sz-stand__pieces > span {
+        height: 1.35rem;
+    }
+}
+
+/* ---- The smallest phones: the glasses beside the name of the place -------- */
+@container (max-height: 26rem) and (max-aspect-ratio: 5/4) {
+    .sz-tbl__result:has(> .sz-end__keys) {
+        gap: 0.4rem;
+    }
+
+    .sz-tea {
+        flex-direction: row;
+        gap: 0.75rem;
+    }
+
+    .sz-tea__glass {
+        width: 1.25rem;
+    }
+}
+
+/* ---- A phone on its side: the score beside the words ---------------------- */
+@container (max-height: 24rem) and (min-aspect-ratio: 3/2) {
+    .sz-tbl__result:has(> .sz-end__keys) {
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-items: center;
+        align-items: center;
+        gap: 0.4rem 2.5rem;
+    }
+
+    .sz-tbl__result > .sz-end__score {
+        display: grid;
+        grid-row: 1 / span 5;
+        grid-column: 2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-tbl__result:has(> .sz-end__keys),
+    .sz-tbl__result:has(> .sz-end__keys) * {
+        animation: none !important;
+    }
+}

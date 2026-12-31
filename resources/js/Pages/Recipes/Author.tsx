@@ -54,10 +54,10 @@ export default function RecipeAuthor({ author, approvedCount, recipes }: RecipeA
         <PageHeader
           title={`وصفات ${author.name}`}
           breadcrumbs={[
-            { label: 'الرئيسية', href: '/' },
             { label: 'وصفاتنا', href: '/recipes' },
             { label: author.name },
           ]}
+          divider
           actions={
             <Button asChild variant="outline" size="sm" className="gap-1.5">
               <Link href="/recipes">
@@ -68,7 +68,7 @@ export default function RecipeAuthor({ author, approvedCount, recipes }: RecipeA
           }
         />
 
-        <PageBody width="default" className="space-y-6">
+        <PageBody width="default" className="space-y-6 pt-6">
           <Card>
             <CardContent className="flex flex-wrap items-center gap-4 p-5">
               {author.avatar_url ? (

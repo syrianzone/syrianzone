@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Name('update-abroad-resource')]
 #[Title('Update Syrians-Abroad Resource')]
 #[Description(
-    'Update fields on an existing Syrians-abroad directory resource (URL, channels, description, verification date, etc.) '
+    'Update fields on an existing Syrians-abroad directory resource (URL, official_entity_id, channels, description, verification date, etc.) '
     .'and flush the public cache. Omit any field you do not wish to change.'
 )]
 #[IsDestructive]

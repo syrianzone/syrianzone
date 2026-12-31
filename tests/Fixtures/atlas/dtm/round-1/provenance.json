@@ -1,0 +1,28 @@
+{
+  "comment": "Test fixture for AtlasImportTest.",
+  "source": "dtm-baseline",
+  "version": "round-1",
+  "round": 1,
+  "reference_period": "2026-01",
+  "year_to_date": 2026,
+  "title": "Fixture round 1",
+  "publisher": "Fixture DTM",
+  "landing_url": "https://example.org/dtm",
+  "download_url": "https://example.org/dtm/round-1.xlsx",
+  "licence": "CC BY",
+  "published_at": "2026-03-01",
+  "retrieved_at": "2026-03-02",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "locations": 5,
+  "totals": {
+    "residents": 4600,
+    "idps": 350,
+    "idp_returnees": 370,
+    "arrivals_origin": 90,
+    "arrivals_elsewhere": 25,
+    "idp_returnees_year": 52,
+    "arrivals_origin_year": 16,
+    "arrivals_elsewhere_year": 1,
+    "total_population": 5435
+  }
+}

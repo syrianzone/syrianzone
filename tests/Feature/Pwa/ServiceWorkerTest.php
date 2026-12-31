@@ -96,16 +96,19 @@ test('every immutable prefix is a public directory', function () {
 test('every offline API path is a registered route the client calls', function () {
     $routes = serviceWorkerRoutes();
 
-    foreach (serviceWorkerList('OFFLINE_API_PATHS') as $path) {
+    $apiPaths = [...serviceWorkerList('OFFLINE_API_PATHS'), ...serviceWorkerList('TODAY_API_PATHS')];
+
+    foreach ($apiPaths as $path) {
         expect(array_key_exists(serviceWorkerRouteUri($path), $routes))
             ->toBeTrue("public/sw.js caches {$path}, which is not a registered GET route.");
     }
 
-    // One authenticated read is offline-readable on purpose (the Quran reader's
-    // bookmarks, which the reader shows without a network). Any other signed-in
-    // API in this list would cache a private response.
-    $private = ['api/v1/quran-bookmarks'];
-    foreach (serviceWorkerList('OFFLINE_API_PATHS') as $path) {
+    // Authenticated API endpoints must never be placed in the shared runtime
+    // SWR cache (e.g. /api/v1/quran-bookmarks holds user-specific data).
+    expect($apiPaths)
+        ->not->toContain('/api/v1/quran-bookmarks');
+
+    foreach ($apiPaths as $path) {
         $route = $routes[serviceWorkerRouteUri($path)] ?? null;
         if ($route === null) {
             continue;
@@ -114,12 +117,9 @@ test('every offline API path is a registered route the client calls', function (
             fn ($middleware) => is_string($middleware)
                 && (str_starts_with($middleware, 'auth:') || str_contains($middleware, 'Authenticate')),
         );
-        if (! $authenticated) {
-            continue;
-        }
 
-        expect(in_array(serviceWorkerRouteUri($path), $private, true))
-            ->toBeTrue("public/sw.js caches the signed-in API {$path}.");
+        expect($authenticated)
+            ->toBeFalse("public/sw.js caches the signed-in API {$path}.");
     }
 
     foreach (serviceWorkerList('OFFLINE_BUILD_PATHS') as $path) {

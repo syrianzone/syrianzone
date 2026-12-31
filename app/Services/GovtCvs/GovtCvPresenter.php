@@ -267,6 +267,7 @@ final class GovtCvPresenter
             ...$this->publicCard($official),
             'languages' => $languages,
             'socials' => JsonMap::of($official->resolvedSocials()),
+            'syofficial_category_id' => $official->syofficial_category_id,
             'aliases' => $official->aliases->map(fn (GovtOfficialAlias $a) => $this->aliasItem($a))->values()->all(),
             'tenures' => $tenures,
             'cv_entries' => $cvEntries,
@@ -371,6 +372,7 @@ final class GovtCvPresenter
             'promise_speaker_id' => $official->promise_speaker_id,
             'official_entity_id' => $official->official_entity_id,
             'house_member_id' => $official->house_member_id,
+            'syofficial_category_id' => $official->syofficial_category_id,
             'version' => (int) $official->version,
             'published_at' => $official->published_at?->toIso8601String(),
             'updated_at' => $official->updated_at?->toIso8601String(),
@@ -388,7 +390,10 @@ final class GovtCvPresenter
 
         $slotNeighbors = $this->resolveSlotLineage($official->tenures, publishedOnly: false);
 
-        return $this->publicDetail($official) + [
+        return [
+            ...$this->publicDetail($official),
+            // Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`).
+            'socials' => JsonMap::of($official->syOfficialSocials()),
             'raw_portrait_url' => $official->portrait_url,
             'publish_status' => $official->publish_status,
             'publish_status_label' => GovtCvVocabulary::label('publish_statuses', $official->publish_status),
@@ -396,6 +401,7 @@ final class GovtCvPresenter
             'promise_speaker_id' => $official->promise_speaker_id,
             'official_entity_id' => $official->official_entity_id,
             'house_member_id' => $official->house_member_id,
+            'syofficial_category_id' => $official->syofficial_category_id,
             'version' => (int) $official->version,
             'tenures' => $official->tenures
                 ->map(fn (GovtTenure $t) => $this->tenureItem($t, $slotNeighbors[$t->id] ?? ['predecessor' => null, 'successor' => null]))
@@ -425,6 +431,7 @@ final class GovtCvPresenter
             : ($tenure->started_at?->format('Y-m-d') ?? $tenure->first_operational_seen_at?->format('Y-m-d'));
         $eventPrecision = $kind === 'ended' ? $tenure->end_date_precision : $tenure->start_date_precision;
         $decreeRef = $kind === 'ended' ? $tenure->end_decree_ref : $tenure->start_decree_ref;
+        $endReason = $kind === 'ended' ? $tenure->end_reason : null;
 
         $predecessor = $lineage['predecessor'] ?? null;
         $successor = $lineage['successor'] ?? null;
@@ -454,7 +461,7 @@ final class GovtCvPresenter
                 'date' => $eventDate,
                 'date_precision' => $eventPrecision,
                 'decree_ref' => $decreeRef,
-                'end_reason' => $tenure->end_reason,
+                'end_reason' => $endReason,
                 'role_title_ar' => $tenure->role_title_ar,
                 'tier' => $tenure->tier,
                 'government_phase' => $tenure->government_phase,
@@ -487,8 +494,8 @@ final class GovtCvPresenter
             'event_precision' => $eventPrecision,
             'date_precision' => $eventPrecision,
             'decree_ref' => $decreeRef,
-            'end_reason' => $tenure->end_reason,
-            'end_reason_label' => GovtCvVocabulary::label('end_reasons', $tenure->end_reason),
+            'end_reason' => $endReason,
+            'end_reason_label' => GovtCvVocabulary::label('end_reasons', $endReason),
             'role_title_ar' => $tenure->role_title_ar,
             'tier' => $tenure->tier,
             'tier_label' => GovtCvVocabulary::label('tiers', $tenure->tier),

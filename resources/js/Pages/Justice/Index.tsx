@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import {
     ExternalLink,
     Gavel,
+    MessageSquarePlus,
     Scale,
     ShieldAlert,
     Spade,
@@ -13,18 +14,15 @@ import { PageBody, PageHeader } from '@/Components/layout';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
-import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetHeader,
-    SheetTitle,
-} from '@/Components/ui/sheet';
 import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import DirectoryFilterChips from '@/Components/directory/DirectoryFilterChips';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
 import { ProgressiveListFooter } from '@/Components/directory/ProgressiveListFooter';
+import { JUSTICE_SECTION_OPTIONS } from '@/Domain/suggestions/justiceOptions';
+import type { SuggestionKind, SuggestionTargetOption } from '@/Domain/suggestions/types';
+import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { useProgressiveList } from '@/Lib/useProgressiveList';
 import { useTabList } from '@/Lib/useTabList';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
@@ -37,15 +35,34 @@ import {
     type DeckCardStatus,
 } from './PlayingCard';
 import { SectDetail } from './SectDetail';
+import { DossierDialog, type DossierTarget } from './_components/DossierDialog';
+import {
+    VerdictBadge,
+    VERDICT_CATEGORY_LABEL,
+    type VerdictCategory,
+    type VerdictPresence,
+} from './_components/VerdictBadge';
+import {
+    buildJusticeSuggestionTargets,
+    detaineeTargetId,
+    HIERARCHY_ROOT_GROUP_TITLE,
+    hierarchyTargetId,
+    isJusticeSectionKey,
+    sectionForTab,
+    sectionForTargetId,
+    verdictTargetId,
+    type JusticeSectionKey,
+} from './_lib/targets';
 import rawData from '../../../data/justice.json';
+
+const DirectorySuggestionDialog = lazy(
+    () => import('@/Domain/suggestions/DirectorySuggestionDialog'),
+);
 
 type Rank = { ar: string; count: number };
 type Individual = { name: string; role: string; sect?: string | null; photo: string | null };
 type Member = { name: string; role?: string; sect?: string | null; photo?: string };
 type Group = { title: string; members: Member[] };
-
-type VerdictCategory = 'death' | 'life' | 'prison' | 'trial';
-type VerdictPresence = 'in_person' | 'in_absentia' | 'public_trial';
 
 type VerdictSource = { label: string; url: string };
 type Verdict = {
@@ -96,19 +113,6 @@ const fmt = (n: number) => n.toLocaleString('en-US');
 const verdictsUpdatedAr = formatGregorianSyrianShort(verdictsMeta.asOf);
 const detaineesUpdatedAr = formatGregorianSyrianShort(meta.asOf);
 
-const PRESENCE_LABEL: Record<VerdictPresence, string> = {
-    in_person: 'وجاهي',
-    in_absentia: 'غيابي',
-    public_trial: 'جلسة علنية',
-};
-
-const VERDICT_CATEGORY_LABEL: Record<VerdictCategory, string> = {
-    death: 'إعدام',
-    life: 'مؤبد',
-    prison: 'سجن',
-    trial: 'قيد المحاكمة',
-};
-
 // Explicit cross-matching between hierarchy names and MoI individuals (where titles/spellings differ).
 const HIERARCHY_TO_INDIVIDUAL: Record<string, string> = {
     'محمد ابراهيم الشعار': 'محمد الشعار',
@@ -151,6 +155,11 @@ function verdictStamp(v: Verdict): string {
 
 const GROUP_SUIT_ORDER: CardSuitId[] = ['spades', 'clubs', 'hearts', 'diamonds'];
 
+const DECK_CARD_TARGET = new Map<
+    string,
+    { targetOption: SuggestionTargetOption; section: JusticeSectionKey }
+>();
+
 // Build the full playing-card deck from hierarchy + key convicted detainees not in hierarchy.
 const DECK_CARDS: DeckCardItem[] = (() => {
     const cards: DeckCardItem[] = [];
@@ -169,6 +178,14 @@ const DECK_CARDS: DeckCardItem[] = (() => {
         stampText: rootVerdict ? verdictStamp(rootVerdict) : undefined,
         isAce: true,
         verdictId: rootVerdict?.id,
+    });
+    DECK_CARD_TARGET.set('card-root', {
+        targetOption: {
+            id: hierarchyTargetId(hierarchy.root.name),
+            label: hierarchy.root.name,
+            subtitle: `هيكلية النظام · ${HIERARCHY_ROOT_GROUP_TITLE}`,
+        },
+        section: 'hierarchy',
     });
 
     // 2. The 4 branches mapped to the 4 playing-card suits
@@ -194,8 +211,9 @@ const DECK_CARDS: DeckCardItem[] = (() => {
                 stampText = 'موقوف';
             }
 
+            const cardId = `card-${suit}-${mIdx}`;
             cards.push({
-                id: `card-${suit}-${mIdx}`,
+                id: cardId,
                 rank: cardRankForIndex(rankIdx),
                 suit,
                 name: member.name,
@@ -208,6 +226,14 @@ const DECK_CARDS: DeckCardItem[] = (() => {
                 verdictId: verdict?.id,
                 detainedRole: individual?.role,
             });
+            DECK_CARD_TARGET.set(cardId, {
+                targetOption: {
+                    id: hierarchyTargetId(member.name),
+                    label: member.name,
+                    subtitle: `هيكلية النظام · ${group.title}`,
+                },
+                section: 'hierarchy',
+            });
         });
     });
 
@@ -215,7 +241,7 @@ const DECK_CARDS: DeckCardItem[] = (() => {
     const extraConvicted: { individualName: string; suit: CardSuitId }[] = [
         { individualName: 'عاطف نجيب', suit: 'spades' },
         { individualName: 'وسيم الأسد', suit: 'hearts' },
-        { individualName: 'دعاس حسين علي', suit: 'spades' },
+        { individualName: 'دعاس حسن علي', suit: 'spades' },
     ];
 
     extraConvicted.forEach((entry, idx) => {
@@ -224,8 +250,9 @@ const DECK_CARDS: DeckCardItem[] = (() => {
         if (!ind || !verdict) return;
 
         const suitCount = cards.filter((c) => c.suit === entry.suit).length;
+        const cardId = `card-extra-${idx}`;
         cards.push({
-            id: `card-extra-${idx}`,
+            id: cardId,
             rank: cardRankForIndex(suitCount),
             suit: entry.suit,
             name: ind.name,
@@ -236,6 +263,16 @@ const DECK_CARDS: DeckCardItem[] = (() => {
             stampText: verdictStamp(verdict),
             verdictId: verdict.id,
             detainedRole: ind.role,
+        });
+        DECK_CARD_TARGET.set(cardId, {
+            targetOption: {
+                id: verdict.id ? verdictTargetId(verdict.id) : detaineeTargetId(ind.name),
+                label: ind.name,
+                subtitle: verdict.id
+                    ? `حكم قضائي · ${verdict.verdictLabel}`
+                    : `قائمة الموقوفين · ${ind.role}`,
+            },
+            section: verdict.id ? 'verdict' : 'detainee',
         });
     });
 
@@ -252,44 +289,6 @@ const STATUS_SORT_WEIGHT: Record<DeckCardStatus, number> = {
 };
 
 type PageTab = 'deck' | 'verdicts' | 'detainees';
-
-interface DossierTarget {
-    name: string;
-    role: string;
-    sect?: string | null;
-    photo: string | null;
-    card?: DeckCardItem;
-    verdict?: Verdict;
-    detained?: Individual;
-}
-
-function VerdictBadge({
-    category,
-    label,
-    presence,
-}: {
-    category: VerdictCategory;
-    label: string;
-    presence: VerdictPresence;
-}) {
-    const tone =
-        category === 'death'
-            ? 'border-destructive/40 bg-destructive/10 text-destructive'
-            : category === 'trial'
-              ? 'border-warning/50 bg-warning/15 text-foreground'
-              : 'border-primary/30 bg-primary/10 text-primary';
-
-    return (
-        <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant="outline" className={cn('font-bold', tone)}>
-                {label}
-            </Badge>
-            <Badge variant="secondary" className="text-[11px] font-medium">
-                {PRESENCE_LABEL[presence]}
-            </Badge>
-        </div>
-    );
-}
 
 export default function JusticePage() {
     const [activeTab, setActiveTab] = useState<PageTab>('deck');
@@ -313,8 +312,61 @@ export default function JusticePage() {
     // Detainees filters
     const [detaineeQuery, setDetaineeQuery] = useState('');
 
-    // Shared Case Dossier Sheet
+    // Shared Case Dossier Dialog
     const [dossier, setDossier] = useState<DossierTarget | null>(null);
+
+    // Directory Suggestion Dialog
+    const [suggestionMounted, setSuggestionMounted] = useState(false);
+    const [suggestionOpen, setSuggestionOpen] = useState(false);
+    const [suggestionTarget, setSuggestionTarget] = useState<SuggestionTargetOption | null>(null);
+    const [suggestionKind, setSuggestionKind] = useState<SuggestionKind>('add');
+    const [suggestionSection, setSuggestionSection] = useState<JusticeSectionKey>('hierarchy');
+    const [suggestionReturnFocus, setSuggestionReturnFocus] = useState<HTMLElement | null>(null);
+
+    const suggestionTargets = useMemo(
+        () => buildJusticeSuggestionTargets({ verdicts, hierarchy, individuals }),
+        [],
+    );
+
+    const openSuggestion = (
+        target: SuggestionTargetOption | null,
+        kind: SuggestionKind,
+        section?: JusticeSectionKey,
+        returnFocusEl?: HTMLElement | null,
+    ) => {
+        const opener =
+            returnFocusEl !== undefined
+                ? returnFocusEl
+                : document.activeElement instanceof HTMLElement
+                  ? document.activeElement
+                  : null;
+        setSuggestionReturnFocus(opener);
+        setDossier(null);
+        setSuggestionTarget(target);
+        setSuggestionKind(target ? 'edit' : kind);
+        setSuggestionSection(
+            section ?? (target ? sectionForTargetId(target.id) : sectionForTab(activeTab)),
+        );
+        setSuggestionMounted(true);
+        setSuggestionOpen(true);
+    };
+
+    useAutoOpenSuggestion((targetId, context) => {
+        const match = targetId
+            ? suggestionTargets.find((item) => item.id === targetId) ?? null
+            : null;
+        if (match) {
+            openSuggestion(match, 'edit', sectionForTargetId(match.id), null);
+        } else {
+            const restoredKind = context.kind ?? 'add';
+            const restoredSection = isJusticeSectionKey(context.category)
+                ? context.category
+                : targetId
+                  ? sectionForTargetId(targetId)
+                  : sectionForTab(activeTab);
+            openSuggestion(null, restoredKind, restoredSection, null);
+        }
+    });
 
     // Summary counts
     const summary = useMemo(() => {
@@ -407,6 +459,12 @@ export default function JusticePage() {
         const verdict = card.verdictId ? VERDICT_BY_ID.get(card.verdictId) : undefined;
         const matchedIndName = HIERARCHY_TO_INDIVIDUAL[card.name] ?? card.name;
         const detained = INDIVIDUAL_BY_NAME.get(matchedIndName);
+        const mappedTarget = DECK_CARD_TARGET.get(card.id);
+        const fallbackTarget: SuggestionTargetOption = {
+            id: hierarchyTargetId(card.name),
+            label: card.name,
+            subtitle: `هيكلية النظام · ${SUITS[card.suit].branchTitle}`,
+        };
         setDossier({
             name: card.name,
             role: card.role,
@@ -415,6 +473,8 @@ export default function JusticePage() {
             card,
             verdict,
             detained,
+            targetOption: mappedTarget?.targetOption ?? fallbackTarget,
+            section: mappedTarget?.section ?? 'hierarchy',
         });
     };
 
@@ -431,6 +491,12 @@ export default function JusticePage() {
             card: matchedCard,
             verdict,
             detained: matchedInd,
+            targetOption: {
+                id: verdictTargetId(verdict.id),
+                label: verdict.name,
+                subtitle: `حكم قضائي · ${verdict.verdictLabel}`,
+            },
+            section: 'verdict',
         });
     };
 
@@ -447,6 +513,12 @@ export default function JusticePage() {
             card: matchedCard,
             verdict,
             detained: person,
+            targetOption: {
+                id: detaineeTargetId(person.name),
+                label: person.name,
+                subtitle: `قائمة الموقوفين · ${person.role}`,
+            },
+            section: 'detainee',
         });
     };
 
@@ -458,6 +530,16 @@ export default function JusticePage() {
                 divider
                 actions={
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-9 gap-1.5 bg-card shadow-none"
+                            onClick={() => openSuggestion(null, 'add')}
+                        >
+                            <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
+                            <span>اقتراح إضافة أو بلاغ خطأ</span>
+                        </Button>
                         <Badge variant="outline" className="font-medium">
                             الأحكام حتى {verdictsUpdatedAr}
                         </Badge>
@@ -492,15 +574,15 @@ export default function JusticePage() {
                                         + {fmt(summary.trialCount)} قيد المحاكمة
                                     </span>
                                 </div>
-                                <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] tabular-nums">
+                                <div className="mt-2 flex flex-wrap gap-1.5 text-xs tabular-nums">
                                     <span className="rounded-md bg-destructive/10 px-1.5 py-0.5 font-semibold text-destructive">
-                                        {fmt(summary.deathCount)} إعدام
+                                        إعدام {fmt(summary.deathCount)}
                                     </span>
                                     <span className="rounded-md bg-primary/10 px-1.5 py-0.5 font-semibold text-primary">
-                                        {fmt(summary.lifeCount)} مؤبد
+                                        مؤبد {fmt(summary.lifeCount)}
                                     </span>
                                     <span className="rounded-md bg-muted px-1.5 py-0.5 font-medium text-muted-foreground">
-                                        {fmt(summary.prisonCount)} سجن
+                                        سجن {fmt(summary.prisonCount)}
                                     </span>
                                 </div>
                             </CardContent>
@@ -534,7 +616,7 @@ export default function JusticePage() {
                                     <span className="text-xs text-muted-foreground">بطاقة في 4 فئات</span>
                                 </div>
                                 <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
-                                    {fmt(summary.stampedDeckCount)} بطاقة عليها حكم أو توقيف
+                                    {formatArabicCount(summary.stampedDeckCount, { one: 'بطاقة واحدة عليها', two: 'بطاقتان عليهما', few: 'بطاقات عليها', many: 'بطاقة عليها' })} حكم أو توقيف
                                 </p>
                             </CardContent>
                         </Card>
@@ -561,13 +643,13 @@ export default function JusticePage() {
                     <div
                         {...tabs.tabListProps}
                         aria-label="أقسام العدالة الانتقالية"
-                        className="flex items-center gap-6 overflow-x-auto border-b border-border no-scrollbar"
+                        className="grid grid-cols-3 border-b border-border sm:flex sm:items-center sm:gap-6"
                     >
                         {(
                             [
-                                { id: 'deck', label: 'مجموعة الأوراق', count: DECK_CARDS.length },
-                                { id: 'verdicts', label: 'سجل الأحكام والمحاكمات', count: verdicts.length },
-                                { id: 'detainees', label: 'الموقوفون والرتب', count: individuals.length },
+                                { id: 'deck', label: 'مجموعة الأوراق', shortLabel: 'الأوراق', count: DECK_CARDS.length },
+                                { id: 'verdicts', label: 'سجل الأحكام والمحاكمات', shortLabel: 'الأحكام', count: verdicts.length },
+                                { id: 'detainees', label: 'الموقوفون والرتب', shortLabel: 'الموقوفون', count: individuals.length },
                             ] as const
                         ).map((item) => {
                             const selected = activeTab === item.id;
@@ -577,13 +659,14 @@ export default function JusticePage() {
                                     type="button"
                                     {...tabs.tabProps(item.id)}
                                     className={cn(
-                                        'relative inline-flex shrink-0 items-center gap-2 pb-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                        'relative inline-flex items-center justify-center gap-1.5 pb-3 sm:gap-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                         selected
                                             ? 'text-foreground'
                                             : 'text-muted-foreground hover:text-foreground',
                                     )}
                                 >
-                                    <span>{item.label}</span>
+                                    <span className="sm:hidden">{item.shortLabel}</span>
+                                    <span className="max-sm:hidden">{item.label}</span>
                                     <span
                                         className={cn(
                                             'rounded-full px-2 py-0.5 text-xs tabular-nums',
@@ -647,7 +730,7 @@ export default function JusticePage() {
 
                                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                         <span className="tabular-nums">
-                                            عرض {fmt(filteredDeck.length)} بطاقة
+                                            عرض {formatArabicCount(filteredDeck.length, { one: 'بطاقة واحدة', two: 'بطاقتين', few: 'بطاقات', many: 'بطاقة' })}
                                         </span>
                                         <span aria-hidden="true">·</span>
                                         <button
@@ -655,7 +738,7 @@ export default function JusticePage() {
                                             onClick={() =>
                                                 setDeckSort((prev) => (prev === 'status' ? 'rank' : 'status'))
                                             }
-                                            className="font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                                            className="min-h-6 font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                                         >
                                             الترتيب: {deckSort === 'status' ? 'المحكومون والموقوفون أولاً' : 'حسب الفئة والرتبة'}
                                         </button>
@@ -665,11 +748,9 @@ export default function JusticePage() {
 
                             {/* Playing Cards Grid */}
                             {deckList.visibleItems.length === 0 ? (
-                                <Card>
-                                    <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                                        لا توجد بطاقات مطابقة لمعايير البحث الحالية.
-                                    </CardContent>
-                                </Card>
+                                <div className="rounded-xl bg-muted/35 py-12 text-center text-sm text-muted-foreground">
+                                    لا توجد بطاقات مطابقة لمعايير البحث الحالية.
+                                </div>
                             ) : (
                                 <>
                                     <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -731,7 +812,7 @@ export default function JusticePage() {
                                         ]}
                                     />
                                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
-                                        <span>{fmt(filteredVerdicts.length)} سجل قضائي موثّق</span>
+                                        <span>{formatArabicCount(filteredVerdicts.length, { one: 'سجل قضائي موثّق', two: 'سجلان قضائيان موثّقان', few: 'سجلات قضائية موثّقة', many: 'سجلاً قضائياً موثّقاً', hundred: 'سجل قضائي موثّق' })}</span>
                                         <span aria-hidden="true">·</span>
                                         <a
                                             href={verdictsMeta.researchUrl}
@@ -747,11 +828,9 @@ export default function JusticePage() {
                             </div>
 
                             {filteredVerdicts.length === 0 ? (
-                                <Card>
-                                    <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                                        لا توجد أحكام مطابقة لعبارة البحث.
-                                    </CardContent>
-                                </Card>
+                                <div className="rounded-xl bg-muted/35 py-12 text-center text-sm text-muted-foreground">
+                                    لا توجد أحكام مطابقة لعبارة البحث.
+                                </div>
                             ) : (
                                 <ResponsiveTable
                                     items={filteredVerdicts}
@@ -760,7 +839,7 @@ export default function JusticePage() {
                                     desktopHeader={
                                         <TableRow>
                                             <TableHead className="w-32 text-start">التاريخ</TableHead>
-                                            <TableHead className="text-start">المدان والصفة السابقة</TableHead>
+                                            <TableHead className="text-start">الاسم والصفة السابقة</TableHead>
                                             <TableHead className="w-52 text-start">منطوق الحكم</TableHead>
                                             <TableHead className="w-52 text-start">المحكمة</TableHead>
                                             <TableHead className="w-36 text-end">التفاصيل</TableHead>
@@ -796,7 +875,7 @@ export default function JusticePage() {
                                                                     <span
                                                                         dir="ltr"
                                                                         className={cn(
-                                                                            'rounded border border-border bg-muted/60 px-1.5 py-0.5 text-[11px] font-bold',
+                                                                            'rounded border border-border bg-muted/60 px-1.5 py-0.5 text-xs font-bold',
                                                                             SUITS[matchedCard.suit].isRed
                                                                                 ? 'text-destructive'
                                                                                 : 'text-foreground',
@@ -826,7 +905,7 @@ export default function JusticePage() {
                                                 </TableCell>
                                                 <TableCell className="align-top text-xs text-muted-foreground">
                                                     <div>{v.court}</div>
-                                                    <div className="mt-1 text-[11px] text-muted-foreground/80">
+                                                    <div className="mt-1 text-xs text-muted-foreground/80">
                                                         {v.channel}
                                                     </div>
                                                 </TableCell>
@@ -865,7 +944,7 @@ export default function JusticePage() {
                                                 {v.summary}
                                             </p>
                                             <div className="flex items-center justify-between pt-1">
-                                                <span className="text-[11px] text-muted-foreground">
+                                                <span className="text-xs text-muted-foreground">
                                                     {v.channel}
                                                 </span>
                                                 <Button
@@ -903,7 +982,7 @@ export default function JusticePage() {
                                         {ranks.map((rank) => (
                                             <div
                                                 key={rank.ar}
-                                                className="rounded-xl border border-border bg-muted/40 p-3 text-center"
+                                                className="rounded-xl bg-muted/35 p-3 text-center"
                                             >
                                                 <div className="text-xl font-extrabold text-foreground tabular-nums">
                                                     {fmt(rank.count)}
@@ -950,10 +1029,10 @@ export default function JusticePage() {
                                                     src={person.photo}
                                                     alt=""
                                                     loading="lazy"
-                                                    className="h-18 w-18 shrink-0 rounded-xl border border-border bg-muted object-cover"
+                                                    className="h-18 w-18 shrink-0 rounded-xl bg-muted object-cover"
                                                 />
                                             ) : (
-                                                <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+                                                <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                                                     <User className="h-7 w-7" aria-hidden="true" />
                                                 </div>
                                             )}
@@ -991,181 +1070,86 @@ export default function JusticePage() {
                 </div>
 
                 {/* Sources & Methodology Footer */}
-                <section aria-labelledby="sources-heading" className="pt-2">
-                    <Card className="bg-muted/25">
-                        <CardContent className="p-5 space-y-3">
-                            <h2 id="sources-heading" className="text-sm font-bold text-foreground">
-                                المصادر ومنهجية التوثيق
-                            </h2>
-                            <p className="text-xs text-muted-foreground leading-relaxed">
-                                تستند بيانات هذه الصفحة إلى المنشورات الرسمية المباشرة لكل من وزارة الداخلية السورية (بيانات التوقيف حتى {detaineesUpdatedAr})، ووزارة العدل السورية، والهيئة الوطنية للعدالة الانتقالية، ووكالة سانا (سجل الأحكام حتى {verdictsUpdatedAr})، بالاعتماد على دراسة ورصد{' '}
-                                <a
-                                    href={verdictsMeta.researchUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="font-semibold text-primary hover:underline"
-                                >
-                                    {verdictsMeta.researchSource} (jard.chat)
-                                </a>{' '}
-                                لتتبع الأحكام القضائية. يفرّق السجل بين <strong className="text-foreground">الحكم الوجاهي</strong> (بحضور المتهم الموقوف) و<strong className="text-foreground">الحكم الغيابي</strong> (بحق الفارين) و<strong className="text-foreground">المحاكمة الجارية</strong>.
-                            </p>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-                                <a
-                                    href={verdictsMeta.researchUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                                >
-                                    <span>سجل الأحكام في {verdictsMeta.researchSource} (jard.chat)</span>
-                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                </a>
-                                {verdictsMeta.officialSources.map((src) => (
-                                    <a
-                                        key={src.url}
-                                        href={src.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground hover:underline"
-                                    >
-                                        <span>{src.name}</span>
-                                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                    </a>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
+                <section aria-labelledby="sources-heading" className="border-t border-border pt-6 space-y-3">
+                    <h2 id="sources-heading" className="text-sm font-bold text-foreground">
+                        المصادر ومنهجية التوثيق
+                    </h2>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                        تستند بيانات هذه الصفحة إلى المنشورات الرسمية المباشرة لكل من وزارة الداخلية السورية (بيانات التوقيف حتى {detaineesUpdatedAr})، ووزارة العدل السورية، والهيئة الوطنية للعدالة الانتقالية، ووكالة سانا (سجل الأحكام حتى {verdictsUpdatedAr})، بالاعتماد على دراسة ورصد{' '}
+                        <a
+                            href={verdictsMeta.researchUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-primary hover:underline"
+                        >
+                            {verdictsMeta.researchSource} (jard.chat)
+                        </a>{' '}
+                        لتتبع الأحكام القضائية. يفرّق السجل بين <strong className="text-foreground">الحكم الوجاهي</strong> (بحضور المتهم الموقوف) و<strong className="text-foreground">الحكم الغيابي</strong> (بحق الفارين) و<strong className="text-foreground">المحاكمة الجارية</strong>.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                        <a
+                            href={verdictsMeta.researchUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                        >
+                            <span>سجل الأحكام في {verdictsMeta.researchSource} (jard.chat)</span>
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                        {verdictsMeta.officialSources.map((src) => (
+                            <a
+                                key={src.url}
+                                href={src.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground hover:underline"
+                            >
+                                <span>{src.name}</span>
+                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                            </a>
+                        ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                        هل لاحظت خطأً في الأسماء أو المناصب أو الأحكام، أو لديك تحديث موثّق تود إضافته؟ يمكنك{' '}
+                        <button
+                            type="button"
+                            onClick={() => openSuggestion(null, 'edit', 'general')}
+                            className="font-semibold text-primary underline underline-offset-4 hover:text-primary/80"
+                        >
+                            إرسال اقتراح أو بلاغ خطأ
+                        </button>{' '}
+                        ليراجعه فريق التحرير.
+                    </p>
                 </section>
             </PageBody>
 
-            {/* Case Dossier Sheet */}
-            <Sheet open={dossier !== null} onOpenChange={(open) => !open && setDossier(null)}>
-                <SheetContent side="left" className="w-full overflow-y-auto sm:max-w-md">
-                    {dossier && (
-                        <>
-                            <SheetHeader className="text-start">
-                                <div className="flex items-center gap-4 pt-2">
-                                    {dossier.photo ? (
-                                        <img
-                                            src={dossier.photo}
-                                            alt=""
-                                            className="h-20 w-20 shrink-0 rounded-xl border border-border bg-muted object-cover"
-                                        />
-                                    ) : (
-                                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
-                                            <User className="h-8 w-8" aria-hidden="true" />
-                                        </div>
-                                    )}
-                                    <div className="min-w-0 space-y-1">
-                                        {dossier.card && (
-                                            <div className="flex items-center gap-1.5 text-xs">
-                                                <span
-                                                    dir="ltr"
-                                                    className={cn(
-                                                        'rounded border border-border bg-muted px-1.5 py-0.5 font-black',
-                                                        SUITS[dossier.card.suit].isRed
-                                                            ? 'text-destructive'
-                                                            : 'text-foreground',
-                                                    )}
-                                                >
-                                                    {dossier.card.rank}
-                                                    {SUITS[dossier.card.suit].glyph}
-                                                </span>
-                                                <span className="text-muted-foreground">
-                                                    {SUITS[dossier.card.suit].branchTitle}
-                                                </span>
-                                            </div>
-                                        )}
-                                        <SheetTitle className="text-lg font-extrabold leading-snug">
-                                            {dossier.name}
-                                        </SheetTitle>
-                                        <SheetDescription className="text-xs leading-relaxed">
-                                            {dossier.role || 'من رموز النظام البائد'}
-                                        </SheetDescription>
-                                        <SectDetail sect={dossier.sect} />
-                                    </div>
-                                </div>
-                            </SheetHeader>
+            <DossierDialog
+                dossier={dossier}
+                onClose={() => setDossier(null)}
+                onSuggest={(target, opener) =>
+                    openSuggestion(target.targetOption, 'edit', target.section, opener)
+                }
+                detaineesSource={meta.source}
+                detaineesUpdatedAr={detaineesUpdatedAr}
+                researchSource={verdictsMeta.researchSource}
+                researchUrl={verdictsMeta.researchUrl}
+            />
 
-                            <div className="mt-6 space-y-5">
-                                {dossier.verdict ? (
-                                    <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="text-xs font-bold text-foreground">
-                                                الحكم القضائي الموثّق
-                                            </span>
-                                            <span className="text-xs text-muted-foreground tabular-nums">
-                                                {formatGregorianSyrianShort(dossier.verdict.date)}
-                                            </span>
-                                        </div>
-
-                                        <VerdictBadge
-                                            category={dossier.verdict.verdictCategory}
-                                            label={dossier.verdict.verdictLabel}
-                                            presence={dossier.verdict.presence}
-                                        />
-
-                                        <div className="text-xs text-muted-foreground">
-                                            <strong className="text-foreground">المحكمة:</strong>{' '}
-                                            {dossier.verdict.court}
-                                        </div>
-
-                                        <p className="text-sm text-foreground leading-relaxed">
-                                            {dossier.verdict.summary}
-                                        </p>
-
-                                        {dossier.verdict.sources.length > 0 && (
-                                            <div className="border-t border-border pt-3 space-y-1.5">
-                                                <div className="text-xs font-semibold text-muted-foreground">
-                                                    المصادر الرسمية المباشرة:
-                                                </div>
-                                                {dossier.verdict.sources.map((src) => (
-                                                    <a
-                                                        key={src.url}
-                                                        href={src.url}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-primary hover:bg-muted/50"
-                                                    >
-                                                        <span>{src.label}</span>
-                                                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                                    </a>
-                                                ))}
-                                                <a
-                                                    href={verdictsMeta.researchUrl}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="flex items-center justify-between rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
-                                                >
-                                                    <span>رصد وتوثيق: {verdictsMeta.researchSource} (jard.chat)</span>
-                                                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                                </a>
-                                            </div>
-                                        )}
-                                    </div>
-                                ) : dossier.detained ? (
-                                    <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-2">
-                                        <Badge variant="secondary" className="font-bold">
-                                            موقوف لدى وزارة الداخلية
-                                        </Badge>
-                                        <p className="text-xs text-muted-foreground leading-relaxed">
-                                            مدرج ضمن قائمة الموقوفين المعلنة من {meta.source} حتى {detaineesUpdatedAr}، ولم يصدر بحقه حكم قضائي معلن في السجل حتى الآن.
-                                        </p>
-                                    </div>
-                                ) : (
-                                    <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-2">
-                                        <Badge variant="outline" className="font-semibold">
-                                            غير مدرج في قوائم التوقيف أو الأحكام
-                                        </Badge>
-                                        <p className="text-xs text-muted-foreground leading-relaxed">
-                                            مدرج ضمن هيكلية النظام البائد، ولم يُعلن رسمياً عن توقيفه أو صدور حكم قضائي بحقه في السجلات المرصودة حتى الآن.
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
-                        </>
-                    )}
-                </SheetContent>
-            </Sheet>
+            {suggestionMounted && (
+                <Suspense fallback={null}>
+                    <DirectorySuggestionDialog
+                        module="justice"
+                        open={suggestionOpen}
+                        onOpenChange={setSuggestionOpen}
+                        defaultKind={suggestionKind}
+                        fixedTarget={suggestionTarget}
+                        targets={suggestionTargets}
+                        categories={JUSTICE_SECTION_OPTIONS}
+                        defaultCategoryId={suggestionSection}
+                        returnFocusTo={suggestionReturnFocus}
+                    />
+                </Suspense>
+            )}
         </MainLayout>
     );
 }

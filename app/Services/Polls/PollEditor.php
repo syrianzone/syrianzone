@@ -6,9 +6,11 @@ use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Polls\PollActionException;
 use App\Models\Candidate;
 use App\Models\CandidateGroup;
+use App\Models\GovtOfficial;
 use App\Models\Poll;
 use App\Services\TierlistLeaderboard;
 use App\Support\Auth\Actor;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -206,16 +208,37 @@ final class PollEditor
         $this->policy->authorize($actor, PollPolicy::CREATE);
         $this->assertGroupOfPoll($attributes['candidate_group_id'] ?? null, $attributes['poll_id'] ?? null);
 
-        $candidate = Candidate::create([
-            'id' => (string) Str::uuid(),
-            'category' => 'minister',
-            'sort' => 0,
-            ...$attributes,
-        ]);
+        if (array_key_exists('govt_official_id', $attributes)) {
+            $rawOfficialId = $attributes['govt_official_id'];
+            $attributes['govt_official_id'] = is_string($rawOfficialId) && trim($rawOfficialId) !== ''
+                ? trim($rawOfficialId)
+                : null;
+        }
+
+        $newOfficialId = $attributes['govt_official_id'] ?? null;
+
+        $candidate = DB::transaction(function () use ($attributes, $newOfficialId): Candidate {
+            if ($newOfficialId !== null) {
+                $this->clearDisplacedCandidateLinks($newOfficialId, null);
+            }
+
+            $candidate = Candidate::create([
+                'id' => (string) Str::uuid(),
+                'category' => 'minister',
+                'sort' => 0,
+                ...$attributes,
+            ]);
+
+            if ($newOfficialId !== null) {
+                $this->syncOfficialCandidateLink($candidate);
+            }
+
+            return $candidate;
+        });
 
         $this->forgetLeaderboard($candidate->poll_id);
 
-        return $candidate->fresh();
+        return $candidate->fresh(['group', ...Candidate::GOVT_OFFICIAL_MEDIA_RELATIONS]);
     }
 
     /**
@@ -229,11 +252,29 @@ final class PollEditor
         $this->policy->authorize($actor, PollPolicy::EDIT);
         $this->assertGroupOfPoll($attributes['candidate_group_id'] ?? null, $candidate->poll_id);
 
-        $candidate->update($attributes);
+        $syncOfficial = array_key_exists('govt_official_id', $attributes);
+        if ($syncOfficial) {
+            $rawOfficialId = $attributes['govt_official_id'];
+            $attributes['govt_official_id'] = is_string($rawOfficialId) && trim($rawOfficialId) !== ''
+                ? trim($rawOfficialId)
+                : null;
+        }
+
+        DB::transaction(function () use ($candidate, $attributes, $syncOfficial): void {
+            if ($syncOfficial && $attributes['govt_official_id'] !== null) {
+                $this->clearDisplacedCandidateLinks($attributes['govt_official_id'], $candidate->id);
+            }
+
+            $candidate->update($attributes);
+
+            if ($syncOfficial) {
+                $this->syncOfficialCandidateLink($candidate);
+            }
+        });
 
         $this->forgetLeaderboard($candidate->poll_id);
 
-        return $candidate;
+        return $candidate->fresh(['group', ...Candidate::GOVT_OFFICIAL_MEDIA_RELATIONS]);
     }
 
     /**
@@ -319,6 +360,40 @@ final class PollEditor
         if (! CandidateGroup::where('id', $groupId)->where('poll_id', $pollId)->exists()) {
             throw PollActionException::groupOfAnotherPoll();
         }
+    }
+
+    private function clearDisplacedCandidateLinks(string $officialId, ?string $exceptCandidateId): void
+    {
+        Candidate::query()
+            ->where('govt_official_id', $officialId)
+            ->when($exceptCandidateId !== null, fn ($q) => $q->whereKeyNot($exceptCandidateId))
+            ->update(['govt_official_id' => null]);
+
+        $displacedCandidateId = GovtOfficial::query()
+            ->whereKey($officialId)
+            ->value('candidate_id');
+
+        if ($displacedCandidateId !== null && $displacedCandidateId !== $exceptCandidateId) {
+            Candidate::query()
+                ->whereKey($displacedCandidateId)
+                ->update(['govt_official_id' => null]);
+        }
+    }
+
+    private function syncOfficialCandidateLink(Candidate $candidate): void
+    {
+        GovtOfficial::query()
+            ->where('candidate_id', $candidate->id)
+            ->when($candidate->govt_official_id !== null, fn ($q) => $q->whereKeyNot($candidate->govt_official_id))
+            ->update(['candidate_id' => null]);
+
+        if ($candidate->govt_official_id === null) {
+            return;
+        }
+
+        GovtOfficial::query()
+            ->whereKey($candidate->govt_official_id)
+            ->update(['candidate_id' => $candidate->id]);
     }
 
     /**

@@ -41,6 +41,7 @@ final class ArrayKeysRule implements AllRulesSchemasTransformer
         }
 
         $object = new ObjectType;
+        $object->nullable($previous->nullable);
         $object->setDescription($previous->description);
         $schemaBag->set($field, $object);
 

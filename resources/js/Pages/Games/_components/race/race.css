@@ -1,0 +1,604 @@
+/* The race boards, «برسيس» and «لودو» (`RaceTable`).
+
+   `.sz-race` fills what the header leaves, like a card table, and the stage in
+   it places everything around one rectangle: the board, at `--bx`, `--by`, as
+   large as `--bw`, `--bh`. Each game says how large that is (barsis.css,
+   ludo.css). The board is a container of its own, so a piece on it is placed in
+   parts of the board. */
+.sz-race {
+    container: race / size;
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    overflow: clip;
+}
+
+.sz-race__stage {
+    position: absolute;
+    inset: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sz-board {
+    container: board / size;
+    position: absolute;
+    left: var(--bx);
+    top: var(--by);
+    width: var(--bw);
+    height: var(--bh);
+}
+
+.sz-board__pieces {
+    position: absolute;
+    inset: 0;
+    /* The shells fly over all of them, whatever their order among themselves. */
+    isolation: isolate;
+    touch-action: manipulation;
+    /* Keyboard focus only waits here between two turns. */
+    outline: none;
+}
+
+/* ---- Pieces -------------------------------------------------------------- */
+.sz-piece {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--piece);
+    height: var(--piece-h);
+    margin: calc(var(--piece-h) * var(--foot) * -1) 0 0 calc(var(--piece) / -2);
+}
+
+/* Positioned, so it is drawn over the shadow and the ring. */
+.sz-piece__drawing {
+    position: relative;
+    display: block;
+    height: 100%;
+    transform-origin: 50% 80%;
+}
+
+.sz-piece__drawing > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transition: transform 260ms var(--world-ease);
+    transform-origin: 50% 85%;
+}
+
+.sz-piece--crowded svg {
+    transform: scale(0.84);
+}
+
+.sz-piece--home svg {
+    transform: scale(0.8);
+}
+
+/* Its shadow, on the board under it. */
+.sz-piece::before {
+    content: '';
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: calc(var(--foot) * 100% - var(--piece) * 0.18);
+    height: calc(var(--piece) * 0.42);
+    border-radius: 50%;
+    background: rgb(20 5 10 / 0.38);
+}
+
+/* Disabled for the keyboard only: stronger than the world's rule for a disabled button. */
+.sz-board__pieces .sz-piece--landing[aria-disabled='true'] {
+    cursor: pointer;
+}
+
+/* May move now: it stands in a ring of light and does not stand still. */
+.sz-piece--ready {
+    cursor: pointer;
+    outline: none;
+}
+
+.sz-piece--ready::before {
+    inset-inline: -18%;
+    top: calc(var(--foot) * 100% - var(--piece) * 0.4);
+    height: calc(var(--piece) * 0.8);
+    background: hsl(0 0% 100% / 0.28);
+    box-shadow: 0 0 0 0.14rem #fff, 0 0 1rem 0.2rem hsl(0 0% 100% / 0.65);
+    animation: sz-ready 1000ms ease-in-out infinite alternate;
+}
+
+.sz-piece--ready::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+}
+
+.sz-piece--ready .sz-piece__drawing {
+    animation: sz-bob 500ms ease-in-out infinite alternate;
+}
+
+.sz-piece--ready:focus-visible::before {
+    box-shadow: 0 0 0 0.14rem #fff, 0 0 0 0.4rem hsl(var(--world-lamp));
+}
+
+@media (hover: hover) {
+    .sz-piece--ready:hover svg {
+        transform: scale(1.14);
+    }
+}
+
+.sz-piece--ready:active svg {
+    transform: scale(0.88);
+}
+
+@keyframes sz-ready {
+    from {
+        opacity: 0.55;
+    }
+}
+
+@keyframes sz-bob {
+    to {
+        transform: translateY(-14%);
+    }
+}
+
+/* Where a piece can go: a ring on the square, and the way there. */
+.sz-landing,
+.sz-trail,
+.sz-hit {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    translate: -50% -50%;
+}
+
+.sz-landing {
+    width: calc(var(--piece) * 0.95);
+    height: calc(var(--piece) * 0.95);
+    border: 0.15rem dashed rgb(255 255 255 / 0.85);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.sz-landing--shown {
+    border-style: solid;
+    border-color: #fff;
+    background: rgb(255 255 255 / 0.3);
+    animation: sz-landing 700ms ease-in-out infinite alternate;
+}
+
+.sz-trail {
+    width: calc(var(--piece) * 0.24);
+    height: calc(var(--piece) * 0.24);
+    background: #fff;
+    box-shadow: 0 0 0 0.08rem rgb(20 5 10 / 0.4);
+}
+
+@keyframes sz-landing {
+    to {
+        transform: scale(1.16);
+    }
+}
+
+/* A piece is taken. */
+.sz-hit {
+    width: calc(var(--piece) * 2.6);
+    height: calc(var(--piece) * 2.6);
+    border: calc(var(--piece) * 0.22) solid #fff;
+    opacity: 0;
+    animation: sz-hit 420ms ease-out;
+}
+
+@keyframes sz-hit {
+    from {
+        opacity: 1;
+        transform: scale(0.2);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1);
+    }
+}
+
+/* ---- The players --------------------------------------------------------- */
+.sz-place {
+    --face: 2.6rem;
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+/* The face is on the outside. */
+.sz-place--0,
+.sz-place--1 {
+    align-items: flex-end;
+}
+
+.sz-place--2,
+.sz-place--3 {
+    align-items: flex-start;
+}
+
+.sz-place__plate {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    padding: 0.2rem;
+    padding-left: 0.8rem;
+    border-radius: 999px;
+    background: hsl(var(--world-deep));
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: background-color 200ms, color 200ms, box-shadow 200ms;
+}
+
+.sz-place--0 .sz-place__plate,
+.sz-place--1 .sz-place__plate {
+    flex-direction: row-reverse;
+}
+
+.sz-place--2 .sz-place__plate,
+.sz-place--3 .sz-place__plate {
+    padding-left: 0.2rem;
+    padding-right: 0.8rem;
+}
+
+.sz-place--turn .sz-place__plate {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    box-shadow: 0 0 0 0.3rem hsl(var(--world-lamp) / 0.25);
+}
+
+.sz-place__face {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--face);
+    height: var(--face);
+    border-radius: 50%;
+    overflow: hidden;
+    border: 0.18rem solid var(--own);
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+/* The reader's own seat shows the pieces they play. */
+.sz-place--me .sz-place__face {
+    background: hsl(var(--world-raised));
+}
+
+.sz-place--me .sz-place__face > svg {
+    height: 74%;
+}
+
+.sz-place__fuse {
+    position: absolute;
+    right: 0.05rem;
+    top: 0.05rem;
+    width: calc(var(--face) + 0.3rem);
+    height: calc(var(--face) + 0.3rem);
+    transform: rotate(-90deg);
+}
+
+.sz-place--2 .sz-place__fuse,
+.sz-place--3 .sz-place__fuse {
+    right: auto;
+    left: 0.05rem;
+}
+
+.sz-place__fuse circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 1s linear;
+}
+
+.sz-place__words {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.sz-place__name > .sz-tbl__clock {
+    padding: 0 0.45rem;
+    background: hsl(var(--world-lamp-ink));
+    color: hsl(var(--world-lamp));
+}
+
+.sz-place__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The reader's name and their clock. Where only one fits, it is the clock: the
+   name wraps onto a line below, which is not shown. */
+.sz-place__name:has(> .sz-tbl__clock) {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-content: flex-end;
+    column-gap: 0.4rem;
+    height: 1.2em;
+}
+
+/* Two against two: our side's names in the lamp's colour, as at the card tables. */
+.sz-place--ours:not(.sz-place--turn) .sz-place__name {
+    color: hsl(var(--world-lamp));
+}
+
+/* Four places at home, filled as the pieces arrive. */
+.sz-place__homes {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.sz-place__home {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.09rem currentColor;
+    opacity: 0.55;
+}
+
+.sz-place__home--in {
+    background: var(--own);
+    box-shadow: 0 0 0 0.09rem currentColor;
+    opacity: 1;
+    animation: sz-tbl-pop 420ms var(--world-spring) both;
+}
+
+.sz-place__values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.7rem;
+}
+
+.sz-place__values > span:not(.sr-only) {
+    position: relative;
+    min-width: 1.75rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-align: center;
+    animation: sz-tbl-pop 360ms var(--world-spring) both;
+}
+
+.sz-place__says {
+    position: absolute;
+    z-index: 5;
+    width: max-content;
+    max-width: min(17rem, 62cqw);
+    padding: 0.4rem 0.8rem;
+    border-radius: 1rem;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+    animation: sz-tbl-says both;
+}
+
+.sz-place__says::before {
+    content: '';
+    position: absolute;
+    border: 0.45rem solid transparent;
+}
+
+.sz-place--1 .sz-place__says,
+.sz-place--2 .sz-place__says {
+    top: calc(var(--face) + 1rem);
+}
+
+.sz-place--1 .sz-place__says::before,
+.sz-place--2 .sz-place__says::before {
+    bottom: 100%;
+    border-top-width: 0;
+    border-bottom-color: hsl(var(--world-ink));
+}
+
+.sz-place--0 .sz-place__says,
+.sz-place--3 .sz-place__says {
+    bottom: calc(100% + 0.6rem);
+}
+
+.sz-place--0 .sz-place__says::before,
+.sz-place--3 .sz-place__says::before {
+    top: 100%;
+    border-bottom-width: 0;
+    border-top-color: hsl(var(--world-ink));
+}
+
+.sz-place--0 .sz-place__says::before,
+.sz-place--1 .sz-place__says::before {
+    right: 1rem;
+}
+
+.sz-place--2 .sz-place__says::before,
+.sz-place--3 .sz-place__says::before {
+    left: 1rem;
+}
+
+/* The computer has the reader's seat: the way back, on a board that plays on. */
+.sz-race__note {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--by) + var(--bh) / 2);
+    z-index: 4;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    width: max-content;
+    max-width: calc(100cqw - 1.5rem);
+    padding: 0.9rem 1.25rem 1.1rem;
+    border-radius: 1.5rem;
+    background: hsl(var(--world-deep));
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.35);
+    font-size: 1.125rem;
+    font-weight: 700;
+    translate: -50% -50%;
+}
+
+/* Once the die has stopped on the third six: why the turn goes. */
+.sz-race__note--sixes {
+    pointer-events: none;
+    animation: sz-note-sixes 260ms var(--world-ease) 760ms backwards;
+}
+
+@keyframes sz-note-sixes {
+    from {
+        scale: 0.8;
+        opacity: 0;
+    }
+}
+
+/* ---- The end ------------------------------------------------------------- */
+/* Everyone's four pieces, whoever won first in the lamp's colour. */
+.sz-stand {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.sz-stand__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 0.3rem 1.1rem;
+    border-radius: 999px;
+    background: hsl(var(--world-deep));
+    font-weight: 700;
+}
+
+.sz-stand__row--won {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+.sz-stand__name {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* On a light ground of their own, so the black ones read on any row. */
+.sz-stand__pieces {
+    display: flex;
+    gap: 0.2rem;
+}
+
+.sz-race--barsis .sz-stand__pieces {
+    margin-inline-end: -0.7rem;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: hsl(var(--world-raised));
+}
+
+.sz-stand__pieces > span {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.9rem;
+}
+
+.sz-stand__pieces svg {
+    max-width: 100%;
+    height: 100%;
+}
+
+.sz-stand__left {
+    opacity: 0.25;
+}
+
+/* ---- The race in one line, in the band above ----------------------------- */
+.sz-bar--race {
+    align-items: center;
+}
+
+.sz-bar--race:not(:has(> .sz-bar__score + .sz-way + .sz-bar__score)) {
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.sz-way {
+    container-type: inline-size;
+    position: relative;
+    height: 2.4rem;
+}
+
+.sz-way::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: hsl(var(--world-ink) / 0.18);
+}
+
+.sz-way__piece {
+    --w: 1.35rem;
+    position: absolute;
+    right: 0;
+    bottom: 0.3rem;
+    width: var(--w);
+    /* Side by side when they are as far as each other. */
+    transform: translateX(max((var(--w) - 100cqw), var(--p) * (var(--w) - 100cqw) - var(--beside) * 0.8rem));
+    transition: transform 700ms var(--world-ease);
+}
+
+.sz-way__piece > svg {
+    display: block;
+    width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-race *,
+    .sz-race *::before,
+    .sz-bar--race * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ---- A large table has room for larger players ---------------------------- */
+@container race (min-width: 64rem) and (min-height: 40rem) and (min-aspect-ratio: 6/5) {
+    .sz-race .sz-place {
+        --face: 3.75rem;
+    }
+
+    .sz-race .sz-place__plate {
+        gap: 0.65rem;
+        font-size: 1.125rem;
+    }
+
+    .sz-race .sz-place--0 .sz-place__plate,
+    .sz-race .sz-place--1 .sz-place__plate {
+        padding-left: 1.2rem;
+    }
+
+    .sz-race .sz-place--2 .sz-place__plate,
+    .sz-race .sz-place--3 .sz-place__plate {
+        padding-right: 1.2rem;
+    }
+
+    .sz-race .sz-place__home {
+        width: 0.8rem;
+        height: 0.8rem;
+    }
+}

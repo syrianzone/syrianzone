@@ -138,9 +138,9 @@ describe('scoring', () => {
     expect(tarneebScore(10, 1, [3, 10])).toEqual([0, 10]);
   });
 
-  it('gives the bid to the defenders when the contract fails', () => {
-    expect(tarneebScore(9, 0, [8, 5])).toEqual([0, 9]);
-    expect(tarneebScore(10, 1, [4, 9])).toEqual([10, 0]);
+  it('takes the bid from the team that missed it, and pays the defenders their own tricks', () => {
+    expect(tarneebScore(9, 0, [8, 5])).toEqual([-9, 5]);
+    expect(tarneebScore(10, 1, [4, 9])).toEqual([4, -10]);
   });
 });
 
@@ -153,6 +153,7 @@ describe('kaboot', () => {
   it('pays a sweep bonus for taking all thirteen on a lower bid', () => {
     expect(tarneebScore(9, 0, [13, 0])).toEqual([16, 0]); // 13 tricks + 3
     expect(tarneebScore(11, 1, [0, 13])).toEqual([0, 16]);
+    expect(tarneebScore(7, 0, [0, 13])).toEqual([-7, 16]); // the defenders' sweep
   });
 
   it('charges the declarer and pays the defenders double when a kaboot fails', () => {

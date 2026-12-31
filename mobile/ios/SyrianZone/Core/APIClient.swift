@@ -298,7 +298,7 @@ extension APIClient: DependencyKey {
         try await client.v1_atlas_index().ok.body.json.data
       },
       atlasEnvironment: {
-        try await client.v1_atlas_environment().ok.body.json.data
+        try await client.v1_atlas_environment().ok.body.json.data.orThrow()
       },
       priorities: {
         try await client.v1_priorities_index().ok.body.json.data

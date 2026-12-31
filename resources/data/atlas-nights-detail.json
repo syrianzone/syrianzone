@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "product": "VNP46A3.002",
+  "overview_sha256": "5cd6395f3fbb",
+  "grid": {
+    "cols": 2662,
+    "rows": 1815,
+    "first_lon": 33.06458333333333,
+    "first_lat": 38.68541666666667,
+    "step_lon": 0.004166666666666667,
+    "step_lat": -0.004166666666666667,
+    "order": "north-west-row-major",
+    "mask": "syria-centre-even-odd-v1",
+    "boundary_sha256": "fc354ce94dbc3c72518f4b67530467654d86a1cea680647ea5bc5dbb717bea60"
+  },
+  "encoding": "zlib-uint8-mask-lsb",
+  "months": [
+    {
+      "ym": "2012-10",
+      "asset": "/assets/atlas/nights/detail/2012-10-d0010e566b430983a0540cde6ae67baa0c88d761fdcfb8715af2de2b24846532.bin",
+      "bytes": 272380,
+      "sha256": "d0010e566b430983a0540cde6ae67baa0c88d761fdcfb8715af2de2b24846532",
+      "sources": [
+        "VNP46A3.A2012275.h21v05.002.2025086115502.h5",
+        "VNP46A3.A2012275.h22v05.002.2025086115523.h5"
+      ]
+    },
+    {
+      "ym": "2016-01",
+      "asset": "/assets/atlas/nights/detail/2016-01-9adebd4db6783306f03b023efb417645ff1cbc012d6312aa3dae7ffbb043ff92.bin",
+      "bytes": 69157,
+      "sha256": "9adebd4db6783306f03b023efb417645ff1cbc012d6312aa3dae7ffbb043ff92",
+      "sources": [
+        "VNP46A3.A2016001.h21v05.002.2025101112534.h5",
+        "VNP46A3.A2016001.h22v05.002.2025101112530.h5"
+      ]
+    },
+    {
+      "ym": "2025-06",
+      "asset": "/assets/atlas/nights/detail/2025-06-9ebc33912536c1d26edf7c8b327b957d9181218963b572f3beeaf1c534e47ad7.bin",
+      "bytes": 498810,
+      "sha256": "9ebc33912536c1d26edf7c8b327b957d9181218963b572f3beeaf1c534e47ad7",
+      "sources": [
+        "VNP46A3.A2025152.h21v05.002.2026064134301.h5",
+        "VNP46A3.A2025152.h22v05.002.2026064134255.h5"
+      ]
+    },
+    {
+      "ym": "2026-01",
+      "asset": "/assets/atlas/nights/detail/2026-01-9c8b4be278befc6bc429680b96d15254c34ee35b4481ef00fe5b3aa96f544332.bin",
+      "bytes": 138630,
+      "sha256": "9c8b4be278befc6bc429680b96d15254c34ee35b4481ef00fe5b3aa96f544332",
+      "sources": [
+        "VNP46A3.A2026001.h21v05.002.2026041165425.h5",
+        "VNP46A3.A2026001.h22v05.002.2026041165459.h5"
+      ]
+    },
+    {
+      "ym": "2026-10",
+      "asset": "/assets/atlas/nights/detail/2026-10-3184ecb4c7816b34a19389874a65028dfac5b11231a2d36b87f802ee817cb219.bin",
+      "bytes": 249399,
+      "sha256": "3184ecb4c7816b34a19389874a65028dfac5b11231a2d36b87f802ee817cb219",
+      "sources": [
+        "VNP46A3.A2026274.h21v05.002.2026315140614.h5",
+        "VNP46A3.A2026274.h22v05.002.2026315135828.h5"
+      ]
+    }
+  ]
+}

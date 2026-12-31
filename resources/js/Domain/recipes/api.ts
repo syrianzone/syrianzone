@@ -1,4 +1,5 @@
 import { api as client, API_V1, pageOf, type ApiEnvelope, type PaginatedEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
 import type {
   AdminRecipeDetail,
   AdminRecipeSummary,
@@ -36,6 +37,16 @@ import type {
   RecipeTag,
   RecipeVariationsResult,
 } from './types';
+
+export type RecipeOfTheDayWire = NonNullable<
+  paths['/v1/recipes/today']['get']['responses'][200]['content']['application/json']['data']
+>;
+export type RecipeCityWire = NonNullable<
+  paths['/v1/recipes/cities']['get']['responses'][200]['content']['application/json']['data']
+>[number];
+export type RecipeTagWire = NonNullable<
+  paths['/v1/recipes/tags']['get']['responses'][200]['content']['application/json']['data']
+>[number];
 
 const recipesBase = `${API_V1}/recipes`;
 const listsBase = `${API_V1}/recipe-lists`;

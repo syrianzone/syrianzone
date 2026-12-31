@@ -170,7 +170,7 @@ export function SidebarRouteDetail({ route, city, stops }: SidebarRouteDetailPro
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">
                       {index + 1}
                     </span>
-                    <div className="min-w-0 text-right">
+                    <div className="min-w-0 text-start">
                       <p className="text-sm font-medium text-foreground leading-snug break-words">{stop.properties.nameAr}</p>
                     </div>
                   </div>

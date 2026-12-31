@@ -144,6 +144,40 @@ class TransitImports
     }
 
     /**
+     * Attach each candidate's suggested city (or the admin's override) and hide
+     * candidates that fall outside a scoped staff member's allowed cities.
+     * Candidates without a suggestion stay visible for manual review.
+     *
+     * @param  list<array{name_ar: string, name_en: string|null, price: int|null, notes: string|null, geojson: array{type: 'FeatureCollection', features: list<array{type: 'Feature', properties: array{nameAr?: string}, geometry: array{type: 'LineString', coordinates: list<array{0: float, 1: float}>}|array{type: 'Point', coordinates: array{0: float, 1: float}}}>}, vertex_count: int, stop_count: int, bounds: array{0: float, 1: float, 2: float, 3: float}|null, warnings: list<string>, source: array{doc_name: string, doc_description: string|null}}>  $candidates
+     * @param  list<string>|null  $allowedCities
+     * @return array{candidates: list<array{name_ar: string, name_en: string|null, price: int|null, notes: string|null, geojson: array{type: 'FeatureCollection', features: list<array{type: 'Feature', properties: array{nameAr?: string}, geometry: array{type: 'LineString', coordinates: list<array{0: float, 1: float}>}|array{type: 'Point', coordinates: array{0: float, 1: float}}}>}, vertex_count: int, stop_count: int, bounds: array{0: float, 1: float, 2: float, 3: float}|null, warnings: list<string>, source: array{doc_name: string, doc_description: string|null}, suggested_city_id: string|null}>, scope_filtered: int}
+     */
+    public function preparePreviewCandidates(array $candidates, ?string $overrideCityId, ?array $allowedCities): array
+    {
+        $enriched = [];
+        foreach ($candidates as $candidate) {
+            $candidate['suggested_city_id'] = $overrideCityId ?? $this->suggestCity($candidate['bounds']);
+            $enriched[] = $candidate;
+        }
+
+        $scopeFiltered = 0;
+        if ($allowedCities !== null) {
+            $before = count($enriched);
+            $enriched = array_values(array_filter(
+                $enriched,
+                fn (array $c): bool => $c['suggested_city_id'] === null
+                    || in_array($c['suggested_city_id'], $allowedCities, true)
+            ));
+            $scopeFiltered = $before - count($enriched);
+        }
+
+        return [
+            'candidates' => $enriched,
+            'scope_filtered' => $scopeFiltered,
+        ];
+    }
+
+    /**
      * The city whose bounds contain a candidate's centroid. Returns
      * null when nothing contains it (admin picks manually).
      */

@@ -31,7 +31,7 @@ test('a 404 renders the not-found page through the shared props', function (stri
 })->with([
     'general' => ['/some-non-existent-page', '/some-non-existent-page'],
     'muslim subdirectory' => ['/muslim/unknown-page', '/muslim/unknown-page'],
-    'games subdirectory' => ['/games/chess', '/games/chess'],
+    'games subdirectory' => ['/games/backgammon', '/games/backgammon'],
     'transit subdirectory' => ['/transit/unknown-route', '/transit/unknown-route'],
     'mishwar subdirectory' => ['/mishwar/unknown-place', '/mishwar/unknown-place'],
     'crossings subdirectory' => ['/crossings/unknown-border', '/crossings/unknown-border'],

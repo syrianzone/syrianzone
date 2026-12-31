@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { router } from '@inertiajs/react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, router } from '@inertiajs/react';
+import OfficialEntitySelect from '@/Components/admin/OfficialEntitySelect';
+import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import {
     Dialog,
@@ -21,6 +24,7 @@ import {
     type AbroadResourceWriteInput,
     type AdminAbroadChannel,
     type AdminAbroadCountry,
+    type AdminAbroadOfficialEntity,
     type AdminAbroadResource,
 } from '@/Domain/abroad/api';
 import {
@@ -34,22 +38,64 @@ import { socialPlatformLabel } from '@/Domain/syofficial/social';
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
 import { useCan } from '@/Lib/useCan';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { ExternalLink, Info, Loader2, Plus, Trash2 } from 'lucide-react';
 
 interface ResourceDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     resource: AdminAbroadResource | null;
     countries: AdminAbroadCountry[];
+    officialEntities?: AdminAbroadOfficialEntity[];
 }
 
-export default function ResourceDialog({ open, onOpenChange, resource, countries }: ResourceDialogProps) {
+const INHERITED_ALLOWED_PLATFORMS = new Set([
+    ...ABROAD_CHANNELS.filter((platform) => platform !== 'website'),
+    'linkedin',
+    'tiktok',
+]);
+
+function deriveInheritedChannels(socials: Record<string, string> | undefined): AdminAbroadChannel[] {
+    if (!socials) return [];
+    const seenUrls = new Set<string>();
+    const out: AdminAbroadChannel[] = [];
+
+    for (const [platform, rawUrl] of Object.entries(socials)) {
+        if (typeof platform !== 'string' || typeof rawUrl !== 'string') continue;
+
+        let key = platform.trim().toLowerCase().replace(/_secondary$/, '');
+        if (key === 'x') {
+            key = 'twitter';
+        }
+        if (!key || key === 'website' || !INHERITED_ALLOWED_PLATFORMS.has(key)) {
+            continue;
+        }
+
+        const trimmedUrl = rawUrl.trim();
+        if (!/^https?:\/\/.+/i.test(trimmedUrl) || seenUrls.has(trimmedUrl)) {
+            continue;
+        }
+
+        seenUrls.add(trimmedUrl);
+        out.push({ platform: key, url: trimmedUrl });
+    }
+
+    return out;
+}
+
+export default function ResourceDialog({
+    open,
+    onOpenChange,
+    resource,
+    countries,
+    officialEntities = [],
+}: ResourceDialogProps) {
     const isEditing = resource !== null;
     const can = useCan();
     const canToggle = can('abroad.toggle');
 
     const [slug, setSlug] = useState('');
     const [country, setCountry] = useState('global');
+    const [officialEntityId, setOfficialEntityId] = useState('');
     const [kind, setKind] = useState(ABROAD_KINDS[0]?.key ?? 'host_gov');
     const [nameAr, setNameAr] = useState('');
     const [nameOriginal, setNameOriginal] = useState('');
@@ -75,6 +121,7 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
         if (resource) {
             setSlug(resource.slug);
             setCountry(resource.country ?? 'global');
+            setOfficialEntityId(resource.official_entity_id ?? '');
             setKind(resource.kind);
             setNameAr(resource.name_ar);
             setNameOriginal(resource.name_original ?? '');
@@ -85,7 +132,7 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
             setDescriptionAr(resource.description_ar);
             setLanguages(resource.languages.length > 0 ? resource.languages : ['ar']);
             setTopics(resource.topics.length > 0 ? resource.topics : ['residence']);
-            setChannels(resource.channels.map((ch) => ({ ...ch })));
+            setChannels((resource.stored_channels ?? resource.channels).map((ch) => ({ ...ch })));
             setInternalPath(resource.internal_path ?? '');
             setVerifiedAt(resource.verified_at ?? new Date().toISOString().slice(0, 10));
             setVerifiedVia(resource.verified_via || 'browser');
@@ -94,6 +141,7 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
         } else {
             setSlug('');
             setCountry('global');
+            setOfficialEntityId('');
             setKind(ABROAD_KINDS[0]?.key ?? 'host_gov');
             setNameAr('');
             setNameOriginal('');
@@ -112,6 +160,24 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
             setIsActive(true);
         }
     }, [open, resource]);
+
+    const isLinked = officialEntityId.trim() !== '';
+
+    const linkedEntity = useMemo(
+        () => (isLinked ? officialEntities.find((entity) => entity.id === officialEntityId) ?? null : null),
+        [isLinked, officialEntities, officialEntityId],
+    );
+
+    const inheritedChannels = useMemo(() => {
+        if (!isLinked) return [];
+        if (linkedEntity) {
+            return deriveInheritedChannels(linkedEntity.socials);
+        }
+        if (resource && resource.official_entity_id === officialEntityId) {
+            return resource.channels;
+        }
+        return [];
+    }, [isLinked, linkedEntity, resource, officialEntityId]);
 
     const toggleListValue = (list: string[], value: string, setter: (next: string[]) => void) => {
         setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
@@ -140,6 +206,7 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
 
         const payload: AbroadResourceWriteInput = {
             country: country === 'global' ? null : country,
+            official_entity_id: officialEntityId.trim() || null,
             kind,
             name_ar: nameAr.trim(),
             name_original: nameOriginal.trim() || null,
@@ -150,7 +217,7 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
             description_ar: descriptionAr.trim(),
             languages,
             topics,
-            channels: cleanedChannels,
+            ...(isLinked ? {} : { channels: cleanedChannels }),
             internal_path: internalPath.trim() || null,
             verified_at: verifiedAt || null,
             verified_via: verifiedVia || 'browser',
@@ -289,6 +356,22 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
                         )}
 
                         <div className="space-y-1.5 sm:col-span-2">
+                            <Label htmlFor="abroad-official-entity">
+                                الجهة الرسمية المرتبطة في الحسابات الرسمية (اختياري)
+                            </Label>
+                            <OfficialEntitySelect
+                                id="abroad-official-entity"
+                                entities={officialEntities}
+                                value={officialEntityId}
+                                onChange={setOfficialEntityId}
+                                emptyLabel="بدون ربط"
+                                invalid={Boolean(errors.official_entity_id)}
+                                describedBy={errors.official_entity_id ? 'abroad-official-entity-error' : undefined}
+                            />
+                            <FieldError id="abroad-official-entity-error" message={errors.official_entity_id} />
+                        </div>
+
+                        <div className="space-y-1.5 sm:col-span-2">
                             <Label htmlFor="abroad-url">الرابط الرسمي</Label>
                             <Input
                                 id="abroad-url"
@@ -407,61 +490,116 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
                     <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
                             <Label>الحسابات الرسمية (اختياري)</Label>
-                            <Button type="button" variant="outline" size="sm" onClick={addChannel}>
-                                <Plus className="me-1 size-3.5" aria-hidden="true" />
-                                <span>إضافة حساب</span>
-                            </Button>
+                            {!isLinked && (
+                                <Button type="button" variant="outline" size="sm" onClick={addChannel}>
+                                    <Plus className="me-1 size-3.5" aria-hidden="true" />
+                                    <span>إضافة حساب</span>
+                                </Button>
+                            )}
                         </div>
-                        {channels.length > 0 && (
+
+                        {isLinked ? (
                             <div className="space-y-2">
-                                {channels.map((ch, index) => {
-                                    const rowError =
-                                        errors[`channels.${index}.url`] ?? errors[`channels.${index}.platform`];
-                                    return (
-                                        <div key={index} className="space-y-1">
-                                            <div className="flex items-center gap-2">
-                                                <Select
-                                                    value={ch.platform}
-                                                    onValueChange={(value) => updateChannel(index, { platform: value })}
-                                                >
-                                                    <SelectTrigger
-                                                        className="w-36 shrink-0"
-                                                        aria-label={`منصة الحساب ${index + 1}`}
-                                                    >
-                                                        <SelectValue />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {ABROAD_CHANNELS.map((platform) => (
-                                                            <SelectItem key={platform} value={platform}>
-                                                                {socialPlatformLabel(platform, 'ar')}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                                <Input
-                                                    type="url"
+                                <Alert variant="info" role="note">
+                                    <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                    <div className="space-y-1">
+                                        <AlertTitle>حسابات موروثة تلقائياً</AlertTitle>
+                                        <AlertDescription className="leading-relaxed">
+                                            تُورَث الحسابات الرسمية تلقائياً من صفحة{' '}
+                                            <span dir="ltr">/syofficial</span> لهذه الجهة (باستثناء رابط الموقع
+                                            الرسمي).{' '}
+                                            <Link
+                                                href="/admin/syofficial"
+                                                className="font-medium text-primary underline underline-offset-4"
+                                            >
+                                                إدارة الحسابات الرسمية
+                                            </Link>
+                                        </AlertDescription>
+                                    </div>
+                                </Alert>
+
+                                {inheritedChannels.length > 0 ? (
+                                    <ul className="space-y-1.5 rounded-lg border border-border bg-muted/30 p-3">
+                                        {inheritedChannels.map((ch, index) => (
+                                            <li
+                                                key={`${ch.platform}-${ch.url}-${index}`}
+                                                className="flex flex-wrap items-center justify-between gap-2 text-sm"
+                                            >
+                                                <Badge variant="outline" className="font-normal">
+                                                    {socialPlatformLabel(ch.platform, 'ar')}
+                                                </Badge>
+                                                <a
+                                                    href={ch.url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
                                                     dir="ltr"
-                                                    value={ch.url}
-                                                    onChange={(e) => updateChannel(index, { url: e.target.value })}
-                                                    placeholder="https://"
-                                                    aria-label={`رابط الحساب ${index + 1}`}
-                                                    {...fieldA11y(`abroad-channel-${index}-error`, rowError)}
-                                                />
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    onClick={() => removeChannel(index)}
-                                                    aria-label="حذف الحساب"
+                                                    className="inline-flex max-w-full items-center gap-1 truncate text-xs text-primary hover:underline"
                                                 >
-                                                    <Trash2 className="size-4" aria-hidden="true" />
-                                                </Button>
-                                            </div>
-                                            <FieldError id={`abroad-channel-${index}-error`} message={rowError} />
-                                        </div>
-                                    );
-                                })}
+                                                    <span className="truncate">{ch.url}</span>
+                                                    <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
+                                        لا توجد حسابات تواصل اجتماعي مسجّلة لهذه الجهة في{' '}
+                                        <span dir="ltr">/syofficial</span> حالياً.
+                                    </p>
+                                )}
                             </div>
+                        ) : (
+                            channels.length > 0 && (
+                                <div className="space-y-2">
+                                    {channels.map((ch, index) => {
+                                        const rowError =
+                                            errors[`channels.${index}.url`] ?? errors[`channels.${index}.platform`];
+                                        return (
+                                            <div key={index} className="space-y-1">
+                                                <div className="flex items-center gap-2">
+                                                    <Select
+                                                        value={ch.platform}
+                                                        onValueChange={(value) => updateChannel(index, { platform: value })}
+                                                    >
+                                                        <SelectTrigger
+                                                            className="w-36 shrink-0"
+                                                            aria-label={`منصة الحساب ${index + 1}`}
+                                                        >
+                                                            <SelectValue />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {ABROAD_CHANNELS.map((platform) => (
+                                                                <SelectItem key={platform} value={platform}>
+                                                                    {socialPlatformLabel(platform, 'ar')}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                    <Input
+                                                        type="url"
+                                                        dir="ltr"
+                                                        value={ch.url}
+                                                        onChange={(e) => updateChannel(index, { url: e.target.value })}
+                                                        placeholder="https://"
+                                                        aria-label={`رابط الحساب ${index + 1}`}
+                                                        {...fieldA11y(`abroad-channel-${index}-error`, rowError)}
+                                                    />
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() => removeChannel(index)}
+                                                        aria-label="حذف الحساب"
+                                                    >
+                                                        <Trash2 className="size-4" aria-hidden="true" />
+                                                    </Button>
+                                                </div>
+                                                <FieldError id={`abroad-channel-${index}-error`} message={rowError} />
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )
                         )}
                         <FieldError id="abroad-channels-error" message={errors.channels} />
                     </div>

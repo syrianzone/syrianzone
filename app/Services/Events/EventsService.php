@@ -141,6 +141,10 @@ class EventsService
             $events[] = $this->normalize($raw);
         }
 
+        if ($scope === 'upcoming') {
+            usort($events, fn (array $a, array $b) => [$a['event_date'], $a['event_time'] ?? ''] <=> [$b['event_date'], $b['event_time'] ?? '']);
+        }
+
         return $events;
     }
 

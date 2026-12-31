@@ -1,5 +1,5 @@
 import { lazy, type ComponentType } from 'react';
-import { clampSize, defaultConfig, newId, nowStamp } from './doc';
+import { DEFAULT_DASHBOARD_NAME, clampSize, defaultConfig, newId, nowStamp } from './doc';
 import type {
   BoardDoc,
   WidgetDeclaration,
@@ -101,7 +101,7 @@ export function defaultDoc(): BoardDoc {
     v: 1,
     activeId: 'd_main',
     updatedAt: nowStamp(),
-    dashboards: [{ id: 'd_main', name: 'الرئيسية', widgets }],
+    dashboards: [{ id: 'd_main', name: DEFAULT_DASHBOARD_NAME, widgets }],
   };
 }
 

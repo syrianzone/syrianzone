@@ -51,3 +51,8 @@ export function useCanShare(data: () => ShareData): boolean {
 export function isShareCancelled(error: unknown): boolean {
     return typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
 }
+
+/** X's own page for writing a post, with the text already in it. */
+export function postOnXUrl(text: string): string {
+    return `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
+}

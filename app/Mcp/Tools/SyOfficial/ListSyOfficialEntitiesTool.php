@@ -6,6 +6,7 @@ use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
 use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Governorates;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -32,6 +33,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListSyOfficialEntitiesTool extends SyOfficialTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $anyPermissions = [
         PermissionCatalogue::SYOFFICIAL_CREATE,
         PermissionCatalogue::SYOFFICIAL_EDIT,
@@ -45,22 +48,31 @@ class ListSyOfficialEntitiesTool extends SyOfficialTool
         return [
             'category_id' => $schema->string()
                 ->description('Restrict to one category. Omit for every category. Get valid ids from list-syofficial-categories.'),
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->nullable()
+                ->description('Restrict to entities linked to one canonical governorate slug.'),
             'only_active' => $schema->boolean()
                 ->description('When true, return only entries visible on the public site.')
                 ->default(false),
+            'limit' => $this->limitField($schema, 'entities'),
+            'offset' => $this->offsetField($schema, 'entities'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'entities' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->string(),
                     'category_id' => $schema->string(),
                     'category_label_ar' => $schema->string()->nullable(),
                     'category_label_en' => $schema->string()->nullable(),
+                    'governorate_id' => $schema->string()->nullable(),
                     'name' => $schema->string(),
                     'name_ar' => $schema->string(),
                     'description' => $schema->string()->nullable(),
@@ -90,14 +102,23 @@ class ListSyOfficialEntitiesTool extends SyOfficialTool
                 fn ($q) => $q->where('category_id', $validated['category_id'])
             )
             ->when(
+                isset($validated['governorate_id']) && $validated['governorate_id'] !== '',
+                fn ($q) => $q->where('governorate_id', $validated['governorate_id'])
+            )
+            ->when(
                 ($validated['only_active'] ?? false) === true,
                 fn ($q) => $q->where('is_active', true)
             )
             ->values();
 
+        $presented = app(SyOfficialPresenter::class)->entities($entities);
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $entities->count(),
-            'entities' => app(SyOfficialPresenter::class)->entities($entities),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'entities' => $sliced,
         ]);
     }
 }

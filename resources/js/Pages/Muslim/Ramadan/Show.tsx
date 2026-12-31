@@ -211,14 +211,12 @@ export default function Show({ city, meta, rows, image, todayInfo }: RamadanCity
           </Alert>
 
           {/* Arabic FAQ section matching RamadanCityPreview FAQPage JSON-LD */}
-          <section aria-labelledby="ramadan-city-faq-heading" className="print:hidden">
-            <Card className="border-border bg-card/60">
-              <CardContent className="p-5 sm:p-6">
-                <h2 id="ramadan-city-faq-heading" className="mb-4 flex items-center gap-2 text-lg font-bold text-foreground">
-                  <HelpCircle className="h-5 w-5 text-primary" aria-hidden="true" />
-                  <span>أسئلة شائعة حول إمساكية رمضان في {city.nameAr}</span>
-                </h2>
-                <Accordion type="multiple" defaultValue={['start']}>
+          <section aria-labelledby="ramadan-city-faq-heading" className="space-y-4 pt-2 print:hidden">
+            <h2 id="ramadan-city-faq-heading" className="flex items-center gap-2 text-lg font-bold text-foreground">
+              <HelpCircle className="h-5 w-5 text-primary" aria-hidden="true" />
+              <span>أسئلة شائعة حول إمساكية رمضان في {city.nameAr}</span>
+            </h2>
+            <Accordion type="multiple" defaultValue={['start']}>
                   <AccordionItem value="start">
                     <AccordionTrigger>متى يبدأ شهر رمضان 1448 هـ / 2027 م في سوريا؟</AccordionTrigger>
                     <AccordionContent>
@@ -264,9 +262,7 @@ export default function Show({ city, meta, rows, image, todayInfo }: RamadanCity
                       </p>
                     </AccordionContent>
                   </AccordionItem>
-                </Accordion>
-              </CardContent>
-            </Card>
+            </Accordion>
           </section>
 
           {/* Links to other governorates */}
@@ -280,7 +276,7 @@ export default function Show({ city, meta, rows, image, todayInfo }: RamadanCity
                 <Link
                   key={gov.id}
                   href={`/muslim/ramadan/${gov.id}`}
-                  className="rounded-lg border border-border/60 bg-background/70 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                  className="rounded-lg bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
                 >
                   {gov.nameAr}
                 </Link>

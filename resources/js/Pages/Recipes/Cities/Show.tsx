@@ -84,11 +84,11 @@ export default function RecipeCityShow({
           title={`وصفات ${city.name}`}
           description={city.description ?? `أطباق ووصفات تراثية من مطبخ ${city.name}.`}
           breadcrumbs={[
-            { label: 'الرئيسية', href: '/' },
             { label: 'وصفاتنا', href: '/recipes' },
             { label: 'المدن', href: '/recipes/cities' },
             { label: city.name },
           ]}
+          divider
           actions={
             <Button asChild size="sm" className="gap-1.5">
               <Link href="/recipes/create">
@@ -99,7 +99,7 @@ export default function RecipeCityShow({
           }
         />
 
-        <PageBody width="default" className="space-y-6">
+        <PageBody width="default" className="space-y-6 pt-6">
           <RecipeFilters
             filters={{ ...filters, city: city.slug }}
             cities={[]}

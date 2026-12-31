@@ -1,5 +1,10 @@
 import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
 import type { TransitCity } from './types';
+
+export type TransitCityWire = NonNullable<
+  paths['/v1/transit/cities']['get']['responses'][200]['content']['application/json']['data']
+>[number];
 
 /**
  * Transit actions that more than one surface performs: the dashboard moderates
@@ -14,7 +19,7 @@ export interface RouteDraftDecision {
 
 /** `GET /api/v1/transit/cities`: the live city list with the published-route counts. */
 export async function transitCities(signal?: AbortSignal): Promise<TransitCity[]> {
-  return (await client.get<ApiEnvelope<TransitCity[]>>(`${API_V1}/transit/cities`, { signal })).data;
+  return (await client.get<ApiEnvelope<TransitCityWire[]>>(`${API_V1}/transit/cities`, { signal })).data as TransitCity[];
 }
 
 export const transitAdminApi = {

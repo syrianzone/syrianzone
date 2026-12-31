@@ -194,7 +194,7 @@ final class GovernoratePreview implements CardSource, PreviewResolver
      *
      * @param  array{
      *     governor: ?array{name_ar: string, title_ar: string},
-     *     population: ?array{value: int, year: ?string},
+     *     population: ?array{value: int, year: ?string, period_ar?: ?string, source_ar?: ?string},
      *     area_sqkm: ?int,
      *     national_emergency: list<array{name_ar: string, number: string}>,
      *     phonebook: list<array{name_ar: string, number: string}>,
@@ -232,7 +232,9 @@ final class GovernoratePreview implements CardSource, PreviewResolver
         $centreAnswer = "المركز الإداري لمحافظة {$nameAr} هو مدينة {$centreAr}.";
         if (is_array($population) && ($population['value'] ?? 0) > 0) {
             $formattedPop = number_format((int) $population['value']);
-            $yearSuffix = ! empty($population['year']) ? ' وفق تقدير عام '.$population['year'] : '';
+            $source = ! empty($population['source_ar']) ? ' وفق تقديرات '.$population['source_ar'] : ' وفق التقديرات';
+            $period = $population['period_ar'] ?? null;
+            $yearSuffix = $source.(! empty($period) ? " ({$period})" : (! empty($population['year']) ? " ({$population['year']})" : ''));
             $centreAnswer .= " ويُقدَّر عدد سكان المحافظة بنحو {$formattedPop} نسمة{$yearSuffix}.";
         }
         if ($areaSqKm !== null && $areaSqKm > 0) {

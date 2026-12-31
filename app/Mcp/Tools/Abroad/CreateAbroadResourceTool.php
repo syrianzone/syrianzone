@@ -21,6 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Title('Create Syrians-Abroad Resource')]
 #[Description(
     'Create a new verified resource in the Syrians-abroad directory and flush the public cache. '
+    .'Pass official_entity_id to link Syrian government entities or diplomatic missions to SyOfficial for live social channel inheritance. '
     .'Descriptions must not contain volatile rules, fees, or deadlines.'
 )]
 #[IsDestructive]

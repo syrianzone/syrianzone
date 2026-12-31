@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { PageBody, PageHeader } from '@/Components/layout';
+import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import {
     convert,
     parseAmount,
@@ -15,6 +16,7 @@ import { CommonAmountsTable } from './_components/CommonAmountsTable';
 import { BanknoteGallery } from './_components/BanknoteGallery';
 import { TimelineAndExchange } from './_components/TimelineAndExchange';
 import { FaqSection } from './_components/FaqSection';
+import { scrollToConverter } from './_components/scrollToConverter';
 
 interface CurrencyPageProps {
     currency?: CurrencyFacts;
@@ -26,6 +28,7 @@ export default function CurrencyIndex({ currency }: CurrencyPageProps) {
     // Default to 10,000 old SYP -> 100 new SYP so SSR renders a complete example without JS.
     const [amountInput, setAmountInput] = useState('10000');
     const [direction, setDirection] = useState<ConvertDirection>('old-to-new');
+    const converterRef = useRef<HTMLDivElement>(null);
 
     const newEquivalentAmount = useMemo(() => {
         const parsed = parseAmount(amountInput);
@@ -36,14 +39,21 @@ export default function CurrencyIndex({ currency }: CurrencyPageProps) {
     const handleSelectOldAmount = (oldAmount: number) => {
         setDirection('old-to-new');
         setAmountInput(String(oldAmount));
+        scrollToConverter(converterRef.current);
     };
 
     return (
         <MainLayout>
-            <div className="min-h-screen bg-background text-foreground" dir="rtl">
+            <div className="min-h-dvh bg-background text-foreground" dir="rtl">
                 <PageHeader
                     title="تحويل الليرة السورية الجديدة والقديمة"
                     description="أداة حساب تحويل العملة السورية بمعيار حذف صفرين (100 قديمة = 1 جديدة)، مع تقسيم الفئات للدفع ومعرض الأوراق النقدية الرسمية."
+                    footer={
+                        <p className="text-xs text-muted-foreground">
+                            آخر تحديث للبيانات:{' '}
+                            <time dateTime={facts.meta.as_of}>{formatGregorianSyrianShort(facts.meta.as_of)}</time>
+                        </p>
+                    }
                     divider
                 />
 
@@ -70,12 +80,14 @@ export default function CurrencyIndex({ currency }: CurrencyPageProps) {
                         </div>
                     </Alert>
 
-                    <ConverterCard
-                        amountInput={amountInput}
-                        direction={direction}
-                        onAmountChange={setAmountInput}
-                        onDirectionChange={setDirection}
-                    />
+                    <div ref={converterRef}>
+                        <ConverterCard
+                            amountInput={amountInput}
+                            direction={direction}
+                            onAmountChange={setAmountInput}
+                            onDirectionChange={setDirection}
+                        />
+                    </div>
 
                     <PaymentBreakdown newAmount={newEquivalentAmount} />
 

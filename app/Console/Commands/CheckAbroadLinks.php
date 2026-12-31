@@ -29,6 +29,10 @@ class CheckAbroadLinks extends Command
 
     private const BLOCKED = [401, 403, 429, 503];
 
+    private const HEAD_FALLBACK_STATUSES = [400, 403, 405, 501];
+
+    private const MAX_RESPONSE_BYTES = 1_048_576;
+
     private const USER_AGENT = 'Mozilla/5.0 (compatible; SyrianZoneLinkCheck/1.0; +https://syrian.zone/abroad)';
 
     public function handle(): int
@@ -81,20 +85,48 @@ class CheckAbroadLinks extends Command
             }
 
             try {
-                $options = [];
+                $curlOptions = [];
                 if ($target['resolve'] !== null && defined('CURLOPT_RESOLVE')) {
-                    $options['curl'] = [CURLOPT_RESOLVE => [$target['resolve']]];
+                    $curlOptions[CURLOPT_RESOLVE] = [$target['resolve']];
                 }
 
-                $response = Http::withHeaders([
+                $baseHeaders = [
                     'User-Agent' => self::USER_AGENT,
                     'Accept-Language' => 'ar,en;q=0.8',
-                ])
+                ];
+
+                $headOptions = $curlOptions !== [] ? ['curl' => $curlOptions] : [];
+
+                $response = Http::withHeaders($baseHeaders)
                     ->timeout(20)
                     ->connectTimeout(10)
                     ->withoutRedirecting()
-                    ->withOptions($options)
-                    ->get($target['url']);
+                    ->withOptions($headOptions)
+                    ->head($target['url']);
+
+                if (in_array($response->status(), self::HEAD_FALLBACK_STATUSES, true)) {
+                    $getCurlOptions = $curlOptions;
+                    if (defined('CURLOPT_PROGRESSFUNCTION') && defined('CURLOPT_NOPROGRESS')) {
+                        $maxBytes = self::MAX_RESPONSE_BYTES;
+                        $getCurlOptions[CURLOPT_NOPROGRESS] = false;
+                        $getCurlOptions[CURLOPT_PROGRESSFUNCTION] = static function (
+                            mixed $resource,
+                            int|float $downloadSize,
+                            int|float $downloaded,
+                        ) use ($maxBytes): int {
+                            return ($downloadSize > $maxBytes || $downloaded > $maxBytes) ? 1 : 0;
+                        };
+                    }
+
+                    $response = Http::withHeaders($baseHeaders + [
+                        'Range' => 'bytes=0-65535',
+                    ])
+                        ->timeout(20)
+                        ->connectTimeout(10)
+                        ->withoutRedirecting()
+                        ->withOptions($getCurlOptions !== [] ? ['curl' => $getCurlOptions] : [])
+                        ->get($target['url']);
+                }
             } catch (\Throwable) {
                 return ['unreachable', null];
             }

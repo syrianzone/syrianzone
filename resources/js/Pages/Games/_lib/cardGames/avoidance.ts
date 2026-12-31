@@ -81,10 +81,6 @@ export function playCard(round: AvoidanceRound, seat: Seat, card: Card, noLead?:
   };
 }
 
-export function isComplete(round: AvoidanceRound): boolean {
-  return round.hands.every((hand) => hand.length === 0);
-}
-
 /** Tricks won, per seat. */
 export function tricksWon(round: AvoidanceRound): number[] {
   const counts = round.hands.map(() => 0);

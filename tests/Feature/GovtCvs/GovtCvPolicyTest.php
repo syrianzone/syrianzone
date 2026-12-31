@@ -76,7 +76,7 @@ it('allows a write with exactly its capability', function (string $capability, C
 
 it('refuses a banned user even with the capability', function () {
     $user = capabilityUser(['govtcvs.publish']);
-    $user->update(['is_banned' => true]);
+    $user->forceFill(['is_banned' => true])->save();
 
     expect(fn () => app(GovtOfficialEditor::class)->publish(actorFor($user), makeOfficial()))
         ->toThrow(ActionNotAllowed::class);
@@ -164,7 +164,7 @@ it('keeps alias syncing internal to the gated save', function () {
 it('refuses a banned owner acting through an agent token', function () {
     $owner = moduleStaff('govtcvs');
     $token = agentToken($owner, ['govtcvs.publish']);
-    $owner->update(['is_banned' => true]);
+    $owner->forceFill(['is_banned' => true])->save();
 
     $actor = Actor::fromAgent(AgentContext::for($owner->fresh(), $token));
 

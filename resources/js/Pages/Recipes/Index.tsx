@@ -117,6 +117,7 @@ export default function RecipesIndex({
         <PageHeader
           title="وصفاتنا"
           description="موسوعة المطبخ السوري التراثية: وصفات موثّقة من المدن السورية بمكوناتها وخطواتها، يشاركها ويحفظها أبناء المجتمع."
+          divider
           actions={
             <>
               <Button asChild size="sm" className="gap-1.5">
@@ -153,7 +154,7 @@ export default function RecipesIndex({
           }
         />
 
-        <PageBody width="default" className="space-y-6">
+        <PageBody width="default" className="space-y-6 pt-6">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <span className="inline-flex items-center gap-1.5">
@@ -196,10 +197,10 @@ export default function RecipesIndex({
                     <img
                       src={recipeOfTheDay.image_url}
                       alt={recipeOfTheDay.name}
-                      className="h-20 w-24 shrink-0 rounded-lg border border-border object-cover sm:h-24 sm:w-28"
+                      className="h-20 w-24 shrink-0 rounded-lg object-cover sm:h-24 sm:w-28"
                     />
                   ) : (
-                    <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground/50 sm:h-24 sm:w-28">
+                    <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground/50 sm:h-24 sm:w-28">
                       <UtensilsCrossed className="h-7 w-7" aria-hidden="true" />
                     </div>
                   )}

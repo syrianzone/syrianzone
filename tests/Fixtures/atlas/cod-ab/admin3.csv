@@ -1,0 +1,5 @@
+pcode,new_pcode,name_en,name_ar,adm2_pcode,adm2_name_en,adm1_pcode,area_km2
+SY010000,SYR.001.001.001,Damascus,دمشق,SY0100,Damascus,SY01,116.7
+SY020000,SYR.002.001.001,Jebel Saman,مركز جبل سمعان,SY0200,Jebel Saman,SY02,664.0
+SY020001,SYR.002.001.002,Atareb,أتارب,SY0200,Jebel Saman,SY02,308.2
+SY020002,SYR.002.001.003,Tall Ed-daman,تل الضمان,SY0200,Jebel Saman,SY02,1146.9

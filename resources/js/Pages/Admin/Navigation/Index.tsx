@@ -4,6 +4,7 @@ import AdminLayout from '@/Components/admin/AdminLayout';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Badge } from '@/Components/ui/badge';
 import { Switch } from '@/Components/ui/switch';
 import {
@@ -43,7 +44,7 @@ import {
 } from '@/Lib/siteLinks';
 import { confirmDialog } from '@/Lib/confirm';
 import { notify } from '@/Lib/notify';
-import { adminWrite } from '@/Lib/useJsonForm';
+import { siteSettingsApi } from '@/Domain/siteSettings/api';
 
 interface Props {
     navigation: SiteNavigationConfig;
@@ -302,20 +303,20 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
 
     const handleSaveAll = () => {
         setSaving(true);
-        void adminWrite(
-            'put',
-            '/api/v1/admin/navigation',
-            {
-                navbarTopCount: config.navbarTopCount,
-                useSeparateNavbarOrder: config.useSeparateNavbarOrder,
-                navbarOrder: config.navbarOrder,
-                items: config.items,
-            },
-            {
-                // A 422 names the item and field at fault; show it rather than a generic line.
-                onFieldErrors: (errors) => notify.error(Object.values(errors)[0] ?? 'تعذر حفظ التغييرات، يرجى التحقق من المدخلات'),
-            },
-        ).finally(() => setSaving(false));
+        void siteSettingsApi
+            .updateNavigation(
+                {
+                    navbarTopCount: config.navbarTopCount,
+                    useSeparateNavbarOrder: config.useSeparateNavbarOrder,
+                    navbarOrder: config.navbarOrder,
+                    items: config.items,
+                },
+                {
+                    // A 422 names the item and field at fault; show it rather than a generic line.
+                    onFieldErrors: (errors) => notify.error(Object.values(errors)[0] ?? 'تعذر حفظ التغييرات، يرجى التحقق من المدخلات'),
+                },
+            )
+            .finally(() => setSaving(false));
     };
 
     const handleResetDefaults = async () => {
@@ -330,7 +331,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
         if (!confirmed) return;
 
         setSaving(true);
-        void adminWrite('put', '/api/v1/admin/navigation', { reset: true }).finally(() => setSaving(false));
+        void siteSettingsApi.resetNavigation().finally(() => setSaving(false));
     };
 
     const addSubCategory = () => {
@@ -490,7 +491,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                                     className={`flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors ${
                                         isEnabled
                                             ? 'bg-card border-border/80'
-                                            : 'bg-muted/30 border-border/40 opacity-65'
+                                            : 'bg-muted/35 border-border/60'
                                     }`}
                                 >
                                     <div className="flex items-center gap-3 min-w-0">
@@ -549,7 +550,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                                                     </Badge>
                                                 )}
                                                 {isTopNavbar && (
-                                                    <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px]">
+                                                    <Badge variant="success" className="text-[10px]">
                                                         مثبّت في الشريط العلوي
                                                     </Badge>
                                                 )}
@@ -581,7 +582,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                                             />
                                             <span className="inline-flex items-center gap-1">
                                                 {isEnabled ? (
-                                                    <Eye className="w-3.5 h-3.5 text-emerald-500" />
+                                                    <Eye className="w-3.5 h-3.5 text-success" />
                                                 ) : (
                                                     <EyeOff className="w-3.5 h-3.5 text-muted-foreground" />
                                                 )}
@@ -711,21 +712,24 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
 
                                 <div className="space-y-1.5">
                                     <Label htmlFor="item-type">نوع الوجهة (type)</Label>
-                                    <select
-                                        id="item-type"
+                                    <Select
                                         value={draftItem.type || 'web'}
-                                        onChange={(e) =>
+                                        onValueChange={(value) =>
                                             setDraftItem((d) => ({
                                                 ...d,
-                                                type: e.target.value as 'native' | 'web' | 'external',
+                                                type: value as 'native' | 'web' | 'external',
                                             }))
                                         }
-                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-2xs"
                                     >
-                                        <option value="native">native (شاشة أصلية بالتطبيق)</option>
-                                        <option value="web">web (صفحة ويب داخلية)</option>
-                                        <option value="external">external (رابط خارجي)</option>
-                                    </select>
+                                        <SelectTrigger id="item-type" className="h-9 w-full bg-background">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="native">native (شاشة أصلية بالتطبيق)</SelectItem>
+                                            <SelectItem value="web">web (صفحة ويب داخلية)</SelectItem>
+                                            <SelectItem value="external">external (رابط خارجي)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 </div>
 
                                 <div className="space-y-1.5">
@@ -743,24 +747,27 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
                                     <Label htmlFor="item-iconKey">الأيقونة المدمجة (iconKey)</Label>
-                                    <select
-                                        id="item-iconKey"
-                                        value={draftItem.iconKey || ''}
-                                        onChange={(e) =>
+                                    <Select
+                                        value={draftItem.iconKey || '__none__'}
+                                        onValueChange={(value) =>
                                             setDraftItem((d) => ({
                                                 ...d,
-                                                iconKey: e.target.value || null,
+                                                iconKey: value === '__none__' ? null : value,
                                             }))
                                         }
-                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-2xs"
                                     >
-                                        <option value="">بدون (استخدام رابط صورة خارجي)</option>
-                                        {SITE_ICON_OPTIONS.map((opt) => (
-                                            <option key={opt.key} value={opt.key}>
-                                                {opt.label} ({opt.key})
-                                            </option>
-                                        ))}
-                                    </select>
+                                        <SelectTrigger id="item-iconKey" className="h-9 w-full bg-background">
+                                            <SelectValue placeholder="بدون (استخدام رابط صورة خارجي)" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="__none__">بدون (استخدام رابط صورة خارجي)</SelectItem>
+                                            {SITE_ICON_OPTIONS.map((opt) => (
+                                                <SelectItem key={opt.key} value={opt.key}>
+                                                    {opt.label} ({opt.key})
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
 
                                 <div className="space-y-1.5">

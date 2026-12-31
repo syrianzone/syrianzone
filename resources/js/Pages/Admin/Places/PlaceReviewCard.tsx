@@ -145,12 +145,12 @@ export function PlaceReviewCard(props: {
                   className="h-24 w-24 rounded-md object-cover"
                 />
                 {busyPhoto === photo.id ? (
-                  <span className="absolute bottom-1 left-1 rounded-md bg-background/80 p-1 shadow-sm">
+                  <span className="absolute bottom-1 end-1 rounded-md bg-background/80 p-1 shadow-sm">
                     <Loader2 className="h-4 w-4 animate-spin" />
                   </span>
                 ) : (
                   canModeratePhotos && (
-                    <span className="absolute bottom-1 left-1 flex gap-1">
+                    <span className="absolute bottom-1 end-1 flex gap-1">
                       <button
                         type="button"
                         aria-label="تدوير الصورة"

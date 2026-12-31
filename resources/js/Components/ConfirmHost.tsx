@@ -27,9 +27,13 @@ interface Pending {
  */
 export default function ConfirmHost() {
   const [pending, setPending] = React.useState<Pending | null>(null);
+  const askedFrom = React.useRef<Element | null>(null);
 
   React.useEffect(() => {
-    registerConfirmOpener((options, resolve) => setPending({ options, resolve }));
+    registerConfirmOpener((options, resolve) => {
+      askedFrom.current = document.activeElement;
+      setPending({ options, resolve });
+    });
     return () => registerConfirmOpener(null);
   }, []);
 
@@ -38,6 +42,13 @@ export default function ConfirmHost() {
       current?.resolve(confirmed);
       return null;
     });
+  };
+
+  // The dialog has no trigger, so Radix would leave the focus on the page itself.
+  // Only rescue focus that was lost; never steal it from a control.
+  const giveFocusBack = () => {
+    if (document.activeElement !== document.body) return;
+    if (askedFrom.current instanceof HTMLElement) askedFrom.current.focus({ preventScroll: true });
   };
 
   const options = pending?.options;
@@ -49,7 +60,7 @@ export default function ConfirmHost() {
         if (!open) settle(false);
       }}
     >
-      <AlertDialogContent dir="rtl">
+      <AlertDialogContent dir="rtl" onCloseAutoFocus={giveFocusBack}>
         <AlertDialogHeader>
           <AlertDialogTitle>{options?.title}</AlertDialogTitle>
           {options?.description ? (

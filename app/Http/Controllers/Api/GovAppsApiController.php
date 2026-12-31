@@ -26,7 +26,7 @@ class GovAppsApiController extends Controller
         $filters = $request->validate(GovAppRules::publicIndex());
         $query = trim((string) ($filters['q'] ?? ''));
 
-        $apps = Cache::remember(GovAppService::APPS_CACHE_KEY, 600, function () {
+        $apps = Cache::flexible(GovAppService::APPS_CACHE_KEY, [600, 1200], function () {
             return $this->presenter->publicItems($this->apps->activeApps());
         });
 

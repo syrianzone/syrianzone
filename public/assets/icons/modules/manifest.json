@@ -1,5 +1,5 @@
 {
-  "version": "6e134fb1",
+  "version": "eeff7374",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -33,6 +33,10 @@
       "light": "c7848b5a",
       "dark": "2c9e24e4"
     },
+    "arbaa": {
+      "light": "f40dd360",
+      "dark": "a645a468"
+    },
     "assets": {
       "light": "e32a1b70",
       "dark": "8213adae"
@@ -41,9 +45,17 @@
       "light": "f96904cc",
       "dark": "805ece4b"
     },
+    "barsis": {
+      "light": "79306745",
+      "dark": "7c3054b3"
+    },
     "board": {
       "light": "1c75e47a",
       "dark": "852f2a44"
+    },
+    "chess": {
+      "light": "958c8dc6",
+      "dark": "93d6cf94"
     },
     "codex": {
       "light": "96757b8a",
@@ -77,6 +89,14 @@
       "light": "f3bb8af4",
       "dark": "79c70e00"
     },
+    "ghars": {
+      "light": "5a4a4d77",
+      "dark": "01d93db3"
+    },
+    "gov_web": {
+      "light": "4b4fcc54",
+      "dark": "2750ecec"
+    },
     "govapps": {
       "light": "2f9faafd",
       "dark": "973c0520"
@@ -101,9 +121,33 @@
       "light": "b27301d0",
       "dark": "32814fb6"
     },
+    "jobs": {
+      "light": "1b41536a",
+      "dark": "d76bd106"
+    },
     "justice": {
       "light": "4879a218",
       "dark": "7f721bde"
+    },
+    "kahraba": {
+      "light": "4eff6208",
+      "dark": "40e04f77"
+    },
+    "liberation": {
+      "light": "094b31ca",
+      "dark": "a442159d"
+    },
+    "ludo": {
+      "light": "dc18c21c",
+      "dark": "2c85a7ae"
+    },
+    "martyrs": {
+      "light": "6c213f64",
+      "dark": "789caaa4"
+    },
+    "microbus": {
+      "light": "38b27cfb",
+      "dark": "4f558449"
     },
     "ministries": {
       "light": "98b05cbc",
@@ -113,6 +157,10 @@
       "light": "51d61c21",
       "dark": "9fc0604a"
     },
+    "museum": {
+      "light": "61062a03",
+      "dark": "44ee6385"
+    },
     "muslim": {
       "light": "8d5f38c7",
       "dark": "f643dd49"
@@ -120,6 +168,18 @@
     "news": {
       "light": "4c094cef",
       "dark": "de236f92"
+    },
+    "news_map": {
+      "light": "30bd8c89",
+      "dark": "2301a1b2"
+    },
+    "officials": {
+      "light": "adc719eb",
+      "dark": "fbc4dc8f"
+    },
+    "on_this_day": {
+      "light": "3d425b97",
+      "dark": "e67684f5"
     },
     "party": {
       "light": "ee7f2b39",
@@ -161,6 +221,14 @@
       "light": "942c6ffe",
       "dark": "6da7e870"
     },
+    "sham": {
+      "light": "e46f92b4",
+      "dark": "f0b6ad38"
+    },
+    "siniyeh": {
+      "light": "7b2b0155",
+      "dark": "19faae0e"
+    },
     "site": {
       "light": "f2b3c144",
       "dark": "92b96be8"
@@ -184,6 +252,14 @@
     "tarneeb": {
       "light": "e09540d2",
       "dark": "260cde89"
+    },
+    "tawla": {
+      "light": "1461e495",
+      "dark": "3b4add36"
+    },
+    "telecom_map": {
+      "light": "d2f785b5",
+      "dark": "acd7e3d8"
     },
     "tierlist": {
       "light": "6864118e",

@@ -20,7 +20,7 @@ class TransitController extends Controller
 
     public function getCities(TransitCities $cities)
     {
-        return Envelope::make($cities->forApi());
+        return Envelope::make($cities->forApi())->header('Cache-Control', 'public, max-age=300');
     }
 
     /**
@@ -39,7 +39,7 @@ class TransitController extends Controller
     {
         $this->cityIdsFor($id);
 
-        return Envelope::make($routes->forCity($id));
+        return Envelope::make($routes->forCity($id))->header('Cache-Control', 'public, max-age=300');
     }
 
     public function getMapData($id)

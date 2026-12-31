@@ -36,6 +36,8 @@ it('lists one category in its documented shape, active entries only', function (
             'number' => '113',
             'is_whatsapp' => true,
             'source_url' => '',
+            'governorate_id' => null,
+            'official_entity_id' => null,
         ])
         ->and(collect($res->json('data.categories'))->pluck('id')->all())->not->toContain('zz_hidden')
         ->and($res->json('meta.entries_count'))->toBe(2);
@@ -57,4 +59,15 @@ it('searches names, numbers and category labels, and a miss returns none', funct
     $res = $this->getJson('/api/v1/phonebook?q=zz-no-such-entry')->assertOk();
     expect($res->json('data.entries'))->toBe([]);
     assertMatchesContract($res, 'GET', '/v1/phonebook');
+});
+
+it('lists every category in its own order, so emergency numbers stay ahead of a later category', function () {
+    PhonebookCategory::create(['id' => 'zz_city', 'label_ar' => 'محافظة', 'label_en' => 'City', 'order_column' => 3, 'is_active' => true]);
+    PhonebookEntry::create(['id' => 'zz_roads', 'category_id' => 'zz_city', 'name_ar' => 'طوارئ الطرق', 'number' => '164', 'order_column' => 0, 'is_active' => true]);
+    PhonebookCache::forget();
+
+    $ids = collect(PhonebookCache::entries())->pluck('id')
+        ->filter(fn (string $id) => str_starts_with($id, 'zz_'))->values()->all();
+
+    expect($ids)->toBe(['zz_police', 'zz_fire', 'zz_roads']);
 });

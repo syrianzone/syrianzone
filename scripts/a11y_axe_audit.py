@@ -24,6 +24,7 @@ import os
 import argparse
 import asyncio
 import sys
+from urllib.parse import quote
 
 # Routes to audit. Public routes first; the dev impersonation route (if reachable)
 # is visited before admin routes so a session cookie is present.
@@ -32,19 +33,19 @@ import sys
 # tests/Feature/Tooling/A11yRouteCoverageTest.php reads this file and fails when
 # a page is missing, so "0 violations" covers every page.
 PUBLIC_ROUTES = [
-    "/", "/about", "/changelog", "/privacy", "/terms", "/stats",
+    "/", "/about", "/changelog", "/notifications", "/privacy", "/terms", "/stats",
     "/syofficial", "/phonebook", "/govapps", "/house",
-    "/justice", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas",
+    "/justice", "/on-this-day", "/liberation", "/sites", "/codex", "/codex/projects", "/codex/explore", "/syid", "/syid/logo", "/syid/flag", "/museum", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town", "/atlas/vegetation",
     "/crossings", "/governorates", "/shawarma", "/roznama", "/roznama/year", "/priorities", "/alignment",
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",
-    "/muslim/prayer", "/muslim/ramadan", "/muslim/quran", "/muslim/radio", "/muslim/qibla", "/muslim/adhkar",
-    "/games", "/games/2048", "/games/solitare", "/games/tarneeb", "/games/trix", "/games/jisr",
+    "/muslim/prayer", "/muslim/ramadan", "/muslim/quran", "/muslim/radio", "/muslim/qibla", "/muslim/adhkar", "/muslim/sham",
+    "/games", "/games/2048", "/games/solitaire", "/games/tarneeb", "/games/trix", "/games/jisr", "/games/arbaa", "/games/arbaa/leaderboard", "/games/chess", "/games/chess/leaderboard", "/games/tarneeb/leaderboard", "/games/trix/leaderboard", "/games/ludo", "/games/microbus", "/games/ludo/leaderboard", "/games/barsis", "/games/tawla", "/games/kahraba", "/games/siniyeh", "/games/barsis/leaderboard", "/games/officials",
     "/aman", "/aman/reels", "/aman/simulator", "/aman/fakenews", "/aman/checklist",
     "/board",
     "/mishwar", "/transit", "/transit/studio", "/currency",
     "/promises", "/promises/suggest",
-    "/govtcvs", "/govtcvs/movements", "/ministries", "/wild", "/abroad",
+    "/govtcvs", "/govtcvs/movements", "/ministries", "/gov-web", "/wild", "/ghars", "/ghars/advisor", "/ghars/campaigns", "/abroad", "/jobs", "/news-map",
     "/recipes", "/recipes/about", "/recipes/cities", "/recipes/lists", "/recipes/meal-plans", "/recipes/randomizer",
 ]
 # Sample record pages whose parameterized route pattern is registered in web.php
@@ -52,13 +53,14 @@ PUBLIC_ROUTES = [
 SAMPLE_DETAIL_ROUTES = [
     "/house/members/73",
     "/wild/northern-bald-ibis",
+    "/ghars/syrian-oregano",
     "/governorates/damascus",
     "/governorates/hasakah",
     "/abroad/germany",
     "/abroad/netherlands",
 ]
 ADMIN_ROUTES = [
-    "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial", "/admin/abroad",
+    "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial", "/admin/abroad", "/admin/jobs", "/admin/codex", "/admin/martyrs", "/admin/justice",
     "/admin/guesswho", "/admin/assets", "/admin/navigation", "/admin/places",
     "/admin/site-popup", "/admin/api-tokens", "/admin/transit", "/transit/admin",
     "/admin/compass", "/admin/compass/figures", "/admin/compass/personas",
@@ -67,11 +69,12 @@ ADMIN_ROUTES = [
     "/admin/govtcvs", "/admin/govtcvs/new", "/admin/govtcvs/slots",
     "/admin/suggestions",
     "/admin", "/admin/polls", "/admin/users",
-    "/admin/crossings", "/admin/sites", "/admin/house",
+    "/admin/crossings", "/admin/sites", "/admin/house", "/admin/news-map",
+    "/admin/wildlife", "/admin/gov-web", "/admin/ministries", "/admin/directories",
     "/admin/recipes", "/recipes/create", "/recipes/meal-plans/create",
 ]
 
-AXE_AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]
+AXE_AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 AXE_CDN = "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js"
 
 # How the app identifies itself. A dev server on the wrong port, a fresh
@@ -235,6 +238,20 @@ async def main() -> int:
         axe_source = load_axe(args.axe)
 
         routes = list(PUBLIC_ROUTES) + list(SAMPLE_DETAIL_ROUTES)
+        if "/codex/projects" in routes:
+            try:
+                response = await page.request.get(f"{args.base}/api/v1/codex/projects?per_page=1")
+                if not response.ok:
+                    raise AuditError(f"HTTP {response.status}")
+                published = (await response.json())["data"]
+                if published:
+                    slug = quote(published[0]["slug"], safe="")
+                    routes.append(f"/codex/projects/{slug}")
+                else:
+                    print("  -  /codex/projects/{slug} skipped: no published projects")
+            except Exception as exc:  # noqa: BLE001
+                print(f"  !  /codex/projects/{{slug}} ERROR {str(exc)[:80]}")
+                failures.append("/codex/projects/{slug}")
         if args.admin:
             impersonate = f"{args.base}/dev/impersonate/superadmin"
             try:

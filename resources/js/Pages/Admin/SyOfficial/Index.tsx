@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AdminLayout from '@/Components/admin/AdminLayout';
+import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
-import { Plus, Edit3, Trash2, Layers, FolderPlus, ArrowUpDown, Globe, Eye, EyeOff, Inbox } from 'lucide-react';
+import { Plus, Edit3, Trash2, Layers, FolderPlus, ArrowUpDown, Globe, Eye, EyeOff, Inbox, Info } from 'lucide-react';
 import CategoryDialog from '@/Components/directory/CategoryDialog';
 import SortableList from '@/Components/directory/SortableList';
 import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
@@ -15,10 +17,11 @@ import SuggestionsReviewPanel from '@/Domain/suggestions/SuggestionsReviewPanel'
 import { useDirectory, type DirectoryFacet } from '@/Components/directory/useDirectory';
 import EntityDialog from './_components/EntityDialog';
 import type { AdminOfficialEntity, OfficialCategory } from '@/Domain/syofficial/types';
+import { syOfficialAdminApi } from '@/Domain/syofficial/api';
+import { Switch } from '@/Components/ui/switch';
 import { formatEntityImage } from '@/Lib/entityImage';
 import { useCan } from '@/Lib/useCan';
 import { notify } from '@/Lib/notify';
-import { adminWrite } from '@/Lib/useJsonForm';
 import { confirmDialog } from '@/Lib/confirm';
 
 interface AdminSyOfficialProps {
@@ -40,6 +43,7 @@ export default function SyOfficialAdminIndex({
     const can = useCan();
     const canCreate = can('syofficial.create');
     const canEdit = can('syofficial.edit');
+    const canToggle = can('syofficial.toggle');
     const canDelete = can('syofficial.delete');
     const canReorder = can('syofficial.reorder');
 
@@ -99,13 +103,21 @@ export default function SyOfficialAdminIndex({
     const handleDeleteCategory = async (catId: string) => {
         const ok = await confirmDialog({ title: 'حذف هذه الفئة؟', description: 'سيتم حذف جميع الحسابات التابعة لها.', destructive: true, confirmText: 'حذف' });
         if (!ok) return;
-        await adminWrite('delete', `/api/v1/admin/syofficial/categories/${catId}`);
+        await syOfficialAdminApi.deleteCategory(catId);
+    };
+
+    const handleToggleCategory = async (catId: string) => {
+        await syOfficialAdminApi.toggleCategory(catId);
     };
 
     const handleDeleteEntity = async (entId: string) => {
         const ok = await confirmDialog({ title: 'حذف هذه الجهة الرسمية؟', destructive: true, confirmText: 'حذف' });
         if (!ok) return;
-        await adminWrite('delete', `/api/v1/admin/syofficial/entities/${entId}`);
+        await syOfficialAdminApi.deleteEntity(entId);
+    };
+
+    const handleToggleEntity = async (entId: string) => {
+        await syOfficialAdminApi.toggleEntity(entId);
     };
 
     return (
@@ -144,6 +156,21 @@ export default function SyOfficialAdminIndex({
                 </>
             ) : undefined}
         >
+            <Alert variant="info">
+                <Info className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertDescription>
+                    تُدار حسابات المسؤولين والشخصيات العامة (<strong>الوزراء</strong>،{' '}
+                    <strong>المحافظون</strong>، <strong>الشخصيات العامة</strong>) حصراً من قسم{' '}
+                    <Link
+                        href="/admin/govtcvs"
+                        className="font-semibold underline underline-offset-4 hover:text-primary"
+                    >
+                        السير الذاتية للمسؤولين (<span dir="ltr">/admin/govtcvs</span>)
+                    </Link>{' '}
+                    وتُعرض تلقائياً في دليل الحسابات الرسمية (<span dir="ltr">/syofficial</span>).
+                </AlertDescription>
+            </Alert>
+
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
                         <TabsList className="bg-card border border-border p-1 rounded-xl flex flex-wrap h-auto max-w-full">
                             <TabsTrigger value="entities" className="gap-2 text-sm">
@@ -186,19 +213,19 @@ export default function SyOfficialAdminIndex({
                                             ariaLabel="بحث بالاسم أو ID..."
                                         />
 
-                                        <select
-                                            aria-label="تصفية حسب الفئة"
-                                            value={selectedCategoryFilter}
-                                            onChange={(e) => selectCategory(e.target.value)}
-                                            className="h-9 px-3 rounded-md border border-input bg-card text-sm text-foreground focus:ring-2 focus:ring-primary"
-                                        >
-                                            <option value="all">جميع الفئات</option>
-                                            {categories.map((c) => (
-                                                <option key={c.id} value={c.id}>
-                                                    {c.label_ar}
-                                                </option>
-                                            ))}
-                                        </select>
+                                        <Select value={selectedCategoryFilter} onValueChange={selectCategory}>
+                                            <SelectTrigger aria-label="تصفية حسب الفئة" className="h-9 w-full sm:w-48 bg-card">
+                                                <SelectValue placeholder="جميع الفئات" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="all">جميع الفئات</SelectItem>
+                                                {categories.map((c) => (
+                                                    <SelectItem key={c.id} value={c.id}>
+                                                        {c.label_ar}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
                                     </div>
                                 </CardHeader>
 
@@ -261,17 +288,26 @@ export default function SyOfficialAdminIndex({
                                                             </TableCell>
 
                                                             <TableCell>
-                                                                {ent.is_active ? (
-                                                                    <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border-emerald-500/30 gap-1 font-normal">
-                                                                        <Eye className="w-3 h-3" />
-                                                                        <span>مفعلة</span>
-                                                                    </Badge>
-                                                                ) : (
-                                                                    <Badge variant="outline" className="text-muted-foreground gap-1 font-normal">
-                                                                        <EyeOff className="w-3 h-3" />
-                                                                        <span>معطلة</span>
-                                                                    </Badge>
-                                                                )}
+                                                                <div className="flex items-center gap-2">
+                                                                    {canToggle && (
+                                                                        <Switch
+                                                                            checked={Boolean(ent.is_active)}
+                                                                            onCheckedChange={() => void handleToggleEntity(ent.id)}
+                                                                            aria-label={`تبديل حالة ${ent.name_ar}`}
+                                                                        />
+                                                                    )}
+                                                                    {ent.is_active ? (
+                                                                        <Badge variant="success" className="gap-1 font-normal">
+                                                                            <Eye className="w-3 h-3" />
+                                                                            <span>مفعلة</span>
+                                                                        </Badge>
+                                                                    ) : (
+                                                                        <Badge variant="outline" className="text-muted-foreground gap-1 font-normal">
+                                                                            <EyeOff className="w-3 h-3" />
+                                                                            <span>معطلة</span>
+                                                                        </Badge>
+                                                                    )}
+                                                                </div>
                                                             </TableCell>
 
                                                             <TableCell className="text-end">
@@ -342,11 +378,20 @@ export default function SyOfficialAdminIndex({
                                                                 <Badge variant="secondary" className="font-normal">{count} جهة</Badge>
                                                             </TableCell>
                                                             <TableCell>
-                                                                {cat.is_active ? (
-                                                                    <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 font-normal">مفعلة</Badge>
-                                                                ) : (
-                                                                    <Badge variant="outline" className="font-normal">معطلة</Badge>
-                                                                )}
+                                                                <div className="flex items-center gap-2">
+                                                                    {canToggle && (
+                                                                        <Switch
+                                                                            checked={Boolean(cat.is_active)}
+                                                                            onCheckedChange={() => void handleToggleCategory(cat.id)}
+                                                                            aria-label={`تبديل حالة فئة ${cat.label_ar}`}
+                                                                        />
+                                                                    )}
+                                                                    {cat.is_active ? (
+                                                                        <Badge variant="success" className="font-normal">مفعلة</Badge>
+                                                                    ) : (
+                                                                        <Badge variant="outline" className="font-normal">معطلة</Badge>
+                                                                    )}
+                                                                </div>
                                                             </TableCell>
                                                             <TableCell className="text-end">
                                                                 <div className="flex items-center justify-end gap-1">
@@ -395,7 +440,7 @@ export default function SyOfficialAdminIndex({
                                     <CardContent>
                                         <SortableList
                                             items={categories.map((c) => ({ id: c.id, label: c.label_ar, subtitle: c.label_en }))}
-                                            endpoint="/api/v1/admin/syofficial/categories/reorder"
+                                            endpoint={syOfficialAdminApi.reorderCategoriesEndpoint()}
                                             capability="syofficial.reorder"
                                             canReorder={canReorder}
                                             onSaved={() => router.reload()}
@@ -409,25 +454,28 @@ export default function SyOfficialAdminIndex({
                                         <CardDescription>اختر فئة لإعادة ترتيب كروت الجهات التابعة لها</CardDescription>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
-                                        <select
-                                            aria-label="تصفية حسب الفئة"
-                                            value={selectedCategoryFilter}
-                                            onChange={(e) => selectCategory(e.target.value)}
-                                            className="w-full h-9 px-3 rounded-md border border-input bg-card text-sm text-foreground mb-4"
+                                        <Select
+                                            value={selectedCategoryFilter === 'all' ? (categories[0]?.id ?? '') : selectedCategoryFilter}
+                                            onValueChange={selectCategory}
                                         >
-                                            {categories.map((c) => (
-                                                <option key={c.id} value={c.id}>
-                                                    {c.label_ar}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            <SelectTrigger aria-label="تصفية حسب الفئة" className="mb-4 h-9 w-full bg-card">
+                                                <SelectValue placeholder="اختر فئة" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {categories.map((c) => (
+                                                    <SelectItem key={c.id} value={c.id}>
+                                                        {c.label_ar}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
 
                                         <SortableList
                                             key={selectedCategoryFilter}
                                             items={entities
                                                 .filter((e) => selectedCategoryFilter === 'all' || e.category_id === selectedCategoryFilter)
                                                 .map((e) => ({ id: e.id, label: e.name_ar, subtitle: e.name, image: formatEntityImage(e.image) }))}
-                                            endpoint="/api/v1/admin/syofficial/entities/reorder"
+                                            endpoint={syOfficialAdminApi.reorderEntitiesEndpoint()}
                                             capability="syofficial.reorder"
                                             canReorder={canReorder}
                                             onSaved={() => router.reload()}
@@ -451,7 +499,7 @@ export default function SyOfficialAdminIndex({
                 open={categoryDialogOpen}
                 onOpenChange={setCategoryDialogOpen}
                 category={selectedCategory}
-                endpoint="/api/v1/admin/syofficial/categories"
+                endpoint={syOfficialAdminApi.categoriesEndpoint()}
             />
 
             <EntityDialog

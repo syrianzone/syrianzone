@@ -89,7 +89,7 @@ function slotToForm(slot: GovtOfficeSlotItem): SlotFormState {
 const orNull = (v: string) => (v.trim() === '' || v === NONE ? null : v.trim());
 
 export default function GovtCvsAdminSlots({ slots = [], institutions = [] }: Props) {
-    const can = useCan() as (cap: string) => boolean;
+    const can = useCan();
     const canManageSlots = can('govtcvs.slots');
 
     const [q, setQ] = useState('');

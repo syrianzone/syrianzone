@@ -22,6 +22,20 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/answers`.
     /// - Remark: Generated from `#/paths//v1/answers/get(v1.answers.index)`.
     func v1_answers_index(_ input: Operations.V1_answers_index.Input) async throws -> Operations.V1_answers_index.Output
+    /// Every current dataset, measure (with its class breaks), unit and value.
+    /// `level` keeps one level's units and values
+    ///
+    /// - Remark: HTTP `GET /v1/atlas`.
+    /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)`.
+    func v1_atlas_index(_ input: Operations.V1_atlas_index.Input) async throws -> Operations.V1_atlas_index.Output
+    /// The weather and air quality now at the 14 governorate capitals, or at
+    /// one district's centre (`unit=dist:…`). A part the upstream could not
+    /// answer is null and its source says `available: false`; `503` when
+    /// neither part has an answer
+    ///
+    /// - Remark: HTTP `GET /v1/atlas/environment`.
+    /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)`.
+    func v1_atlas_environment(_ input: Operations.V1_atlas_environment.Input) async throws -> Operations.V1_atlas_environment.Output
     /// Stateless Google OAuth token exchange for Flutter / mobile clients
     ///
     /// Accepts either a Google `id_token` or a Google `access_token`. Either way
@@ -320,16 +334,6 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/polls/{idOrSlug}/ballots`.
     /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/ballots/post(v1.polls.ballots.store)`.
     func v1_polls_ballots_store(_ input: Operations.V1_polls_ballots_store.Input) async throws -> Operations.V1_polls_ballots_store.Output
-    /// The atlas's master data: demographic figures by source, and rainfall
-    ///
-    /// - Remark: HTTP `GET /v1/atlas`.
-    /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)`.
-    func v1_atlas_index(_ input: Operations.V1_atlas_index.Input) async throws -> Operations.V1_atlas_index.Output
-    /// The environmental report: weather and climate readings per city
-    ///
-    /// - Remark: HTTP `GET /v1/atlas/environment`.
-    /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)`.
-    func v1_atlas_environment(_ input: Operations.V1_atlas_environment.Input) async throws -> Operations.V1_atlas_environment.Output
     /// - Remark: HTTP `GET /v1/prayer-times`.
     /// - Remark: Generated from `#/paths//v1/prayer-times/get(v1.prayer-times.show)`.
     func v1_prayerTimes_show(_ input: Operations.V1_prayerTimes_show.Input) async throws -> Operations.V1_prayerTimes_show.Output
@@ -497,6 +501,36 @@ extension APIProtocol {
         headers: Operations.V1_answers_index.Input.Headers = .init()
     ) async throws -> Operations.V1_answers_index.Output {
         try await v1_answers_index(Operations.V1_answers_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Every current dataset, measure (with its class breaks), unit and value.
+    /// `level` keeps one level's units and values
+    ///
+    /// - Remark: HTTP `GET /v1/atlas`.
+    /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)`.
+    internal func v1_atlas_index(
+        query: Operations.V1_atlas_index.Input.Query = .init(),
+        headers: Operations.V1_atlas_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_atlas_index.Output {
+        try await v1_atlas_index(Operations.V1_atlas_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// The weather and air quality now at the 14 governorate capitals, or at
+    /// one district's centre (`unit=dist:…`). A part the upstream could not
+    /// answer is null and its source says `available: false`; `503` when
+    /// neither part has an answer
+    ///
+    /// - Remark: HTTP `GET /v1/atlas/environment`.
+    /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)`.
+    internal func v1_atlas_environment(
+        query: Operations.V1_atlas_environment.Input.Query = .init(),
+        headers: Operations.V1_atlas_environment.Input.Headers = .init()
+    ) async throws -> Operations.V1_atlas_environment.Output {
+        try await v1_atlas_environment(Operations.V1_atlas_environment.Input(
             query: query,
             headers: headers
         ))
@@ -1280,20 +1314,6 @@ extension APIProtocol {
             headers: headers,
             body: body
         ))
-    }
-    /// The atlas's master data: demographic figures by source, and rainfall
-    ///
-    /// - Remark: HTTP `GET /v1/atlas`.
-    /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)`.
-    internal func v1_atlas_index(headers: Operations.V1_atlas_index.Input.Headers = .init()) async throws -> Operations.V1_atlas_index.Output {
-        try await v1_atlas_index(Operations.V1_atlas_index.Input(headers: headers))
-    }
-    /// The environmental report: weather and climate readings per city
-    ///
-    /// - Remark: HTTP `GET /v1/atlas/environment`.
-    /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)`.
-    internal func v1_atlas_environment(headers: Operations.V1_atlas_environment.Input.Headers = .init()) async throws -> Operations.V1_atlas_environment.Output {
-        try await v1_atlas_environment(Operations.V1_atlas_environment.Input(headers: headers))
     }
     /// - Remark: HTTP `GET /v1/prayer-times`.
     /// - Remark: Generated from `#/paths//v1/prayer-times/get(v1.prayer-times.show)`.

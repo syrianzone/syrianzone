@@ -5,6 +5,7 @@
  * A date is a whole number of days since 1970 in UTC, so no time zone can move
  * it. To update the wheel, edit EVENTS and SOURCES (and VIEWS for a new year).
  */
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
 
 export type ViewId = 'y' | 's';
@@ -221,8 +222,7 @@ export const viewRange = (view: ViewId): [number, number] => [dayOf(VIEWS[view].
 export function relativeText(day: number, today: number): string {
   const n = Math.abs(day - today);
   if (n === 0) return 'اليوم';
-  const tail = n % 100;
-  const count = n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : tail >= 3 && tail <= 10 ? `${n} أيام` : `${n} يوماً`;
+  const count = formatArabicCount(n, { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يوماً', hundred: 'يوم' });
   return `${day > today ? 'بعد' : 'قبل'} ${count}`;
 }
 

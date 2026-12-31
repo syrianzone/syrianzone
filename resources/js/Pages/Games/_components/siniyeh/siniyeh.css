@@ -1,0 +1,682 @@
+/* «صينية الحلو»: the tray, the shelf and what moves on them. The shop around them is
+   in shop.css. Every length comes from the room there is: `--c` is one cell. */
+.sz-sin {
+    --enamel: #16305f;
+    --enamel-lit: #25488a;
+    --brass: #d99a3c;
+    --brass-dark: #8f5712;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    container: sin / size;
+    touch-action: manipulation;
+}
+
+.sz-sin__shop {
+    --gap: min(2.1cqh, 0.9rem);
+    --window: 0px;
+    --shelf: clamp(4.1rem, 17cqh, 8rem);
+    --tray: min(100cqw - 1.3rem, 100cqh - var(--window) - var(--shelf) - 3.4 * var(--gap) - env(safe-area-inset-bottom), 38rem);
+    --rim: calc(var(--tray) * 0.028);
+    --c: calc((var(--tray) - 2 * var(--rim) - var(--tray) * 0.03) / 8);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: 'window window' auto 'table table' minmax(0, 1fr) 'shelf undo' var(--shelf) / minmax(0, 1fr) auto;
+    column-gap: 0.55rem;
+    align-items: center;
+    padding-bottom: calc(var(--gap) + env(safe-area-inset-bottom));
+}
+
+.sz-sin--shop .sz-sin__shop {
+    --window: clamp(5.4rem, 23cqh, 11rem);
+}
+
+/* ---- The tray --------------------------------------------------------------- */
+.sz-sin__table {
+    position: relative;
+    grid-area: table;
+    place-self: center;
+    width: var(--tray);
+    height: var(--tray);
+}
+
+.sz-sin__tray {
+    position: relative;
+    display: grid;
+    grid-template: repeat(8, var(--c)) / repeat(8, var(--c));
+    place-content: center;
+    width: 100%;
+    height: 100%;
+    border: var(--rim) solid var(--brass);
+    border-radius: calc(var(--tray) * 0.055);
+    background: radial-gradient(90% 90% at 50% 30%, #1d3f7d, var(--enamel));
+    box-shadow:
+        inset 0 0 0 0.12rem var(--brass-dark),
+        inset 0 0.5rem 1.2rem rgb(3 10 32 / 0.6),
+        0 0.18rem 0 0.05rem #ffe0a0,
+        0 0.5rem 0 var(--brass-dark),
+        0 1.1rem 1.6rem rgb(70 35 0 / 0.4);
+}
+
+.sz-sin__cell {
+    position: relative;
+    display: block;
+    animation: sz-sin-cell 460ms var(--world-spring) calc(520ms + var(--wave) * 26ms) backwards;
+}
+
+.sz-sin__cell::before {
+    content: '';
+    position: absolute;
+    inset: 4%;
+    border-radius: 19%;
+    background: var(--enamel-lit);
+    box-shadow: inset 0 0.08rem 0.22rem rgb(4 12 36 / 0.55);
+    transition: background-color 120ms, box-shadow 120ms;
+}
+
+@keyframes sz-sin-cell {
+    from {
+        opacity: 0;
+        transform: translateY(-60%) scale(0.2) rotate(-40deg);
+    }
+}
+
+.sz-sin__sweet,
+.sz-sin__leaving {
+    position: absolute;
+    inset: 1.5%;
+    display: block;
+}
+
+.sz-sin__sweet svg,
+.sz-sin__leaving svg,
+.sz-sin__piece svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* A piece lands: flat for a moment, then itself. */
+.sz-sin__sweet--laid {
+    animation: sz-sin-laid 380ms var(--world-ease);
+}
+
+@keyframes sz-sin-laid {
+    0% {
+        transform: translateY(-14%) scale(1.16);
+        filter: brightness(1.35);
+    }
+    38% {
+        transform: translateY(7%) scale(1.1, 0.8);
+        filter: brightness(1.1);
+    }
+    70% {
+        transform: translateY(-4%) scale(0.95, 1.06);
+    }
+    100% {
+        transform: none;
+    }
+}
+
+/* Where the held piece would land, and the lines it would fill. */
+.sz-sin__sweet--shade {
+    opacity: 0.62;
+}
+
+.sz-sin__cell--aim::before {
+    background: #4d7bd0;
+    box-shadow: 0 0 0 0.11rem #fff;
+}
+
+.sz-sin__cell--closing::before {
+    background: #ffd35c;
+    box-shadow: 0 0 0.7rem #ffd35c;
+}
+
+.sz-sin__cell--closing .sz-sin__sweet {
+    animation: sz-sin-ready 420ms ease-in-out infinite alternate;
+}
+
+@keyframes sz-sin-ready {
+    from {
+        transform: scale(0.9);
+    }
+    to {
+        transform: scale(1.03);
+        filter: brightness(1.16);
+    }
+}
+
+/* ---- A line is cut: a blade of light, and every sweet jumps out of its place ---- */
+.sz-sin__leaving {
+    position: relative;
+    inset: auto;
+    z-index: 2;
+    pointer-events: none;
+    animation: sz-sin-leave 430ms cubic-bezier(0.3, 0.1, 0.7, 1) calc(70ms + var(--after) * 34ms) both;
+}
+
+@keyframes sz-sin-leave {
+    0% {
+        transform: none;
+        filter: none;
+    }
+    22% {
+        transform: translateY(-16%) scale(1.3) rotate(-7deg);
+        filter: brightness(1.3);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(34%) scale(0.12) rotate(150deg);
+        filter: brightness(1.1);
+    }
+}
+
+.sz-sin__cut {
+    position: relative;
+    z-index: 3;
+    overflow: hidden;
+    border-radius: 1rem;
+    pointer-events: none;
+}
+
+.sz-sin__cut::before {
+    content: '';
+    position: absolute;
+    inset: 12% 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.25) 45%, #fff 90%, #ffe9a8);
+    border-radius: 0 60% 60% 0;
+    animation: sz-sin-blade 400ms cubic-bezier(0.45, 0, 0.35, 1) 30ms both;
+}
+
+.sz-sin__cut--down::before {
+    inset: 0 12%;
+    background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.25) 45%, #fff 90%, #ffe9a8);
+    border-radius: 0 0 60% 60%;
+    animation-name: sz-sin-blade-down;
+}
+
+@keyframes sz-sin-blade {
+    from {
+        transform: translateX(-105%);
+    }
+    to {
+        transform: translateX(105%);
+    }
+}
+
+@keyframes sz-sin-blade-down {
+    from {
+        transform: translateY(-105%);
+    }
+    to {
+        transform: translateY(105%);
+    }
+}
+
+/* ---- The combo: light turns behind the tray, and its rim glows ---- */
+.sz-sin__light {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: calc(0.3 + var(--heat) * 0.7);
+    transition: opacity 500ms;
+}
+
+/* Drawn small and shown large: one light picture for the phone to turn. */
+.sz-sin__light::before {
+    content: '';
+    position: absolute;
+    top: 62%;
+    left: 50%;
+    width: 42cqmax;
+    aspect-ratio: 1;
+    margin: -21cqmax;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgb(255 255 255 / 0.6) 0 9deg, transparent 9deg 22.5deg);
+    scale: 4;
+    will-change: rotate;
+    animation: sz-sin-turn 46s linear infinite;
+}
+
+.sz-sin__light::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(75cqmax 75cqmax at 50% 62%, transparent 40%, hsl(var(--world-ground)) 100%);
+}
+
+[data-scheme='dark'] .sz-sin__light::before {
+    background: repeating-conic-gradient(rgb(255 190 90 / 0.4) 0 9deg, transparent 9deg 22.5deg);
+}
+
+.sz-sin__fire {
+    position: absolute;
+    inset: -0.55rem;
+    overflow: hidden;
+    border-radius: calc(var(--tray) * 0.075);
+    visibility: hidden;
+    opacity: 0;
+    filter: blur(0.3rem);
+    transition: opacity 400ms, visibility 0s 400ms;
+}
+
+.sz-sin--hot .sz-sin__fire {
+    visibility: visible;
+    opacity: calc(var(--heat) * 1.6);
+    transition: opacity 400ms;
+}
+
+.sz-sin__fire::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    background: conic-gradient(#ff3d6e, #ffb01f, #fff2b8, #ff7a1a, #ff3d6e, #ffd35c, #ff5a1f, #ff3d6e);
+    animation: sz-sin-turn 1.9s linear infinite paused;
+}
+
+.sz-sin--hot .sz-sin__fire::before {
+    animation-play-state: running;
+}
+
+@keyframes sz-sin-turn {
+    to {
+        rotate: 360deg;
+    }
+}
+
+.sz-sin__cheer {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    color: #fff;
+    pointer-events: none;
+    animation: sz-sin-cheer 1.25s both;
+}
+
+.sz-sin__cheer span,
+.sz-sin__cheer b {
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.42rem #14214a;
+}
+
+.sz-sin__cheer span {
+    font-size: calc(var(--tray) * 0.128);
+    color: #ffdf7a;
+}
+
+.sz-sin__cheer b {
+    font-size: calc(var(--tray) * 0.115);
+}
+
+.sz-sin__cheer i {
+    margin-inline-start: 0.35em;
+    color: #ff9dbe;
+    font-style: normal;
+}
+
+@keyframes sz-sin-cheer {
+    0%,
+    8% {
+        opacity: 0;
+        transform: scale(0.2) rotate(-14deg);
+    }
+    24% {
+        opacity: 1;
+        transform: scale(1.22) rotate(4deg);
+    }
+    34% {
+        transform: scale(0.96) rotate(-2deg);
+    }
+    44%,
+    74% {
+        opacity: 1;
+        transform: rotate(-2deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-38%) scale(0.9) rotate(-2deg);
+    }
+}
+
+.sz-sin__sparks {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* ---- The shelf ---------------------------------------------------------------- */
+.sz-sin__shelf {
+    grid-area: shelf;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+    align-self: stretch;
+    padding-inline-end: 0.65rem;
+    direction: ltr;
+}
+
+.sz-sin__slot {
+    position: relative;
+    display: block;
+    border-radius: 1.2rem;
+    background: hsl(var(--world-deep) / 0.6);
+    box-shadow: inset 0 0.14rem 0.35rem rgb(80 40 0 / 0.22);
+    container-type: size;
+}
+
+.sz-sin__key {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    cursor: grab;
+    touch-action: none;
+    animation: sz-sin-key 520ms var(--world-spring) calc(var(--nth) * 80ms + var(--from, 0ms)) backwards;
+}
+
+.sz-sin__key:focus-visible {
+    outline: 3px solid hsl(var(--world-lamp));
+    outline-offset: -2px;
+}
+
+@keyframes sz-sin-key {
+    from {
+        opacity: 0;
+        transform: translateY(90%) scale(0.3) rotate(24deg);
+    }
+}
+
+.sz-sin__piece {
+    display: grid;
+    grid-template: repeat(var(--rows), var(--p)) / repeat(var(--cols), var(--p));
+    filter: drop-shadow(0 0.2rem 0.16rem rgb(70 35 0 / 0.38));
+    transition: scale 200ms var(--world-spring), opacity 200ms, filter 200ms;
+}
+
+.sz-sin__piece > span {
+    display: block;
+    padding: 1.5%;
+}
+
+.sz-sin__key .sz-sin__piece {
+    --p: calc(92cqmin / max(var(--rows), var(--cols), 3.6));
+}
+
+@media (hover: hover) {
+    .sz-sin__key:hover .sz-sin__piece {
+        scale: 1.1;
+    }
+}
+
+.sz-sin__key--away .sz-sin__piece {
+    opacity: 0;
+    transition: none;
+}
+
+.sz-sin__key--picked {
+    background: hsl(var(--world-lamp) / 0.16);
+    box-shadow: inset 0 0 0 3px hsl(var(--world-lamp));
+}
+
+.sz-sin__key--picked .sz-sin__piece {
+    animation: sz-sin-hang 700ms ease-in-out infinite alternate;
+}
+
+@keyframes sz-sin-hang {
+    from {
+        transform: translateY(5%) rotate(-3deg);
+    }
+    to {
+        transform: translateY(-7%) rotate(3deg);
+    }
+}
+
+.sz-sin__key--dead .sz-sin__piece {
+    opacity: 0.42;
+    filter: grayscale(0.85);
+}
+
+.sz-sin__undo {
+    grid-area: undo;
+    align-self: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-inline-end: 0.65rem;
+}
+
+/* The piece under the finger, as large as it will be on the tray. */
+.sz-sin__ghost {
+    position: fixed;
+    z-index: 60;
+    top: 0;
+    left: 0;
+    display: block;
+    pointer-events: none;
+    transform-origin: 50% 0;
+    will-change: transform;
+}
+
+.sz-sin__ghost .sz-sin__piece {
+    filter: drop-shadow(0 1rem 0.7rem rgb(20 10 0 / 0.45));
+    animation: sz-sin-lift 170ms var(--world-ease);
+}
+
+@keyframes sz-sin-lift {
+    from {
+        transform: translateY(1.6rem) scale(0.5);
+    }
+}
+
+/* ---- Nothing fits: the tray grows cold from its foot upwards ---- */
+.sz-sin--stuck .sz-sin__sweet {
+    animation: sz-sin-cold 420ms ease calc((14 - var(--wave)) * 34ms) forwards;
+}
+
+@keyframes sz-sin-cold {
+    40% {
+        transform: scale(0.86);
+    }
+    to {
+        filter: grayscale(0.92) brightness(0.72);
+    }
+}
+
+.sz-sin--stuck .sz-sin__key {
+    animation: sz-sin-no 420ms ease-in-out 2;
+}
+
+@keyframes sz-sin-no {
+    20%,
+    60% {
+        transform: translateX(-7%) rotate(-3deg);
+    }
+    40%,
+    80% {
+        transform: translateX(7%) rotate(3deg);
+    }
+}
+
+/* ---- The band above, and the last picture ---- */
+.sz-sin__tally {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.4rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.sz-sin__tally > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    animation: sz-tbl-pop 420ms var(--world-spring);
+}
+
+.sz-sin__tally svg {
+    width: 2rem;
+}
+
+.sz-sin__last {
+    rotate: -3deg;
+    filter: drop-shadow(0 0.7rem 0.8rem rgb(60 30 0 / 0.4));
+}
+
+/* ---- A wide window: the street on one side, the shelf on the other ---- */
+@container sin (min-aspect-ratio: 12/10) {
+    .sz-sin__shop,
+    .sz-sin--shop .sz-sin__shop {
+        --window: 0px;
+        --shelf: 0px;
+        --side: clamp(7.5rem, 21cqw, 19rem);
+        --tray: min(100cqh - 2.4rem, 100cqw - 2 * var(--side) - 2.4rem, 46rem);
+        grid-template: 'window table shelf' minmax(0, 1fr) 'window table undo' auto / var(--side) minmax(0, 1fr) var(--side);
+        justify-content: center;
+        gap: 0.8rem 1.2rem;
+        max-width: 84rem;
+        margin-inline: auto;
+        padding: 0.9rem 1rem 1.1rem;
+    }
+
+    .sz-sin__shelf {
+        grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 1fr);
+        justify-self: center;
+        width: min(100%, 26cqh);
+        padding: 0;
+    }
+
+    .sz-sin__undo {
+        justify-self: center;
+        margin: 0;
+    }
+}
+
+@container sin (min-aspect-ratio: 12/10) and (max-height: 24rem) {
+    .sz-sin__undo {
+        width: 2.6rem;
+        height: 2.6rem;
+    }
+}
+
+/* ---- The pictures of the guide ---- */
+.sz-sin-how {
+    --w: calc(var(--g) * 0.84 / max(var(--rows), var(--n) * 0.8, 3));
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(var(--n), var(--w));
+    padding: 0.18rem;
+    border-radius: 0.55rem;
+    background: #16305f;
+}
+
+.sz-sin-how > span {
+    height: var(--w);
+    padding: 0.03rem;
+    border-radius: 0.22rem;
+    box-shadow: inset 0 0 0 0.05rem #16305f;
+    background: #25488a;
+}
+
+.sz-sin-how__full {
+    background: #ffd35c !important;
+}
+
+.sz-sin-how svg,
+.sz-sin-how__box svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sz-sin-how__arrow {
+    flex: none;
+    width: 1.1rem;
+}
+
+.sz-sin-how__piece {
+    --p: calc(var(--g) * 0.22);
+    display: block;
+}
+
+.sz-sin-how__piece--dead {
+    opacity: 0.55;
+    filter: grayscale(0.8);
+}
+
+.sz-sin-how__box {
+    width: calc(var(--g) * 0.66);
+}
+
+/* The sweets by name, under the step that asks for one: in one row, or four and three on a narrow phone. */
+.sz-sin-how__names {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 0.35rem;
+}
+
+.sz-guide .sz-sin-how__names > li {
+    display: block;
+    width: min-content;
+    padding: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.sz-sin-how__names svg {
+    display: block;
+    width: 2.25rem;
+    margin: 0 auto 0.15rem;
+}
+
+/* The step beside it on a PC starts where it does. */
+.sz-guide li:has(> .sz-sin-how__names) + li {
+    align-content: start;
+}
+
+@media (width < 22rem) {
+    .sz-sin-how__names {
+        justify-content: center;
+    }
+
+    .sz-guide .sz-sin-how__names > li {
+        width: 25%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-sin *,
+    .sz-sin *::before,
+    .sz-sin__ghost * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .sz-sin__leaving,
+    .sz-sin__cut {
+        display: none;
+    }
+
+    .sz-sin--stuck .sz-sin__sweet {
+        filter: grayscale(0.92) brightness(0.72);
+    }
+}

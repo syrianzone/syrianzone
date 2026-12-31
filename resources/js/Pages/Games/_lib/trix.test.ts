@@ -10,6 +10,8 @@ import {
   createGame,
   beginDeal,
   chooseContract,
+  doublable,
+  doubleCards,
   finishDeal,
   kingOf,
   legalPlays,
@@ -44,6 +46,8 @@ function finishedDeal(contract: TrixDeal['contract'], collected: Card[][], winne
       history: winners.map((winner) => ({ plays: [], winner })),
       collected,
     },
+    asked: [],
+    doubled: [],
     phase: 'complete',
   };
 }
@@ -63,6 +67,12 @@ function game(overrides: Partial<TrixGame> = {}): TrixGame {
   };
 }
 
+/** A new deal of `contract` in which nobody doubles anything. */
+function undoubled(contract: Contract, dealer: number, random?: () => number) {
+  const deal = avoid(createDeal(contract, dealer, random));
+  return deal.asked.reduce((d, seat) => avoid(doubleCards(d, seat, [])), deal);
+}
+
 describe('the deal', () => {
   it('gives four hands of thirteen distinct cards', () => {
     const deal = avoid(createDeal('queens', 0, () => 0.42));
@@ -71,7 +81,7 @@ describe('the deal', () => {
   });
 
   it('follows suit in an avoidance contract', () => {
-    const deal = avoid(createDeal('queens', 0, () => 0.3));
+    const deal = undoubled('queens', 0, () => 0.3);
     const leader = deal.round.turn;
     const first = legalPlays(deal, leader)[0];
     const after = avoid(playCard(deal, leader, first));
@@ -86,6 +96,113 @@ describe('the deal', () => {
     const legal = legalPlays(deal, deal.turn);
     // Whatever the hand, only Jacks are ever playable on an empty layout.
     expect(legal.every((c) => c.rank === 11)).toBe(true);
+  });
+});
+
+describe('when nothing is left to lose', () => {
+  /** Seat 0 leads, and every hand keeps one harmless club for a trick that need not be played. */
+  const lastTrick = (contract: Contract, cards: Card[], spare = 'C' as Suit): TrixDeal => {
+    const start = undoubled(contract, 0);
+    const hands = cards.map((held, seat) => [held, card(seat + 2, spare)]);
+    return { ...start, round: { ...start.round, hands } };
+  };
+  const playAll = (deal: TrixDeal, cards: Card[]) => cards.reduce((d, held, seat) => playCard(d, seat, held), deal);
+
+  it.each<[Contract, Card[], number]>([
+    ['kingOfHearts', [card(3, 'S'), card(9, 'S'), card(13, 'H'), card(4, 'S')], -75],
+    ['queens', [card(3, 'S'), card(12, 'S'), card(8, 'S'), card(4, 'S')], -25],
+    ['diamonds', [card(3, 'S'), card(9, 'S'), card(5, 'D'), card(4, 'S')], -10],
+  ])('%s ends with the trick that takes the last card that counts', (contract, cards, cost) => {
+    const before = playAll(lastTrick(contract, cards), cards.slice(0, 3));
+    expect(before.phase).toBe('playing');
+
+    const after = playCard(before, 3, cards[3]);
+    expect(after.phase).toBe('complete');
+    expect(scoreDeal(after)).toEqual([0, cost, 0, 0]);
+  });
+
+  it('goes on while a card that counts is still held', () => {
+    const cards = [card(3, 'S'), card(9, 'S'), card(5, 'D'), card(4, 'S')];
+    expect(playAll(lastTrick('diamonds', cards, 'D'), cards).phase).toBe('playing');
+  });
+
+  it('plays every trick of اللطوش', () => {
+    const cards = [card(3, 'S'), card(9, 'S'), card(5, 'S'), card(4, 'S')];
+    expect(playAll(lastTrick('tricks', cards), cards).phase).toBe('playing');
+  });
+});
+
+describe('doubling', () => {
+  /** The king is seat 1, and the queens sit with 0, 1 (two of them) and 3. */
+  const hands = [
+    [card(12, 'S'), card(13, 'H')],
+    [card(12, 'H'), card(12, 'D')],
+    [card(2, 'S'), card(3, 'S')],
+    [card(12, 'C'), card(4, 'S')],
+  ];
+  const named = (contract: Contract) => chooseContract(game({ firstKing: 1, hands }), contract).deal!;
+  /** The card of each seat from `leader` on, taken by the highest: the last trick of a deal that began `doubled`. */
+  const taken = (contract: Contract, leader: number, cards: Card[], doubled: { seat: number; card: string }[]) => {
+    const start = avoid(createDeal(contract, leader));
+    const held = [0, 1, 2, 3].map((seat) => [cards[(seat - leader + 4) % 4]]);
+    const deal: TrixDeal = { ...start, asked: [], doubled, phase: 'playing', round: { ...start.round, hands: held } };
+    return cards.reduce<TrixDeal>((d, c, i) => playCard(d, (leader + i) % 4, c), deal);
+  };
+
+  it('asks whoever holds the card, from the king on, and nobody plays before they have all said', () => {
+    const queens = avoid(named('queens'));
+    expect(queens.phase).toBe('doubling');
+    expect(queens.asked).toEqual([1, 3, 0]);
+    expect(legalPlays(queens, 1)).toEqual([]);
+    expect(avoid(named('kingOfHearts')).asked).toEqual([0]);
+  });
+
+  it('asks nobody in the other contracts', () => {
+    expect(avoid(named('diamonds'))).toMatchObject({ phase: 'playing', asked: [], doubled: [] });
+    expect(avoid(named('tricks')).phase).toBe('playing');
+    expect(named('trix').phase).toBe('playing');
+  });
+
+  it('doubles any of the cards a seat holds, or none, in any order', () => {
+    const start = named('queens');
+    expect(doublable(start, 1).map((c) => c.id)).toEqual(['H12', 'D12']);
+    expect(doublable(start, 2)).toEqual([]);
+
+    const first = avoid(doubleCards(start, 3, ['C12']));
+    expect(first).toMatchObject({ phase: 'doubling', asked: [1, 0] });
+    expect(doublable(first, 3)).toEqual([]);
+
+    const last = avoid(doubleCards(doubleCards(first, 0, []), 1, ['D12']));
+    expect(last).toMatchObject({ phase: 'playing', asked: [], doubled: [{ seat: 3, card: 'C12' }, { seat: 1, card: 'D12' }] });
+    expect(legalPlays(last, 1)).toHaveLength(2);
+  });
+
+  it('refuses a card that may not be doubled, a card twice, and a seat that has said or holds none', () => {
+    const start = named('queens');
+    expect(() => doubleCards(start, 0, ['H13'])).toThrow();
+    expect(() => doubleCards(start, 0, ['H12'])).toThrow();
+    expect(() => doubleCards(start, 0, ['S12', 'S12'])).toThrow();
+    expect(() => doubleCards(start, 2, [])).toThrow();
+    expect(() => doubleCards(doubleCards(start, 0, []), 0, ['S12'])).toThrow();
+    expect(() => doubleCards(named('trix'), 0, [])).toThrow();
+  });
+
+  it('costs the taker double and pays whoever doubled it the plain value', () => {
+    const king = taken('kingOfHearts', 0, [card(9, 'S'), card(10, 'S'), card(13, 'H'), card(4, 'S')], [{ seat: 2, card: 'H13' }]);
+    expect(scoreDeal(king)).toEqual([0, -150, 75, 0]);
+
+    const queen = taken('queens', 0, [card(9, 'S'), card(10, 'S'), card(12, 'H'), card(12, 'D')], [{ seat: 2, card: 'H12' }]);
+    expect(scoreDeal(queen)).toEqual([0, -75, 25, 0]);
+  });
+
+  it('pays the leader instead when the doubler takes the card back', () => {
+    const cards = [card(9, 'H'), card(10, 'H'), card(13, 'H'), card(4, 'S')];
+    expect(scoreDeal(taken('kingOfHearts', 0, cards, [{ seat: 2, card: 'H13' }]))).toEqual([75, 0, -150, 0]);
+  });
+
+  it('costs the plain value when the doubler led the card and took it', () => {
+    const cards = [card(13, 'H'), card(10, 'H'), card(9, 'H'), card(4, 'S')];
+    expect(scoreDeal(taken('kingOfHearts', 0, cards, [{ seat: 0, card: 'H13' }]))).toEqual([-75, 0, 0, 0]);
   });
 });
 

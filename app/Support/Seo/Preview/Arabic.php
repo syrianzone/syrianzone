@@ -19,6 +19,14 @@ final class Arabic
         return $date->day.' '.self::MONTHS[$date->month - 1].' '.$date->year;
     }
 
+    /** `2026-09` → "أيلول 2026". */
+    public static function yearMonth(string $yearMonth): string
+    {
+        [$year, $month] = array_map('intval', explode('-', $yearMonth) + [1 => '1']);
+
+        return self::MONTHS[max(1, min(12, $month)) - 1].' '.$year;
+    }
+
     /**
      * The form of a counted noun that follows a number written in digits.
      *

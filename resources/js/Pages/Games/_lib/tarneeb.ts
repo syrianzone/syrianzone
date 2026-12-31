@@ -11,9 +11,9 @@
 // all in `TarneebOptions` and the scoring rule is a single exported function
 // (`tarneebScore`) so it can be swapped. The defaults are the common Levantine
 // game: bid 7–13, play to 41, the contract team scores the tricks it took when
-// it makes the bid, the defenders score the bid when it fails, and kaboot (the
-// whole hand) is scored as in `tarneebScore`. The doubles some tables allow are
-// still not modelled.
+// it makes the bid; when it fails it loses the bid and the defenders score the
+// tricks they took. Kaboot (the whole hand) is scored as in `tarneebScore`. The
+// doubles some tables allow are still not modelled.
 
 import { createDeck, shuffle, type Card, type Suit } from '@/Domain/games/cards';
 import {
@@ -57,7 +57,7 @@ interface TarneebOptions {
   kabootLoss: number;
   /** The defenders score this many times their own tricks when a kaboot fails. */
   kabootDefence: number;
-  /** Bonus for sweeping all thirteen tricks on a bid short of kaboot. */
+  /** Bonus for sweeping all thirteen tricks when nobody bid them. */
   sweepBonus: number;
 }
 
@@ -95,6 +95,8 @@ export interface TarneebRound {
   /** Tricks won so far, per team. */
   tricks: [number, number];
   history: CompletedTrick[];
+  /** سوري 41: the dealer's card that was turned up to name the trump. */
+  flipped?: Card;
 }
 
 export const teamOf = (seat: Seat): 0 | 1 => (seat % 2 === 0 ? 0 : 1);
@@ -204,12 +206,13 @@ export function isRedeal(round: TarneebRound): boolean {
  * Points per team for a finished contract.
  *
  * The base rule: the contract team scores the tricks it took when it reaches
- * the bid, and the defenders score the bid when it does not.
+ * the bid. When it does not, it loses the bid and the defenders score the tricks
+ * they took.
  *
  * Kaboot is the whole hand. Bidding it and making it scores `kabootMade`;
  * failing it costs the declarer's team `kabootLoss` while the defenders score
- * `kabootDefence` times their own tricks. A team that sweeps all thirteen on a
- * lower bid is paid its tricks plus a `sweepBonus`. Every value is an option,
+ * `kabootDefence` times their own tricks. Either team that sweeps all thirteen on
+ * a lower bid is paid its tricks plus a `sweepBonus`. Every value is an option,
  * because the numbers differ from table to table.
  *
  * `declarerTeam` is a team index (0 or 1); the result is per team, and the
@@ -224,19 +227,17 @@ export function tarneebScore(
   const points: [number, number] = [0, 0];
   const defenders: 0 | 1 = declarerTeam === 0 ? 1 : 0;
   const taken = tricks[declarerTeam];
-  const made = taken >= bid;
-  const swept = taken >= TARNEEB_HAND;
   const kaboot = bid >= options.kaboot;
+  const paid = (count: number) => (count >= TARNEEB_HAND ? count + options.sweepBonus : count);
 
-  if (made) {
-    if (kaboot) points[declarerTeam] = options.kabootMade;
-    else if (swept) points[declarerTeam] = taken + options.sweepBonus;
-    else points[declarerTeam] = taken;
+  if (taken >= bid) {
+    points[declarerTeam] = kaboot ? options.kabootMade : paid(taken);
   } else if (kaboot) {
     points[declarerTeam] = -options.kabootLoss;
     points[defenders] = options.kabootDefence * tricks[defenders];
   } else {
-    points[defenders] = bid;
+    points[declarerTeam] = -bid;
+    points[defenders] = paid(tricks[defenders]);
   }
   return points;
 }

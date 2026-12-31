@@ -2,15 +2,17 @@ import { useEffect, useState } from 'react';
 import { consumeQueryParams } from '@/Lib/authRedirect';
 import { Link, router, usePage } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader } from '@/Components/ui/card';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
-import { ArrowRight, Flag, Image as ImageIcon, Link2, MapPin, MessageSquarePlus, Quote, Share2 } from 'lucide-react';
+import { Flag, Image as ImageIcon, Link2, MapPin, MessageSquarePlus, Quote, Share2 } from 'lucide-react';
 import { Twitter } from '@/Components/ui/icons';
 import { copyText } from '@/Lib/copy';
 import { shareOrCopy, useCanShare } from '@/Lib/webShare';
 import Countdown from './_components/Countdown';
+import DeadlineTrack from './_components/DeadlineTrack';
 import ReportDialog, { type ReportKind } from './_components/ReportDialog';
 import ShareCardDialog from './_components/ShareCardDialog';
 import SourceList from './_components/SourceList';
@@ -20,7 +22,7 @@ import TargetProgress from './_components/TargetProgress';
 import Timeline from '@/Domain/promises/Timeline';
 import VotePanel from './_components/VotePanel';
 import { formatDate } from '@/Domain/promises/format';
-import { STATE_META, VENUE_LABEL, sectorIcon } from '@/Domain/promises/status';
+import { STATE_META, sectorIcon, venueText } from '@/Domain/promises/status';
 import { canReturnToPromiseList, PROMISE_LIST_VISIT_KEY, promiseReturnUrl } from './_lib/filters';
 import type { PromiseDetailData } from '@/Domain/promises/types';
 
@@ -101,95 +103,105 @@ export default function PromiseShow({ promise }: Props) {
 
     return (
         <MainLayout>
-            <div className="container mx-auto max-w-6xl space-y-6 px-4 py-8">
-                <nav aria-label="مسار التنقل">
-                    <Link href={returnUrl} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-                        onBefore={() => {
-                            if (window.history.length > 1 && canReturnToPromiseList(router.restore(PROMISE_LIST_VISIT_KEY), page.url)) {
-                                window.history.back();
-                                return false;
-                            }
-                        }}>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />عداد الوعود
-                    </Link>
-                </nav>
-
-                <header className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <StateBadge state={promise.state} keptLate={promise.keptLate} />
-                        <Badge variant="outline" className="tabular-nums" dir="ltr">#{promise.number}</Badge>
-                        {promise.sector && (
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        {
+                            label: 'عداد الوعود',
+                            href: returnUrl,
+                            onBefore: () => {
+                                if (window.history.length > 1 && canReturnToPromiseList(router.restore(PROMISE_LIST_VISIT_KEY), page.url)) {
+                                    window.history.back();
+                                    return false;
+                                }
+                            },
+                        },
+                        { label: `#${promise.number}` },
+                    ]}
+                    title={promise.title}
+                    meta={
+                        <>
+                            <StateBadge state={promise.state} keptLate={promise.keptLate} />
+                            <Badge variant="outline" className="tabular-nums" dir="ltr">#{promise.number}</Badge>
+                            {promise.sector && (
+                                <Badge variant="outline" className="gap-1">
+                                    <SectorIcon className="h-3.5 w-3.5" aria-hidden="true" />{promise.sector.label}
+                                </Badge>
+                            )}
                             <Badge variant="outline" className="gap-1">
-                                <SectorIcon className="h-3.5 w-3.5" aria-hidden="true" />{promise.sector.label}
+                                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                                {promise.isNational ? 'على مستوى البلاد' : promise.governorateNames.join('، ')}
                             </Badge>
-                        )}
-                        <Badge variant="outline" className="gap-1">
-                            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                            {promise.isNational ? 'على مستوى البلاد' : promise.governorateNames.join('، ')}
-                        </Badge>
-                    </div>
-                    <h1 className="text-2xl font-black leading-tight text-foreground md:text-4xl">{promise.title}</h1>
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                        {allSpeakers.map((s, idx) => (
-                            <div key={s.id ?? idx} className="flex flex-wrap items-center gap-3">
-                                <SpeakerAvatar name={s.name} image={s.image} size={48} />
-                                <div>
-                                    <p className="font-bold text-foreground">
-                                        {s.officialSlug ? (
-                                            <Link
-                                                href={`/govtcvs/${s.officialSlug}`}
-                                                className="rounded-xs underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                            >
-                                                {s.name}
-                                            </Link>
-                                        ) : (
-                                            s.name
-                                        )}
-                                    </p>
-                                    {(s.title || s.institutionName) && (
-                                        <p className="text-sm text-muted-foreground">
-                                            {s.title}
-                                            {s.title && s.institutionName ? ' · ' : null}
-                                            {s.institutionName && (
-                                                s.ministrySlug ? (
+                        </>
+                    }
+                    footer={
+                        <div className="space-y-3">
+                            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                                {allSpeakers.map((s, idx) => (
+                                    <div key={s.id ?? idx} className="flex flex-wrap items-center gap-3">
+                                        <SpeakerAvatar name={s.name} image={s.image} size={48} />
+                                        <div>
+                                            <p className="font-bold text-foreground">
+                                                {s.officialSlug ? (
                                                     <Link
-                                                        href={`/ministries/${s.ministrySlug}`}
-                                                        className="rounded-xs text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                        href={`/govtcvs/${s.officialSlug}`}
+                                                        className="rounded-xs underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     >
-                                                        {s.institutionName}
+                                                        {s.name}
                                                     </Link>
                                                 ) : (
-                                                    s.institutionName
-                                                )
+                                                    s.name
+                                                )}
+                                            </p>
+                                            {(s.title || s.institutionName) && (
+                                                <p className="text-sm text-muted-foreground">
+                                                    {s.title}
+                                                    {s.title && s.institutionName ? ' · ' : null}
+                                                    {s.institutionName && (
+                                                        s.ministrySlug ? (
+                                                            <Link
+                                                                href={`/ministries/${s.ministrySlug}`}
+                                                                className="rounded-xs text-primary underline decoration-primary/50 underline-offset-4 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                            >
+                                                                {s.institutionName}
+                                                            </Link>
+                                                        ) : (
+                                                            s.institutionName
+                                                        )
+                                                    )}
+                                                </p>
                                             )}
-                                        </p>
-                                    )}
-                                </div>
-                                {s.xHandle && (
-                                    <a
-                                        href={`https://x.com/${encodeURIComponent(s.xHandle)}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-                                    >
-                                        <Twitter className="h-4 w-4" aria-hidden="true" />
-                                        <span className="sr-only">حسابه على إكس: </span>
-                                        <span dir="ltr">@{s.xHandle}</span>
-                                    </a>
-                                )}
+                                        </div>
+                                        {s.xHandle && (
+                                            <a
+                                                href={`https://x.com/${encodeURIComponent(s.xHandle)}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                                            >
+                                                <Twitter className="h-4 w-4" aria-hidden="true" />
+                                                <span className="sr-only">حسابه على إكس: </span>
+                                                <span dir="ltr">@{s.xHandle}</span>
+                                            </a>
+                                        )}
+                                    </div>
+                                ))}
                             </div>
-                        ))}
-                    </div>
-                    {promise.tags.length > 0 && (
-                        <ul className="flex flex-wrap gap-1.5" aria-label="الوسوم">
-                            {promise.tags.map((t) => (
-                                <li key={t}>
-                                    <Link href={`/promises?tag=${encodeURIComponent(t)}`} className="text-xs text-primary hover:underline">#{t}</Link>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </header>
+                            {promise.tags.length > 0 && (
+                                <ul className="flex flex-wrap gap-1.5" aria-label="الوسوم">
+                                    {promise.tags.map((t) => (
+                                        <li key={t}>
+                                            <Link href={`/promises?tag=${encodeURIComponent(t)}`} className="text-xs text-primary hover:underline">#{t}</Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    }
+                    divider
+                />
+
+                <PageBody className="space-y-6 pt-6">
 
                 {promise.restatedBy && (
                     <Alert>
@@ -213,8 +225,31 @@ export default function PromiseShow({ promise }: Props) {
                     </Alert>
                 )}
 
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-                    <div className="space-y-6">
+                {/* First in the markup, so it is first on phones; wider screens place it above the side column. */}
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
+                    <section className="lg:col-start-2" aria-label="العداد">
+                        <Card>
+                            <CardContent className="flex flex-col items-center gap-3 p-6">
+                                <Countdown
+                                    state={promise.state}
+                                    counter={promise.counter}
+                                    deadlineDate={promise.deadlineDate}
+                                    statementDate={promise.statementDate}
+                                    size="lg"
+                                    live
+                                />
+                                <DeadlineTrack
+                                    state={promise.state}
+                                    counter={promise.counter}
+                                    statementDate={promise.statementDate}
+                                    deadlineDate={promise.deadlineDate}
+                                    resolvedAt={promise.resolvedAt}
+                                />
+                            </CardContent>
+                        </Card>
+                    </section>
+
+                    <div className="space-y-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
                         <Card>
                             <CardContent className="space-y-4 p-6">
                                 <h2 className="sr-only">نص الوعد</h2>
@@ -224,7 +259,7 @@ export default function PromiseShow({ promise }: Props) {
                                         «{promise.quote}»
                                     </blockquote>
                                     <figcaption className="text-sm text-muted-foreground">
-                                        {speakerNames} · {VENUE_LABEL[promise.statementVenue] ?? ''} · {formatDate(promise.statementDate)}
+                                        {[speakerNames, venueText(promise.statementVenue), formatDate(promise.statementDate)].filter(Boolean).join(' · ')}
                                         {!promise.quoteIsVerbatim && ' · (بتصرّف)'}
                                     </figcaption>
                                 </figure>
@@ -248,7 +283,7 @@ export default function PromiseShow({ promise }: Props) {
                                         <div className="sm:col-span-2">
                                             <dt className="text-muted-foreground">الموعد الأصلي قبل التأجيل</dt>
                                             <dd className="mt-0.5 font-semibold text-muted-foreground">
-                                                <span className="line-through">{formatDate(promise.originalDeadlineDate)}</span>{promise.originalDeadlineWording ? ` («${promise.originalDeadlineWording}»)` : ''} · <span className="text-amber-600 dark:text-amber-400">تأجّل {promise.postponedCount === 1 ? 'مرة واحدة' : `${promise.postponedCount} مرات`}</span>
+                                                <span className="line-through">{formatDate(promise.originalDeadlineDate)}</span>{promise.originalDeadlineWording ? ` («${promise.originalDeadlineWording}»)` : ''} · <span className="text-warning">تأجّل {promise.postponedCount === 1 ? 'مرة واحدة' : `${promise.postponedCount} مرات`}</span>
                                             </dd>
                                         </div>
                                     )}
@@ -330,24 +365,7 @@ export default function PromiseShow({ promise }: Props) {
                         )}
                     </div>
 
-                    <aside className="space-y-6" aria-label="العداد والتفاعل">
-                        <Card>
-                            <CardContent className="flex flex-col items-center gap-3 p-6">
-                                <Countdown
-                                    state={promise.state}
-                                    counter={promise.counter}
-                                    deadlineDate={promise.deadlineDate}
-                                    statementDate={promise.statementDate}
-                                    size="lg"
-                                    live
-                                />
-                                <p className="text-center text-xs text-muted-foreground">
-                                    أُطلق في {formatDate(promise.statementDate)}
-                                    {promise.deadlineDate && <> · الموعد {formatDate(promise.deadlineDate)}</>}
-                                </p>
-                            </CardContent>
-                        </Card>
-
+                    <aside className="space-y-6 lg:col-start-2" aria-label="التفاعل">
                         <VotePanel number={promise.number} votes={promise.votes} open={promise.votingOpen} />
 
                         <Card>
@@ -374,6 +392,7 @@ export default function PromiseShow({ promise }: Props) {
                         </Card>
                     </aside>
                 </div>
+                </PageBody>
             </div>
 
             {reportKind && (

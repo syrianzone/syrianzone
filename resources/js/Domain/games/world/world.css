@@ -1,0 +1,373 @@
+/* ---------------------------------------------------------------------------
+   Game worlds.
+
+   Each game plays in one colour that fills its whole page, the way a board has
+   its own box. A world is a fixed stage, independent of the reader's theme (like
+   `.sz-nights-stage` in app.css), so a table looks the same to everyone sitting
+   at it. Most are dark already; the three in daylight have a night of their own
+   for the dark scheme. It redefines the shared tokens inside `.sz-world`, so
+   every button, dialog and panel in it takes the world's colours by itself.
+
+   A world names seven colours, as HSL triplets:
+     ground / glow   the stage, dark at the edges and lit in the middle
+     deep            the band at the top that carries the title and the score
+     raised          a panel or a key standing on the ground
+     ink / soft      text, and text that matters less
+     lamp / lamp-ink the one bright colour: your side, whose turn, the next step
+
+   `world.test.ts` checks the contrast of every pair. */
+
+.sz-world--tarneeb {
+    --world-ground: 184 74% 15%;
+    --world-glow: 180 68% 27%;
+    --world-deep: 186 78% 9%;
+    --world-raised: 183 62% 19%;
+    --world-ink: 168 45% 96%;
+    --world-soft: 174 28% 77%;
+    --world-lamp: 43 96% 61%;
+    --world-lamp-ink: 186 80% 9%;
+}
+
+.sz-world--trix {
+    --world-ground: 292 38% 17%;
+    --world-glow: 300 34% 32%;
+    --world-deep: 290 44% 10%;
+    --world-raised: 295 32% 23%;
+    --world-ink: 310 45% 97%;
+    --world-soft: 304 24% 80%;
+    --world-lamp: 164 72% 68%;
+    --world-lamp-ink: 290 50% 10%;
+}
+
+/* Daylight: pistachio, with the pomegranate of the cloth. */
+.sz-world--barsis {
+    --world-ground: 88 36% 74%;
+    --world-glow: 84 52% 87%;
+    --world-deep: 92 32% 66%;
+    --world-raised: 86 46% 86%;
+    --world-ink: 128 42% 11%;
+    --world-soft: 120 26% 22%;
+    --world-lamp: 347 76% 29%;
+    --world-lamp-ink: 40 70% 95%;
+}
+
+/* The same garden after dark. */
+[data-scheme='dark'] .sz-world--barsis {
+    --world-ground: 128 30% 13%;
+    --world-glow: 122 26% 25%;
+    --world-deep: 132 38% 8%;
+    --world-raised: 126 26% 19%;
+    --world-ink: 84 45% 94%;
+    --world-soft: 96 24% 78%;
+    --world-lamp: 350 88% 78%;
+    --world-lamp-ink: 346 62% 11%;
+}
+
+/* A courtyard at night, lit through coloured glass. */
+.sz-world--ludo {
+    --world-ground: 229 50% 15%;
+    --world-glow: 233 44% 29%;
+    --world-deep: 230 58% 9%;
+    --world-raised: 230 42% 21%;
+    --world-ink: 40 60% 96%;
+    --world-soft: 228 34% 82%;
+    --world-lamp: 25 96% 69%;
+    --world-lamp-ink: 230 60% 9%;
+}
+
+/* Inside a microbus on a summer day: violet, with the yellow of its writings. */
+.sz-world--microbus {
+    --world-ground: 256 44% 17%;
+    --world-glow: 250 40% 30%;
+    --world-deep: 257 56% 13%;
+    --world-raised: 254 36% 23%;
+    --world-ink: 42 100% 96%;
+    --world-soft: 250 30% 82%;
+    --world-lamp: 45 100% 59%;
+    --world-lamp-ink: 257 56% 13%;
+}
+
+/* A velvet bench in an old café, by the turquoise of its tiles. */
+.sz-world--tawla {
+    --world-ground: 350 55% 17%;
+    --world-glow: 354 52% 29%;
+    --world-deep: 348 62% 9%;
+    --world-raised: 352 45% 23%;
+    --world-ink: 36 70% 95%;
+    --world-soft: 20 34% 80%;
+    --world-lamp: 176 60% 68%;
+    --world-lamp-ink: 348 62% 9%;
+}
+
+/* A street without light: the blue of the night, and one lamp that comes back. */
+.sz-world--kahraba {
+    --world-ground: 215 66% 15%;
+    --world-glow: 213 58% 29%;
+    --world-deep: 217 72% 10%;
+    --world-raised: 214 52% 22%;
+    --world-ink: 44 100% 96%;
+    --world-soft: 212 42% 83%;
+    --world-lamp: 39 100% 61%;
+    --world-lamp-ink: 217 72% 10%;
+}
+
+/* A sweets shop in the morning: saffron walls, and the cobalt of its enamel trays. */
+.sz-world--siniyeh {
+    --world-ground: 43 92% 66%;
+    --world-glow: 47 96% 80%;
+    --world-deep: 38 80% 55%;
+    --world-raised: 46 92% 78%;
+    --world-ink: 224 62% 14%;
+    --world-soft: 224 46% 22%;
+    --world-lamp: 222 74% 30%;
+    --world-lamp-ink: 46 90% 95%;
+}
+
+/* The same shop after dark. */
+[data-scheme='dark'] .sz-world--siniyeh {
+    --world-ground: 26 52% 13%;
+    --world-glow: 30 52% 25%;
+    --world-deep: 24 58% 8%;
+    --world-raised: 28 44% 19%;
+    --world-ink: 44 84% 94%;
+    --world-soft: 38 38% 79%;
+    --world-lamp: 43 96% 61%;
+    --world-lamp-ink: 24 60% 8%;
+}
+
+/* Walnut, bone and mother of pearl: a Damascus marquetry table. */
+.sz-world--chess {
+    --world-ground: 20 46% 14%;
+    --world-glow: 24 44% 25%;
+    --world-deep: 18 52% 8%;
+    --world-raised: 22 40% 19%;
+    --world-ink: 38 52% 94%;
+    --world-soft: 32 30% 77%;
+    --world-lamp: 174 42% 85%;
+    --world-lamp-ink: 18 52% 10%;
+}
+
+/* A sweets shop in daylight: rose, with the green of pistachio. */
+.sz-world--arbaa {
+    --world-ground: 349 62% 84%;
+    --world-glow: 350 80% 93%;
+    --world-deep: 347 54% 76%;
+    --world-raised: 350 70% 93%;
+    --world-ink: 340 62% 14%;
+    --world-soft: 342 40% 27%;
+    --world-lamp: 152 72% 16%;
+    --world-lamp-ink: 60 60% 95%;
+}
+
+/* The shop in the evening, lit from inside. */
+[data-scheme='dark'] .sz-world--arbaa {
+    --world-ground: 342 40% 15%;
+    --world-glow: 344 38% 28%;
+    --world-deep: 340 48% 9%;
+    --world-raised: 342 34% 21%;
+    --world-ink: 350 60% 96%;
+    --world-soft: 348 30% 81%;
+    --world-lamp: 92 56% 68%;
+    --world-lamp-ink: 340 60% 10%;
+}
+
+/* The yard of a house in Damascus in the morning: blue tiles, and the red of a ripe orange. */
+.sz-world--solitare {
+    --world-ground: 196 46% 78%;
+    --world-glow: 190 62% 91%;
+    --world-deep: 199 44% 72%;
+    --world-raised: 194 58% 90%;
+    --world-ink: 214 62% 14%;
+    --world-soft: 211 46% 25%;
+    --world-lamp: 16 90% 28%;
+    --world-lamp-ink: 42 90% 95%;
+}
+
+/* The yard under the moon, and the oranges still bright. */
+[data-scheme='dark'] .sz-world--solitare {
+    --world-ground: 208 56% 15%;
+    --world-glow: 204 50% 27%;
+    --world-deep: 211 62% 9%;
+    --world-raised: 206 44% 21%;
+    --world-ink: 42 60% 95%;
+    --world-soft: 202 34% 80%;
+    --world-lamp: 28 96% 65%;
+    --world-lamp-ink: 211 62% 9%;
+}
+
+/* A soap khan in Aleppo: olive stone in the shade, and the yellow of its lamp. */
+.sz-world--2048 {
+    --world-ground: 72 30% 15%;
+    --world-glow: 76 32% 27%;
+    --world-deep: 74 36% 9%;
+    --world-raised: 74 28% 20%;
+    --world-ink: 60 45% 94%;
+    --world-soft: 66 24% 76%;
+    --world-lamp: 72 72% 62%;
+    --world-lamp-ink: 74 50% 9%;
+}
+
+.sz-world {
+    --background: var(--world-ground);
+    --foreground: var(--world-ink);
+    --card: var(--world-raised);
+    --card-foreground: var(--world-ink);
+    --popover: var(--world-raised);
+    --popover-foreground: var(--world-ink);
+    --primary: var(--world-lamp);
+    --primary-foreground: var(--world-lamp-ink);
+    --secondary: var(--world-raised);
+    --secondary-foreground: var(--world-ink);
+    --muted: var(--world-raised);
+    --muted-foreground: var(--world-soft);
+    --accent: var(--world-glow);
+    --accent-foreground: var(--world-ink);
+    --border: var(--world-soft) / 24%;
+    --input: var(--world-soft) / 34%;
+    --ring: var(--world-lamp);
+    /* The game's own icon is drawn with the brand's three. */
+    --sz-orbit: var(--world-ink);
+    --sz-bowl: var(--world-soft);
+    --sz-node: var(--world-lamp);
+
+    /* `@theme` resolves these on :root, so a scope has to restate them. */
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-card: hsl(var(--card));
+    --color-card-foreground: hsl(var(--card-foreground));
+    --color-popover: hsl(var(--popover));
+    --color-popover-foreground: hsl(var(--popover-foreground));
+    --color-primary: hsl(var(--primary));
+    --color-primary-foreground: hsl(var(--primary-foreground));
+    --color-secondary: hsl(var(--secondary));
+    --color-secondary-foreground: hsl(var(--secondary-foreground));
+    --color-muted: hsl(var(--muted));
+    --color-muted-foreground: hsl(var(--muted-foreground));
+    --color-accent: hsl(var(--accent));
+    --color-accent-foreground: hsl(var(--accent-foreground));
+    --color-border: hsl(var(--border));
+    --color-input: hsl(var(--input));
+    --color-ring: hsl(var(--ring));
+    --color-sz-orbit: hsl(var(--sz-orbit));
+    --color-sz-bowl: hsl(var(--sz-bowl));
+    --color-sz-node: hsl(var(--sz-node));
+
+    /* Something lands: quick out, a small overshoot, then still. */
+    --world-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+    --world-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The page itself: lit from the middle of the table. */
+.sz-world--page {
+    background: radial-gradient(120% 75% at 50% 58%, hsl(var(--world-glow)) 0%, hsl(var(--world-ground)) 78%) hsl(var(--world-ground));
+}
+
+/* On the way in from the games page, the tile that was tapped grows into it. */
+.sz-world--page {
+    view-transition-name: sz-world;
+}
+
+::view-transition-group(sz-world) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(sz-world),
+::view-transition-new(sz-world) {
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+}
+
+/* Nothing scrolls here, so no empty strip is kept for a scrollbar beside the colour. */
+html:has(.sz-world--fit) {
+    scrollbar-gutter: auto;
+}
+
+/* A phone set to enlarge pages leaves a window this narrow. There the table keeps
+   a height it can be played at, and the page scrolls after all. */
+@media (width < 17rem) and (orientation: portrait) {
+    .sz-world--fit {
+        min-height: 34rem;
+    }
+}
+
+/* As in an app: a pull at the edge does not reload the page in the middle of a match. */
+html:has(.sz-world--fit) {
+    overscroll-behavior: none;
+}
+
+.sz-world--page {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* A phone on its side has no height to spare: the game takes all of it, and the
+   way back is in its own band. */
+@media (width >= 35rem) and (height < 30rem) {
+    html:has(.sz-world--fit) {
+        --sz-navbar-h: 0px;
+    }
+
+    header:has(+ main .sz-world--fit) {
+        display: none;
+    }
+}
+
+/* Opened from the home screen, a game is an app of its own: the site's bar and footer
+   stay on the site, so nothing scrolls the table away. */
+@media (display-mode: standalone) {
+    html:has(.sz-world--fit) {
+        --sz-navbar-h: 0px;
+    }
+
+    header:has(+ main .sz-world--fit),
+    main:has(.sz-world--fit) ~ footer {
+        display: none;
+    }
+}
+
+/* The band behind the title and the score. The table's cards slide out from under it. */
+.sz-world__band {
+    position: relative;
+    z-index: 2;
+    background: hsl(var(--world-deep));
+    border-end-start-radius: 1.5rem;
+    border-end-end-radius: 1.5rem;
+}
+
+.sz-world__band :is(button, a) {
+    transition: color 150ms, background-color 150ms, scale 200ms var(--world-ease);
+}
+
+.sz-world__band :is(button, a):active {
+    scale: 0.86;
+}
+
+/* ---- Under the mouse ------------------------------------------------------ */
+/* The hand points only at what can be used now. */
+.sz-world :is(button:disabled, [aria-disabled='true']) {
+    cursor: default;
+}
+
+/* A card or a piece is being carried (`useCardDrag`). */
+.sz-dragging,
+.sz-dragging * {
+    cursor: grabbing !important;
+}
+
+@media (hover: hover) {
+    :is(.sz-tbl__go, .sz-key, .sz-end__share, .sz-app__go):not(:disabled):hover {
+        box-shadow: 0 0 0 0.3rem hsl(var(--world-ink) / 0.3);
+    }
+}
+
+/* A card's back in a world: its own colour, with the site's mark in the lamp's. */
+.sz-world .sz-card--back {
+    background: linear-gradient(150deg, hsl(var(--world-lamp)), color-mix(in srgb, hsl(var(--world-lamp)) 78%, hsl(var(--world-deep))));
+    border-color: hsl(var(--world-deep) / 0.55);
+    box-shadow: none;
+}
+
+.sz-world .sz-card--back::after {
+    background-color: hsl(var(--world-lamp-ink));
+}

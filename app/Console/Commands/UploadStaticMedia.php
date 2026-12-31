@@ -34,6 +34,7 @@ class UploadStaticMedia extends Command
         'govtcvs' => 'images/govtcvs',
         'shawarma' => 'assets/shawarma',
         'fakenews' => 'assets/fakenews',
+        'house' => 'images/house',
     ];
 
     /** Code and data stay in Git: they change in place, and an R2 object must not. */

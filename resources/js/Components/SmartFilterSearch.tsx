@@ -15,6 +15,8 @@ interface Props {
     placeholder?: string;
     ariaLabel?: string;
     className?: string;
+    /** The suggestions open outside the page's own tree: a field on a surface with its own colours names them here. */
+    menuClassName?: string;
     /** Omit the field frame when hosted inside an existing filter panel. */
     embedded?: boolean;
     /** Scroll applied filters horizontally on small screens. */
@@ -49,7 +51,7 @@ function sameValue(a: SmartFilterValue, b: SmartFilterValue, facets: readonly Sm
  */
 export default function SmartFilterSearch({
     facets, value, onChange, placeholder = 'ابحث أو اختر تصفية…',
-    ariaLabel = 'البحث والتصفية', className, embedded = false, mobileFiltersScroll = false,
+    ariaLabel = 'البحث والتصفية', className, menuClassName, embedded = false, mobileFiltersScroll = false,
 }: Props) {
     const id = useId();
     const listId = `${id}-suggestions`;
@@ -457,7 +459,7 @@ export default function SmartFilterSearch({
                     </div>
                 </PopoverAnchor>
                 <PopoverContent align="start" side="bottom" collisionPadding={16} sideOffset={8} role="region" aria-label="اقتراحات البحث والتصفية"
-                    className="flex max-h-[min(26rem,var(--radix-popover-content-available-height))] w-[min(28rem,var(--radix-popover-trigger-width))] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl bg-background/95 p-1.5 shadow-lg shadow-foreground/5 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+                    className={cn('flex max-h-[min(26rem,var(--radix-popover-content-available-height))] w-[min(28rem,var(--radix-popover-trigger-width))] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl bg-background/95 p-1.5 shadow-lg shadow-foreground/5 backdrop-blur supports-[backdrop-filter]:bg-background/60', menuClassName)}
                     onOpenAutoFocus={(e) => e.preventDefault()} onCloseAutoFocus={(e) => e.preventDefault()}
                     onEscapeKeyDown={(event) => { event.preventDefault(); leaveEditor(); }}
                     onInteractOutside={(e) => { if (fieldRef.current?.contains(e.target as Node)) e.preventDefault(); }}>

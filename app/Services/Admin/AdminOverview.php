@@ -82,7 +82,9 @@ class AdminOverview
 
         $accessibleDirectoryModules = array_values(array_filter(
             DirectorySuggestion::MODULES,
-            fn (string $module): bool => $this->canModule($user, $module),
+            fn (string $module): bool => $module === 'sites'
+                ? $user->isSuperAdmin()
+                : $this->canModule($user, $module),
         ));
 
         if ($accessibleDirectoryModules !== []) {

@@ -5,6 +5,7 @@ import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader } from '@/Components/ui/card';
 import { breakdown, formatCurrencyNumber } from '@/Domain/currency/converter';
 import { CURRENCY_FACTS, type NewDenomination } from '@/Domain/currency/facts';
+import { CASH_NOTE_FORMS, LIRA_FORMS, NOTE_FORMS, countPhrase, liraAmount } from '@/Domain/currency/wording';
 
 interface PaymentBreakdownProps {
     newAmount: number | null;
@@ -27,12 +28,12 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
     const screenReaderSummary = useMemo(() => {
         if (!result || result.target <= 0) return 'لا يوجد مبلغ محسوب بعد.';
         if (result.rows.length === 0) {
-            return `لا يمكن دفع ${formatCurrencyNumber(result.target)} ليرة جديدة بالأوراق النقدية المتداولة، لأن أصغر فئة هي 10 ليرات جديدة.`;
+            return `لا يمكن دفع ${liraAmount(result.target, 'جديدة')} بالأوراق النقدية المتداولة، لأن أصغر فئة هي 10 ليرات جديدة.`;
         }
         const parts = result.rows.map(
-            (row) => `${formatCurrencyNumber(row.count, 0)} × فئة ${formatCurrencyNumber(row.denomination, 0)} ليرة`,
+            (row) => `${formatCurrencyNumber(row.count, 0)} × فئة ${countPhrase(row.denomination, LIRA_FORMS)}`,
         );
-        return `إجمالي الأوراق المطلوبة: ${formatCurrencyNumber(result.totalNotes, 0)} ورقة (${parts.join('، ')}).`;
+        return `إجمالي الأوراق المطلوبة: ${countPhrase(result.totalNotes, NOTE_FORMS)} (${parts.join('، ')}).`;
     }, [result]);
 
     return (
@@ -62,7 +63,7 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                     </p>
                 ) : (
                     <>
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3.5 py-2.5 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/35 px-3.5 py-2.5 text-sm">
                             <span>
                                 المبلغ المطلوب بالعملة الجديدة:{' '}
                                 <strong className="text-foreground tabular-nums">
@@ -71,7 +72,7 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                             </span>
                             {result.totalNotes > 0 && (
                                 <Badge variant="secondary" className="tabular-nums">
-                                    {formatCurrencyNumber(result.totalNotes, 0)} ورقة نقدية
+                                    {countPhrase(result.totalNotes, CASH_NOTE_FORMS)}
                                 </Badge>
                             )}
                         </div>
@@ -87,7 +88,7 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                                     return (
                                         <li
                                             key={row.denomination}
-                                            className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-3"
+                                            className="flex min-w-0 items-center gap-3 rounded-xl bg-muted/35 p-3"
                                         >
                                             {info ? (
                                                 <img
@@ -97,10 +98,10 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                                                     height={info.front_image.height}
                                                     loading="lazy"
                                                     decoding="async"
-                                                    className="h-12 w-24 shrink-0 rounded-md border border-border/60 object-cover"
+                                                    className="h-12 w-24 shrink-0 rounded-md object-cover"
                                                 />
                                             ) : (
-                                                <div className="flex h-12 w-24 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-xs font-bold">
+                                                <div className="flex h-12 w-24 shrink-0 items-center justify-center rounded-md bg-background/80 text-xs font-bold">
                                                     {formatCurrencyNumber(row.denomination, 0)}
                                                 </div>
                                             )}
@@ -125,7 +126,7 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                         )}
 
                         {!result.exact && (
-                            <Alert variant="warning">
+                            <Alert variant="warning" className="border-0 bg-warning/10">
                                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                                 <AlertDescription className="space-y-1 text-xs leading-relaxed text-foreground/90">
                                     <p className="font-semibold text-foreground">
@@ -133,15 +134,15 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                                             <>
                                                 أقرب مبلغ يمكن دفعه بالأوراق المتداولة (أقل أو يساوي المطلوب) هو{' '}
                                                 <span className="tabular-nums">
-                                                    {formatCurrencyNumber(result.payable, 0)} ليرة جديدة
+                                                    {liraAmount(result.payable, 'جديدة')}
                                                 </span>
                                                 ، ويتبقى فرق قدره{' '}
                                                 <span className="tabular-nums">
-                                                    {formatCurrencyNumber(result.remainder)} ليرة جديدة
+                                                    {liraAmount(result.remainder, 'جديدة')}
                                                 </span>{' '}
                                                 (يعادل{' '}
                                                 <span className="tabular-nums">
-                                                    {formatCurrencyNumber(result.remainder * CURRENCY_FACTS.ratio.old_per_new)} ليرة قديمة
+                                                    {liraAmount(result.remainder * CURRENCY_FACTS.ratio.old_per_new, 'قديمة')}
                                                 </span>
                                                 ).
                                             </>
@@ -149,11 +150,11 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                                             <>
                                                 لا يمكن دفع{' '}
                                                 <span className="tabular-nums">
-                                                    {formatCurrencyNumber(result.target)} ليرة جديدة
+                                                    {liraAmount(result.target, 'جديدة')}
                                                 </span>{' '}
                                                 نقداً بالأوراق المتداولة وحدها (يتبقى كامل المبلغ:{' '}
                                                 <span className="tabular-nums">
-                                                    {formatCurrencyNumber(result.remainder)} ليرة جديدة
+                                                    {liraAmount(result.remainder, 'جديدة')}
                                                 </span>
                                                 ).
                                             </>
@@ -161,7 +162,7 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                                     </p>
                                     <p>
                                         السبب: أصغر ورقة نقدية مطروحة في التداول هي فئة 10 ليرات جديدة، ولا توجد
-                                        أوراق أو قطع نقدية لفئات أصغر (مثل 5 ليرات أو 1 ليرة أو القروش) للتعامل
+                                        أوراق أو قطع نقدية لفئات أصغر (مثل 5 ليرات أو ليرة واحدة أو القروش) للتعامل
                                         النقدي المباشر.
                                     </p>
                                 </AlertDescription>

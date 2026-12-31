@@ -4,13 +4,17 @@ namespace App\Services\Directories;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Models\AbroadResource;
+use App\Models\CodexProject;
 use App\Models\DirectorySuggestion;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
+use App\Models\JobListing;
 use App\Models\OfficialEntity;
 use App\Models\PhonebookEntry;
 use App\Models\SyrianSite;
 use App\Models\User;
+use App\Services\Civic\JusticeData;
+use App\Services\Martyrs\MartyrService;
 use App\Support\Auth\Actor;
 use App\Support\JsonMap;
 use Illuminate\Support\Facades\DB;
@@ -22,11 +26,15 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Shared public submission and editorial review workflow for directory
  * suggestions (`add` and `edit`) across `govtcvs`, `syofficial`, `govapps`,
- * `phonebook`, and `abroad`.
+ * `phonebook`, `abroad`, `sites`, `jobs`, `codex`, `martyrs` and `justice`.
  */
 final class DirectorySuggestionService
 {
-    public function __construct(private readonly DirectorySuggestionPolicy $policy) {}
+    public function __construct(
+        private readonly DirectorySuggestionPolicy $policy,
+        private readonly MartyrService $martyrs,
+        private readonly JusticeData $justice,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -62,7 +70,7 @@ final class DirectorySuggestionService
         $payload = $this->sanitizePayload($module, is_array($data['payload'] ?? null) ? $data['payload'] : []);
         $title = trim((string) ($data['title'] ?? ''));
         if ($title === '' && $targetLabel !== null) {
-            $title = $targetLabel;
+            $title = mb_substr($targetLabel, 0, 200);
         }
 
         return DirectorySuggestion::create([
@@ -123,6 +131,16 @@ final class DirectorySuggestionService
     }
 
     /**
+     * The entries the module's pending corrections are about.
+     *
+     * @return list<string>
+     */
+    public function pendingTargets(string $module): array
+    {
+        return array_values(DirectorySuggestion::forModule($module)->pending()->whereNotNull('target_id')->distinct()->pluck('target_id')->all());
+    }
+
+    /**
      * Accept or dismiss a pending suggestion, as `$actor`, who needs the
      * module's edit capability.
      *
@@ -158,6 +176,11 @@ final class DirectorySuggestionService
                 'reviewed_at' => now(),
                 'resolution_note' => $cleanNote,
             ]);
+
+            // The memorial has no form of its own for adding a person: accepting publishes.
+            if ($module === 'martyrs' && $suggestion->kind === 'add' && $decision === 'accepted') {
+                $this->martyrs->publishSuggestion($suggestion);
+            }
 
             return $suggestion->fresh(['user:id,name,email', 'reviewer:id,name']);
         });
@@ -204,6 +227,10 @@ final class DirectorySuggestionService
             'phonebook' => $this->resolvePhonebook($targetId),
             'abroad' => $this->resolveAbroad($targetId),
             'sites' => $this->resolveSite($targetId),
+            'jobs' => $this->resolveJob($targetId),
+            'codex' => $this->resolveCodex($targetId),
+            'martyrs' => $this->resolveMartyr($targetId),
+            'justice' => $this->justice->resolveTarget($targetId),
             default => null,
         };
     }
@@ -337,6 +364,51 @@ final class DirectorySuggestionService
         ];
     }
 
+    /**
+     * @return array{id: string, label: string}|null
+     */
+    private function resolveJob(string $targetId): ?array
+    {
+        $job = JobListing::active()->where('slug', $targetId)->first(['slug', 'title', 'organization']);
+
+        return $job === null ? null : [
+            'id' => $job->slug,
+            // target_label holds 255 characters; a job's two names can be longer.
+            'label' => mb_substr($job->title.'، '.$job->organization, 0, 255),
+        ];
+    }
+
+    /**
+     * @return array{id: string, label: string}|null
+     */
+    private function resolveCodex(string $targetId): ?array
+    {
+        $projects = CodexProject::published()->select(['id', 'slug', 'name_ar', 'name']);
+        $project = (clone $projects)->where('slug', $targetId)->first();
+        if ($project === null && ctype_digit($targetId)) {
+            $project = $projects->find((int) $targetId);
+        }
+
+        if (! $project) {
+            return null;
+        }
+
+        return [
+            'id' => 'project:'.$project->id,
+            'label' => $project->name_ar ?: ($project->name ?: $project->slug),
+        ];
+    }
+
+    /**
+     * @return array{id: string, label: string}|null
+     */
+    private function resolveMartyr(string $targetId): ?array
+    {
+        $name = $this->martyrs->nameOf($targetId);
+
+        return $name === null ? null : ['id' => $targetId, 'label' => $name];
+    }
+
     private function targetEditUrl(string $module, ?string $targetId): ?string
     {
         if (! $targetId) {
@@ -350,6 +422,12 @@ final class DirectorySuggestionService
             'phonebook' => '/admin/phonebook?edit='.rawurlencode($targetId),
             'abroad' => '/admin/abroad?edit='.rawurlencode($targetId),
             'sites' => '/admin/sites?edit='.rawurlencode($targetId),
+            'jobs' => '/admin/jobs?edit='.rawurlencode($targetId),
+            'codex' => str_starts_with($targetId, 'project:') ? '/admin/codex?edit_id='.rawurlencode(substr($targetId, 8)) : null,
+            // The curated records change in resources/data/martyrs.json, not in the admin.
+            'martyrs' => str_starts_with($targetId, 'added-') ? '/admin/martyrs?edit='.rawurlencode($targetId) : null,
+            // The curated records change in resources/data/justice.json, not in the admin.
+            'justice' => null,
             default => null,
         };
     }
@@ -369,6 +447,10 @@ final class DirectorySuggestionService
             'phonebook' => ['category_id', 'number', 'is_whatsapp'],
             'abroad' => ['country', 'url', 'publisher'],
             'sites' => ['url', 'category'],
+            'jobs' => ['organization', 'url', 'place', 'deadline'],
+            'codex' => ['github_url', 'homepage_url', 'category', 'primary_language', 'license'],
+            'martyrs' => ['role', 'governorate', 'died_on', 'bio'],
+            'justice' => ['section', 'role', 'verdict_status', 'court', 'verdict_date'],
             default => [],
         };
 

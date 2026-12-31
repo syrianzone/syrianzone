@@ -281,7 +281,7 @@ final class RecipeListService
      */
     public function adminList(Actor $actor, array $filters = []): LengthAwarePaginator
     {
-        $this->recipePolicy->authorize($actor, RecipePolicy::REVIEW);
+        $this->recipePolicy->authorizeAny($actor, RecipePolicy::REVIEW, RecipePolicy::APPROVE, RecipePolicy::DELETE);
 
         $query = RecipeList::query()
             ->with('user')

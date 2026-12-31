@@ -21,7 +21,7 @@ export default function Index({ polls = [] }: PollsPageProps) {
 
     return (
         <MainLayout>
-            <div className="min-h-screen bg-background text-foreground" dir="rtl">
+            <div className="min-h-dvh bg-background text-foreground" dir="rtl">
                 <PageHeader
                     title="الاستبيانات واستطلاعات الرأي"
                     description="شارك برأيك في الاستطلاعات المفتوحة وتصفّح نتائج التصويت المجتمعي."
@@ -43,7 +43,13 @@ export default function Index({ polls = [] }: PollsPageProps) {
                             لا توجد استطلاعات رأي نشطة حالياً.
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div
+                            className={
+                                polls.length <= 2
+                                    ? 'grid grid-cols-1 gap-4 md:grid-cols-2'
+                                    : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'
+                            }
+                        >
                             {polls.map((poll) => (
                                 <Link
                                     key={poll.id}

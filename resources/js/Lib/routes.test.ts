@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     isActive,
     isFullBleed,
+    isInGame,
     isNavbarSticky,
     isUnderPath,
     pathnameOf,
@@ -80,6 +81,21 @@ describe('isFullBleed', () => {
     });
 });
 
+describe('isInGame', () => {
+    it('is true on a game and on every page under it', () => {
+        expect(isInGame('/games/ludo')).toBe(true);
+        expect(isInGame('/games/microbus?from=hub')).toBe(true);
+        expect(isInGame('/games/tarneeb/play/AB12')).toBe(true);
+    });
+
+    it('is false on the list of games and everywhere else', () => {
+        expect(isInGame('/games')).toBe(false);
+        expect(isInGame('/games/')).toBe(false);
+        expect(isInGame('/')).toBe(false);
+        expect(isInGame('/atlas')).toBe(false);
+    });
+});
+
 describe('isNavbarSticky', () => {
     it('keeps the navbar in the flow for the sections the catalogue says so', () => {
         expect(isNavbarSticky('/muslim/quran')).toBe(false);
@@ -125,6 +141,7 @@ describe('routeSegment', () => {
 describe('siteModuleOf', () => {
     it('picks the longest catalogue match', () => {
         expect(siteModuleOf('/muslim/quran')?.id).toBe('muslim');
-        expect(siteModuleOf('/syrian-contributors')?.id).toBe('contributors');
+        expect(siteModuleOf('/codex')?.id).toBe('codex');
+        expect(siteModuleOf('/codex/explore')?.id).toBe('contributors');
     });
 });

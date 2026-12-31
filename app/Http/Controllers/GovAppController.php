@@ -15,7 +15,7 @@ class GovAppController extends Controller
 {
     public function index(GovAppPresenter $presenter, GovAppService $service)
     {
-        $apps = Cache::remember(GovAppService::APPS_CACHE_KEY, 600, function () use ($presenter, $service) {
+        $apps = Cache::flexible(GovAppService::APPS_CACHE_KEY, [600, 1200], function () use ($presenter, $service) {
             if ($service->isEmpty()) {
                 try {
                     (new GovAppsSeeder)->run();
@@ -43,6 +43,7 @@ class GovAppController extends Controller
         return Inertia::render('GovApps/Show', [
             'app' => $presenter->publicDetail($app),
             'relatedApps' => $presenter->publicItems($related),
+            'govWeb' => $service->govWebSummary($app),
         ]);
     }
 }

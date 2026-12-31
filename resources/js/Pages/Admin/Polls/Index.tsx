@@ -453,8 +453,8 @@ export default function AdminPollsIndex({ polls = [] }: AdminPollsIndexProps) {
                                             onChange={(e) =>
                                                 setEditingPoll({ ...editingPoll, slug: e.target.value })
                                             }
-                                            className="text-left font-mono"
                                             dir="ltr"
+                                            className="text-start font-mono"
                                         />
                                     </div>
                                 </div>
@@ -539,8 +539,8 @@ export default function AdminPollsIndex({ polls = [] }: AdminPollsIndexProps) {
                                 placeholder="مثال: govt-2025"
                                 value={createSlug}
                                 onChange={(e) => setCreateSlug(e.target.value)}
-                                className="text-left font-mono"
                                 dir="ltr"
+                                className="text-start font-mono"
                                 required
                             />
                             <p className="text-[11px] text-muted-foreground">

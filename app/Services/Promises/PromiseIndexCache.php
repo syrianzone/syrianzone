@@ -2,6 +2,7 @@
 
 namespace App\Services\Promises;
 
+use App\Services\Edge\CloudflareEdgePurge;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\Cache;
@@ -45,7 +46,11 @@ class PromiseIndexCache
      */
     public static function remember(CarbonImmutable $today, Closure $build): array
     {
-        return Cache::remember(self::key($today, (string) Cache::get(self::GENERATION_KEY, '')), self::TTL_SECONDS, $build);
+        return Cache::flexible(
+            self::key($today, (string) Cache::get(self::GENERATION_KEY, '')),
+            [self::TTL_SECONDS, self::TTL_SECONDS * 2],
+            $build,
+        );
     }
 
     public static function flush(): void
@@ -60,6 +65,8 @@ class PromiseIndexCache
             foreach ([$today->subDay(), $today, $today->addDay()] as $day) {
                 Cache::forget(self::key($day, $stale));
             }
+
+            CloudflareEdgePurge::purgePaths(['/promises', '/api/v1/promises']);
         });
     }
 

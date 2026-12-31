@@ -253,7 +253,7 @@ export default function RevealPanel({
 
   return (
     <section
-      className="mx-auto flex min-h-[calc(100svh-var(--sz-navbar-h,4rem)-1rem)] max-w-md flex-col justify-between px-4 py-4 sm:py-6"
+      className="mx-auto flex max-w-md flex-col justify-between gap-4 py-2 sm:py-4"
       aria-labelledby="fakenewstest-reveal-title"
     >
       {/* Matching Story-Style Progress Bar */}
@@ -288,13 +288,13 @@ export default function RevealPanel({
         </div>
 
         <div className="flex items-center justify-between">
-          <h1
+          <h2
             id="fakenewstest-reveal-title"
             tabIndex={-1}
             className="text-sm font-bold text-muted-foreground focus:outline-none"
           >
             هل تميّزها؟
-          </h1>
+          </h2>
           <span className="text-xs font-semibold tabular-nums text-muted-foreground">
             <bdi dir="ltr">{index + 1} / {total}</bdi>
           </span>
@@ -305,10 +305,10 @@ export default function RevealPanel({
       <div className="relative my-4 flex flex-1 items-center justify-center py-2">
         <div className="relative w-full">
           {!isLast && (
-            <Card
+            <div
               aria-hidden="true"
               className={cn(
-                'pointer-events-none absolute inset-0 rounded-2xl bg-card transition-transform duration-300',
+                'pointer-events-none absolute inset-0 rounded-2xl border border-border/80 bg-card shadow-sm transition-transform duration-300',
                 flyVector
                   ? 'scale-100 translate-y-0 rotate-0 opacity-100'
                   : 'scale-[0.95] translate-y-2.5 rotate-[1.5deg] opacity-75',
@@ -378,7 +378,7 @@ export default function RevealPanel({
               </div>
 
               {claim.image && (
-                <div className="overflow-hidden rounded-lg border border-border bg-muted/30">
+                <div className="overflow-hidden rounded-xl bg-muted/35">
                   <img
                     src={claim.image}
                     alt={claim.imageAlt ?? claim.text}

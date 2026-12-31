@@ -299,3 +299,17 @@ test('answers its documented shape in the envelope, with no raw upstream blocks'
     ->and(array_keys($response->json('data')))->toBe(['governorate', 'temp', 'description', 'icon', 'forecast']);
   assertMatchesContract($response, 'GET', '/v1/weather');
 });
+
+// Code 0 is «سماء صافية»: a missing code must not turn into it.
+test('leaves out a forecast day whose weather code is missing', function () {
+  $payload = forecastPayload(3);
+  $payload['daily']['weather_code'][1] = null;
+  Http::fake([
+    'api.open-meteo.com/*' => Http::response($payload, 200),
+    '*' => Http::response(weatherPayload(), 200),
+  ]);
+
+  $days = $this->getJson('/api/v1/weather?governorate=damascus')->assertOk()->json('data.forecast');
+
+  expect(array_column($days, 'date'))->toBe([$payload['daily']['time'][0], $payload['daily']['time'][2]]);
+});

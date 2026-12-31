@@ -12,8 +12,8 @@ export const clockWidget: WidgetDeclaration = {
   description: 'الوقت والتاريخ الحالي',
   icon: Clock,
   category: 'time',
-  // h:1 is 76px minus the ~37px shell header, which fits the time alone.
-  // The date needs a second row.
+  // h:1 is 76px minus the ~40px shell header, which fits the time alone.
+  // The date needs a second row, so the View leaves it out at h:1.
   defaultSize: { w: 4, h: 2 },
   minSize: { w: 2, h: 1 },
   maxSize: { w: 12, h: 2 },

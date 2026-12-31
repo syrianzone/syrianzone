@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
-import { AlertTriangle, ChevronLeft, ExternalLink, Flag, ListChecks, Share2 } from 'lucide-react';
+import { AlertTriangle, ExternalLink, Flag, ListChecks, Share2 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { GOVERNORATES_BY_ID } from '@/Domain/geography/governorates';
@@ -20,8 +22,8 @@ import {
 import { IucnBadge, StatusBadge } from './_components/Badges';
 import { SpeciesCard } from './_components/SpeciesCard';
 
-/** The photo's rendered width: the 5/11 column on wide screens, full width below. */
-const HERO_SIZES = '(min-width: 1152px) 500px, (min-width: 1024px) 45vw, 100vw';
+/** The photo's rendered width: the main column beside the 21rem sidebar on wide screens, full width below. */
+const HERO_SIZES = '(min-width: 1152px) 760px, (min-width: 1024px) 65vw, 100vw';
 
 /** Superscript links from a statement to the numbered entries of the source list. */
 function Cites({ sources }: { sources: number[] }) {
@@ -72,127 +74,115 @@ export default function WildShow({ species: s, related }: WildShowProps) {
 
     return (
         <MainLayout>
-            <div className="min-h-screen bg-background pb-16" dir="rtl">
-                <section className="border-b border-border bg-card">
-                    <div className="container mx-auto max-w-6xl px-4 py-6">
-                        <nav aria-label="مسار التنقل" className="mb-6 text-xs text-muted-foreground">
-                            <ol className="flex flex-wrap items-center gap-1.5">
-                                <li className="flex items-center gap-1.5">
-                                    <Link href="/" className="transition-colors hover:text-foreground">
-                                        الرئيسية
-                                    </Link>
-                                    <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                </li>
-                                <li className="flex items-center gap-1.5">
-                                    <Link href="/wild" className="transition-colors hover:text-foreground">
-                                        الحياة البرية
-                                    </Link>
-                                    <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                </li>
-                                <li className="min-w-0">
-                                    <span aria-current="page" className="block truncate font-medium text-foreground">
-                                        {s.nameAr}
-                                    </span>
-                                </li>
-                            </ol>
-                        </nav>
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        { label: 'الحياة البرية', href: '/wild' },
+                        { label: s.nameAr },
+                    ]}
+                    title={s.nameAr}
+                    subtitle={
+                        <div className="space-y-1">
+                            <p>
+                                <span className="italic" dir="ltr" lang="la">
+                                    {s.subspecies ?? s.scientific}
+                                </span>
+                                <span aria-hidden="true"> · </span>
+                                <span dir="ltr" lang="en">
+                                    {s.nameEn}
+                                </span>
+                            </p>
+                            {s.altNamesAr.length > 0 && (
+                                <p>يُعرف أيضاً باسم: {s.altNamesAr.join('، ')}</p>
+                            )}
+                        </div>
+                    }
+                    meta={
+                        <>
+                            <Badge variant="secondary">{GROUP_LABEL_ONE[s.group]}</Badge>
+                            <IucnBadge category={s.iucn.category} />
+                            <StatusBadge status={s.syriaStatus} />
+                        </>
+                    }
+                    actions={
+                        <>
+                            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => void shareSpecies(s)}>
+                                <Share2 className="h-4 w-4" aria-hidden="true" />
+                                مشاركة
+                            </Button>
+                            <Button variant="ghost" size="sm" asChild className="gap-1.5 text-muted-foreground">
+                                <a href={correctionUrl(s)} target="_blank" rel="noopener noreferrer">
+                                    <Flag className="h-4 w-4" aria-hidden="true" />
+                                    أبلغ عن خطأ
+                                    <span className="sr-only">(يفتح في نافذة جديدة)</span>
+                                </a>
+                            </Button>
+                        </>
+                    }
+                    divider
+                />
 
-                        <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
-                            <figure className="overflow-hidden rounded-2xl border border-border/70 bg-muted">
-                                <img
-                                    src={imageUrl(s.image, 960)}
-                                    srcSet={imageSrcSet(s.image)}
-                                    sizes={HERO_SIZES}
-                                    alt={s.image.captionAr}
-                                    width={960}
-                                    height={720}
-                                    fetchPriority="high"
-                                    decoding="async"
-                                    className="aspect-[4/3] h-auto w-full object-cover"
-                                />
-                                <figcaption className="space-y-0.5 bg-card px-4 py-3 text-xs text-muted-foreground">
-                                    <p className="text-foreground">{s.image.captionAr}</p>
-                                    <p>
-                                        تصوير{' '}
-                                        <a
-                                            href={imageSourceUrl(s.image)}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="underline decoration-dotted underline-offset-2 hover:text-foreground"
-                                        >
-                                            <bdi>{s.image.author}</bdi>
-                                            <span className="sr-only"> (صفحة الصورة على ويكيميديا كومنز، تفتح في نافذة جديدة)</span>
-                                        </a>
-                                        {' · '}
-                                        {s.image.licenseUrl ? (
+                <PageBody className="space-y-8 pt-6">
+                    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+                        <div className="space-y-6">
+                            <section aria-label="ملخص النوع" className="space-y-4">
+                                <figure className="overflow-hidden rounded-2xl border border-border/70 bg-muted">
+                                    <img
+                                        src={imageUrl(s.image, 960)}
+                                        srcSet={imageSrcSet(s.image)}
+                                        sizes={HERO_SIZES}
+                                        alt={s.image.captionAr}
+                                        width={960}
+                                        height={720}
+                                        fetchPriority="high"
+                                        decoding="async"
+                                        className="aspect-[4/3] h-auto w-full object-cover"
+                                    />
+                                    <figcaption className="space-y-0.5 bg-card px-4 py-3 text-xs text-muted-foreground">
+                                        <p className="text-foreground">{s.image.captionAr}</p>
+                                        <p>
+                                            تصوير{' '}
                                             <a
-                                                href={s.image.licenseUrl}
+                                                href={imageSourceUrl(s.image)}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="underline decoration-dotted underline-offset-2 hover:text-foreground"
-                                                dir="ltr"
                                             >
-                                                {s.image.license}
+                                                <bdi>{s.image.author}</bdi>
+                                                <span className="sr-only"> (صفحة الصورة على ويكيميديا كومنز، تفتح في نافذة جديدة)</span>
                                             </a>
-                                        ) : (
-                                            'ملكية عامة'
-                                        )}
-                                    </p>
-                                </figcaption>
-                            </figure>
+                                            {' · '}
+                                            {s.image.licenseUrl ? (
+                                                <a
+                                                    href={s.image.licenseUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="underline decoration-dotted underline-offset-2 hover:text-foreground"
+                                                    dir="ltr"
+                                                >
+                                                    {s.image.license}
+                                                </a>
+                                            ) : (
+                                                'ملكية عامة'
+                                            )}
+                                        </p>
+                                    </figcaption>
+                                </figure>
 
-                            <div className="space-y-4">
-                                <p className="text-sm font-medium text-primary">{GROUP_LABEL_ONE[s.group]}</p>
-                                <div className="space-y-1.5">
-                                    <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">{s.nameAr}</h1>
-                                    <p className="text-sm text-muted-foreground">
-                                        <span className="italic" dir="ltr" lang="la">
-                                            {s.subspecies ?? s.scientific}
-                                        </span>
-                                        <span aria-hidden="true"> · </span>
-                                        <span dir="ltr" lang="en">
-                                            {s.nameEn}
-                                        </span>
+                                <div className="space-y-3">
+                                    <p className="text-base leading-loose text-foreground">
+                                        {s.summaryAr}
+                                        <Cites sources={s.summarySources} />
                                     </p>
-                                    {s.altNamesAr.length > 0 && (
-                                        <p className="text-sm text-muted-foreground">يُعرف أيضاً باسم: {s.altNamesAr.join('، ')}</p>
+                                    {s.statusNoteAr && (
+                                        <p className="rounded-xl bg-muted/40 px-4 py-3 text-sm leading-relaxed text-foreground">
+                                            <span className="font-semibold">في سوريا: </span>
+                                            {s.statusNoteAr}
+                                        </p>
                                     )}
                                 </div>
-                                <div className="flex flex-wrap gap-2">
-                                    <IucnBadge category={s.iucn.category} />
-                                    <StatusBadge status={s.syriaStatus} />
-                                </div>
-                                <p className="max-w-2xl text-base leading-loose text-foreground">
-                                    {s.summaryAr}
-                                    <Cites sources={s.summarySources} />
-                                </p>
-                                {s.statusNoteAr && (
-                                    <p className="max-w-2xl rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm leading-relaxed text-foreground">
-                                        <span className="font-semibold">في سوريا: </span>
-                                        {s.statusNoteAr}
-                                    </p>
-                                )}
-                                <div className="flex flex-wrap items-center gap-2 pt-1">
-                                    <Button variant="outline" size="sm" className="gap-1.5" onClick={() => void shareSpecies(s)}>
-                                        <Share2 className="h-4 w-4" aria-hidden="true" />
-                                        مشاركة
-                                    </Button>
-                                    <Button variant="ghost" size="sm" asChild className="gap-1.5 text-muted-foreground">
-                                        <a href={correctionUrl(s)} target="_blank" rel="noopener noreferrer">
-                                            <Flag className="h-4 w-4" aria-hidden="true" />
-                                            أبلغ عن خطأ
-                                            <span className="sr-only">(يفتح في نافذة جديدة)</span>
-                                        </a>
-                                    </Button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+                            </section>
 
-                <div className="container mx-auto max-w-6xl px-4 pt-8">
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                        <div className="space-y-6 lg:col-span-2">
                             <Card className="border-border/70">
                                 <CardHeader className="pb-3">
                                     <CardTitle className="flex items-center gap-2 text-lg font-bold">
@@ -249,7 +239,7 @@ export default function WildShow({ species: s, related }: WildShowProps) {
                             </section>
                         </div>
 
-                        <aside className="space-y-6">
+                        <aside className="space-y-6 lg:sticky lg:top-20">
                             <Card className="border-border/70">
                                 <CardHeader className="pb-1">
                                     <CardTitle className="text-base font-bold">
@@ -297,7 +287,7 @@ export default function WildShow({ species: s, related }: WildShowProps) {
                                                         <li key={id}>
                                                             <Link
                                                                 href={`/governorates/${id}`}
-                                                                className="inline-flex rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-foreground hover:bg-muted"
+                                                                className="inline-flex rounded-full bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
                                                             >
                                                                 {GOVERNORATES_BY_ID[id]?.nameAr ?? id}
                                                             </Link>
@@ -329,7 +319,7 @@ export default function WildShow({ species: s, related }: WildShowProps) {
                             </ul>
                         </section>
                     )}
-                </div>
+                </PageBody>
             </div>
         </MainLayout>
     );

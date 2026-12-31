@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breakdown, convert, formatCurrencyNumber, normalizeDigits, parseAmount } from './converter';
+import { breakdown, convert, formatCurrencyNumber, normalizeDigits, parseAmount, toAmountInput } from './converter';
 
 describe('currency domain: parseAmount', () => {
     it('parses Western digits with thousands separators and spaces', () => {
@@ -22,6 +22,39 @@ describe('currency domain: parseAmount', () => {
         expect(parseAmount('٠')).toBe(0);
         expect(parseAmount('0.00')).toBe(0);
         expect(parseAmount('1,000,000,000,000')).toBe(1000000000000);
+    });
+
+    it('reads a dot or a comma as people type them', () => {
+        const typed: Record<string, number> = {
+            '10.000': 10000,
+            '١٠.٠٠٠': 10000,
+            '1.000.000': 1000000,
+            '1,5': 1.5,
+            '12,50': 12.5,
+            '1،000': 1000,
+            '1،5': 1.5,
+            '1.000,50': 1000.5,
+            '1,000.50': 1000.5,
+            '0.500': 0.5,
+            '12.3450': 12.345,
+            '1٬000٫500': 1000.5,
+            '1٫500': 1.5,
+            '10.': 10,
+            '10,': 10,
+        };
+        for (const [raw, value] of Object.entries(typed)) expect(parseAmount(raw), raw).toBe(value);
+    });
+
+    it('refuses an amount it could only guess', () => {
+        for (const raw of ['10,0000', '1.00.000', '1,000.000,5', '1.000.00', '.', ',5.', '1,,000']) {
+            expect(parseAmount(raw), raw).toBeNull();
+        }
+    });
+
+    it('reads back every amount the swap button writes', () => {
+        for (const value of [12.345, 0.125, 123.45, 1234.5, 10000, 0.3333]) {
+            expect(parseAmount(toAmountInput(value)), String(value)).toBe(value);
+        }
     });
 
     it('rejects empty, negative, malformed, or unsafe numbers', () => {

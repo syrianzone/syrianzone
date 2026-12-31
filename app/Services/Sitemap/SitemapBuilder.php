@@ -2,11 +2,14 @@
 
 namespace App\Services\Sitemap;
 
+use App\Models\Atlas\AtlasDataset;
 use App\Models\Candidate;
 use App\Models\City;
+use App\Models\Crossing;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
+use App\Models\GovWebSite;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Models\PhonebookCategory;
@@ -21,7 +24,10 @@ use App\Models\Route as TransitRoute;
 use App\Models\SyrianSite;
 use App\Models\User;
 use App\Services\Abroad\AbroadDirectory;
+use App\Services\Codex\CodexData;
 use App\Services\ExternalData\ExternalSheetCache;
+use App\Services\Ghars\GharsData;
+use App\Services\Jobs\JobDirectory;
 use App\Services\Places\PlaceHubService;
 use App\Services\Places\PlaceIndexability;
 use App\Services\Wildlife\WildlifeData;
@@ -48,10 +54,13 @@ class SitemapBuilder
             $this->promiseUrls(),
             $this->govtCvUrls(),
             $this->ministryUrls(),
+            $this->govWebUrls(),
             $this->govAppUrls(),
             $this->crossingUrls(),
             $this->abroadUrls(),
             $this->wildlifeUrls(),
+            $this->gharsUrls(),
+            $this->codexUrls(),
             $this->governorateUrls(),
             $this->prayerCityUrls(),
             $this->ramadanCityUrls(),
@@ -161,7 +170,30 @@ class SitemapBuilder
                 RecipeCity::max('updated_at'),
             ]),
             '/recipes/lists' => $this->latestOf([RecipeList::publicVisible()->max('updated_at')]),
+            '/jobs' => $this->latestOf([$this->jobsCheckedAt()]),
+            '/gov-web' => $this->latestOf([
+                GovWebSite::query()->where('is_active', true)->max('latest_checked_at'),
+            ]),
+            '/atlas' => $this->latestOf([$this->atlasAsOf()]),
         ]);
+    }
+
+    private function jobsCheckedAt(): ?string
+    {
+        try {
+            return app(JobDirectory::class)->checkedAt();
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private function atlasAsOf(): ?string
+    {
+        try {
+            return AtlasDataset::query()->current()->max('retrieved_at');
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     private function sheetTime(string $sheet): ?Carbon
@@ -182,16 +214,11 @@ class SitemapBuilder
      */
     private function crossingUrls(): array
     {
-        $data = Facts::json('crossings');
-        $asOf = ! empty($data['meta']['asOf']) ? Carbon::parse((string) $data['meta']['asOf']) : null;
         $urls = [];
 
-        foreach ($data['crossings'] ?? [] as $crossing) {
-            $slug = trim((string) ($crossing['slug'] ?? ''));
-            if ($slug === '') {
-                continue;
-            }
-            $urls[] = new SitemapUrl('/crossings/'.$slug, 0.7, 'weekly', $asOf);
+        foreach (Crossing::publicDataset()['crossings'] as $crossing) {
+            $asOf = empty($crossing['asOf']) ? null : Carbon::parse((string) $crossing['asOf']);
+            $urls[] = new SitemapUrl('/crossings/'.$crossing['slug'], 0.7, 'weekly', $asOf);
         }
 
         return $urls;
@@ -236,6 +263,46 @@ class SitemapBuilder
             }
             $reviewed = ! empty($species['lastReviewed']) ? Carbon::parse((string) $species['lastReviewed']) : null;
             $urls[] = new SitemapUrl('/wild/'.$slug, 0.6, 'monthly', $reviewed);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * One page per plant in the Ghars Syrian plants guide (`/ghars/{slug}`).
+     *
+     * @return SitemapUrl[]
+     */
+    private function gharsUrls(): array
+    {
+        $urls = [];
+        foreach (app(GharsData::class)->all() as $plant) {
+            $slug = trim((string) ($plant['slug'] ?? ''));
+            if ($slug === '') {
+                continue;
+            }
+            $reviewed = ! empty($plant['lastReviewed']) ? Carbon::parse((string) $plant['lastReviewed']) : null;
+            $urls[] = new SitemapUrl('/ghars/'.$slug, 0.6, 'monthly', $reviewed);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Codex open-source project pages (`/codex/projects/{slug}`).
+     *
+     * @return SitemapUrl[]
+     */
+    private function codexUrls(): array
+    {
+        $urls = [];
+        foreach (app(CodexData::class)->allProjects() as $project) {
+            $slug = trim((string) ($project['slug'] ?? ''));
+            if ($slug === '') {
+                continue;
+            }
+            $updated = $this->latestOf([$project['repo_pushed_at'] ?? null, $project['updated_at'] ?? null]);
+            $urls[] = new SitemapUrl('/codex/projects/'.$slug, 0.7, 'weekly', $updated);
         }
 
         return $urls;
@@ -401,6 +468,27 @@ class SitemapBuilder
         }
 
         return $urls;
+    }
+
+    /**
+     * One compliance report page per active site in the Government Website Observatory (`/gov-web/{slug}`).
+     *
+     * @return SitemapUrl[]
+     */
+    private function govWebUrls(): array
+    {
+        return GovWebSite::query()
+            ->where('is_active', true)
+            ->orderBy('slug')
+            ->get(['slug', 'latest_checked_at', 'updated_at'])
+            ->map(fn (GovWebSite $site) => new SitemapUrl(
+                '/gov-web/'.$site->slug,
+                0.7,
+                'monthly',
+                $this->latestOf([$site->latest_checked_at, $site->updated_at]),
+            ))
+            ->values()
+            ->all();
     }
 
     /**

@@ -44,7 +44,7 @@ interface AdminPersona {
 interface Props {
     personas: AdminPersona[];
     icons: string[];
-    canViewStats: boolean;
+    canViewStats?: boolean;
 }
 
 type FormState = {
@@ -101,9 +101,11 @@ function emptyForm(icons: string[]): FormState {
     };
 }
 
-export default function CompassPersonas({ personas, icons, canViewStats }: Props) {
+export default function CompassPersonas({ personas, icons }: Props) {
     const can = useCan();
+    const canViewStats = can('compass.stats');
     const canManageFigures = can('compass.figures');
+    const canManagePersonas = can('compass.personas');
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<AdminPersona | null>(null);
     const [form, setForm] = useState<FormState>(() => emptyForm(icons));
@@ -241,11 +243,13 @@ export default function CompassPersonas({ personas, icons, canViewStats }: Props
                         </Link>
                     </Button>
                 )}
-                <Button asChild size="sm" variant="default">
-                    <Link href="/admin/compass/personas" aria-current="page">
-                        الأنماط
-                    </Link>
-                </Button>
+                {canManagePersonas && (
+                    <Button asChild size="sm" variant="default">
+                        <Link href="/admin/compass/personas" aria-current="page">
+                            الأنماط
+                        </Link>
+                    </Button>
+                )}
                 <Badge variant="secondary" className="ms-auto text-[11px]">
                     {enabledCount} مفعّل من {personas.length}
                 </Badge>
@@ -322,11 +326,11 @@ export default function CompassPersonas({ personas, icons, canViewStats }: Props
 
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-                    <DialogHeader className="text-right sm:text-right">
-                        <DialogTitle className="text-right">
+                    <DialogHeader className="text-start sm:text-start">
+                        <DialogTitle className="text-start">
                             {editing ? `تعديل «${editing.name}»` : 'إضافة نمط'}
                         </DialogTitle>
-                        <DialogDescription className="text-right">
+                        <DialogDescription className="text-start">
                             الاسم والأيقونة والنصوص والمواقف والمتجه المركزي والنطاقات الاختيارية.
                         </DialogDescription>
                     </DialogHeader>

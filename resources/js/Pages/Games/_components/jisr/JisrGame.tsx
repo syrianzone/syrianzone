@@ -881,7 +881,7 @@ export default function JisrGame() {
         className="flex flex-col gap-2 rounded-2xl border border-border/80 bg-card p-2.5 shadow-xs lg:flex-row lg:items-center lg:gap-2.5"
       >
         <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
-          <div className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2.5 rounded-xl border border-border/80 bg-background/80 px-3.5 sm:flex-initial">
+          <div className="flex h-11 min-w-0 items-center justify-center gap-2.5 rounded-xl border border-border/80 bg-background/80 px-3.5 max-sm:w-full">
             <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-foreground">
               <CountryFlag code={START_ID} size="sm" />
               <span>سوريا</span>
@@ -909,7 +909,7 @@ export default function JisrGame() {
           </div>
 
           <div
-            className="flex h-11 flex-1 items-center overflow-hidden rounded-xl border border-border/80 bg-background/80 sm:flex-initial"
+            className="flex h-11 items-center overflow-hidden rounded-xl border border-border/80 bg-background/80 max-sm:w-full"
             aria-label={`المستوى ${diffCfg.labelAr}، نقاط الجولة ${round.score}، وعدد التخمينات ${round.guesses.length}`}
           >
             <button
@@ -1262,7 +1262,8 @@ export default function JisrGame() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={summaryOpen} onOpenChange={setSummaryOpen}>
+      {/* The result opens by itself after a win, so it waits while the level choice is open. */}
+      <Dialog open={summaryOpen && !newRoundOpen} onOpenChange={setSummaryOpen}>
         <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
           <DialogHeader className="text-start sm:text-start">
             <DialogTitle className="flex items-center gap-2 text-xl">

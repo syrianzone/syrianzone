@@ -1,14 +1,36 @@
 <?php
 
+use App\Models\Candidate;
+use App\Models\CandidateGroup;
+use App\Models\CompassFigure;
+use App\Models\CompassPersona;
 use App\Models\GovtOfficeSlot;
 use App\Models\GovtOfficial;
+use App\Models\JobListing;
 use App\Models\Place;
+use App\Models\Poll;
 use App\Models\Promise;
 use App\Models\PromiseSpeaker;
+use App\Models\Recipe;
+use App\Models\RecipeCity;
+use App\Models\RecipeIngredient;
+use App\Models\RecipeIngredientItem;
+use App\Models\RecipeTag;
 use App\Models\User;
+use App\Services\Atlas\Import\AdminDivisionsImporter;
+use App\Services\Atlas\Import\DtmImporter;
+use App\Services\Atlas\Import\RainfallImporter;
+use App\Services\GovWeb\GovWebService;
 use App\Services\Promises\PromiseEditor;
 use App\Support\Auth\Actor;
+use App\Support\Facts;
 use Database\Seeders\AbroadSeeder;
+use Database\Seeders\CrossingSeeder;
+use Database\Seeders\GovAppsSeeder;
+use Database\Seeders\HouseMembers2026Seeder;
+use Database\Seeders\PhonebookSeeder;
+use Database\Seeders\SyOfficialSeeder;
+use Database\Seeders\SyrianSiteSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
@@ -79,6 +101,88 @@ describe('GovtCvs', function () {
         expect($detail->json('data.tenures.0.predecessor.official_slug'))->toBe('previous-official')
             ->and($detail->json('data.cv_sections.0.entries'))->toHaveCount(1)
             ->and($detail->json('data.languages'))->toBe(['العربية', 'الإنكليزية']);
+    });
+});
+
+describe('Chess', function () {
+    it('documents a whole online game: handle, lobby, join, moves, a draw offer, a finish, the leaderboard and a profile', function () {
+        $white = User::factory()->create();
+        $black = User::factory()->create();
+
+        assertMatchesContract($this->actingAs($white, 'sanctum')->getJson('/api/v1/chess/me')->assertOk(), 'GET', '/v1/chess/me');
+        assertMatchesContract($this->actingAs($white, 'sanctum')->putJson('/api/v1/chess/me', ['handle' => 'فارس'])->assertOk(), 'PUT', '/v1/chess/me');
+        $this->actingAs($black, 'sanctum')->putJson('/api/v1/chess/me', ['handle' => 'knight'])->assertOk();
+
+        $created = $this->actingAs($white, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz', 'colour' => 'white'])->assertCreated();
+        assertMatchesContract($created, 'POST', '/v1/chess/games');
+        $code = $created->json('data.code');
+        assertMatchesContract($this->getJson('/api/v1/chess/games')->assertOk(), 'GET', '/v1/chess/games');
+
+        assertMatchesContract($this->actingAs($black, 'sanctum')->postJson("/api/v1/chess/games/{$code}/join")->assertOk(), 'POST', '/v1/chess/games/{code}/join');
+        assertMatchesContract($this->actingAs($white, 'sanctum')->postJson("/api/v1/chess/games/{$code}/reactions", ['reaction' => 'good_luck'])->assertCreated(), 'POST', '/v1/chess/games/{code}/reactions');
+        assertMatchesContract($this->actingAs($black, 'sanctum')->getJson("/api/v1/chess/games/{$code}/reactions")->assertOk(), 'GET', '/v1/chess/games/{code}/reactions');
+        foreach (['e2e4', 'e7e5', 'g1f3'] as $ply => $move) {
+            $moved = $this->actingAs($ply % 2 === 0 ? $white : $black, 'sanctum')
+                ->postJson("/api/v1/chess/games/{$code}/moves", ['move' => $move, 'ply' => $ply])->assertOk();
+            assertMatchesContract($moved, 'POST', '/v1/chess/games/{code}/moves');
+        }
+        assertMatchesContract($this->actingAs($white, 'sanctum')->getJson('/api/v1/chess/me')->assertOk(), 'GET', '/v1/chess/me');
+        assertMatchesContract($this->actingAs($white, 'sanctum')->postJson("/api/v1/chess/games/{$code}/draw", ['action' => 'offer'])->assertOk(), 'POST', '/v1/chess/games/{code}/draw');
+
+        $resigned = $this->actingAs($black, 'sanctum')->postJson("/api/v1/chess/games/{$code}/resign")->assertOk();
+        expect($resigned->json('data.rating_change'))->not->toBeNull();
+        assertMatchesContract($resigned, 'POST', '/v1/chess/games/{code}/resign');
+        assertMatchesContract($this->getJson("/api/v1/chess/games/{$code}")->assertOk(), 'GET', '/v1/chess/games/{code}');
+        assertMatchesContract($this->getJson('/api/v1/chess/leaderboard')->assertOk(), 'GET', '/v1/chess/leaderboard');
+        assertMatchesContract($this->getJson('/api/v1/chess/players/knight')->assertOk(), 'GET', '/v1/chess/players/{handle}');
+
+        $waiting = $this->actingAs($white, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])->json('data.code');
+        assertMatchesContract($this->actingAs($white, 'sanctum')->postJson("/api/v1/chess/games/{$waiting}/cancel")->assertOk(), 'POST', '/v1/chess/games/{code}/cancel');
+    });
+});
+
+describe('Arbaa', function () {
+    it('documents a whole online game: handle, lobby, join, moves, a finish, the leaderboard and a profile', function () {
+        $one = User::factory()->create();
+        $two = User::factory()->create();
+
+        assertMatchesContract($this->actingAs($one, 'sanctum')->getJson('/api/v1/arbaa/me')->assertOk(), 'GET', '/v1/arbaa/me');
+        assertMatchesContract($this->actingAs($one, 'sanctum')->putJson('/api/v1/arbaa/me', ['handle' => 'صقر'])->assertOk(), 'PUT', '/v1/arbaa/me');
+        $this->actingAs($two, 'sanctum')->putJson('/api/v1/arbaa/me', ['handle' => 'falcon'])->assertOk();
+
+        $created = $this->actingAs($one, 'sanctum')->postJson('/api/v1/arbaa/games', ['pace' => 'live'])->assertCreated();
+        assertMatchesContract($created, 'POST', '/v1/arbaa/games');
+        $code = $created->json('data.code');
+        assertMatchesContract($this->getJson('/api/v1/arbaa/games')->assertOk(), 'GET', '/v1/arbaa/games');
+
+        assertMatchesContract($this->actingAs($two, 'sanctum')->postJson("/api/v1/arbaa/games/{$code}/join")->assertOk(), 'POST', '/v1/arbaa/games/{code}/join');
+        foreach (str_split('121213') as $ply => $digit) {
+            $moved = $this->actingAs($ply % 2 === 0 ? $one : $two, 'sanctum')
+                ->postJson("/api/v1/arbaa/games/{$code}/moves", ['column' => (int) $digit - 1, 'ply' => $ply])->assertOk();
+            assertMatchesContract($moved, 'POST', '/v1/arbaa/games/{code}/moves');
+        }
+        assertMatchesContract($this->actingAs($one, 'sanctum')->getJson('/api/v1/arbaa/me')->assertOk(), 'GET', '/v1/arbaa/me');
+
+        // A won game: the winning line and the rating change are filled.
+        $won = $this->actingAs($one, 'sanctum')->postJson("/api/v1/arbaa/games/{$code}/moves", ['column' => 0, 'ply' => 6])->assertOk();
+        expect($won->json('data.winning_line'))->not->toBeEmpty()->and($won->json('data.rating_change'))->not->toBeNull();
+        assertMatchesContract($won, 'POST', '/v1/arbaa/games/{code}/moves');
+        assertMatchesContract($this->getJson("/api/v1/arbaa/games/{$code}")->assertOk(), 'GET', '/v1/arbaa/games/{code}');
+
+        $resignable = $this->actingAs($two, 'sanctum')->postJson('/api/v1/arbaa/games', ['pace' => 'daily'])->json('data.code');
+        $this->actingAs($one, 'sanctum')->postJson("/api/v1/arbaa/games/{$resignable}/join")->assertOk();
+        assertMatchesContract($this->actingAs($one, 'sanctum')->postJson("/api/v1/arbaa/games/{$resignable}/resign")->assertOk(), 'POST', '/v1/arbaa/games/{code}/resign');
+
+        $cancellable = $this->actingAs($two, 'sanctum')->postJson('/api/v1/arbaa/games', ['pace' => 'live'])->json('data.code');
+        assertMatchesContract($this->actingAs($two, 'sanctum')->postJson("/api/v1/arbaa/games/{$cancellable}/cancel")->assertOk(), 'POST', '/v1/arbaa/games/{code}/cancel');
+
+        app('auth')->forgetGuards();
+        $board = $this->getJson('/api/v1/arbaa/leaderboard')->assertOk();
+        expect($board->json('data'))->toHaveCount(2);
+        assertMatchesContract($board, 'GET', '/v1/arbaa/leaderboard');
+        $profile = $this->getJson('/api/v1/arbaa/players/falcon')->assertOk();
+        expect($profile->json('data.recent'))->toHaveCount(2);
+        assertMatchesContract($profile, 'GET', '/v1/arbaa/players/{handle}');
     });
 });
 
@@ -308,6 +412,51 @@ describe('Transit', function () {
     });
 });
 
+describe('Atlas', function () {
+    beforeEach(function () {
+        // The fixture atlas: Aleppo with two districts and Damascus, one DTM
+        // round and three dekads of rain, so values, estimates and both
+        // levels are all in the answer.
+        Cache::flush();
+        (new AdminDivisionsImporter(DATASET_FIXTURE))->import();
+        (new DtmImporter(DATASET_FIXTURE))->import();
+        (new RainfallImporter(DATASET_FIXTURE))->import();
+    });
+
+    it('documents each published response', function (string $url, string $path) {
+        assertMatchesContract($this->getJson($url)->assertOk(), 'GET', $path);
+    })->with([
+        'atlas' => ['/api/v1/atlas', '/v1/atlas'],
+        'one level' => ['/api/v1/atlas?level=district', '/v1/atlas'],
+        'governorate' => ['/api/v1/atlas/units/gov:aleppo', '/v1/atlas/units/{unit}'],
+        'history' => ['/api/v1/atlas/units/gov:aleppo/history', '/v1/atlas/units/{unit}/history'],
+    ]);
+
+    it('documents the live readings', function () {
+        Http::preventStrayRequests();
+        $count = count(Facts::governorates());
+        Http::fake([
+            'air-quality-api.open-meteo.com/*' => Http::response(array_fill(0, $count, [
+                'utc_offset_seconds' => 10800,
+                'current' => ['time' => '2026-12-10T22:00', 'us_aqi' => 33, 'pm2_5' => 6.5, 'pm10' => 7.5, 'dust' => 0.0],
+            ])),
+            'api.open-meteo.com/*' => Http::response(array_fill(0, $count, [
+                'utc_offset_seconds' => 10800,
+                'current' => [
+                    'time' => '2026-12-10T22:45', 'temperature_2m' => 5.1, 'apparent_temperature' => 2.6, 'relative_humidity_2m' => 92,
+                    'weather_code' => 1, 'wind_speed_10m' => 7.4, 'wind_direction_10m' => 256, 'is_day' => 0,
+                ],
+                'daily' => [
+                    'time' => ['2026-12-10', '2026-12-11'], 'temperature_2m_max' => [13.2, 13.4], 'temperature_2m_min' => [0.8, 2.5],
+                    'precipitation_sum' => [0.0, 1.2], 'weather_code' => [45, 3],
+                ],
+            ])),
+        ]);
+
+        assertMatchesContract($this->getJson('/api/v1/atlas/environment')->assertOk(), 'GET', '/v1/atlas/environment');
+    });
+});
+
 describe('Abroad', function () {
     beforeEach(function () {
         // The committed directory: missions with channels, resources with and
@@ -391,4 +540,230 @@ it('reads settings saved before the cast in their documented types', function ()
     $me = $this->actingAs($user, 'sanctum')->getJson('/api/v1/user')->assertOk();
     expect($me->getContent())->toContain('"showEvents":false')->toContain('"muslimLat":36.2')->toContain('"prayerLog":{}');
     assertMatchesContract($me, 'GET', '/v1/user');
+});
+
+describe('Jobs', function () {
+    it('documents the public job directory', function () {
+        JobListing::create([
+            'slug' => 'contract-job-1',
+            'origin' => JobListing::ORIGIN_SYNC,
+            'source_key' => 'ssf',
+            'external_id' => '1',
+            'title' => 'مهندس برمجيات',
+            'organization' => 'الصندوق السيادي السوري',
+            'org_type' => 'government',
+            'field' => 'it',
+            'employment_type' => 'full_time',
+            'governorate' => 'damascus',
+            'is_remote' => false,
+            'url' => 'https://recruitment.ssf.gov.sy/Jobs/Details/1',
+            'deadline' => now()->addMonth()->format('Y-m-d'),
+            'status' => JobListing::OPEN,
+            'is_active' => true,
+        ]);
+
+        $res = $this->getJson('/api/v1/jobs')->assertOk();
+        expect($res->json('data'))->not->toBeEmpty();
+        assertMatchesContract($res, 'GET', '/v1/jobs');
+    });
+});
+
+describe('GovWeb', function () {
+    it('documents the index, rules catalogue and site detail', function () {
+        $service = app(GovWebService::class);
+        $site = $service->upsertSite(Actor::system(), null, [
+            'slug' => 'contract-mohe',
+            'name_ar' => 'وزارة التعليم العالي',
+            'name_en' => 'Ministry of Higher Education',
+            'url' => 'https://mohe.gov.sy',
+            'category' => 'ministry',
+            'ministry_slug' => 'higher-education',
+        ]);
+        $service->recordAudit(Actor::system(), $site, [
+            'run_month' => '2026-12',
+            'vantage' => 'external',
+            'health_status' => 'up',
+            'http_status' => 200,
+            'final_url' => 'https://mohe.gov.sy/',
+            'response_time_ms' => 350,
+            'tls_valid' => true,
+            'tls_expires_at' => '2027-06-01',
+            'rule_results' => [
+                ['rule_id' => 'id-gov-sy-domain', 'status' => 'pass', 'detail' => 'نطاق رسمي'],
+            ],
+        ]);
+
+        assertMatchesContract($this->getJson('/api/v1/gov-web')->assertOk(), 'GET', '/v1/gov-web');
+        assertMatchesContract($this->getJson('/api/v1/gov-web/rules')->assertOk(), 'GET', '/v1/gov-web/rules');
+        assertMatchesContract($this->getJson('/api/v1/gov-web/contract-mohe')->assertOk(), 'GET', '/v1/gov-web/{slug}');
+    });
+});
+
+describe('Polls', function () {
+    it('documents the public poll reads and leaderboard', function () {
+        $poll = Poll::factory()->create(['slug' => 'contract-poll', 'is_active' => true]);
+        $group = CandidateGroup::factory()->create(['poll_id' => $poll->id, 'is_default' => true]);
+        Candidate::factory()->create(['poll_id' => $poll->id, 'candidate_group_id' => $group->id]);
+
+        assertMatchesContract($this->getJson('/api/v1/polls')->assertOk(), 'GET', '/v1/polls');
+        assertMatchesContract($this->getJson("/api/v1/polls/{$poll->slug}")->assertOk(), 'GET', '/v1/polls/{idOrSlug}');
+        assertMatchesContract($this->getJson("/api/v1/polls/{$poll->slug}/candidates")->assertOk(), 'GET', '/v1/polls/{idOrSlug}/candidates');
+        assertMatchesContract($this->getJson("/api/v1/polls/{$poll->slug}/scores")->assertOk(), 'GET', '/v1/polls/{idOrSlug}/scores');
+        assertMatchesContract($this->getJson("/api/v1/polls/{$poll->slug}/leaderboard")->assertOk(), 'GET', '/v1/polls/{slug}/leaderboard');
+    });
+});
+
+describe('Compass', function () {
+    it('documents the public config and stats', function () {
+        CompassFigure::create([
+            'name' => 'شخصية افتراضية',
+            'category' => 'civ',
+            'align' => 'neutral',
+            'positions' => ['econ' => 1.5, 'soc' => -0.5],
+            'enabled' => true,
+            'sort_order' => 1,
+        ]);
+        CompassPersona::create([
+            'slug' => 'contract-persona',
+            'name' => 'توجّه افتراضي',
+            'icon' => 'compass',
+            'short' => 'وصف مختصر',
+            'stances' => ['موقف أول'],
+            'factoid' => 'معلومة',
+            'center' => ['econ' => 0, 'soc' => 0],
+            'enabled' => true,
+            'sort_order' => 1,
+        ]);
+
+        assertMatchesContract($this->getJson('/api/v1/compass/config')->assertOk(), 'GET', '/v1/compass/config');
+        assertMatchesContract($this->getJson('/api/v1/compass/stats')->assertOk(), 'GET', '/v1/compass/stats');
+    });
+});
+
+describe('Cards', function () {
+    it('documents handle, lobby, table creation, show and cancel', function () {
+        $host = User::factory()->create();
+
+        assertMatchesContract($this->actingAs($host, 'sanctum')->getJson('/api/v1/cards/tarneeb/me')->assertOk(), 'GET', '/v1/cards/{game}/me');
+        assertMatchesContract($this->actingAs($host, 'sanctum')->putJson('/api/v1/cards/tarneeb/me', ['handle' => 'طربوش'])->assertOk(), 'PUT', '/v1/cards/{game}/me');
+
+        $created = $this->actingAs($host, 'sanctum')->postJson('/api/v1/cards/tarneeb/tables', [])->assertCreated();
+        assertMatchesContract($created, 'POST', '/v1/cards/{game}/tables');
+        $code = $created->json('data.code');
+
+        assertMatchesContract($this->getJson('/api/v1/cards/tarneeb/tables')->assertOk(), 'GET', '/v1/cards/{game}/tables');
+        assertMatchesContract($this->actingAs($host, 'sanctum')->getJson("/api/v1/cards/tarneeb/tables/{$code}")->assertOk(), 'GET', '/v1/cards/{game}/tables/{code}');
+        assertMatchesContract($this->actingAs($host, 'sanctum')->postJson("/api/v1/cards/tarneeb/tables/{$code}/cancel")->assertOk(), 'POST', '/v1/cards/{game}/tables/{code}/cancel');
+    });
+});
+
+describe('Recipes', function () {
+    it('documents the public recipe catalogue endpoints', function () {
+        $city = RecipeCity::create(['name' => 'دمشق', 'slug' => 'damascus', 'sort_order' => 1]);
+        $tag = RecipeTag::create(['name' => 'شامي', 'slug' => 'shami', 'category' => 'cuisine', 'sort_order' => 1]);
+        $ingredient = RecipeIngredient::create(['name' => 'بندورة', 'slug' => 'tomato']);
+        $recipe = Recipe::create([
+            'name' => 'شاكرية شامية',
+            'slug' => 'contract-shakriyeh',
+            'recipe_city_id' => $city->id,
+            'difficulty' => 'متوسطة',
+            'steps' => [['name' => null, 'items' => ['الخطوة الأولى']]],
+            'status' => Recipe::STATUS_APPROVED,
+            'approved_at' => now(),
+        ]);
+        RecipeIngredientItem::create([
+            'recipe_id' => $recipe->id,
+            'ingredient_id' => $ingredient->id,
+            'amount' => '2',
+            'unit' => 'حبة',
+            'sort_order' => 0,
+        ]);
+        $recipe->tags()->sync([$tag->id]);
+
+        assertMatchesContract($this->getJson('/api/v1/recipes')->assertOk(), 'GET', '/v1/recipes');
+        assertMatchesContract($this->getJson('/api/v1/recipes/today')->assertOk(), 'GET', '/v1/recipes/today');
+        assertMatchesContract($this->getJson('/api/v1/recipes/cities')->assertOk(), 'GET', '/v1/recipes/cities');
+        assertMatchesContract($this->getJson('/api/v1/recipes/tags')->assertOk(), 'GET', '/v1/recipes/tags');
+        assertMatchesContract($this->getJson('/api/v1/recipes/ingredients')->assertOk(), 'GET', '/v1/recipes/ingredients');
+        assertMatchesContract($this->getJson('/api/v1/recipes/contract-shakriyeh')->assertOk(), 'GET', '/v1/recipes/{slug}');
+    });
+});
+
+describe('Aman', function () {
+    it('documents stats, answer recording and simulator result', function () {
+        assertMatchesContract($this->getJson('/api/v1/aman/stats')->assertOk(), 'GET', '/v1/aman/stats');
+        assertMatchesContract($this->postJson('/api/v1/aman/answer', ['item_id' => 'r01', 'outcome' => 'safe'])->assertOk(), 'POST', '/v1/aman/answer');
+        assertMatchesContract($this->postJson('/api/v1/aman/result', ['score' => 6])->assertOk(), 'POST', '/v1/aman/result');
+    });
+});
+
+describe('Directories', function () {
+    it('documents phonebook, syofficial, govapps, sites, house, crossings, wildlife, ministries and governorates', function () {
+        (new PhonebookSeeder)->run();
+        (new SyOfficialSeeder)->run();
+        (new GovAppsSeeder)->run();
+        (new SyrianSiteSeeder)->run();
+        (new HouseMembers2026Seeder)->run();
+        (new CrossingSeeder)->run();
+
+        assertMatchesContract($this->getJson('/api/v1/phonebook')->assertOk(), 'GET', '/v1/phonebook');
+        assertMatchesContract($this->getJson('/api/v1/syofficial')->assertOk(), 'GET', '/v1/syofficial');
+
+        $govapps = $this->getJson('/api/v1/govapps')->assertOk();
+        assertMatchesContract($govapps, 'GET', '/v1/govapps');
+        $govappId = $govapps->json('data.0.id');
+        if ($govappId !== null) {
+            assertMatchesContract($this->getJson("/api/v1/govapps/{$govappId}")->assertOk(), 'GET', '/v1/govapps/{id}');
+        }
+
+        $sites = $this->getJson('/api/v1/sites')->assertOk();
+        assertMatchesContract($sites, 'GET', '/v1/sites');
+        $siteSlug = $sites->json('data.0.slug');
+        if ($siteSlug !== null) {
+            assertMatchesContract($this->getJson("/api/v1/sites/{$siteSlug}")->assertOk(), 'GET', '/v1/sites/{slug}');
+        }
+
+        $house = $this->getJson('/api/v1/house/members')->assertOk();
+        assertMatchesContract($house, 'GET', '/v1/house/members');
+        $memberNumber = $house->json('data.0.member_number');
+        if ($memberNumber !== null) {
+            assertMatchesContract($this->getJson("/api/v1/house/members/{$memberNumber}")->assertOk(), 'GET', '/v1/house/members/{memberNumber}');
+        }
+
+        $crossings = $this->getJson('/api/v1/crossings')->assertOk();
+        assertMatchesContract($crossings, 'GET', '/v1/crossings');
+        $crossingSlug = $crossings->json('data.0.slug');
+        if ($crossingSlug !== null) {
+            assertMatchesContract($this->getJson("/api/v1/crossings/{$crossingSlug}")->assertOk(), 'GET', '/v1/crossings/{slug}');
+        }
+
+        $wildlife = $this->getJson('/api/v1/wildlife')->assertOk();
+        assertMatchesContract($wildlife, 'GET', '/v1/wildlife');
+        $wildlifeSlug = $wildlife->json('data.0.slug');
+        if ($wildlifeSlug !== null) {
+            assertMatchesContract($this->getJson("/api/v1/wildlife/{$wildlifeSlug}")->assertOk(), 'GET', '/v1/wildlife/{slug}');
+        }
+
+        $ministries = $this->getJson('/api/v1/ministries')->assertOk();
+        assertMatchesContract($ministries, 'GET', '/v1/ministries');
+        $ministrySlug = $ministries->json('data.0.slug');
+        if ($ministrySlug !== null) {
+            assertMatchesContract($this->getJson("/api/v1/ministries/{$ministrySlug}")->assertOk(), 'GET', '/v1/ministries/{slug}');
+        }
+
+        $governorates = $this->getJson('/api/v1/governorates')->assertOk();
+        assertMatchesContract($governorates, 'GET', '/v1/governorates');
+        $govId = $governorates->json('data.0.id');
+        if ($govId !== null) {
+            assertMatchesContract($this->getJson("/api/v1/governorates/{$govId}")->assertOk(), 'GET', '/v1/governorates/{id}');
+        }
+    });
+});
+
+describe('Platform Shell', function () {
+    it('documents bootstrap, navigation and global search', function () {
+        assertMatchesContract($this->getJson('/api/v1/bootstrap')->assertOk(), 'GET', '/v1/bootstrap');
+        assertMatchesContract($this->getJson('/api/v1/navigation')->assertOk(), 'GET', '/v1/navigation');
+        assertMatchesContract($this->getJson('/api/v1/search/global?q='.urlencode('دمشق'))->assertOk(), 'GET', '/v1/search/global');
+    });
 });

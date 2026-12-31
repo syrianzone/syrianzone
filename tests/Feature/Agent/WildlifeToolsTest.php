@@ -182,8 +182,14 @@ it('discards a draft and leaves the published record alone', function () {
         'slug' => 'striped-hyena', 'expected_version' => $current['version'], 'record' => $current['record'],
     ]));
 
+    $refused = callTool(DiscardWildlifeDraftTool::class, [
+        'slug' => 'striped-hyena', 'expected_version' => $saved['species']['version'], 'confirm' => false,
+    ]);
+    expect($refused->isError())->toBeTrue()
+        ->and(toolText($refused))->toContain('confirm=true');
+
     $discarded = toolPayload(callTool(DiscardWildlifeDraftTool::class, [
-        'slug' => 'striped-hyena', 'expected_version' => $saved['species']['version'],
+        'slug' => 'striped-hyena', 'expected_version' => $saved['species']['version'], 'confirm' => true,
     ]));
 
     expect($discarded['species']['has_draft'])->toBeFalse()

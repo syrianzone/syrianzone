@@ -262,6 +262,22 @@ class GovtCvAdminController extends Controller
         return $this->withOfficial($this->presenter->evidenceItem($evidence), $official, 201);
     }
 
+    public function updateEvidence(Request $request, string $id, ?string $evidenceId = null): JsonResponse
+    {
+        if ($evidenceId === null) {
+            $evidence = $this->editor->findEvidenceLink($id);
+            $official = $evidence->official;
+        } else {
+            $official = $this->editor->findOfficial($id);
+            $evidence = $this->editor->findEvidenceLink($evidenceId, $official);
+        }
+
+        $data = $request->validate($this->rules->evidenceLink(partial: true), $this->rules->messages());
+        $evidence = $this->editor->saveEvidenceLink(Actor::fromRequest($request), $official, $evidence, $data);
+
+        return $this->withOfficial($this->presenter->evidenceItem($evidence), $official);
+    }
+
     public function destroyEvidence(Request $request, string $id, ?string $evidenceId = null): JsonResponse
     {
         if ($evidenceId === null) {

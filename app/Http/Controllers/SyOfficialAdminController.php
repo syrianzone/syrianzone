@@ -60,6 +60,16 @@ class SyOfficialAdminController extends Controller
         return $this->done('تم تحديث الفئة بنجاح', $this->presenter->category($category));
     }
 
+    public function toggleCategory(Request $request, string $id): JsonResponse
+    {
+        $category = $this->directory->toggleCategoryActive(Actor::fromRequest($request), $id);
+
+        return $this->done(
+            $category->is_active ? 'تم تفعيل الفئة بنجاح' : 'تم تعطيل الفئة بنجاح',
+            $this->presenter->category($category),
+        );
+    }
+
     public function destroyCategory(Request $request, string $id): JsonResponse
     {
         $this->directory->deleteCategory(Actor::fromRequest($request), $id);
@@ -104,6 +114,16 @@ class SyOfficialAdminController extends Controller
         );
 
         return $this->done('تم تحديث البيانات بنجاح', $this->presenter->entity($entity->fresh() ?? $entity));
+    }
+
+    public function toggleEntity(Request $request, string $id): JsonResponse
+    {
+        $entity = $this->directory->toggleEntityActive(Actor::fromRequest($request), $id);
+
+        return $this->done(
+            $entity->is_active ? 'تم تفعيل الجهة الرسمية بنجاح' : 'تم تعطيل الجهة الرسمية بنجاح',
+            $this->presenter->entity($entity),
+        );
     }
 
     public function destroyEntity(Request $request, string $id): JsonResponse

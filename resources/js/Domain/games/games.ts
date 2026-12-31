@@ -1,12 +1,21 @@
 import type React from 'react';
 import {
+  ArbaaIcon,
+  BarsisIcon,
+  ChessIcon,
   FakeNewsTestIcon,
   Game2048Icon,
   GuessWhoIcon,
   JisrIcon,
+  LudoIcon,
+  MicrobusIcon,
+  KahrabaIcon,
+  OfficialsQuizIcon,
   PresidentIcon,
+  SiniyehIcon,
   SolitaireIcon,
   TarneebIcon,
+  TawlaIcon,
   TrixIcon,
 } from '@/Components/Icons/ProjectIcons';
 import raw from '../../../data/games.json';
@@ -34,11 +43,20 @@ export interface GameEntry {
 }
 
 const GAME_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  arbaa: ArbaaIcon,
+  chess: ChessIcon,
   jisr: JisrIcon,
   '2048': Game2048Icon,
   solitare: SolitaireIcon,
   tarneeb: TarneebIcon,
   trix: TrixIcon,
+  ludo: LudoIcon,
+  microbus: MicrobusIcon,
+  kahraba: KahrabaIcon,
+  barsis: BarsisIcon,
+  tawla: TawlaIcon,
+  siniyeh: SiniyehIcon,
+  officials: OfficialsQuizIcon,
   guesswho: GuessWhoIcon,
   president: PresidentIcon,
   fakenews: FakeNewsTestIcon,

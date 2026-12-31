@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Support\Auth\Actor;
+use App\Support\MediaStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -49,14 +50,15 @@ class AssetLibrary
     {
         $this->policy->authorize($actor);
 
-        $disk = Storage::disk('r2');
-
-        if (! $disk->exists($path)) {
+        $disks = MediaStore::deletionDisks('r2');
+        if (! array_any($disks, fn (string $disk) => Storage::disk($disk)->exists($path))) {
             return false;
         }
 
-        $disk->delete($path);
         Cache::forget(self::FIRST_PAGE_CACHE_KEY);
+        if (! MediaStore::delete('r2', $path)) {
+            throw new \RuntimeException('Could not delete the file from all public media copies.');
+        }
         Log::info('R2 asset deleted', ['path' => $path, 'by' => $actor->id()]);
 
         return true;

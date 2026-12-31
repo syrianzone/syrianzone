@@ -1,6 +1,7 @@
 /**
  * Fold the spelling variants people mix when typing Arabic (hamza forms,
- * ta marbuta, alif maqsura, waw/yaa hamza, diacritics and tatweel) so searches
+ * ta marbuta, alif maqsura, waw/yaa hamza, diacritics, tatweel and
+ * Arabic-Indic or Persian digits) so searches
  * match «احمد» against «أحمد». Shared by the command palette and page filters.
  *
  * The server folds Arabic the same way in `App\Support\ArabicSearch::fold()`:
@@ -21,8 +22,16 @@ const LATIN_FOLD: Record<string, string> = {
   ī: 'i',
 };
 
+/**
+ * Arabic-Indic (٠-٩) and Persian (۰-۹) digits as 0-9. Phones type them, the
+ * site stores and shows Western digits, so a typed «١١٠» has to match «110».
+ */
+export function toWesternDigits(text: string): string {
+  return text.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) & 0xf));
+}
+
 export function normalizeArabic(text: string): string {
-  return text
+  return toWesternDigits(text)
     .toLowerCase()
     .trim()
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')

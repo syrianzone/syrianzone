@@ -94,7 +94,7 @@ it('holds an agent to its token abilities', function () {
 
 it('refuses a banned moderator', function () {
     $user = capabilityUser(PermissionCatalogue::forModule('transit'));
-    $user->update(['is_banned' => true]);
+    $user->forceFill(['is_banned' => true])->save();
     $request = Request::create('/');
     $request->setUserResolver(fn () => $user->fresh());
 

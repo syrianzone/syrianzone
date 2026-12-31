@@ -12,6 +12,8 @@ import {
     AMAN_FIRST_AID,
     AMAN_REELS,
 } from '@/Domain/aman/content';
+import { SHAM_HADITHS } from '@/Domain/shamHadiths/data';
+import telecom from '../../data/atlas-telecom.json';
 
 /**
  * Renders a page the way the SSR server does (resources/js/ssr.tsx) and returns
@@ -44,10 +46,16 @@ async function renderOnServer(component: string, props: Record<string, unknown>,
             ),
     });
 
-    // The body also carries the page props as a `data-page` attribute; drop it
+    // The body also carries the page props in a `data-page` script; drop it
     // so the assertions look at rendered markup only, not at the raw data.
-    return (rendered as unknown as { body: string }).body.replace(/ data-page="[^"]*"/, '');
+    const markup = (rendered as unknown as { body: string }).body.replace(/<script data-page="[^"]*"[^>]*>.*?<\/script>/s, '');
+    // A browser closes a <p> before any block inside it, so the page no longer
+    // matches what React sent and is drawn a second time.
+    expect(markup.match(BLOCK_IN_PARAGRAPH)?.[0]).toBeUndefined();
+    return markup;
 }
+
+const BLOCK_IN_PARAGRAPH = /<p[\s>](?:(?!<\/p>).)*?<(?:div|p|ul|ol|dl|table|section|article|form|h[1-6])[\s>]/s;
 
 const entry = (id: string, name: string, number: string) => ({
     id,
@@ -69,7 +77,54 @@ const contributor = (username: string, total: number) => ({
     avatar_url: '',
 });
 
-describe('pages render their content on the server', () => {
+/** An online four-in-a-row game as the API returns it. */
+const arbaaGame = (overrides: Record<string, unknown> = {}) => ({
+    code: 'abcd1234',
+    status: 'active',
+    pace: 'live',
+    turn_seconds: 120,
+    moves: '',
+    turn: 1,
+    players: { one: { handle: 'sami_99', rating: 1216 }, two: { handle: 'ليلى', rating: 1250 } },
+    winner: null,
+    end_reason: null,
+    winning_line: [],
+    rated: false,
+    rating_change: null,
+    turn_deadline_at: '2026-12-13T10:02:00Z',
+    created_at: '2026-12-13T10:00:00Z',
+    updated_at: '2026-12-13T10:00:00Z',
+    version: 3,
+    ...overrides,
+});
+
+/** An online chess game as the API returns it. */
+const chessGame = (overrides: Record<string, unknown> = {}) => ({
+    code: 'abcd1234',
+    status: 'active',
+    pace: 'blitz',
+    initial_seconds: 300,
+    increment_seconds: 3,
+    moves: ['e2e4', 'e7e5'],
+    fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+    turn: 'w',
+    players: { white: { handle: 'sami_99', rating: 1216 }, black: { handle: 'ليلى', rating: 1250 } },
+    creator: 'w',
+    winner: null,
+    end_reason: null,
+    draw_offer: null,
+    clock: { white_ms: 287000, black_ms: 295000, running: 'w' },
+    turn_deadline_at: '2026-12-14T10:04:47.000Z',
+    rated: false,
+    rating_change: null,
+    created_at: '2026-12-14T10:00:00Z',
+    updated_at: '2026-12-14T10:00:00Z',
+    server_now: '2026-12-14T10:00:00.000Z',
+    version: 5,
+    ...overrides,
+});
+
+describe('pages render their content on the server', { timeout: 30_000 }, () => {
     it('renders the phonebook with its heading and every entry', async () => {
         const html = await renderOnServer(
             'Phonebook/Index',
@@ -96,6 +151,20 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('value="113"');
     });
 
+    it.each([
+        ['Arabic-Indic digits', '١١٠', 'الإسعاف'],
+        ['Persian digits', '۱۱۰', 'الإسعاف'],
+        ['a local number in Arabic-Indic digits', '٠١١-٢٢٢ ٣٣٣٤', 'مشفى المواساة'],
+        ['an international number in Arabic-Indic digits', '+٩٦٣ ١١ ٢٢٢٣٣٣٤', 'مشفى المواساة'],
+        ['an international number in Western digits', '+963 11 2223334', 'مشفى المواساة'],
+    ])('finds a stored number typed with %s', async (_label, query, expected) => {
+        const entries = [entry('1', 'الإسعاف', '110'), entry('2', 'الإطفاء', '113'), entry('3', 'مشفى المواساة', '011-222 3334')];
+        const html = await renderOnServer('Phonebook/Index', { initialData: entries }, `/phonebook?q=${encodeURIComponent(query)}`);
+
+        expect(html).toContain(expected);
+        for (const other of entries.filter((e) => e.name_ar !== expected)) expect(html).not.toContain(other.name_ar);
+    });
+
     it('renders the contributors leaderboard from the list sent with the page', async () => {
         const html = await renderOnServer(
             'SyrianContributors/Index',
@@ -118,6 +187,412 @@ describe('pages render their content on the server', () => {
         expect(html.match(/<main[\s>]/g)).toHaveLength(1);
         // With nothing to send, the server render shows the loading state in words.
         expect(html).toContain('جاري تحميل البيانات...');
+    });
+
+    it('renders the Codex hub, project detail, and unified developers directory on the server', async () => {
+        const sampleProject = {
+            id: 1,
+            slug: 'syrian-zone',
+            name: 'Syrian Zone',
+            name_ar: 'المساحة السورية (Syrian Zone)',
+            tagline_ar: 'بوابة مدنية سورية مفتوحة المصدر.',
+            description_ar: 'جهد تعاوني مفتوح المصدر للشأن السوري.',
+            category: 'civic',
+            status: 'active',
+            github_repo: 'syrianzone/syrianzone',
+            github_url: 'https://github.com/syrianzone/syrianzone',
+            homepage_url: 'https://syrian.zone',
+            docs_url: null,
+            license: 'MIT',
+            primary_language: 'TypeScript',
+            languages: ['TypeScript', 'PHP'],
+            topics: ['syria', 'open-source'],
+            maintainers: [{ github: 'hadealahmad', name: 'هادي الأحمد', role_ar: 'مؤسس' }],
+            stars_count: 103,
+            forks_count: 30,
+            open_issues_count: 16,
+            repo_pushed_at: '2026-12-24T22:19:24Z',
+            github_synced_at: '2026-12-25T08:15:00Z',
+            looking_for_contributors: true,
+            contribution_guide_ar: 'اقرأ ملف AGENTS.md قبل البدء.',
+            is_featured: true,
+            is_own_repo: true,
+            is_hidden: false,
+            sort_order: 1,
+            version: 1,
+            updated_at: null,
+        };
+        const sampleDev = {
+            username: 'hadealahmad',
+            display_name: 'هادي الأحمد',
+            avatar_url: 'https://github.com/hadealahmad.png',
+            github_url: 'https://github.com/hadealahmad',
+            weekly_contributions: 3,
+            monthly_contributions: 40,
+            yearly_contributions: 500,
+            total_contributions: 2500,
+            is_maintainer: true,
+            projects: [{
+                slug: 'syrian-zone',
+                name_ar: 'المساحة السورية',
+                commits: 1200,
+                weekly_contributions: 1,
+                monthly_contributions: 12,
+                yearly_contributions: 300,
+                role_ar: 'مؤسس',
+            }],
+        };
+        const sampleCommunity = {
+            discord: {
+                invite_url: 'https://discord.gg/NqE8849VzA',
+                title_ar: 'مجتمع كوديكس سوريا على ديسكورد',
+                subtitle_ar: 'مساحة المشاريع السورية مفتوحة المصدر.',
+                channels: [],
+            },
+            charter: [],
+            getting_started: [],
+            resources: [],
+        };
+
+        const hubHtml = await renderOnServer(
+            'Codex/Index',
+            {
+                featured_projects: [sampleProject],
+                community: sampleCommunity,
+                top_developers: [sampleDev],
+                stats: {
+                    projects_count: 1,
+                    developers_count: 1,
+                    looking_for_contributors_count: 1,
+                    languages_count: 1,
+                    total_stars: 103,
+                },
+            },
+            '/codex',
+        );
+        expect(hubHtml.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(hubHtml.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(hubHtml).toContain('مجتمع كوديكس سوريا');
+        expect(hubHtml).toContain('المساحة السورية (Syrian Zone)');
+
+        const projectsHtml = await renderOnServer(
+            'Codex/Projects',
+            {
+                projects: [sampleProject],
+                stats: {
+                    projects_count: 1,
+                    developers_count: 1,
+                    looking_for_contributors_count: 1,
+                    languages_count: 1,
+                    total_stars: 103,
+                },
+                synced_at: '2026-12-25T08:15:00Z',
+                discord_invite_url: 'https://discord.gg/NqE8849VzA',
+            },
+            '/codex/projects',
+        );
+        expect(projectsHtml.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(projectsHtml.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(projectsHtml).toContain('دليل المشاريع السورية مفتوحة المصدر');
+
+        const sharedProjects = await renderOnServer(
+            'Codex/Projects',
+            {
+                projects: [
+                    sampleProject,
+                    { ...sampleProject, slug: 'archived-project', name_ar: 'مشروع مؤرشف', status: 'archived' },
+                    { ...sampleProject, slug: 'apache-project', name_ar: 'مشروع أباتشي', license: 'Apache-2.0' },
+                ],
+                synced_at: null,
+            },
+            '/codex/projects?status=active&license=MIT',
+        );
+        expect(sharedProjects).toContain('href="/codex/projects/syrian-zone"');
+        expect(sharedProjects).not.toContain('href="/codex/projects/archived-project"');
+        expect(sharedProjects).not.toContain('href="/codex/projects/apache-project"');
+
+        const showHtml = await renderOnServer(
+            'Codex/Show',
+            {
+                project: sampleProject,
+                related: [],
+                discord_invite_url: 'https://discord.gg/NqE8849VzA',
+            },
+            '/codex/projects/syrian-zone',
+        );
+        expect(showHtml.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(showHtml.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(showHtml).toContain('https://github.com/syrianzone/syrianzone');
+
+        const exploreProps = {
+            developers: [sampleDev],
+            github_contributors: [
+                {
+                    username: 'firasuke',
+                    avatar_url: 'https://github.com/firasuke.png',
+                    github_url: 'https://github.com/firasuke',
+                    daily_contributions: 4,
+                    monthly_contributions: 50,
+                    yearly_contributions: 1000,
+                    total_contributions: 14000,
+                },
+            ],
+            stats: {
+                developers_count: 1,
+                github_contributors_count: 1,
+                projects_count: 1,
+                maintainers_count: 1,
+            },
+            discord_invite_url: 'https://discord.gg/NqE8849VzA',
+            synced_at: '2026-12-25T19:35:40Z',
+        };
+        const exploreHtml = await renderOnServer('Codex/Explore', exploreProps, '/codex/explore');
+        expect(exploreHtml.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(exploreHtml.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(exploreHtml).toContain('المساهمون في المشاريع السورية مفتوحة المصدر');
+        expect(exploreHtml).toContain('https://github.com/hadealahmad');
+
+        const githubHtml = await renderOnServer('Codex/Explore', exploreProps, '/codex/explore?scope=github&q=firas');
+        expect(githubHtml).toContain('https://github.com/firasuke');
+        expect(githubHtml).not.toContain('https://github.com/hadealahmad');
+    });
+
+    it('renders the chess board left to right on the server, one labelled button per square', async () => {
+        const html = await renderOnServer('Games/Chess/Index', {}, '/games/chess');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('شطرنج');
+        expect(html).toContain('dir="ltr"');
+        expect(html.match(/<button[^>]*aria-label="[a-h][1-8]،/g)).toHaveLength(64);
+        expect(html).toContain('data-chess-board="mosaic"');
+        // 32 pieces, one beside each player and one for each opponent of the evening.
+        expect(html.match(/data-chess-set="pearl"/g)?.length).toBeGreaterThanOrEqual(34);
+        expect(html).toContain('aria-label="e1، الملك أبيض"');
+        expect(html).toContain('aria-label="d8، الوزير أسود"');
+        expect(html).toContain('aria-label="e4، فارغة"');
+        // White at the bottom: a8 is drawn first, h1 last.
+        expect(html.indexOf('aria-label="a8،')).toBeLessThan(html.indexOf('aria-label="h1،'));
+    });
+
+    it('seats the first opponent across the chess board, with the reader to move', async () => {
+        const text = (await renderOnServer('Games/Chess/Index', {}, '/games/chess')).replaceAll('<!-- -->', '');
+
+        expect(text).toContain('مكدوس');
+        expect(text).toContain('أنت<span class="sr-only">، الدور هنا</span>');
+        expect(text).toContain('aria-label="تراجع عن آخر نقلة"');
+    });
+
+    it('opens the chess online lobby from ?mode=online, with a sign-in link for guests', async () => {
+        const html = await renderOnServer('Games/Chess/Index', {}, '/games/chess?mode=online');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('سجّل الدخول للعب أونلاين');
+        expect(html).toContain('/auth/google?redirect=%2Fgames%2Fchess%3Fmode%3Donline');
+        expect(html).toContain('60 ثانية');
+        expect(html).toContain('5 دقائق + 3 ثوانٍ');
+        expect(html).toContain('10 دقائق + 5 ثوانٍ');
+        expect(html).not.toContain('يومية');
+        expect(html).not.toContain('aria-label="e1، الملك أبيض"');
+    });
+
+    it('renders an online chess game with both players, clocks and the move list', async () => {
+        const html = await renderOnServer('Games/Chess/Online', { game: chessGame() }, '/games/chess/play/abcd1234');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('مباراة أونلاين');
+        expect(html).toContain('href="/games/chess/players/sami_99"');
+        expect(html).toContain(`href="/games/chess/players/${encodeURIComponent('ليلى')}"`);
+        expect(html).toContain('1216');
+        expect(html).toContain('1250');
+        expect(html).toContain('4:47');
+        expect(html).toContain('4:55');
+        expect(html).toContain('e4');
+        expect(html).toContain('aria-label="e4، البيدق أبيض"');
+    });
+
+    it('renders a waiting chess game with an invite for guests', async () => {
+        const html = await renderOnServer(
+            'Games/Chess/Online',
+            { game: chessGame({ status: 'waiting', moves: [], fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', players: { white: null, black: { handle: 'ليلى', rating: 1250 } }, creator: 'b', clock: { white_ms: 300000, black_ms: 300000, running: null } }) },
+            '/games/chess/play/abcd1234',
+        );
+
+        expect(html).toContain('ينتظر خصماً');
+        expect(html).toContain('سجّل الدخول لتنضم إلى هذه المباراة.');
+        expect(html).toContain('بانتظار خصم');
+    });
+
+    it('renders a finished chess game with the result and rating changes', async () => {
+        const html = await renderOnServer(
+            'Games/Chess/Online',
+            {
+                game: chessGame({
+                    status: 'finished',
+                    moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'],
+                    fen: 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3',
+                    winner: 'b',
+                    end_reason: 'checkmate',
+                    rated: true,
+                    rating_change: { white: -16, black: 16 },
+                    clock: { white_ms: 280000, black_ms: 290000, running: null },
+                    turn_deadline_at: null,
+                }),
+            },
+            '/games/chess/play/abcd1234',
+        );
+
+        expect(html).toContain('كش مات: فاز ليلى (الأسود).');
+        expect(html).toContain('+16');
+        expect(html).toContain('-16');
+        expect(html).toContain('Qh4#');
+        expect(html).toContain('sz-chess-sq--check');
+    });
+
+    it('renders the chess leaderboard and a chess player', async () => {
+        const players = [{ handle: 'sami_99', rating: 1316, wins: 9, losses: 2, draws: 1, games: 12, rank: 1 }];
+        const board = await renderOnServer('Games/Chess/Leaderboard', { players }, '/games/chess/leaderboard');
+        expect(board.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(board).toContain('ترتيب لاعبي الشطرنج');
+        expect(board).toContain('href="/games/chess/players/sami_99"');
+
+        const empty = await renderOnServer('Games/Chess/Leaderboard', { players: [] }, '/games/chess/leaderboard');
+        expect(empty).toContain('لا لاعبين مصنّفين بعد');
+
+        const player = await renderOnServer(
+            'Games/Chess/Player',
+            {
+                player: players[0],
+                recent: [chessGame({ status: 'finished', winner: 'b', end_reason: 'resign', rated: true, rating_change: { white: -15, black: 15 } })],
+            },
+            '/games/chess/players/sami_99',
+        );
+        expect(player.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(player).toContain('آخر المباريات');
+        expect(player).toContain('خسارة');
+        expect(player).toContain('-15');
+        expect(player).toContain('href="/games/chess/play/abcd1234"');
+    });
+
+    it('renders the four-in-a-row board on the server, one labelled button per column', async () => {
+        const html = await renderOnServer('Games/Arbaa/Index', {}, '/games/arbaa');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('الأربعة تربح');
+        expect(html).toContain('مكدوس');
+        expect(html).toContain('، الدور هنا');
+        for (let col = 1; col <= 7; col++) {
+            expect(html).toContain(`aria-label="العمود ${col}، 6 خانات فارغة"`);
+        }
+    });
+
+    it('opens the four-in-a-row online lobby from ?mode=online, with a sign-in link for guests', async () => {
+        const html = await renderOnServer('Games/Arbaa/Index', {}, '/games/arbaa?mode=online');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('سجّل الدخول للعب أونلاين');
+        expect(html).toContain('/auth/google?redirect=%2Fgames%2Farbaa%3Fmode%3Donline');
+        expect(html).not.toContain('aria-label="العمود 1، 6 خانات فارغة"');
+    });
+
+    it('renders a waiting online four-in-a-row game with its board and invite', async () => {
+        const html = await renderOnServer(
+            'Games/Arbaa/Online',
+            { game: arbaaGame({ status: 'waiting', players: { one: { handle: 'sami_99', rating: 1216 }, two: null } }) },
+            '/games/arbaa/play/abcd1234',
+        );
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('مباراة أونلاين سريعة: دقيقتان للحركة');
+        expect(html).toContain('href="/games/arbaa/players/sami_99"');
+        expect(html).toContain('بانتظار خصم');
+        expect(html).toContain('سجّل الدخول لتنضم إلى هذه المباراة.');
+        for (let col = 1; col <= 7; col++) {
+            expect(html).toContain(`aria-label="العمود ${col}، 6 خانات فارغة"`);
+        }
+    });
+
+    it('renders a finished online four-in-a-row game with the result and rating changes', async () => {
+        const html = await renderOnServer(
+            'Games/Arbaa/Online',
+            {
+                game: arbaaGame({
+                    status: 'finished',
+                    moves: '1212121',
+                    winner: 1,
+                    end_reason: 'line',
+                    winning_line: [14, 21, 28, 35],
+                    rated: true,
+                    rating_change: { one: 16, two: -16 },
+                    turn_deadline_at: null,
+                }),
+            },
+            '/games/arbaa/play/abcd1234',
+        );
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('فاز sami_99 بأربعة متتالية.');
+        expect(html).toContain('+16');
+        expect(html).toContain('-16');
+        expect(html).toContain('sz-tin__disc--won');
+        expect(html).toContain('aria-label="العمود 1، 2 خانات فارغة"');
+    });
+
+    it('renders the four-in-a-row leaderboard as a table of players', async () => {
+        const players = [
+            { handle: 'sami_99', rating: 1316, wins: 9, losses: 2, draws: 1, games: 12, rank: 1 },
+            { handle: 'ليلى', rating: 1250, wins: 4, losses: 3, draws: 0, games: 7, rank: 2 },
+        ];
+        const html = await renderOnServer('Games/Arbaa/Leaderboard', { players }, '/games/arbaa/leaderboard');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('المتصدرون');
+        expect(html).toContain('<table');
+        expect(html).toContain('href="/games/arbaa/players/sami_99"');
+        expect(html).toContain(`href="/games/arbaa/players/${encodeURIComponent('ليلى')}"`);
+        expect(html).toContain('1316');
+    });
+
+    it('renders an empty four-in-a-row leaderboard', async () => {
+        const html = await renderOnServer('Games/Arbaa/Leaderboard', { players: [] }, '/games/arbaa/leaderboard');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('لا لاعبين مصنّفين بعد');
+    });
+
+    it('renders a four-in-a-row player with their record and recent games', async () => {
+        const html = await renderOnServer(
+            'Games/Arbaa/Player',
+            {
+                player: { handle: 'sami_99', rating: 1316, wins: 9, losses: 2, draws: 1, games: 12, rank: 1 },
+                recent: [
+                    arbaaGame({
+                        status: 'finished',
+                        winner: 2,
+                        end_reason: 'resign',
+                        rated: true,
+                        rating_change: { one: -15, two: 15 },
+                        updated_at: '2026-12-10T12:00:00Z',
+                    }),
+                ],
+            },
+            '/games/arbaa/players/sami_99',
+        );
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('sami_99');
+        expect(html).toContain('آخر المباريات');
+        expect(html).toContain('خسارة');
+        expect(html).toContain('-15');
+        expect(html).toContain('2026');
+        expect(html).toContain('href="/games/arbaa/play/abcd1234"');
     });
 
     it('renders prayer city monthly timetable, qibla, FAQ, and links on the server', async () => {
@@ -175,6 +650,20 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('أذكار الصباح');
         expect(html).toContain('أذكار المساء');
         expect(html).toContain('الْحَمْدُ لِلَّهِ وَحْدَهُ');
+    });
+
+    it('renders the al-Sham hadiths on the server with their references', async () => {
+        const html = await renderOnServer('Muslim/Sham/Index', {}, '/muslim/sham');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<article[\s>]/g)).toHaveLength(SHAM_HADITHS.length);
+        for (const hadith of SHAM_HADITHS) {
+            expect(html, hadith.id).toContain(`id="${hadith.id}"`);
+            expect(html, hadith.id).toContain(`href="${hadith.url}"`);
+        }
+        expect(html).toContain('صحيح البخاري');
+        expect(html).toContain('اقرأ الحديث كاملاً');
     });
 
     it('renders only the first 30 govtcvs cards on SSR while keeping every official link in the index', async () => {
@@ -248,6 +737,73 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('href="/roznama"');
     });
 
+    it('says on each movement card whether the post was taken or left, and marks an estimated date', async () => {
+        const movement = {
+            id: 't1:appointed',
+            tenure_id: 't1',
+            movement_kind: 'transition',
+            date: '2025-03-29',
+            date_precision: 'exact',
+            official_slug: 'official-1',
+            official_name_ar: 'المسؤول الأول',
+            official_honorific_ar: null,
+            official_portrait_url: null,
+            official_office_status: 'in_office',
+            role_title_ar: 'معاون وزير',
+            institution_id: null,
+            institution_name_ar: null,
+            tier: 'deputy_minister',
+            government_phase: 'transitional_2025',
+            decree_ref: null,
+            end_reason: null,
+            predecessor: null,
+            successor: null,
+            source_url: null,
+        };
+        const html = await renderOnServer(
+            'GovtCvs/Movements',
+            {
+                movements: [
+                    { ...movement, id: 't1:ended', date: '2026-07-15', date_precision: 'inferred_successor', end_reason: 'promoted' },
+                    movement,
+                ],
+                institutions: [],
+            },
+            '/govtcvs/movements',
+        );
+        const [, left, taken] = html.replace(/<!-- -->/g, '').split(/<li class="relative">/);
+
+        expect(left).toContain('مغادرة المنصب');
+        expect(left).toContain('ترقية إلى منصب أعلى');
+        expect(left).toContain('مُستنتج من تعيين الخلف');
+        expect(taken).toContain('تولّي المنصب');
+        expect(taken).not.toContain('مغادرة المنصب');
+        expect(taken).not.toContain('مُستنتج');
+        expect(html).not.toContain('على رأس عمله');
+    });
+
+    it('marks an estimated end date on an official’s page and card, and counts the posts in words', async () => {
+        const dates = {
+            started_at: '2025-03-29',
+            start_date_precision: 'exact',
+            ended_at: '2026-07-15',
+            end_date_precision: 'inferred_successor',
+        };
+        const post = { ...dates, id: 't1', role_title_ar: 'معاون وزير', tier: 'deputy_minister', government_phase: 'transitional_2025', status: 'ended', is_acting: false };
+        const { default: CareerTimeline } = await import('@/Domain/govtcvs/CareerTimeline');
+        const { default: OfficialCard } = await import('@/Domain/govtcvs/OfficialCard');
+        const timeline = ReactDOMServer.renderToStaticMarkup(createElement(CareerTimeline, { tenures: [post] as never }));
+        const card = ReactDOMServer.renderToStaticMarkup(
+            createElement(OfficialCard, {
+                official: { slug: 'official-1', full_name_ar: 'المسؤول', display_name_ar: 'المسؤول', office_status: 'out_of_office', cv_completeness: 'partial_bio', tenures_count: 2, active_tenure: post } as never,
+            }),
+        );
+
+        expect(timeline).toContain('مُستنتج من تعيين الخلف');
+        expect(card).toContain('مُستنتج من تعيين الخلف');
+        expect(card).toContain('منصبان');
+    });
+
     it('renders roznama lead with Gregorian/Hijri dates, next holiday, Ramadan countdown, and calendar keywords', async () => {
         const html = await renderOnServer(
             'Roznama/Index',
@@ -281,6 +837,12 @@ describe('pages render their content on the server', () => {
         expect(cleanHtml).toContain('كم باقي على رمضان 1448؟');
         expect(cleanHtml).toContain('متبقٍ 74 يوماً');
         expect(cleanHtml).toContain('href="/muslim/ramadan"');
+        // Lunar & daylight observatory renders deterministically on SSR
+        expect(cleanHtml).toContain('الطور القمري اليوم');
+        expect(cleanHtml).toContain('طول النهار');
+        expect(cleanHtml).toContain('طول الليل');
+        expect(cleanHtml).toContain('قوس الأفق والنهار');
+        expect(cleanHtml).toContain('مواقيت الصلاة في دمشق');
     });
 
     it('renders transit city H1, intro with route count/last update, and crawlable route links with fares', async () => {
@@ -327,6 +889,34 @@ describe('pages render their content on the server', () => {
         expect(cleanHtml).toContain('25 ل.س');
     });
 
+    it('renders the shared address of one governorate with its members, the elected and the appointed apart', async () => {
+        const html = (await renderOnServer('House/Index', { members2026: [] }, '/house?governorate=latakia#members')).replace(/<!-- -->/g, '');
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html).toMatch(/<h2[^>]*>اللاذقية<\/h2>/);
+        expect(html).toContain('10 أعضاء');
+        expect(html).toMatch(/aria-label="انتخابات"[^]*aria-label="تعيين"[^]*مادونا سهيل بشارة[^]*aria-label="أعضاء سابقون"[^]*مضر وفيق حمدان[^]*مستقيل/);
+        expect(await renderOnServer('House/Index', { members2026: [] }, '/house?governorate=nowhere')).toContain('القاعة');
+    });
+
+    it('says beside every name on /house how the member came to the seat, or why they left it', async () => {
+        const html = (await renderOnServer('House/Index', { members2026: [] }, '/house')).replace(/<!-- -->/g, '');
+        const lineOf = (number: string): string => html.match(new RegExp(`<li[^>]*><a[^>]*href="/house/members/${number}"[^]*?</li>`))?.[0].replace(/<[^>]+>/g, '|') ?? '';
+        expect(lineOf('197')).toMatch(/مضر وفيق حمدان\|+مستقيل/);
+        const lines = [...html.matchAll(/<li[^>]*><a[^>]*href="\/house\/members\/\d+"[^]*?<\/li>/g)].map(([line]) => line);
+        expect(lines).toHaveLength(207);
+        expect(lines.filter((line) => line.includes('انتخابات'))).toHaveLength(136);
+        expect(lines.filter((line) => line.includes('تعيين'))).toHaveLength(70);
+    });
+
+    it('does not put a member with no recorded selection method under the elected or the appointed', async () => {
+        const row = { governorate_ar: 'إدلب', district: 'حارم', town: '', gender: 'M', birth_year: '', age: '', category: '', status: 'active' };
+        const html = await renderOnServer('House/Index', { members2026: [
+            { ...row, member_number: '1', name_ar: 'أول', selection_method: 'انتخابات' },
+            { ...row, member_number: '2', name_ar: 'ثان', selection_method: null },
+        ] }, '/house?governorate=idlib');
+        expect(html).toMatch(/aria-label="غير محدد"[^]*ثان/);
+    });
+
     it('renders house members grouped by governorate with member page links and member detail page without raw gender codes', async () => {
         const houseHtml = await renderOnServer('House/Index', { members2026: [] }, '/house');
         const cleanHouse = houseHtml.replace(/<!-- -->/g, '');
@@ -336,6 +926,13 @@ describe('pages render their content on the server', () => {
         expect(cleanHouse).toContain('أسماء أعضاء مجلس الشعب السوري حسب المحافظة');
         expect(cleanHouse).toContain('href="/house/members/73"');
         expect(cleanHouse).toContain('مصطفى عبدالوهاب موسى');
+        // One spelling per governorate, whatever the roster's source wrote.
+        expect(cleanHouse).toContain('إدلب');
+        expect(cleanHouse).not.toContain('ادلب');
+        expect(cleanHouse).not.toContain('حماه');
+        // A member who resigned is not counted.
+        expect(cleanHouse).toContain('206 أعضاء');
+        expect(cleanHouse).not.toContain('207 أعضاء');
 
         const memberHtml = await renderOnServer(
             'House/Show',
@@ -344,7 +941,7 @@ describe('pages render their content on the server', () => {
                     name_ar: 'فاطمة عبد اللطيف اليوسف',
                     governorate_ar: 'ادلب',
                     governorate_display_ar: 'إدلب',
-                    district: '',
+                    district: 'ادلب',
                     town: '',
                     gender: 'F',
                     birth_year: '1991',
@@ -371,6 +968,10 @@ describe('pages render their content on the server', () => {
         expect(cleanMember).toContain('عضوة مجلس الشعب السوري عن محافظة إدلب');
         expect(cleanMember).toContain('أنثى');
         expect(cleanMember).not.toContain('>F<');
+        // The district is the governorate's own name here: same spelling, and not repeated in brackets.
+        expect(cleanMember).toContain('المنطقة / الدائرة');
+        expect(cleanMember).not.toContain('ادلب');
+        expect(cleanMember).not.toContain('(إدلب)');
         expect(cleanMember).toContain('href="/house"');
         expect(cleanMember).toContain('href="/house/members/73"');
         expect(cleanMember).toContain('https://omrandirasat.org/test');
@@ -390,7 +991,7 @@ describe('pages render their content on the server', () => {
                         area_sqkm: 117,
                         icon_path: '/syid-assets/icons/governorates/with-frame/damascus-sword.svg',
                         landmark_ar: 'السيف الدمشقي',
-                        population: { value: 2103000, year: '2021', source_url: 'https://www.geo-ref.net/en/syr.htm', note: 'Governorate populations' },
+                        population: { value: 1903000, year: '2026', as_of: '2026-09', period_ar: 'أيلول 2026', source_ar: 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة', source_url: 'https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm', note: 'تقديرات وليست تعداداً سكانياً.' },
                     },
                     {
                         id: 'aleppo',
@@ -401,10 +1002,10 @@ describe('pages render their content on the server', () => {
                         area_sqkm: 19891,
                         icon_path: '/syid-assets/icons/governorates/with-frame/aleppo-citadel.svg',
                         landmark_ar: 'قلعة حلب',
-                        population: { value: 4118000, year: '2021', source_url: 'https://www.geo-ref.net/en/syr.htm', note: 'Governorate populations' },
+                        population: { value: 5876543, year: '2026', as_of: '2026-09', period_ar: 'أيلول 2026', source_ar: 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة', source_url: 'https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm', note: 'تقديرات وليست تعداداً سكانياً.' },
                     },
                 ],
-                populationMeta: { year: '2021', source_url: 'https://www.geo-ref.net/en/syr.htm', note: 'Governorate populations', total: 6221000 },
+                populationMeta: { year: '2026', as_of: '2026-09', period_ar: 'أيلول 2026', source_ar: 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة', source_url: 'https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm', note: 'تقديرات وليست تعداداً سكانياً.', total: 7779543 },
                 svgMap: {
                     viewBox: '0 0 600 520',
                     width: 600,
@@ -425,8 +1026,39 @@ describe('pages render their content on the server', () => {
         expect(cleanHtml).toContain('محافظات سوريا الأربع عشرة');
         expect(cleanHtml).toContain('href="/governorates/damascus"');
         expect(cleanHtml).toContain('href="/governorates/aleppo"');
-        expect(cleanHtml).toContain('4,118,000');
+        expect(cleanHtml).toContain('5,876,543');
+        expect(cleanHtml).toContain('تقدير أيلول 2026');
+        expect(cleanHtml).toContain('مصفوفة تتبع النزوح في المنظمة الدولية للهجرة');
         expect(cleanHtml).toContain('ولاء');
+    });
+
+    it('renders the crossings pages from the rows the server sends, complete or not', async () => {
+        const row = {
+            n: 41, slug: 'edited-gate', name: 'منفذ من قاعدة البيانات', intl: '963989860267', category: 'crossing', status: 'open',
+            country: 'لبنان', direction: 'west', lat: 34.6, lon: 36.1, opType: 'تجاري', hours_ar: null,
+            windows: [{ start: '07:00', end: '00:00' }], mapsUrl: 'https://maps.google.com/?q=34.6,36.1',
+            openingSoon: false, override: null, asOf: '2026-12-20',
+        };
+        const bare = {
+            ...row, n: 42, slug: 'bare-gate', name: 'منفذ بلا تفاصيل', intl: null, status: 'closed', country: null,
+            direction: null, lat: null, lon: null, opType: null, windows: [], mapsUrl: null, asOf: null,
+        };
+        const crossingsMeta = { source: 'الهيئة العامة للمنافذ البرية والبحرية', sourceUrl: 'https://www.gabc.gov.sy' };
+
+        const list = await renderOnServer('Crossings/Index', { initialCrossings: [row, bare], crossingsMeta }, '/crossings');
+        expect(list).toContain('منفذ من قاعدة البيانات');
+        expect(list).toContain('7:00 ص – منتصف الليل');
+        expect(list).toContain('منفذ بلا تفاصيل');
+        expect(list).toContain('منافذ أخرى');
+        expect(list).not.toContain('منفذ نصيب الحدودي');
+
+        const page = await renderOnServer('Crossings/Show', { crossing: row, crossingsMeta, related: [bare] }, '/crossings/edited-gate');
+        expect(page).toContain('20 كانون الأول 2026');
+        expect(page).toContain('href="/crossings/bare-gate"');
+
+        const barePage = await renderOnServer('Crossings/Show', { crossing: bare, crossingsMeta, related: [] }, '/crossings/bare-gate');
+        expect(barePage).toContain('مغلق الآن');
+        expect(barePage).not.toContain('wa.me');
     });
 
     it('renders a governorate detail page with all populated sections and omits empty sections on SSR', async () => {
@@ -445,7 +1077,7 @@ describe('pages render their content on the server', () => {
                     icon_path: '/syid-assets/icons/governorates/with-frame/aleppo-citadel.svg',
                     landmark_ar: 'قلعة حلب',
                 },
-                population: { value: 4118000, year: '2021', source_url: 'https://www.geo-ref.net/en/syr.htm', note: 'Governorate populations' },
+                population: { value: 5876543, year: '2026', as_of: '2026-09', period_ar: 'أيلول 2026', source_ar: 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة', source_url: 'https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm', note: 'تقديرات وليست تعداداً سكانياً.' },
                 officials: {
                     governor: {
                         name_ar: 'عزام محمد الغريب',
@@ -501,7 +1133,12 @@ describe('pages render their content on the server', () => {
         expect(cleanFull.match(/<main[\s>]/g)).toHaveLength(1);
         expect(cleanFull).toContain('محافظة حلب');
         expect(cleanFull).toContain('عزام محمد الغريب');
+        expect(cleanFull).toContain('5,876,543');
+        expect(cleanFull).toContain('عدد السكان (تقدير أيلول 2026)');
         expect(cleanFull).toContain('فواز هلال');
+        expect(cleanFull).toContain('21 كانون الأول 2024');
+        expect(cleanFull).toContain('24 تشرين الثاني 2026');
+        expect(cleanFull).not.toMatch(/>[^<]*\d{4}-\d{2}-\d{2}/);
         expect(cleanFull).toContain('05:15');
         expect(cleanFull).toContain('/muslim/ramadan/aleppo');
         expect(cleanFull).toContain('خط الجامعة');
@@ -716,8 +1353,9 @@ describe('pages render their content on the server', () => {
         expect(cleanHtml.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(cleanHtml.match(/<main[\s>]/g)).toHaveLength(1);
         expect(cleanHtml).toContain('وزارات سوريا والحكومة السورية');
-        expect(cleanHtml).toContain('التشكيل الوزاري الحالي');
-        expect(cleanHtml).toContain('الخط الزمني للحكومة السورية عبر المراحل الأربع');
+        expect(cleanHtml).toContain('التشكيل الحالي');
+        expect(cleanHtml).toContain('مجلس الوزراء');
+        expect(cleanHtml).toContain('السجل التفصيلي للحكومة السورية عبر المراحل الأربع');
         expect(cleanHtml).toContain('<ol');
         expect(cleanHtml).toContain('<time dateTime="2025-03-29"');
         for (const era of raw.eras) {
@@ -1168,6 +1806,12 @@ describe('pages render their content on the server', () => {
         expect(cleanCat).toContain('href="/mishwar/1-place"');
     });
 
+    it('renders the gallery, not the map, for a shared gallery link', async () => {
+        const pressed = (html: string) => html.match(/aria-pressed="true"[^>]*>.*?<\/svg>([^<]+)/s)?.[1];
+        expect(pressed(await renderOnServer('Places/Index', {}, '/mishwar'))).toBe('خريطة');
+        expect(pressed(await renderOnServer('Places/Index', {}, '/mishwar?view=grid'))).toBe('معرض');
+    });
+
     it('renders the wildlife guide and a species page with headings, crawlable links, citations and sources', async () => {
         // The props WildlifeData builds on the server; full records satisfy the card type.
         const wildlife = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/wildlife.json'), 'utf8')) as {
@@ -1208,6 +1852,90 @@ describe('pages render their content on the server', () => {
         expect(page).toContain('https://doi.org/10.1017/S003060530400016X');
         expect(page).toContain('href="/governorates/homs"');
         expect(page).toContain('Charles J. Sharp');
+    });
+
+    it('renders the ghars hub, home-planting advisor and a plant page with headings, citations and sources', async () => {
+        const ghars = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/ghars.json'), 'utf8')) as {
+            meta: { sources: Array<{ title: string; url: string }>; partners: Array<{ id: string; nameAr: string; url: string }> };
+            plants: Array<{ slug: string; originInSyria: string; family: string; care: { plantingMonths: number[] } }>;
+        };
+        const all = ghars.plants;
+        const hub = await renderOnServer(
+            'Ghars/Index',
+            {
+                plants: all,
+                stats: {
+                    total: all.length,
+                    native: all.filter((p) => p.originInSyria === 'native').length,
+                    plantNow: all.filter((p) => p.care.plantingMonths.includes(12)).length,
+                    families: new Set(all.map((p) => p.family)).size,
+                    sources: 5,
+                },
+                sources: ghars.meta.sources,
+                partners: ghars.meta.partners,
+            },
+            '/ghars',
+        );
+        expect(hub.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(hub.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(hub).toContain('غرس — نباتات سوريا المنزلية');
+        expect(hub).toContain('href="/ghars/advisor"');
+        expect(hub).toContain('href="/ghars/syrian-oregano"');
+
+        const advisor = await renderOnServer('Ghars/Advisor', { plants: all, month: 12 }, '/ghars/advisor');
+        expect(advisor.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(advisor.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(advisor).toContain('محرك الزراعة المنزلية');
+
+        // A shared results link renders its results on the server, so hydration matches.
+        const shared = await renderOnServer(
+            'Ghars/Advisor',
+            { plants: all, month: 12 },
+            '/ghars/advisor?gov=latakia&space=balcony&sun=full&care=beginner&water=moderate',
+        );
+        expect(shared).toContain('مشاركة نتائجي');
+        expect(shared).toContain('href="/ghars/damask-rose"');
+
+        const campaignsFile = JSON.parse(
+            readFileSync(resolve(process.cwd(), 'resources/data/ghars-campaigns.json'), 'utf8'),
+        ) as {
+            meta: { lastReviewed: string };
+            campaigns: Array<{ title: string }>;
+        };
+        const campaignsPage = await renderOnServer(
+            'Ghars/Campaigns',
+            {
+                campaigns: campaignsFile.campaigns,
+                stats: { total: campaignsFile.campaigns.length, active: 8, totalSeedlings: 3109300, governorates: 6 },
+                lastReviewed: campaignsFile.meta.lastReviewed,
+            },
+            '/ghars/campaigns',
+        );
+        expect(campaignsPage.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(campaignsPage.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(campaignsPage).toContain('الحملات الوطنية للتشجير والغرس');
+        expect(campaignsPage).toContain('معاً لنعيد إدلب خضراء 2');
+
+        const vegetationPage = await renderOnServer('Atlas/Vegetation', {}, '/atlas/vegetation');
+        expect(vegetationPage.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(vegetationPage.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(vegetationPage).toContain('الغطاء النباتي في سوريا');
+        expect(vegetationPage).toContain('/assets/atlas/vegetation/syria-landcover-2024.png');
+        expect(vegetationPage).toContain('اللاذقية');
+        expect(vegetationPage).toContain('430');
+
+        const rose = all.find((p) => p.slug === 'damask-rose');
+        const page = await renderOnServer(
+            'Ghars/Show',
+            { plant: rose, related: all.filter((p) => p.slug !== 'damask-rose').slice(0, 3) },
+            '/ghars/damask-rose',
+        );
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(page).toContain('الورد الجوري الدمشقي');
+        expect(page).toContain('href="#src-1"');
+        expect(page).toContain('id="src-1"');
+        expect(page).toContain('H. Zell');
     });
     it('renders the abroad directory with one h1, crawlable country links and every resource link', async () => {
         // The props AbroadDirectory builds on the server, from the committed seed.
@@ -1254,6 +1982,55 @@ describe('pages render their content on the server', () => {
         for (const r of abroad.resources.filter((r) => r.country === 'germany')) {
             expect(page).toContain(`href="${r.url.replace(/&/g, '&amp;')}"`);
         }
+    });
+
+    it('renders the martyrs memorial with one h1, every panel and every name of ردع العدوان', async () => {
+        const added = [{ slug: 'added-x', name: 'اسم أضافه زائر', role: null, governorate: 'homs', died_on: '2012', bio: null, source_url: null }];
+        const page = await renderOnServer('Martyrs/Index', { added }, '/martyrs');
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        const { leaders, register, deterrence } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/martyrs.json'), 'utf8')) as {
+            leaders: { name: string }[];
+            register: { name: string }[];
+            deterrence: { names: string[] };
+        };
+        for (const { name } of [...leaders, ...register, ...added]) expect(page).toContain(name);
+        for (const name of deterrence.names) expect(page).toContain(name);
+    });
+
+    it('tells the whole story of the liberation in words, with its sources, before the map loads', async () => {
+        const page = await renderOnServer('Liberation/Index', {}, '/liberation');
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        const { chapters, beats, sources } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/liberation.json'), 'utf8')) as {
+            chapters: { title: string }[];
+            beats: { text: string }[];
+            sources: { url: string }[];
+        };
+        for (const { title } of chapters) expect(page).toContain(title);
+        for (const { text } of beats) expect(page).toContain(text.replace(/&/g, '&amp;').replace(/"/g, '&quot;'));
+        for (const { url } of sources) expect(page).toContain(`href="${url.replace(/&/g, '&amp;')}"`);
+        // The martyrs' number opens their names only while the site lists that section.
+        const modules = readFileSync(resolve(process.cwd(), 'resources/data/site-modules.json'), 'utf8');
+        expect(page.includes('href="/martyrs#deterrence"')).toBe(/"href": "\/martyrs"/.test(modules));
+        expect(page).toContain('liberation-poster');
+    });
+
+    it('renders the jobs page with one h1 and a link to every announcement on its first page', async () => {
+        const { jobs, read_at: readAt } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/jobs.json'), 'utf8')) as {
+            read_at: string;
+            jobs: Array<{ url: string }>;
+        };
+        const portals = [{ name: 'بوابة الوظائف', org_type: 'government', url: 'https://example.gov.sy/jobs' }];
+        const page = await renderOnServer('Jobs/Index', { jobs, portals, today: readAt.slice(0, 10), checkedAt: readAt }, '/jobs');
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        for (const job of jobs.slice(0, 24)) expect(page).toContain(`href="${job.url.replace(/&/g, '&amp;')}"`);
+        expect(page).toContain('href="https://example.gov.sy/jobs"');
+        // On phones the map starts folded, so the search and the jobs come first.
+        expect(page).toMatch(/aria-expanded="false" aria-controls="jobs-map-panel"/);
+        expect(page).toMatch(/id="jobs-map-panel" class="max-lg:hidden"/);
+        expect(page).toContain('href="/sites"');
     });
 
     it('renders every /aman page and /aman/fakenews cleanly on SSR with one h1, one main, and meaningful Arabic copy', async () => {
@@ -1353,5 +2130,91 @@ describe('pages render their content on the server', () => {
         expect(cleanFakeNews.match(/<main[\s>]/g)).toHaveLength(1);
         expect(cleanFakeNews).toContain('هل تميّزها؟');
         expect(cleanFakeNews).toContain('href="/aman"');
+    });
+});
+
+describe('/atlas/my-town on the server', () => {
+    it('carries the question, the search and the sources before any script runs', async () => {
+        const html = await renderOnServer('Atlas/MyTown', {}, '/atlas/my-town');
+        expect(html.match(/<h1/g)).toHaveLength(1);
+        expect(html).toContain('بلدتي اليوم');
+        expect(html).toContain('role="search"');
+        for (const source of ['المنظمة الدولية للهجرة', 'NASA Black Marble', 'أوتشا']) expect(html).toContain(source);
+    });
+});
+
+describe('/atlas/telecom on the server', () => {
+    it('carries the ranked list, every figure, the cables, and the sources', async () => {
+        const html = await renderOnServer('Atlas/Telecom', {}, '/atlas/telecom');
+        expect(html.match(/<h1/g)).toHaveLength(1);
+        expect(html).toContain('خريطة الاتصالات في سوريا');
+        // The list: every governorate, fastest first.
+        const list = html.slice(html.indexOf('aria-label="المحافظات والمناطق"'), html.indexOf('البلد في ستة أرقام'));
+        const { units, values } = telecom as { units: { id: string; level: string; name_ar: string }[]; values: Record<string, Record<string, number>> };
+        const governorates = units.filter((unit) => unit.level === 'governorate');
+        const listed = governorates
+            .map((unit) => ({ at: list.indexOf(`>${unit.name_ar}<`), speed: values.mobile_download[unit.id] }))
+            .sort((a, b) => a.at - b.at);
+        expect(listed[0].at).toBeGreaterThan(-1);
+        expect(listed.map((row) => row.speed)).toEqual(listed.map((row) => row.speed).sort((a, b) => b - a));
+        // The table: every unit, and every figure on a phone too.
+        const table = html.slice(html.indexOf('id="data"'), html.indexOf('id="sources"'));
+        for (const unit of units) expect(table, unit.id).toContain(`>${unit.name_ar}<`);
+        const phoneRow = table.match(/<li[^>]*>(?:(?!<\/li>).)*>القامشلي<.*?<\/li>/s)?.[0] ?? '';
+        for (const label of ['التنزيل', 'الرفع', 'زمن الاستجابة', 'عدد الاختبارات']) expect(phoneRow).toContain(label);
+        for (const text of ['أليتار: طرطوس – الإسكندرية', 'زين سوريا', 'CC BY-NC-SA 4.0']) expect(html).toContain(text);
+        // Every citation has its entry on the page.
+        const cited = new Set([...html.matchAll(/href="#(source-[\w-]+)"/g)].map((match) => match[1]));
+        expect(cited.size).toBeGreaterThan(20);
+        for (const id of cited) expect(html, id).toContain(`id="${id}"`);
+    });
+});
+
+describe('/museum on the server', () => {
+    it('carries every era and piece before any script runs', async () => {
+        const html = await renderOnServer('Museum/Index', {}, '/museum');
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        const { eras, pieces } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/museum.json'), 'utf8')) as {
+            eras: { id: string; name: string; text: string }[];
+            pieces: { id: string; name: string }[];
+        };
+        for (const { id, name, text } of eras) for (const words of [`id="${id}"`, `href="#${id}"`, name, text]) expect(html).toContain(words);
+        for (const { id, name } of pieces) {
+            expect(html).toContain(`id="${id}"`);
+            expect(html).toContain(name);
+        }
+    });
+});
+
+describe('/on-this-day on the server', () => {
+    const event = (date: string, title: string) => ({
+        date,
+        title,
+        body: `نص ${title}`,
+        sources: [{ name: `مصدر ${title}`, url: 'https://example.org/' }],
+    });
+    const events = [event('2024-12-08', 'حدث ثالث'), event('1963-03-08', 'حدث ثان'), event('1920-03-08', 'حدث أول')];
+    const render = async (today: string) => {
+        const html = await renderOnServer('OnThisDay/Index', { today, events }, '/on-this-day');
+        const [todayHtml, monthsHtml] = html.split('الانتقال إلى شهر');
+        return { todayHtml, monthsHtml };
+    };
+
+    it('shows the anniversaries of the day, oldest first, then every event by month', async () => {
+        const { todayHtml, monthsHtml } = await render('2027-03-08');
+        expect(todayHtml.indexOf('حدث أول')).toBeGreaterThan(-1);
+        expect(todayHtml.indexOf('حدث ثان')).toBeGreaterThan(todayHtml.indexOf('حدث أول'));
+        expect(todayHtml).not.toContain('حدث ثالث');
+        for (const { title, body } of events) {
+            for (const text of [title, body, `مصدر ${title}`]) expect(monthsHtml).toContain(text);
+        }
+        expect(monthsHtml.indexOf('حدث ثالث')).toBeGreaterThan(monthsHtml.indexOf('حدث ثان'));
+    });
+
+    it('says so on a day without events', async () => {
+        const { todayHtml, monthsHtml } = await render('2027-03-09');
+        expect(todayHtml).toContain('لا يوجد حدث مسجّل في مثل هذا اليوم.');
+        expect(monthsHtml).toContain('حدث أول');
     });
 });

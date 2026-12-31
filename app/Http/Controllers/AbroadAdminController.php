@@ -7,6 +7,7 @@ use App\Services\Abroad\AbroadPresenter;
 use App\Services\Abroad\AbroadRules;
 use App\Services\Abroad\AbroadService;
 use App\Services\Directories\DirectorySuggestionService;
+use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,6 +30,7 @@ class AbroadAdminController extends Controller
         return Inertia::render('Admin/Abroad/Index', [
             'countries' => $this->service->countries()->map(fn ($c) => $this->presenter->country($c))->values()->all(),
             'resources' => $this->service->listResources()->map(fn ($r) => $this->presenter->resource($r))->values()->all(),
+            'officialEntities' => SyOfficialDirectoryService::organizationOptions(withSocials: true),
             'pendingSuggestionsCount' => $this->suggestions->pendingCount('abroad'),
         ]);
     }

@@ -88,7 +88,7 @@ class PromiseVoteService
      */
     public function tallies(): array
     {
-        return Cache::remember(self::TALLIES_KEY, self::TALLIES_TTL_SECONDS, fn () => PromiseVote::query()
+        return Cache::flexible(self::TALLIES_KEY, [self::TALLIES_TTL_SECONDS, self::TALLIES_TTL_SECONDS * 2], fn () => PromiseVote::query()
             ->toBase()
             ->groupBy('promise_id')
             ->selectRaw('promise_id, '.self::TALLY_SQL)

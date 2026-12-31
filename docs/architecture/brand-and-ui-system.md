@@ -8,7 +8,7 @@ Architectural overview of the Syrian Zone visual identity, theme tokens, typogra
 
 Colour is always expressed through HSL CSS custom properties (`--background`, `--foreground`, `--primary`, `--primary-foreground`, `--muted`, `--muted-foreground`, `--card`, `--border`, `--accent`, …) declared in `resources/css/app.css` and mapped to Tailwind CSS v4 utilities via `@theme`. Literal hex or `rgb()` values in components are forbidden.
 
-The active theme is represented by two attributes on `document.documentElement`, applied synchronously before first paint (`resources/views/app.blade.php`) and updated at runtime via `applyTheme()` in `resources/js/Lib/theme.ts`:
+The active theme is represented by two attributes on `document.documentElement`, applied synchronously before first paint by the static `BOOT` script in `app/Support/Security/InlineScripts.php` (reading `#sz-boot` JSON in `resources/views/app.blade.php` so public HTML stays edge-cacheable with SHA-256 CSP hashes) and updated at runtime via `applyTheme()` in `resources/js/Lib/theme.ts`:
 
 - `data-theme`: the active concrete theme id.
 - `data-scheme`: `light` or `dark` (the single selector that shared dark tokens and Tailwind's `dark:` variant key off; CSS never enumerates dark theme ids).
@@ -22,7 +22,7 @@ The active theme is represented by two attributes on `document.documentElement`,
 | `standard` (6) | `light`, `dark`, `dark-blue`, `dark-purple`, `dark-green`, `high-contrast` | Classic light/dark variants + AAA-oriented high contrast |
 | `heritage` (2) | `damascus-rose`, `jasmine` | Syrian heritage palettes |
 
-Every concrete theme must maintain WCAG AA contrast in both directions (`--primary` vs. `--primary-foreground`, and `--muted-foreground` on `--background`). Theme switching is owned exclusively by `Components/AppearanceMenu`.
+Every concrete theme must maintain WCAG AA contrast in both directions (`--primary` vs. `--primary-foreground`, and `--muted-foreground` on `--background`). Do not dim inactive table rows containing text or status badges with row-level `opacity-*` (`opacity-60`/`opacity-65`) — use subtle surface tints (`bg-muted/35`) instead. Theme switching is owned exclusively by `Components/AppearanceMenu`.
 
 ---
 
@@ -30,7 +30,7 @@ Every concrete theme must maintain WCAG AA contrast in both directions (`--prima
 
 All web fonts are self-hosted under `public/fonts/` with `font-display: swap` and split by `unicode-range` so Arabic/Latin visitors download only the core subset:
 
-- **Display — Beiruti (`750` / variable `700–800`)**: used for `.sz-display` and hero/page headings (`--font-display` / `--site-display-font`). Core subset `Beiruti-VariableFont_wght.woff2` (~32 KB) is preloaded in `resources/views/app.blade.php`; extended symbols live in `beiruti-ext.woff2`.
+- **Display — Beiruti (`750` / variable `700–800`)**: used for `.sz-display` and hero/page headings (`--font-display` / `--site-display-font`). Core subset `Beiruti-VariableFont_wght.woff2` (~32 KB) is preloaded in `resources/views/app.blade.php`; extended symbols live in `beiruti-ext.woff2`. Beiruti's own space is too narrow (0.10em against 0.24em in the body font), so `--site-display-word-spacing` adds the difference wherever it is used; it is `0` for the system font.
 - **Body — IBM Plex Sans Arabic (`400` and `700`)**: sourced from `@ibm/plex-sans-arabic` (OFL-1.1), mapped to `font-weight: 400 500` and `font-weight: 600 700`. Core subsets (`regular.woff2`, `bold.woff2`) cover Arabic + basic Latin; extended glyphs (`-ext.woff2`) load only when needed.
 - **Metric-matched fallback**: `IBM Plex Sans Arabic Fallback` (`local()`-only with `ascent-override: 108.5%`, `descent-override: 41.5%`, `line-gap-override: 0%`) prevents vertical CLS during font swap.
 - **Quranic text**: `KFGQPC HAFS Uthmanic Script` (`public/fonts/quran-hafs.woff2`) via `.quran-rasm-uthmani`.
@@ -45,10 +45,10 @@ Before building a new component, reuse the existing primitives under `resources/
 | Layer | Directory | Key Primitives |
 |---|---|---|
 | **Brand** | `Components/brand/` | `Logo` (variants + mono/custom colour overrides), `Node`, `Pattern` (`orbit`, `nodes`, `arcs`, `bowls`, `dots`, `tracks`), `Rings`, `SectionHeading`, `StatusBadge` (`done`, `progress`, `warning`, `late`, `pending`) |
-| **Layout** | `Components/layout/` | `PageShell` (3 width presets: `narrow` `48rem`, `default` `76rem` matching Navbar/Footer, `full` flush), `PageBody`, `PageHeader` (with breadcrumbs), `PageToolbar`, `SplitLayout`, `KpiGrid`, `CardGrid`, `EmptyState`, `ReaderLayout`, `FlowLayout` — plus `Components/SiteFooter.tsx`. `resources/js/layoutStructure.test.ts` guards against `<PageHeader>` nested inside `<PageBody>` and Navbar `.container` + `max-w-[76rem]` conflicts |
+| **Layout** | `Components/layout/` | `PageShell` (3 width presets: `narrow` `48rem`, `default` `76rem` matching Navbar/Footer, `full` flush), `PageBody`, `PageHeader`, `PageBreadcrumbs`, `PageToolbar`, `SplitLayout`, `KpiGrid`, `CardGrid`, `EmptyState`, `ReaderLayout`, `FlowLayout` — plus `Components/SiteFooter.tsx`. `resources/js/layoutStructure.test.ts` guards against `<PageHeader>` nested inside `<PageBody>` and Navbar `.container` + `max-w-[76rem]` conflicts |
 | **Admin** | `Components/admin/` | `AdminLayout`, `AdminSubNav` — unified Inertia admin console shell wrapping all `/admin/*` pages, paired with the workspace switcher to `/dashboard` (also in `UserNav.tsx`) |
 | **Directory** | `Components/directory/` | `useDirectory`, `DirectorySearch`, `DirectoryFacetFilter`, `DirectoryFilterChips`, `DirectoryUnderlineTabs`, `DirectoryViewToggle`, `DirectoryResultCount`, `DirectoryEmptyState`, `DirectoryLoadMore`, `ResponsiveTable`, `ProgressiveListFooter`, `SortableList`, `CategoryDialog` |
-| **Share** | `Components/share/` | `BrandShareFrame` (branded RTL card canvas), `ShareImageDialog` (preview, PNG export via `Lib/exportElementAsPng.ts`, Web Share / copy via `Lib/webShare.ts`) |
+| **Share** | `Components/share/` | `BrandShareFrame` (branded RTL card canvas; `question` sets a question to the reader beside the address), `ShareImageDialog` (preview, PNG export via `Lib/exportElementAsPng.ts`, Web Share / copy via `Lib/webShare.ts`; `allowPostOnX` adds «انشر على X», which copies the picture, or saves it where it cannot be copied, and opens a post with `shareText`: put the link in it) |
 | **Base UI** | `Components/ui/` | shadcn-style Radix + CVA primitives (`button`, `card`, `dialog`, `sheet`, `alert`, `tabs`, `filter-chip`, `scroll-area`, `sonner`, …) |
 
 ---

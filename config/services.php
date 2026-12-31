@@ -25,6 +25,16 @@ return [
         ],
     ],
 
+    'github' => [
+        'token' => env('GITHUB_TOKEN'),
+    ],
+
+    // Jard collects the posts of official channels; with a key the news map
+    // reads its feed as a second opinion (app/Services/NewsMap/JardFeed.php).
+    'jard' => [
+        'key' => env('JARD_KEY'),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
@@ -75,11 +85,20 @@ return [
         'url' => env('PRAYER_API_URL', 'https://api.aladhan.com/v1/timings'),
     ],
 
+    // the key pair that signs push notifications. no keys = no notifications.
+    'web_push' => [
+        'public_key' => env('WEB_PUSH_PUBLIC_KEY'),
+        'private_key' => env('WEB_PUSH_PRIVATE_KEY'),
+    ],
+
     // read at runtime, not baked into the bundle, so staging turns analytics off
     // by leaving GA_MEASUREMENT_ID empty in its .env. production keeps the id it
     // has always used.
     'google_analytics' => [
         'id' => env('GA_MEASUREMENT_ID'),
+        'property_id' => env('GA4_PROPERTY_ID'),
+        'credentials_path' => env('GA4_CREDENTIALS_PATH'),
+        'credentials_json' => env('GA4_CREDENTIALS_JSON'),
     ],
 
     'halasyria' => [
@@ -87,9 +106,23 @@ return [
         'base_url' => 'https://cfooumftuesvlmphgyhb.supabase.co/rest/v1',
     ],
 
+    'job_sources' => [
+        // Access tokens of the job sources that ask for one, by the `token`
+        // name of their entry in resources/data/job-sources.json.
+        'tokens' => [
+            'board' => env('JOBS_BOARD_TOKEN'),
+        ],
+    ],
+
     'metrics' => [
         // Optional bearer token guarding /api/v1/metrics; unset = public scrape.
         'token' => env('METRICS_TOKEN'),
+    ],
+
+    'cloudflare' => [
+        'api_token' => env('CLOUDFLARE_API_TOKEN'),
+        'zone_id' => env('CLOUDFLARE_ZONE_ID'),
+        'purge_enabled' => filter_var(env('CLOUDFLARE_PURGE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'x_tierlist' => [

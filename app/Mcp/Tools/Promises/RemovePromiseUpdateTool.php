@@ -28,6 +28,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 class RemovePromiseUpdateTool extends PromisesTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::PROMISES_EDIT];
 
     public function schema(JsonSchema $schema): array
@@ -40,6 +42,8 @@ class RemovePromiseUpdateTool extends PromisesTool
             'update_id' => $schema->integer()
                 ->description('Integer ID of the update entry to remove (from get-promise updates[].id). Required.')
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

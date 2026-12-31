@@ -1,5 +1,21 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { appendQueryParams, googleLoginHref } from './authRedirect';
+import { appendQueryParams, googleLoginHref, signInErrorMessage } from './authRedirect';
+
+describe('signInErrorMessage', () => {
+    it('explains every refusal AuthController sends home', () => {
+        const controller = readFileSync(new URL('../../../app/Http/Controllers/AuthController.php', import.meta.url), 'utf8');
+        const codes = [...controller.matchAll(/\/\?error=(\w+)/g)].map((match) => match[1]);
+
+        expect(new Set(codes)).toEqual(new Set(['auth_failed', 'account_deleted', 'banned']));
+        for (const code of codes) expect(signInErrorMessage(code), code).toMatch(/[ء-ي]/);
+    });
+
+    it('says nothing for an address it does not know', () => {
+        expect(signInErrorMessage(null)).toBeNull();
+        expect(signInErrorMessage('constructor')).toBeNull();
+    });
+});
 
 describe('googleLoginHref', () => {
     it('encodes a valid relative path with query string', () => {

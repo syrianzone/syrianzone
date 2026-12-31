@@ -1,35 +1,42 @@
 import { shareOrCopy } from '@/Lib/webShare';
 import { SYRIA_TIMEZONE } from '@/Domain/geography/syria';
-import data from '../../../data/crossings.json';
 
 export type WorkWindow = { label?: string; start?: string; end?: string; h24?: boolean };
 
 export type Direction = 'north' | 'west' | 'east' | 'south' | 'sea';
 
+/** Where the list puts a crossing: its border, or `other` for a row saved without one. */
+export type CrossingGroup = Direction | 'other';
+
+/** One row of `Crossing::publicDataset()`. An admin can save a row without its nullable fields. */
 export type Crossing = {
     n: number;
     slug: string;
     name: string;
-    intl: string;
+    intl: string | null;
     category: 'crossing' | 'port';
+    /** What the admin console says; it wins over the working hours. */
+    status: 'open' | 'closed' | 'opening_soon' | 'unknown';
     /** The neighbouring country; null for the maritime ports. */
     country: string | null;
-    direction: Direction;
-    lat: number;
-    lon: number;
+    direction: Direction | null;
+    lat: number | null;
+    lon: number | null;
     opType: string | null;
+    /** The hours in words, for a row that has no `windows`. */
+    hours_ar: string | null;
     windows: WorkWindow[];
-    mapsUrl: string;
+    mapsUrl: string | null;
     openingSoon: boolean;
     override: { status?: 'open' | 'closed'; message?: string } | null;
+    /** The day the row's facts date from (`YYYY-MM-DD`). */
+    asOf?: string | null;
 };
 
-export type Status = 'open' | 'closed' | 'opening' | 'pending';
+export type CrossingsMeta = { source: string; sourceUrl: string };
 
-export const { meta, crossings } = data as {
-    meta: { source: string; sourceUrl: string; asOf: string };
-    crossings: Crossing[];
-};
+/** `goods`: working, but no passenger can cross. */
+export type Status = 'open' | 'goods' | 'closed' | 'opening' | 'unknown' | 'pending';
 
 /**
  * TODO(official-portal): the authority's own page is not published yet. The one
@@ -39,16 +46,21 @@ export const { meta, crossings } = data as {
  */
 export const SOURCE_PAGE_URL = 'https://syria-border-crossings.vercel.app/';
 
-export const DIRECTION_LABELS: Record<Direction, string> = {
+export const DIRECTION_LABELS: Record<CrossingGroup, string> = {
     north: 'المنافذ الشمالية',
     west: 'المنافذ الغربية',
     east: 'المنافذ الشرقية',
     south: 'المنافذ الجنوبية',
     sea: 'المرافئ البحرية',
+    other: 'منافذ أخرى',
 };
 
 /** Groups run clockwise from the Turkish border, with the ports last. */
-export const DIRECTION_ORDER: Direction[] = ['north', 'west', 'east', 'south', 'sea'];
+export const DIRECTION_ORDER: CrossingGroup[] = ['north', 'west', 'east', 'south', 'sea', 'other'];
+
+export function crossingGroup(c: Crossing): CrossingGroup {
+    return c.direction ?? (c.category === 'port' ? 'sea' : 'other');
+}
 
 // The clock is read in the country's own zone rather than from a fixed offset:
 // Syria has had no DST since 2022, and that is a rule the zone database knows.
@@ -106,6 +118,7 @@ function timeToMinutes(t: string) {
 
 function formatTime12(t: string) {
     const [h, mm] = t.split(':').map(Number);
+    if (h === 0 && mm === 0) return 'منتصف الليل';
     const period = h < 12 ? 'ص' : 'م';
     const h12 = h % 12 === 0 ? 12 : h % 12;
     return `${h12}:${String(mm).padStart(2, '0')} ${period}`;
@@ -116,7 +129,7 @@ export function windowLabel(win: WorkWindow) {
     return `${formatTime12(win.start!)} – ${formatTime12(win.end!)}`;
 }
 
-export function isWindowOpen(win: WorkWindow, nowMin: number) {
+function isWindowOpen(win: WorkWindow, nowMin: number) {
     if (win.h24) return true;
     const start = timeToMinutes(win.start!);
     const end = timeToMinutes(win.end!);
@@ -126,9 +139,20 @@ export function isWindowOpen(win: WorkWindow, nowMin: number) {
     return nowMin >= start || nowMin < end;
 }
 
-export function isOpenNow(c: Crossing, nowMin: number) {
-    if (c.override?.status) return c.override.status === 'open';
-    return c.windows.some((win) => isWindowOpen(win, nowMin));
+/** The working hours, one line per window, or the row's own words when it has no windows. */
+export function hoursLines(c: Crossing): string[] {
+    if (c.windows.length === 0) return c.hours_ar ? [c.hours_ar] : [];
+    return c.windows.map((win) => (win.label ? `${win.label}: ${windowLabel(win)}` : windowLabel(win)));
+}
+
+/** The traffic in words, or null when the window labels already say all of it. */
+export function trafficNote(c: Crossing): string | null {
+    return c.windows.map((win) => win.label).join(' و') === c.opType ? null : c.opType;
+}
+
+/** Traffic described as trade alone. Anything that names travellers, or names nothing, is not. */
+function isGoodsOnly(traffic: string | null) {
+    return traffic !== null && /تجاري|شحن|بضائع/.test(traffic) && !/مساف|عودة|ركاب|أفراد|أشخاص|مشاة/.test(traffic);
 }
 
 /**
@@ -137,39 +161,64 @@ export function isOpenNow(c: Crossing, nowMin: number) {
  */
 export function statusOf(c: Crossing, nowMin: number | null): Status {
     if (c.openingSoon) return 'opening';
+    if (c.status === 'closed') return 'closed';
+    if (c.override?.status) return c.override.status;
+    if (c.status === 'unknown' || c.windows.length === 0) return 'unknown';
     if (nowMin === null) return 'pending';
-    return isOpenNow(c, nowMin) ? 'open' : 'closed';
+
+    const working = c.windows.filter((win) => isWindowOpen(win, nowMin));
+    if (working.length === 0) return 'closed';
+    // Trade-only traffic wins: an admin can type it while the windows keep their labels.
+    const goods = isGoodsOnly(c.opType) || working.every((win) => isGoodsOnly(win.label ?? null));
+    return goods ? 'goods' : 'open';
+}
+
+/**
+ * Whether one of the crossing's windows is open now, never against the crossing's
+ * own status. Null where the hours do not decide it.
+ */
+export function windowOpen(c: Crossing, win: WorkWindow, nowMin: number | null): boolean | null {
+    const status = statusOf(c, nowMin);
+    if (nowMin === null || status === 'unknown' || c.override?.status === 'open') return null;
+    if (status === 'goods' && win.label && !isGoodsOnly(win.label)) return false;
+    return status !== 'closed' && isWindowOpen(win, nowMin);
 }
 
 export const STATUS_TEXT: Record<Status, string> = {
     open: 'مفتوح الآن',
+    goods: 'مفتوح للشحن فقط',
     closed: 'مغلق الآن',
     opening: 'قيد الافتتاح',
+    unknown: 'الحالة غير محددة',
     pending: 'جارٍ التحقق',
 };
 
-/** 963989860267 -> +963 989 860 267 */
+const SHARE_MARKS: Record<Status, string> = {
+    open: '🟢',
+    goods: '🔵',
+    closed: '🔴',
+    opening: '🟡',
+    unknown: '⚪',
+    pending: '⚪',
+};
+
+/** 963989860267 -> +963 989 860 267; a number of another shape is left whole. */
 export function formatIntl(intl: string) {
+    if (!/^963\d{9}$/.test(intl)) return `+${intl}`;
     return `+${intl.slice(0, 3)} ${intl.slice(3, 6)} ${intl.slice(6, 9)} ${intl.slice(9)}`;
 }
 
-export function buildShareMessage(c: Crossing, open: boolean) {
-    const lines = [`🛂 ${c.name}`];
+export function buildShareMessage(c: Crossing, status: Status) {
+    const lines = [`🛂 ${c.name}`, `${SHARE_MARKS[status]} ${STATUS_TEXT[status]}`];
 
-    if (c.openingSoon) {
-        lines.push('🟡 قيد الافتتاح');
-    } else {
-        lines.push(open ? '🟢 مفتوح الآن' : '🔴 مغلق الآن');
+    if (status !== 'opening') {
         if (c.opType) lines.push(`🚦 ${c.opType}`);
-        c.windows.forEach((win) => {
-            const label = win.label ? `${win.label}: ` : 'ساعات العمل: ';
-            lines.push(`🕘 ${label}${windowLabel(win)}`);
-        });
+        hoursLines(c).forEach((line) => lines.push(`🕘 ${c.windows.length > 1 ? line : `ساعات العمل: ${line}`}`));
     }
 
     if (c.country) lines.push(`🌍 الدولة المقابلة: ${c.country}`);
-    lines.push(`📞 واتساب: ${formatIntl(c.intl)}`);
-    lines.push(`📍 الموقع: ${c.mapsUrl}`);
+    if (c.intl) lines.push(`📞 واتساب: ${formatIntl(c.intl)}`);
+    if (c.mapsUrl) lines.push(`📍 الموقع: ${c.mapsUrl}`);
     lines.push('');
     lines.push(`🔗 التفاصيل: ${window.location.origin}/crossings?c=${c.n}`);
     lines.push('عبر المساحة السورية 🇸🇾');
@@ -181,7 +230,7 @@ export async function shareCrossing(c: Crossing) {
     // Resolved here rather than read from render state: the caller's copy is up
     // to 30s stale, and a shared message should state the status at the instant
     // it was shared.
-    const text = buildShareMessage(c, isOpenNow(c, syriaMinutes()));
+    const text = buildShareMessage(c, statusOf(c, syriaMinutes()));
 
     await shareOrCopy(
         { title: c.name, text },

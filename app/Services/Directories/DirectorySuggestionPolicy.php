@@ -22,6 +22,10 @@ final class DirectorySuggestionPolicy
         'phonebook' => PermissionCatalogue::PHONEBOOK_EDIT,
         'abroad' => PermissionCatalogue::ABROAD_EDIT,
         'sites' => PermissionCatalogue::CIVIC_SITES,
+        'jobs' => PermissionCatalogue::JOBS_EDIT,
+        'codex' => PermissionCatalogue::CODEX_EDIT,
+        'martyrs' => PermissionCatalogue::MARTYRS_EDIT,
+        'justice' => PermissionCatalogue::JUSTICE_EDIT,
     ];
 
     /**

@@ -8,6 +8,8 @@ use App\Models\Place;
 use App\Services\Places\PlacePresenter;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Shared helpers for places tools.
@@ -48,6 +50,8 @@ abstract class PlacesTool extends AuditedTool
                 ),
                 default => $e->getMessage(),
             });
+        } catch (NotFoundHttpException|ConflictHttpException $e) {
+            return Response::error($e->getMessage());
         }
     }
 

@@ -1,9 +1,13 @@
 import { Bus } from 'lucide-react';
+import { WidgetList } from '../../_components/WidgetList';
 import { WidgetShell } from '../../_components/WidgetShell';
 import { useWidgetQuery } from '../../_lib/query';
 import { sources } from '../../_lib/sources';
+import { formatArabicCount } from '@/Domain/aman/plural';
 import type { WidgetProps } from '../../_lib/types';
 import { transitCitiesWidget } from './index';
+
+const ROUTE_FORMS = { one: 'خط واحد', two: 'خطان', few: 'خطوط', many: 'خطاً' };
 
 export default function TransitCitiesView(_props: WidgetProps<Record<string, never>>) {
   const query = useWidgetQuery(transitCitiesWidget, null, () => sources.transitCities());
@@ -20,18 +24,18 @@ export default function TransitCitiesView(_props: WidgetProps<Record<string, nev
       empty={!query.isPending && !query.isError && cities.length === 0}
       emptyText="لا توجد مدن متاحة"
     >
-      <ul className="divide-y divide-border">
+      <WidgetList>
         {cities.map((c) => (
           <li key={c.id}>
             <a href={`/transit/city/${c.id}`} className="flex items-center gap-2 px-3 py-2 hover:bg-accent/50">
               <span className="min-w-0 flex-1 truncate text-sm text-foreground">{c.nameAr}</span>
-              <span dir="ltr" className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                {c.routeCount} خط
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {c.routeCount === 0 ? 'بلا خطوط' : formatArabicCount(c.routeCount, ROUTE_FORMS)}
               </span>
             </a>
           </li>
         ))}
-      </ul>
+      </WidgetList>
     </WidgetShell>
   );
 }

@@ -42,7 +42,7 @@ og:image ─► /og/<slug>.png?v=<hash>                 fixed page, committed fi
 
 `<SeoHead>` (mounted once in `Layouts/MainLayout.tsx`) renders nothing during
 SSR. In the browser it takes over the server-printed tags, which carry the
-`inertia` attribute, and updates them as the visitor navigates. Pages must not
+`data-inertia` attribute, and updates them as the visitor navigates. Pages must not
 render their own `<Head>` for title or meta tags.
 
 ## Key files
@@ -275,10 +275,11 @@ container, so a broken renderer shows in the container log.
 
 Routes under `SeoMeta::NOINDEX_PREFIXES` (`admin`, `superadmin`,
 `transit/admin`, `dashboard`, `auth`, `user`, `dev`, `mcp/admin`,
-`guesswho/room`, `compass/s`), inactive polls, and 404 responses emit
+`guesswho/room`, `games/arbaa/play`, `games/arbaa/players`, `games/chess/play`, `games/chess/players`, `games/tarneeb/play`, `games/tarneeb/players`, `games/trix/play`, `games/trix/players`, `games/ludo/play`, `games/ludo/players`, `games/barsis/play`, `games/barsis/players`, `compass/s`),
+inactive polls, and 404 responses emit
 `<meta name="robots" content="noindex, follow">`. `public/robots.txt` disallows
 `admin`, `superadmin`, `transit/admin`, `dashboard`, `auth`, `user`, `dev`,
-`mcp` and `guesswho/room`, and none of these routes is in the sitemap. A
+`mcp`, `guesswho/room`, `games/arbaa/play`, `games/arbaa/players`, `games/chess/play`, `games/chess/players`, `games/tarneeb/play`, `games/tarneeb/players`, `games/trix/play`, `games/trix/players`, `games/ludo/play`, `games/ludo/players`, `games/barsis/play` and `games/barsis/players`, and none of these routes is in the sitemap. A
 non-indexed page can still have a card: a game room link is meant to be shared.
 
 JSON answered under `/api` carries `X-Robots-Tag: noindex`
@@ -339,8 +340,13 @@ Every fixed page has its own card at `/og/<slug>.png`; the slug is in
 | `/mishwar/{place}` | `PlacePreview` | `/og/r/place/{id}.jpg` (or `.png` without a photo) | approved indexable places (self-canonical) |
 | `/mishwar/{governorate}`, `/mishwar/{governorate}/{category}` | `PlaceHubPreview` | `/og/mishwar.png` | indexable hubs (`PlaceHubService::sitemapHubs()`, self-canonical) |
 | `/mishwar?place={id}` | `PlacePreview` | `/og/r/place/{id}.jpg` | no (canonicalizes to `/mishwar/{place}`) |
+| `/atlas?u={unit}` | `AtlasPreview` | `/og/r/atlas-unit/{key}.png` | no (canonical is `/atlas`) |
+| `/atlas/my-town?t={code}` | `TownPreview` | `/og/r/town/{code}.png` | no (canonical is `/atlas/my-town`) |
 | `/crossings?c={n}` | `CrossingPreview` | `/og/r/crossing/{n}.png` | no (canonical is `/crossings`) |
 | `/priorities?state=…` | `PrioritiesSharePreview` | `priorities-share` | no |
 | `/guesswho/room/{code}` | `GuessWhoRoomPreview` | `guesswho-invite` | no (noindex) |
 | `/compass/s/{shareId}` | `CompassSharePreview` | `compass-share` | no (noindex) |
+| `/games/arbaa/play/{code}`, `/games/arbaa/players/{handle}` | site defaults | `home` | no (noindex) |
+| `/games/chess/play/{code}`, `/games/chess/players/{handle}` | site defaults | `home` | no (noindex) |
+| `/games/tarneeb/play/{code}`, `/games/tarneeb/players/{handle}`, the same under `/games/trix`, `/games/ludo` and `/games/barsis` | site defaults | `home` | no (noindex) |
 | Anything else | site defaults | `home` | no |

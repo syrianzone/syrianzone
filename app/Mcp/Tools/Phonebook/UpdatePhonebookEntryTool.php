@@ -9,6 +9,7 @@ use App\Services\Phonebook\PhonebookPresenter;
 use App\Services\Phonebook\PhonebookRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
+use App\Support\Governorates;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -54,6 +55,15 @@ class UpdatePhonebookEntryTool extends AuditedTool
 
             'source_url' => $schema->string()
                 ->description('Optional new verification source URL (empty string clears it).'),
+
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->nullable()
+                ->description('Optional new canonical governorate slug (pass null to clear it).'),
+
+            'official_entity_id' => $schema->string()
+                ->nullable()
+                ->description('Optional new linked SyOfficial official_entities.id slug (pass null or empty string to clear it).'),
 
             'is_active' => $schema->boolean()
                 ->description('Optional visibility toggle.'),

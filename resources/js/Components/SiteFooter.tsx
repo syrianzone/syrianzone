@@ -13,6 +13,7 @@ const FOOTER_COLUMNS = [
             { href: '/currency', label: 'محوّل الليرة' },
             { href: '/phonebook', label: 'دليل الهاتف' },
             { href: '/crossings', label: 'المنافذ الحدودية' },
+            { href: '/jobs', label: 'فرص العمل' },
         ],
     },
     {
@@ -21,14 +22,17 @@ const FOOTER_COLUMNS = [
             { href: '/transit', label: 'ترانزيت' },
             { href: '/mishwar', label: 'مشوار' },
             { href: '/governorates', label: 'محافظات سوريا' },
-            { href: '/atlas', label: 'أطلس السكان' },
+            { href: '/atlas', label: 'أطلس سوريا' },
+            { href: '/atlas/telecom', label: 'خريطة الاتصالات' },
             { href: '/wild', label: 'الحياة البرية' },
+            { href: '/ghars', label: 'غرس' },
         ],
     },
     {
         title: 'الدولة والمرصد',
         links: [
             { href: '/ministries', label: 'وزارات سوريا' },
+            { href: '/gov-web', label: 'مرصد المواقع الحكومية' },
             { href: '/govtcvs', label: 'السير الذاتية' },
             { href: '/promises', label: 'عداد الوعود' },
             { href: '/house', label: 'مجلس الشعب 2026' },
@@ -44,13 +48,15 @@ const FOOTER_COLUMNS = [
             { href: '/tierlist', label: 'التقييم والاستبيانات' },
             { href: '/games', label: 'الألعاب' },
             { href: '/sites', label: 'دليل المواقع' },
-            { href: '/syrian-contributors', label: 'المساهمون السوريون' },
+            { href: '/codex', label: 'مجتمع كوديكس' },
+            { href: '/codex/explore', label: 'المساهمون السوريون' },
         ],
     },
     {
         title: 'عن المنصة',
         links: [
             { href: '/about', label: 'عن المساحة السورية' },
+            { href: '/notifications', label: 'الإشعارات' },
             { href: '/changelog', label: 'سجلّ التحديثات' },
             { href: '/stats', label: 'الإحصاءات' },
             { href: '/board', label: 'لوحتي' },
@@ -62,6 +68,7 @@ const FOOTER_COLUMNS = [
 
 const SLIM_FOOTER_LINKS = [
     { href: '/about', label: 'عن المنصة' },
+    { href: '/notifications', label: 'الإشعارات' },
     { href: '/changelog', label: 'سجلّ التحديثات' },
     { href: '/stats', label: 'الإحصاءات' },
     { href: '/privacy', label: 'الخصوصية' },
@@ -90,6 +97,8 @@ const SiteFooter = React.memo(function SiteFooter({
                                 )}
                                 <Link
                                     href={item.href}
+                                    prefetch
+                                    cacheFor="30s"
                                     onClick={() =>
                                         trackEvent('nav_select', {
                                             module: item.href.replace(/^\/+/, '') || 'home',
@@ -120,7 +129,7 @@ const SiteFooter = React.memo(function SiteFooter({
             <div className="mx-auto w-full max-w-[76rem] px-4 py-10 md:px-8 md:py-12">
                 <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
                     <div className="space-y-3 md:col-span-3">
-                        <Link href="/" className="inline-flex items-center">
+                        <Link href="/" prefetch cacheFor="30s" className="inline-flex items-center">
                             <Logo className="h-8 w-auto" title="المساحة السورية" />
                         </Link>
                         <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
@@ -139,6 +148,8 @@ const SiteFooter = React.memo(function SiteFooter({
                                         <li key={item.href}>
                                             <Link
                                                 href={item.href}
+                                                prefetch
+                                                cacheFor="30s"
                                                 onClick={() =>
                                                     trackEvent('nav_select', {
                                                         module: item.href.replace(/^\/+/, '') || 'home',

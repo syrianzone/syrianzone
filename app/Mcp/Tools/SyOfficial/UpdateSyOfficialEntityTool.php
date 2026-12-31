@@ -7,6 +7,7 @@ use App\Services\SyOfficial\SyOfficialPresenter;
 use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
+use App\Support\Governorates;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -40,6 +41,11 @@ class UpdateSyOfficialEntityTool extends SyOfficialTool
 
             'category_id' => $schema->string()
                 ->description('Move the entity to a different category. Optional; the display order is per category, so this changes its position.'),
+
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->nullable()
+                ->description('Optional canonical governorate slug when this entity represents a Syrian governorate. Pass null to clear it.'),
 
             'name' => $schema->string()->description('New English name.'),
 

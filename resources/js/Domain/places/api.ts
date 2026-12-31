@@ -14,12 +14,16 @@ import type {
   MyPlace,
   NearbyPlace,
   Paginated,
+  PlaceAuditKind,
+  PlaceAuditResult,
   PlaceCategory,
   PlaceDetail,
   PlaceEditSuggestionInput,
   PlaceEditSuggestionStatus,
   PlaceFeatureCollection,
   PlaceListItem,
+  PlaceMergeKeepDescription,
+  PlaceMergeResult,
   PlaceReportReason,
   PlaceReportStatus,
 } from './types';
@@ -210,6 +214,19 @@ export const api = {
       resolution_note: resolutionNote?.trim() || null,
     });
     return { suggestion: res.data, message: res.meta?.message ?? 'تم رفض الاقتراح.' };
+  },
+
+  async adminAuditPlaces(params?: { kinds?: PlaceAuditKind[]; limit?: number }): Promise<PlaceAuditResult> {
+    return (await client.get<ApiEnvelope<PlaceAuditResult>>(`${API_V1}/admin/places/audit`, { params })).data;
+  },
+
+  async adminMergePlaces(input: {
+    source_id: number;
+    target_id: number;
+    keep_description?: PlaceMergeKeepDescription;
+    dry_run?: boolean;
+  }): Promise<PlaceMergeResult> {
+    return (await client.post<ApiEnvelope<PlaceMergeResult>>(`${API_V1}/admin/places/merge`, input)).data;
   },
 
   // Hotels (HalaSyria)

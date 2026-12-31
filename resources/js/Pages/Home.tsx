@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     Settings, Globe, Plus, Edit, X, History, Search,
 } from 'lucide-react';
@@ -9,6 +9,7 @@ import { applyTheme as persistTheme, getThemePreference } from '@/Lib/theme';
 import { applyFont, getFontPreference } from '@/Lib/font';
 import UserNav from '@/Components/UserNav';
 import AppearanceMenu from '@/Components/AppearanceMenu';
+import InstallBand from '@/Components/InstallBand';
 import { Logo } from '@/Components/brand/Logo';
 import { Node } from '@/Components/brand/Node';
 import type { CustomLink } from '@/Pages/Home/_lib/links';
@@ -40,6 +41,8 @@ import { useAppShell, usePageDialog } from '@/Lib/appShell';
 import { useIsMac } from '@/Lib/platform';
 import { formatHijriDate } from '@/Domain/prayer/hijri';
 import { confirmDialog } from '@/Lib/confirm';
+import { notify } from '@/Lib/notify';
+import { consumeQueryParams, signInErrorMessage } from '@/Lib/authRedirect';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import { groupSiteLinks, useSiteNavigation, type SiteLink } from '@/Lib/siteLinks';
 
@@ -102,6 +105,14 @@ export default function Home() {
     });
 
     useEffect(() => { setLastPage(getLastPage()); }, []);
+
+    // A refused Google sign-in comes back here with its reason in `?error=`.
+    useEffect(() => {
+        // Through the router: Inertia writes its own copy of the address after the page mounts.
+        const { error } = consumeQueryParams(['error'], (url) => router.replace({ url, preserveState: true, preserveScroll: true }));
+        const message = signInErrorMessage(error);
+        if (message) notify.error(message);
+    }, []);
 
     useEffect(() => {
         const accSettings = user?.settings || {};
@@ -258,7 +269,13 @@ export default function Home() {
                         {body}
                     </a>
                 ) : (
-                    <Link href={link.href} onClick={handleTileClick} className={tileClass}>
+                    <Link
+                        href={link.href}
+                        prefetch={!link.href.startsWith('/muslim/qibla')}
+                        cacheFor="30s"
+                        onClick={handleTileClick}
+                        className={tileClass}
+                    >
                         {body}
                     </Link>
                 )}
@@ -311,6 +328,8 @@ export default function Home() {
                                 <div className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-border/60 bg-muted/25 px-2.5 text-xs text-muted-foreground">
                                     <Link
                                         href="/roznama"
+                                        prefetch
+                                        cacheFor="30s"
                                         className="whitespace-nowrap font-medium text-foreground transition-colors hover:text-primary"
                                     >
                                         {todayHijri}
@@ -336,6 +355,8 @@ export default function Home() {
                                             <span aria-hidden="true" className="text-border">·</span>
                                             <Link
                                                 href="/muslim/prayer"
+                                                prefetch
+                                                cacheFor="30s"
                                                 className="inline-flex items-center gap-1 whitespace-nowrap transition-colors hover:text-primary"
                                             >
                                                 <span className="font-semibold text-foreground">{prayerMini.label}</span>
@@ -449,6 +470,8 @@ export default function Home() {
                                 {prayerMini ? (
                                     <Link
                                         href="/muslim/prayer"
+                                        prefetch
+                                        cacheFor="30s"
                                         className="inline-flex items-center gap-1 whitespace-nowrap transition-colors hover:text-primary"
                                     >
                                         <span className="font-semibold text-foreground">{prayerMini.label}</span>
@@ -457,6 +480,8 @@ export default function Home() {
                                 ) : !weatherMini && todayHijri ? (
                                     <Link
                                         href="/roznama"
+                                        prefetch
+                                        cacheFor="30s"
                                         className="whitespace-nowrap font-medium text-foreground"
                                     >
                                         {todayHijri}
@@ -485,31 +510,33 @@ export default function Home() {
 
                     {/* Borderless Startpage Grid: all 6 groups separated by crisp hairlines */}
                     <div className="space-y-5 sm:space-y-6">
-                        {groupedLinks.map((group) => (
-                            <section
-                                key={group.id}
-                                id={`home-group-${group.id}`}
-                                aria-labelledby={`home-group-heading-${group.id}`}
-                                className="scroll-mt-16"
-                            >
-                                <div className="mb-2 flex items-center gap-2.5">
-                                    <h2
-                                        id={`home-group-heading-${group.id}`}
-                                        className="flex shrink-0 items-center gap-1.5 font-display text-sm font-bold tracking-tight text-foreground"
-                                    >
-                                        <Node size="xs" />
-                                        {group.title}
-                                    </h2>
-                                    <div className="h-px flex-1 border-t border-border/60" aria-hidden="true" />
-                                </div>
-
-                                <ul
-                                    role="list"
-                                    className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-9 gap-1.5 sm:gap-2"
+                        {groupedLinks.map((group, index) => (
+                            <React.Fragment key={group.id}>
+                                <section
+                                    id={`home-group-${group.id}`}
+                                    aria-labelledby={`home-group-heading-${group.id}`}
+                                    className="scroll-mt-16"
                                 >
-                                    {group.links.map(renderTile)}
-                                </ul>
-                            </section>
+                                    <div className="mb-2 flex items-center gap-2.5">
+                                        <h2
+                                            id={`home-group-heading-${group.id}`}
+                                            className="flex shrink-0 items-center gap-1.5 font-display text-sm font-bold tracking-tight text-foreground"
+                                        >
+                                            <Node size="xs" />
+                                            {group.title}
+                                        </h2>
+                                        <div className="h-px flex-1 border-t border-border/60" aria-hidden="true" />
+                                    </div>
+
+                                    <ul
+                                        role="list"
+                                        className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-9 gap-1.5 sm:gap-2"
+                                    >
+                                        {group.links.map(renderTile)}
+                                    </ul>
+                                </section>
+                                {index === 2 && <InstallBand surface="home" />}
+                            </React.Fragment>
                         ))}
                     </div>
 

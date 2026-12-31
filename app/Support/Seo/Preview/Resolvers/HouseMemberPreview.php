@@ -2,6 +2,7 @@
 
 namespace App\Support\Seo\Preview\Resolvers;
 
+use App\Support\Facts;
 use App\Support\HouseMembers;
 use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Og\RecordCard;
@@ -37,13 +38,13 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
             return null;
         }
 
-        $roleWord = ($member['gender'] ?? '') === 'F' ? 'عضوة' : 'عضو';
+        $role = $this->role($member);
         $govName = (string) ($member['governorate_display_ar'] ?: $member['governorate_ar']);
-        $shareTitle = "{$member['name_ar']} — {$roleWord} مجلس الشعب السوري عن محافظة {$govName}";
+        $shareTitle = "{$member['name_ar']} — {$role} عن محافظة {$govName}";
 
         $details = array_filter([
             $member['management_position'] !== '' ? $member['management_position'] : null,
-            $member['district'] !== '' ? "الدائرة: {$member['district']}" : null,
+            $member['district'] !== '' ? "الدائرة: {$this->districtName($member['district'])}" : null,
             $member['selection_method'] !== '' ? "طريقة التعيين: {$member['selection_method']}" : null,
             $member['category'] !== '' ? "الفئة: {$member['category']}" : null,
         ]);
@@ -60,7 +61,7 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
             type: 'profile',
             schema: 'ProfilePage',
             parent: ['/house', 'مجلس الشعب السوري 2026'],
-            mainEntity: $this->personEntity($member, $roleWord, $description),
+            mainEntity: $this->personEntity($member, $role, $description),
         );
     }
 
@@ -75,7 +76,7 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
      * @param  array<string, mixed>  $member
      * @return array<string, mixed>
      */
-    private function personEntity(array $member, string $roleWord, string $description): array
+    private function personEntity(array $member, string $role, string $description): array
     {
         $sameAs = [];
         foreach ([$member['facebook_url'] ?? '', $member['twitter_url'] ?? ''] as $url) {
@@ -90,11 +91,11 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
         return array_filter([
             '@type' => 'Person',
             'name' => $member['name_ar'],
-            'jobTitle' => $member['management_position'] !== '' ? $member['management_position'] : "{$roleWord} مجلس الشعب السوري",
-            'memberOf' => [
+            'jobTitle' => $member['management_position'] !== '' ? $member['management_position'] : $role,
+            'memberOf' => $member['status'] === 'active' ? [
                 '@type' => 'GovernmentOrganization',
                 'name' => 'مجلس الشعب السوري',
-            ],
+            ] : null,
             'description' => $description !== '' ? $description : null,
             'sameAs' => $sameAs !== [] ? array_values(array_unique($sameAs)) : null,
         ], fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
@@ -104,7 +105,6 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
     private function describe(array $member): RecordCard
     {
         $govName = (string) ($member['governorate_display_ar'] ?: $member['governorate_ar']);
-        $roleWord = ($member['gender'] ?? '') === 'F' ? 'عضوة' : 'عضو';
 
         $pills = [
             ['label' => 'محافظة '.$govName],
@@ -114,8 +114,8 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
         }
 
         $subtitleParts = array_filter([
-            $member['management_position'] !== '' ? $member['management_position'] : "{$roleWord} مجلس الشعب السوري",
-            $member['district'] !== '' ? $member['district'] : null,
+            $member['management_position'] !== '' ? $member['management_position'] : $this->role($member),
+            $member['district'] !== '' ? $this->districtName($member['district']) : null,
         ]);
 
         return new RecordCard(self::cardType(), (string) $member['member_number'], [
@@ -130,5 +130,26 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
                 ? ['type' => 'map', 'highlight' => (string) $member['governorate_id']]
                 : ['type' => 'icon', 'icon' => 'house'],
         ]);
+    }
+
+    /**
+     * Someone who left the Assembly is not called its member.
+     *
+     * @param  array<string, mixed>  $member
+     */
+    private function role(array $member): string
+    {
+        $female = ($member['gender'] ?? '') === 'F';
+        if ($member['status'] !== 'active') {
+            return $female ? 'عضوة سابقة في مجلس الشعب السوري' : 'عضو سابق في مجلس الشعب السوري';
+        }
+
+        return ($female ? 'عضوة' : 'عضو').' مجلس الشعب السوري';
+    }
+
+    /** A district can carry a governorate's name, and then takes the same spelling. */
+    private function districtName(string $district): string
+    {
+        return Facts::governorateByAnyName($district)['name_ar'] ?? $district;
     }
 }

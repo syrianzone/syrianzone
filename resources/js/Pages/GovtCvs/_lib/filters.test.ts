@@ -167,9 +167,10 @@ describe('govtcvs scoreboard tiles', () => {
         expect(activeScoreboardTile({ ...empty, filters: { status: ['in_office'] } })).toBe(
             'in_office',
         );
-        expect(activeScoreboardTile({ ...empty, filters: { status: ['out_of_office'] } })).toBe(
+        expect(activeScoreboardTile({ ...empty, filters: { status: ['deceased', 'out_of_office'] } })).toBe(
             'out_of_office',
         );
+        expect(activeScoreboardTile({ ...empty, filters: { status: ['out_of_office'] } })).toBeUndefined();
         expect(activeScoreboardTile({ ...empty, filters: { cv_completeness: ['full_cv'] } })).toBe(
             'full_cv',
         );
@@ -184,6 +185,12 @@ describe('govtcvs scoreboard tiles', () => {
         expect(selectScoreboardTile(inOffice, 'full_cv').filters).toEqual({
             cv_completeness: ['full_cv'],
         });
+    });
+
+    it('lists the deceased with the out-of-office tile, whose count includes them', () => {
+        const outOfOffice = selectScoreboardTile(empty, 'out_of_office');
+        expect(outOfOffice.filters).toEqual({ status: ['out_of_office', 'deceased'] });
+        expect(selectScoreboardTile(outOfOffice, 'out_of_office').filters).toEqual({});
     });
 
     it('detects active search or facet filters while ignoring sort-only state', () => {

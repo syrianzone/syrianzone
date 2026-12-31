@@ -1,0 +1,529 @@
+/* «طاولة الزهر»: a table in an old café, seen by whoever sits at it.
+
+   `.sz-tawla` is a size container, and `--c`, the width of one point of the
+   board, is worked out from it: everything on the board is counted in `--c`
+   (`geometry.ts`). On a tall screen the café is over the board and the keys are
+   under it; on a wide one they share the side. */
+.sz-world--tawla {
+    --tawla-ink: #2a1210;
+    --tawla-paper: #fbf3e0;
+    --tawla-brass: #e3ab45;
+    --tawla-first: #ffd36b;
+    --tawla-second: #7fe3da;
+    --tawla-wood: linear-gradient(#6e3b20, #4a2411);
+}
+
+.sz-tawla {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin-top: -1.5rem;
+    isolation: isolate;
+    container: tawla / size;
+    overflow: hidden;
+    overflow: clip;
+    user-select: none;
+}
+
+.sz-tawla button {
+    touch-action: manipulation;
+}
+
+.sz-tawla :focus-visible {
+    outline: 3px solid hsl(var(--world-lamp));
+    outline-offset: 2px;
+}
+
+/* ---- The stage ------------------------------------------------------------ */
+.sz-tawla__table {
+    /* At the least: the people over the board, and the keys under it. */
+    --people: clamp(6.2rem, 25cqh, 12rem);
+    --keys: clamp(3.6rem, 11cqh, 5.75rem);
+    --c: min(100cqw / 13.16, (100cqh - var(--people) - var(--keys)) / 11.98);
+    display: grid;
+    grid-template: 'cafe' minmax(0, 1fr) 'board' auto 'keys' var(--keys) / minmax(0, 1fr);
+    justify-items: center;
+    height: 100%;
+}
+
+.sz-tawla__cafe {
+    grid-area: cafe;
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    overflow: clip;
+}
+
+.sz-tawla__middle {
+    grid-area: board;
+    position: relative;
+    z-index: 1;
+}
+
+.sz-tawla__keys {
+    grid-area: keys;
+}
+
+/* The edge of the table: everybody sits behind it. */
+.sz-tawla__cafe::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.5rem;
+    background: var(--tawla-wood);
+    border-top: 2px solid var(--tawla-brass);
+}
+
+@container tawla (min-aspect-ratio: 11/10) {
+    .sz-tawla__table {
+        --keys: clamp(4rem, 15cqh, 6.5rem);
+        --c: min((100cqw - 23.5rem) / 13.16, (100cqh - 2.9rem) / 11.98);
+        grid-template: 'cafe board' minmax(0, 1fr) 'keys board' var(--keys) / minmax(0, 1fr) auto;
+    }
+
+    .sz-tawla__middle {
+        align-self: center;
+        /* Under the round corners of the band. */
+        margin: 2.2rem 0.75rem 0.7rem;
+    }
+}
+
+/* ---- Around the board ------------------------------------------------------ */
+.sz-tawla__people {
+    /* How wide somebody is: as the café over the table allows, with a bubble over the head where there is room. */
+    --cafe: calc(100cqh - var(--c) * 11.98 - var(--keys));
+    --said: min(clamp(1rem, 2.5cqh, 1.3rem), 4.7cqw);
+    --person: min(32cqw, 13.5rem, max(var(--cafe) * 0.56, min(var(--cafe) * 0.62, (var(--cafe) - var(--said) * 1.35 - 3.05rem) / 1.08)));
+    position: absolute;
+    inset: 0 0 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    justify-items: center;
+    max-width: 60rem;
+    margin-inline: auto;
+}
+
+@container tawla (min-aspect-ratio: 11/10) {
+    .sz-tawla__people {
+        --person: min((100cqw - var(--c) * 13.16 - 1.5rem) / 3, 19rem, (100cqh - var(--keys)) * 0.5);
+    }
+}
+
+.sz-tawla__person {
+    position: relative;
+    grid-row: 1;
+    display: block;
+    width: var(--person);
+    padding: 0;
+    /* A little of the shoulders is under the table. */
+    margin-bottom: calc(var(--person) * -0.12);
+}
+
+.sz-tawla__person > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: sz-tawla-breathe 4.6s ease-in-out infinite;
+    transform-origin: 50% 100%;
+}
+
+.sz-tawla__person--first {
+    grid-column: 1;
+}
+
+.sz-tawla__person--rival {
+    grid-column: 2;
+}
+
+.sz-tawla__person--second {
+    grid-column: 3;
+}
+
+.sz-tawla__person--first > svg {
+    animation-delay: -1.4s;
+}
+
+.sz-tawla__person--second > svg {
+    animation-delay: -3.1s;
+}
+
+/* The two who watch lean in from behind. */
+.sz-tawla__person--first,
+.sz-tawla__person--second {
+    scale: 0.9;
+    transform-origin: 50% 100%;
+    transition: scale 260ms var(--world-spring);
+}
+
+.sz-tawla__person--talks > svg {
+    animation: sz-tawla-talk 0.36s ease-in-out 4;
+}
+
+@keyframes sz-tawla-breathe {
+    50% {
+        transform: translateY(1.2%) scaleY(0.988);
+    }
+}
+
+@keyframes sz-tawla-talk {
+    50% {
+        transform: translateY(-2.5%) rotate(-1.6deg);
+    }
+}
+
+/* A watcher with an opinion: his colour is the colour of his arrows. */
+.sz-tawla__person--points {
+    z-index: 1;
+    scale: 1;
+    cursor: pointer;
+}
+
+.sz-tawla__person--points::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 4% 0 -4%;
+    border-radius: 50% 50% 0 0;
+    background: var(--way);
+    animation: sz-tawla-glow 1.1s ease-in-out infinite alternate;
+}
+
+.sz-tawla__person--way-0 {
+    --way: var(--tawla-first);
+}
+
+.sz-tawla__person--way-1 {
+    --way: var(--tawla-second);
+}
+
+@keyframes sz-tawla-glow {
+    from {
+        opacity: 0.55;
+    }
+}
+
+.sz-tawla__said {
+    --tail: 50%;
+    position: absolute;
+    z-index: 2;
+    /* Over the heads, and never under the band. */
+    bottom: min(var(--person) * 1.08 + 0.7rem, 100% - var(--said) * 1.35 - 2.35rem);
+    left: 50%;
+    width: max-content;
+    max-width: 96cqw;
+    padding: 0.15rem 0.85rem 0.25rem;
+    border: 2.5px solid var(--tawla-ink);
+    border-radius: 1.1rem;
+    background: var(--tawla-paper);
+    color: var(--tawla-ink);
+    font-size: var(--said);
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    transform-origin: var(--tail) 100%;
+    animation: sz-tawla-said 240ms var(--world-spring);
+    pointer-events: none;
+}
+
+.sz-tawla__said::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 0.45rem);
+    left: var(--tail);
+    width: 0.8rem;
+    height: 0.8rem;
+    border: solid var(--tawla-ink);
+    border-width: 0 2.5px 2.5px 0;
+    background: inherit;
+    transform: translateX(-50%) rotate(45deg);
+}
+
+@container tawla (min-aspect-ratio: 11/10) {
+    .sz-tawla__said {
+        max-width: calc(100% - 1rem);
+        text-align: center;
+        text-wrap: balance;
+        white-space: normal;
+    }
+}
+
+/* The first of them sits on the right, the second on the left. */
+.sz-tawla__said--0 {
+    --tail: 78%;
+    right: 0.5rem;
+    left: auto;
+    transform: none;
+}
+
+.sz-tawla__said--1 {
+    --tail: 22%;
+    left: 0.5rem;
+    transform: none;
+}
+
+@keyframes sz-tawla-said {
+    from {
+        opacity: 0;
+        scale: 0.6;
+    }
+}
+
+/* ---- Under the board ------------------------------------------------------- */
+.sz-tawla__keys {
+    display: grid;
+    grid-template: minmax(0, 1fr) / clamp(4.6rem, 22cqw, 5.4rem) minmax(0, 1fr) clamp(4.6rem, 22cqw, 5.4rem);
+    gap: 0.5rem;
+    align-items: center;
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.4rem 0.6rem;
+}
+
+.sz-tawla__key {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    max-height: 4.25rem;
+    border-radius: 1rem;
+    background: hsl(var(--world-raised));
+    color: hsl(var(--world-ink));
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: scale 160ms var(--world-ease), opacity 160ms;
+}
+
+.sz-tawla__key svg {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+
+.sz-tawla__key:disabled {
+    opacity: 0.4;
+}
+
+.sz-tawla__key[aria-pressed='true'] {
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+.sz-tawla__key:active:enabled,
+.sz-tawla__go:active,
+.sz-tawla__other:active {
+    scale: 0.94;
+}
+
+.sz-tawla__state {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.sz-tawla__throw {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    max-height: 4.25rem;
+    padding-inline: 0.5rem;
+    border-radius: 1rem;
+    background: hsl(var(--world-lamp));
+    box-shadow: 0 0.28rem 0 hsl(var(--world-lamp) / 0.45);
+    color: hsl(var(--world-lamp-ink));
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 5cqw, 1.2rem);
+    font-weight: 800;
+    line-height: 1.15;
+    animation: sz-tawla-ready 1.5s ease-in-out infinite;
+    transition: scale 160ms var(--world-ease);
+}
+
+.sz-tawla button.sz-tawla__throw {
+    touch-action: none;
+}
+
+.sz-tawla__throw--shaking {
+    scale: 0.96;
+    animation: none;
+}
+
+.sz-tawla__hand {
+    display: flex;
+    flex: none;
+    gap: 0.2rem;
+}
+
+.sz-tawla__hand svg {
+    width: clamp(1.4rem, 7.2cqw, 1.75rem);
+    transform: rotate(-9deg);
+}
+
+.sz-tawla__hand svg + svg {
+    transform: translateY(0.3rem) rotate(14deg);
+}
+
+.sz-tawla__throw--shaking .sz-tawla__hand svg {
+    animation: sz-tawla-shake 0.15s linear infinite;
+}
+
+.sz-tawla__throw--shaking .sz-tawla__hand svg + svg {
+    animation-delay: -0.07s;
+}
+
+@keyframes sz-tawla-ready {
+    50% {
+        box-shadow: 0 0.28rem 0 hsl(var(--world-lamp) / 0.45), 0 0 0 0.4rem hsl(var(--world-lamp) / 0.22);
+    }
+}
+
+@keyframes sz-tawla-shake {
+    0% {
+        transform: translate(-3px, 3px) rotate(-26deg);
+    }
+    50% {
+        transform: translate(3px, -5px) rotate(18deg);
+    }
+    100% {
+        transform: translate(-3px, 3px) rotate(-26deg);
+    }
+}
+
+/* The letters of the titles stand close, so their words need a little more between them. */
+.sz-tawla__throw,
+.sz-tawla__state,
+.sz-tawla__go,
+.sz-tawla__call,
+.sz-tawla__paper h2,
+.sz-tawla__over > p:first-child {
+    word-spacing: 0.14em;
+}
+
+/* ---- The band over it: glasses of tea -------------------------------------- */
+.sz-tawla-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 40rem;
+    height: 3rem;
+    margin-inline: auto;
+    container: tawla-bar / inline-size;
+}
+
+.sz-tawla-bar__side {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 0.85rem 0.6rem;
+    border-radius: 0.9rem;
+    background: hsl(var(--world-raised) / 0.75);
+    box-shadow: inset 0 0 0 2px transparent;
+    transition: box-shadow 200ms;
+}
+
+.sz-tawla-bar__side b {
+    overflow: hidden;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sz-tawla-bar__side--ours b {
+    color: hsl(var(--world-lamp));
+}
+
+.sz-tawla-bar__side--turn {
+    box-shadow: inset 0 0 0 2px hsl(var(--world-lamp));
+}
+
+.sz-tea-glasses {
+    display: flex;
+    flex: none;
+    gap: 0.15rem;
+}
+
+.sz-tea-glass {
+    width: 1.65rem;
+    height: 2.35rem;
+}
+
+/* The glasses leave room for the longest name, on a phone upright or on its side. */
+@container tawla-bar (width < 24.5rem) {
+    .sz-tawla-bar__side {
+        gap: 0.35rem;
+        padding-inline: 0.7rem 0.45rem;
+    }
+
+    .sz-tawla-bar .sz-tea-glass {
+        width: 1.4rem;
+    }
+}
+
+@container tawla-bar (width < 19rem) {
+    .sz-tawla-bar__side b {
+        font-size: 1rem;
+    }
+
+    .sz-tawla-bar .sz-tea-glass {
+        width: 1.2rem;
+    }
+}
+
+@container tawla-bar (width < 16rem) {
+    .sz-tawla-bar__side {
+        gap: 0.2rem;
+        padding-inline: 0.45rem 0.3rem;
+    }
+
+    .sz-tawla-bar__side b {
+        font-size: 0.9375rem;
+    }
+
+    .sz-tawla-bar .sz-tea-glass {
+        width: 0.95rem;
+    }
+}
+
+.sz-tea-glass__saucer {
+    fill: hsl(var(--world-soft) / 0.35);
+}
+
+.sz-tea-glass__rim {
+    fill: none;
+    stroke: hsl(var(--world-ink));
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+.sz-tea-glass__tea {
+    fill: #d5601b;
+    transform: translateY(100%);
+    transition: transform 900ms 300ms var(--world-ease);
+}
+
+.sz-tea-glass--full .sz-tea-glass__tea {
+    transform: none;
+}
+
+.sz-tea-glass--full .sz-tea-glass__saucer {
+    fill: var(--tawla-brass);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-tawla *,
+    .sz-tawla *::before,
+    .sz-tawla-bar * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

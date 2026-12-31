@@ -24,11 +24,11 @@ export default function RecipeVariations({
           title={`نسخ أخرى: ${recipe.name}`}
           description="استعرض طرق تحضير مختلفة للطبق نفسه بين المدن السورية، أو وصفات قريبة بمكونات مشابهة."
           breadcrumbs={[
-            { label: 'الرئيسية', href: '/' },
             { label: 'وصفاتنا', href: '/recipes' },
             { label: recipe.name, href: `/recipes/${recipe.slug}` },
             { label: 'نسخ أخرى' },
           ]}
+          divider
           actions={
             <Button asChild size="sm" className="gap-1.5">
               <Link href="/recipes/create">
@@ -39,7 +39,7 @@ export default function RecipeVariations({
           }
         />
 
-        <PageBody width="default" className="space-y-10">
+        <PageBody width="default" className="space-y-10 pt-6">
           <section aria-labelledby="same-name-heading" className="space-y-4">
             <div>
               <h2

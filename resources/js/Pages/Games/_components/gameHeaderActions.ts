@@ -9,3 +9,8 @@ import { createContext, useContext } from 'react';
 export const GameHeaderActions = createContext<HTMLElement | null>(null);
 
 export const useGameHeaderActions = () => useContext(GameHeaderActions);
+
+/** The second slot, for a world's score: under the title on a phone, beside it on a PC. */
+export const GameHeaderScore = createContext<HTMLElement | null>(null);
+
+export const useGameHeaderScore = (): HTMLElement | null => useContext(GameHeaderScore);

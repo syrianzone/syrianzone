@@ -10,6 +10,7 @@ import type {
   RecipeStatus,
   RecipeTimeEntry,
 } from './types';
+import { toWesternDigits as westernDigits } from '@/Lib/arabic';
 
 export const RECIPE_DIFFICULTIES: readonly RecipeDifficulty[] = [
   'سهلة جداً',
@@ -143,17 +144,9 @@ export const PRESET_TYPE_LABELS: Record<MealPlanPresetType, string> = {
   custom: 'مخصص',
 };
 
-const EASTERN_ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-
 /** Convert Arabic-Indic and Eastern Persian numerals to Western ASCII digits (0-9). */
 export function toWesternDigits(value: string | number): string {
-  return String(value).replace(/[٠-٩۰-۹]/g, (ch) => {
-    const arIdx = EASTERN_ARABIC_DIGITS.indexOf(ch);
-    if (arIdx !== -1) return String(arIdx);
-    const faIdx = PERSIAN_DIGITS.indexOf(ch);
-    return faIdx !== -1 ? String(faIdx) : ch;
-  });
+  return westernDigits(String(value));
 }
 
 /** Format `time_needed` pairs into a compact Arabic summary with Western digits. */

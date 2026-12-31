@@ -30,10 +30,24 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->trustProxies(at: ['127.0.0.1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
         $middleware->prepend(\App\Http\Middleware\RedirectTrailingSlash::class);
+        $middleware->prepend(\App\Http\Middleware\GateMediaHandoverWrites::class);
         $middleware->append(\App\Http\Middleware\NoindexApiResponses::class);
         $middleware->append(\App\Http\Middleware\NoCookiesOnPublicCache::class);
+        $middleware->append(\App\Http\Middleware\PublicHtmlEdgeCache::class);
         $middleware->append(\App\Http\Middleware\ApiErrorShape::class);
         
+        // Avoid Valkey/DB session reads & writes on anonymous public HTML
+        // requests whose cookies PublicHtmlEdgeCache will strip anyway.
+        $middleware->replaceInGroup(
+            'web',
+            \Illuminate\Session\Middleware\StartSession::class,
+            \App\Http\Middleware\StatelessPublicSession::class
+        );
+        $middleware->prependToPriorityList(
+            \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+            \App\Http\Middleware\StatelessPublicSession::class
+        );
+
         // Order is significant: SecurityHeaders generates the CSP nonce that
         // the Inertia root view stamps onto its script tags, so it has to run
         // before HandleInertiaRequests renders the response.
@@ -91,8 +105,18 @@ return Application::configure(basePath: dirname(__DIR__))
             // Gov Apps admin group. ModuleCapabilityGuard needs the alias so a
             // per-route capability can be passed through.
             'govapps_admin'   => \App\Http\Middleware\ModuleCapabilityGuard::class,
+            // GovWeb Observatory admin group.
+            'govweb_admin'    => \App\Http\Middleware\ModuleCapabilityGuard::class,
             // Syrians-abroad directory: resources, link checks and suggestions.
             'abroad_admin'    => \App\Http\Middleware\ModuleCapabilityGuard::class,
+            // Jobs section: listings added by hand, hidden rows and suggestions.
+            'jobs_admin'      => \App\Http\Middleware\ModuleCapabilityGuard::class,
+            // Codex open-source community directory and suggestions.
+            'codex_admin'     => \App\Http\Middleware\ModuleCapabilityGuard::class,
+            // Martyrs memorial: visitor suggestions and the people they added.
+            'martyrs_admin'   => \App\Http\Middleware\ModuleCapabilityGuard::class,
+            // Transitional justice: visitor suggestions and issue reports.
+            'justice_admin'   => \App\Http\Middleware\ModuleCapabilityGuard::class,
             // General user moderation (banning). Not a content module: this is
             // application-wide, so it is authorised by its own capability.
             'users_admin'     => \App\Http\Middleware\ModuleCapabilityGuard::class,
@@ -139,6 +163,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->dontReport([
+            \App\Exceptions\MediaWriterPaused::class,
             DomainActionException::class,
         ]);
 

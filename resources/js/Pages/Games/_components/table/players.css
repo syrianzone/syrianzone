@@ -1,0 +1,336 @@
+/* The players around a card table: their faces and what they say. */
+.sz-tbl__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--face);
+    height: var(--face);
+    border-radius: 50%;
+    overflow: hidden;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 800;
+}
+
+/* On the reader's side. */
+.sz-tbl__avatar--ours {
+    box-shadow: 0 0 0 0.15rem hsl(var(--world-lamp));
+}
+
+/* The crown, at every table and in its band, and the coin on a doubled card. */
+.sz-tbl,
+.sz-tbl__ghost,
+.sz-bar {
+    --sz-gold: #ffc93c;
+}
+
+/* On the head of whoever has the kingdom. */
+.sz-tbl__crown {
+    position: absolute;
+    top: -0.55rem;
+    inset-inline-start: calc(0.15rem + var(--face) / 2);
+    translate: 50%;
+    width: 1.4rem;
+    color: var(--sz-gold);
+}
+
+.sz-tbl__plate:has(> .sz-tbl__crown) {
+    outline: 0.13rem solid var(--sz-gold);
+}
+
+@container (max-height: 29rem) {
+    .sz-tbl__crown {
+        top: -0.35rem;
+        width: 1.1rem;
+    }
+}
+
+/* Gold with an edge of its own, so it reads on any card back. */
+.sz-tbl__crown > svg,
+.sz-king__crown {
+    overflow: visible;
+    paint-order: stroke;
+    stroke: hsl(var(--world-deep));
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+
+/* Where the plates are narrow the face alone says who is a computer player. */
+.sz-tbl__stage--open .sz-tbl__bot {
+    display: none;
+}
+
+.sz-face {
+    width: 100%;
+    height: 100%;
+}
+
+.sz-face--happy {
+    animation: sz-face-happy 520ms var(--world-spring);
+}
+
+.sz-face--sad {
+    animation: sz-face-sad 520ms ease;
+}
+
+.sz-face__eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sz-face-blink 5.2s linear infinite;
+}
+
+/* They do not blink together. */
+.sz-tbl__seat--w .sz-face__eyes {
+    animation-delay: -1.7s;
+}
+.sz-tbl__seat--e .sz-face__eyes {
+    animation-delay: -3.4s;
+}
+
+@keyframes sz-face-happy {
+    40% {
+        transform: translateY(-14%) rotate(-6deg);
+    }
+}
+
+@keyframes sz-face-sad {
+    25%,
+    75% {
+        transform: translateX(-6%);
+    }
+    50% {
+        transform: translateX(6%);
+    }
+}
+
+@keyframes sz-face-blink {
+    0%,
+    96%,
+    100% {
+        transform: none;
+    }
+    98% {
+        transform: scaleY(0.1);
+    }
+}
+
+/* A line above the name of whoever said it, where no card lands: at the top that
+   is over the backs of the cards. A longer line stands longer
+   (`_lib/useBanter.ts`). */
+.sz-tbl__says {
+    position: absolute;
+    z-index: 3;
+    bottom: calc(100% + 0.6rem);
+    width: max-content;
+    max-width: min(14rem, 50cqw - 5.25rem);
+    padding: 0.4rem 0.8rem;
+    border-radius: 1rem;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+    animation: sz-tbl-says both;
+}
+
+.sz-tbl__says::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 1.1rem;
+    border: 0.45rem solid transparent;
+    border-bottom-width: 0;
+    border-top-color: hsl(var(--world-ink));
+}
+
+.sz-tbl__seat--n .sz-tbl__says {
+    bottom: calc(100% + 0.4rem);
+    left: 50%;
+    max-width: 18rem;
+    padding: 0.2rem 0.75rem;
+    font-size: clamp(0.8125rem, 3.6cqw, 0.9375rem);
+    line-height: 1.3;
+    translate: -50%;
+}
+
+.sz-tbl__seat--n .sz-tbl__says::before {
+    left: calc(50% - 0.45rem);
+}
+
+.sz-tbl__seat--w .sz-tbl__says {
+    left: 0;
+}
+
+.sz-tbl__seat--e .sz-tbl__says {
+    right: 0;
+}
+
+.sz-tbl__seat--e .sz-tbl__says::before {
+    left: auto;
+    right: 1.1rem;
+}
+
+@container (max-height: 29rem) {
+    .sz-tbl__bot {
+        display: none;
+    }
+
+    .sz-tbl__plate-name:has(> .sz-tbl__plate-total) {
+        font-size: 0.6875rem;
+        line-height: 1.15;
+    }
+
+    .sz-tbl__says {
+        padding: 0.3rem 0.55rem;
+        font-size: 0.8125rem;
+    }
+}
+
+/* A wide table has the room beside the name at the top. */
+@container (min-aspect-ratio: 1/1) {
+    /* Side names never stand lower than what lies in the middle, so their words stay above it. */
+    .sz-tbl__stage--open .sz-tbl__seat--w,
+    .sz-tbl__stage--open .sz-tbl__seat--e {
+        top: min(40% - 3.7 * var(--fan-w) / 2 - var(--plate) + 0.65rem, var(--fan-w) * 0.9 + var(--plate) + 0.35rem);
+    }
+
+    .sz-tbl__seat--n .sz-tbl__says {
+        top: 0.15rem;
+        bottom: auto;
+        left: calc(100% + 0.7rem);
+        max-width: min(14rem, 27cqw);
+        padding: 0.4rem 0.8rem;
+        translate: none;
+    }
+
+    .sz-tbl__seat--n .sz-tbl__says::before {
+        inset: 0.65rem 100% auto auto;
+        border-width: 0.45rem 0.45rem 0.45rem 0;
+        border-color: transparent hsl(var(--world-ink)) transparent transparent;
+    }
+}
+
+@container (max-width: 22rem) {
+    .sz-tbl__says {
+        bottom: calc(100% + 0.45rem);
+        max-width: calc(50cqw - 4.6rem);
+        padding: 0.3rem 0.45rem;
+        font-size: 0.8125rem;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__plate-name {
+        font-size: 0.6875rem;
+    }
+}
+
+/* Tall table: while something wide takes the middle, or a result does, the side
+   names go up beside the partner's, three of one width. */
+@container (max-aspect-ratio: 1/1) {
+    .sz-tbl__stage--open .sz-tbl__seat .sz-tbl__plate {
+        width: min(31cqw, 10rem);
+        max-width: none;
+        gap: 0.2rem;
+        padding-inline-end: 0.25rem;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__plate-name {
+        flex: 1;
+        line-height: 1.2;
+    }
+
+    /* The whole width is the name's: what stands beside it goes under its end. */
+    .sz-tbl__stage--open .sz-tbl__plate-name:has(~ .sz-tbl__plate-note) {
+        align-self: flex-start;
+        margin-top: 0.15rem;
+        margin-inline-end: -2.4rem;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__plate-total {
+        text-align: right;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__plate-note {
+        align-self: flex-end;
+        margin-block-end: 0.2rem;
+        margin-inline: auto 0.35rem;
+        padding-inline: 0.35rem;
+        font-size: 0.75rem;
+        line-height: 1.1;
+    }
+
+    /* The narrowest plate: further into the corner, clear of the name's last letter. */
+    @container (max-width: 22rem) {
+        .sz-tbl__stage--open .sz-tbl__plate-note {
+            margin-block-end: 0.05rem;
+            margin-inline-end: 0.1rem;
+            padding-inline: 0.3rem;
+            font-size: 0.6875rem;
+            line-height: 1;
+        }
+    }
+
+    .sz-tbl__stage--open .sz-tbl__seat .sz-tbl__says {
+        bottom: calc(100% + 0.4rem);
+        max-width: 18rem;
+        padding: 0.2rem 0.75rem;
+        font-size: clamp(0.8125rem, 3.6cqw, 0.9375rem);
+        line-height: 1.3;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__seat--w,
+    .sz-tbl__stage--open .sz-tbl__seat--e {
+        top: calc(var(--fan-w) * 0.9);
+    }
+
+    .sz-tbl__stage--open .sz-tbl__seat--w .sz-tbl__fan,
+    .sz-tbl__stage--open .sz-tbl__seat--e .sz-tbl__fan {
+        top: calc(45cqh - var(--fan-w) * 0.9);
+    }
+}
+
+@keyframes sz-tbl-says {
+    0% {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+    7% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+    11%,
+    92% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+}
+
+/* A large table has room for larger players. */
+@container (min-width: 64rem) and (min-height: 40rem) {
+    .sz-tbl .sz-tbl__stage {
+        --face: 3.25rem;
+    }
+
+    .sz-tbl .sz-tbl__plate {
+        gap: 0.55rem;
+        padding-inline-end: 1rem;
+        font-size: 1.0625rem;
+    }
+
+    .sz-tbl .sz-tbl__crown {
+        top: -0.75rem;
+        width: 1.9rem;
+    }
+
+    .sz-tbl .sz-tbl__says {
+        font-size: 1.0625rem;
+    }
+}

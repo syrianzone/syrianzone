@@ -49,8 +49,8 @@ Welcome to the Syrian Zone development guide! This document outlines how to set 
    # Or run full staging seeder suite:
    php artisan db:seed --class=StagingSeeder
 
-   # Population & Climate Atlas (not part of StagingSeeder), see docs/modules/population-atlas.md:
-   php artisan db:seed --class=PopulationAtlasSeeder
+   # The atlas (/atlas), from the committed snapshots; see docs/modules/atlas.md:
+   php artisan atlas:import all
    ```
 
 6. **Install & Start the Dev Stack**:

@@ -16,6 +16,7 @@ export interface OfficialEntity {
     image?: string | null;
     /** The category id the entity belongs to. */
     category: string;
+    governorate_id?: string | null;
     socials?: SocialLinks | null;
     /** Admin listings only. */
     category_id?: string;
@@ -37,4 +38,17 @@ export interface OfficialCategory {
 export interface AdminOfficialEntity extends OfficialEntity {
     category_id: string;
     is_active: boolean;
+}
+
+export interface OfficialEntityPayload {
+    id?: string;
+    category_id: string;
+    governorate_id?: string | null;
+    name: string;
+    name_ar: string;
+    description?: string | null;
+    description_ar?: string | null;
+    image_file?: File | null;
+    is_active?: boolean;
+    socials?: SocialLinks | null;
 }

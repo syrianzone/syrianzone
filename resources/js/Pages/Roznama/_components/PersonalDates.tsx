@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
+import { confirmDialog } from '@/Lib/confirm';
 import { eventDates, personalStarts, type PersonalDate } from '../_lib/yearWheel';
 
 /** The visitor's own dates, including those outside the shown period. */
@@ -45,7 +46,22 @@ export default function PersonalDates({ dates, off, from, to, onSelect, onEdit, 
                 <Button type="button" variant="ghost" className="h-11 w-11 shrink-0 px-0" aria-label={`تعديل ${date.n}`} onClick={() => onEdit(index)}>
                   <Pencil aria-hidden="true" />
                 </Button>
-                <Button type="button" variant="ghost" className="h-11 w-11 shrink-0 px-0" aria-label={`حذف ${date.n}`} onClick={() => onDelete(index)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-11 w-11 shrink-0 px-0"
+                  aria-label={`حذف ${date.n}`}
+                  onClick={async () => {
+                    const confirmed = await confirmDialog({
+                      title: `حذف «${date.n}»؟`,
+                      description: 'سيُزال هذا الموعد من دائرتك المحفوظة في هذا المتصفح.',
+                      confirmText: 'حذف',
+                      cancelText: 'إلغاء',
+                      destructive: true,
+                    });
+                    if (confirmed) onDelete(index);
+                  }}
+                >
                   <Trash2 aria-hidden="true" />
                 </Button>
               </>

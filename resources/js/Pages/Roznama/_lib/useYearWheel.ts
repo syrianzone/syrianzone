@@ -47,23 +47,38 @@ export function useYearWheel() {
   const [shared, setShared] = useState<WheelState | null>(null);
 
   useEffect(() => {
-    const load = () => setShared(sharedInUrl());
+    const loadHash = () => setShared(sharedInUrl());
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY || e.key === null) setOwn(read());
+    };
     // eslint-disable-next-line react-hooks/set-state-in-effect -- storage and the URL hash exist only in the browser
     setOwn(read());
-    load();
-    window.addEventListener('hashchange', load);
-    return () => window.removeEventListener('hashchange', load);
+    loadHash();
+    window.addEventListener('hashchange', loadHash);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('hashchange', loadHash);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  /** Apply an atomic update against the latest stored wheel, avoiding stale-tab overwrites. */
+  const updateOwn = useCallback((updater: (current: WheelState) => WheelState) => {
+    const current = read();
+    const next = updater(current);
+    if (next !== current) {
+      write(next);
+    }
+    setOwn(next);
   }, []);
 
   const update = useCallback((patch: Partial<WheelState>) => {
     if (shared) {
-      setShared({ ...shared, ...patch });
+      setShared((current) => (current ? { ...current, ...patch } : current));
       return;
     }
-    const next = { ...own, ...patch };
-    setOwn(next);
-    write(next);
-  }, [own, shared]);
+    updateOwn((current) => ({ ...current, ...patch }));
+  }, [shared, updateOwn]);
 
   const leaveShared = useCallback(() => {
     clearHash();
@@ -72,13 +87,16 @@ export function useYearWheel() {
 
   const keepShared = useCallback(() => {
     if (!shared) return;
-    const next = mergeStates(own, shared);
-    setOwn(next);
-    write(next);
+    let mergedLength = 0;
+    updateOwn((current) => {
+      const next = mergeStates(current, shared);
+      mergedLength = next.p.length;
+      return next;
+    });
     leaveShared();
-    if (next.p.length === MAX_PERSONAL_DATES) notify.warning(`تتسع الدائرة لـ${MAX_PERSONAL_DATES} موعداً. قد لا تكون كل المواعيد أضيفت.`);
+    if (mergedLength === MAX_PERSONAL_DATES) notify.warning(`تتسع الدائرة لـ${MAX_PERSONAL_DATES} موعداً. قد لا تكون كل المواعيد أضيفت.`);
     else notify.success('أضيفت إلى دائرتك');
-  }, [own, shared, leaveShared]);
+  }, [shared, updateOwn, leaveShared]);
 
-  return { state: shared ?? own, isShared: shared !== null, update, keepShared, leaveShared };
+  return { state: shared ?? own, isShared: shared !== null, update, updateOwn, keepShared, leaveShared };
 }

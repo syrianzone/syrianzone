@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/Components/ui/button';
+import FieldError, { fieldA11y } from '@/Components/ui/field-error';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { notify } from '@/Lib/notify';
 import {
-  HIJRI_MONTH_OPTIONS, MAX_LENGTH_DAYS, MAX_NAME_LENGTH, PERSONAL_COLORS, hijri, isoOf, parsePersonalDate,
+  HIJRI_MONTH_OPTIONS, MAX_LENGTH_DAYS, MAX_NAME_LENGTH, PERSONAL_COLORS, hijri, hijriMonthLength, isoOf, parsePersonalDate,
   type PersonalDate,
 } from '../_lib/yearWheel';
 
@@ -54,6 +55,10 @@ export default function DateForm({ initial, editing, focusName, onSave, onCancel
   const dateRef = useRef<HTMLInputElement>(null);
   const set = (patch: Partial<DateDraft>) => { setDraft((d) => ({ ...d, ...patch })); setError(null); };
 
+  const [hijriYear, hijriMonthNum] = draft.hijriMonth.split('-').map(Number);
+  const hijriDaysInMonth = hijriMonthLength(hijriYear, hijriMonthNum) ?? 30;
+  const effectiveHijriDay = Math.min(draft.hijriDay, hijriDaysInMonth);
+
   useEffect(() => {
     if (focusName) nameRef.current?.focus();
   }, [focusName]);
@@ -68,7 +73,7 @@ export default function DateForm({ initial, editing, focusName, onSave, onCancel
     const isHijri = draft.calendar === 'h';
     const date = parsePersonalDate({
       n: draft.name,
-      d: isHijri ? `${draft.hijriMonth}-${String(draft.hijriDay).padStart(2, '0')}` : draft.gregorian,
+      d: isHijri ? `${draft.hijriMonth}-${String(effectiveHijriDay).padStart(2, '0')}` : draft.gregorian,
       h: isHijri, l: draft.length, r: draft.repeats, c: draft.color,
     });
     if (!date) {
@@ -90,7 +95,7 @@ export default function DateForm({ initial, editing, focusName, onSave, onCancel
         <Input
           id={`${id}-name`} ref={nameRef} className={FIELD} maxLength={MAX_NAME_LENGTH} placeholder="مثال: زواجي / عرسي"
           required value={draft.name} onChange={(e) => set({ name: e.target.value })}
-          aria-invalid={error?.field === 'name'} aria-describedby={error?.field === 'name' ? `${id}-error` : undefined}
+          {...fieldA11y(`${id}-error`, error?.field === 'name' ? error.text : undefined)}
         />
       </div>
       <fieldset>
@@ -114,17 +119,27 @@ export default function DateForm({ initial, editing, focusName, onSave, onCancel
             <Input
               id={`${id}-date`} ref={dateRef} type="date" min="1900-01-01" max="2100-12-31" className={FIELD} required
               value={draft.gregorian} onChange={(e) => set({ gregorian: e.target.value })}
-              aria-invalid={error?.field === 'date'} aria-describedby={error?.field === 'date' ? `${id}-error` : undefined}
+              {...fieldA11y(`${id}-error`, error?.field === 'date' ? error.text : undefined)}
             />
           </div>
         ) : (
           <div role="group" aria-label="التاريخ الهجري" className="grid gap-1.5">
             <span className="text-sm font-medium leading-none">اليوم والشهر</span>
             <div className="flex gap-2">
-              <select aria-label="اليوم الهجري" className={`${SELECT} w-[68px]`} value={draft.hijriDay} onChange={(e) => set({ hijriDay: Number(e.target.value) })}>
-                {Array.from({ length: 30 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+              <select aria-label="اليوم الهجري" className={`${SELECT} w-[68px]`} value={effectiveHijriDay} onChange={(e) => set({ hijriDay: Number(e.target.value) })}>
+                {Array.from({ length: hijriDaysInMonth }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
               </select>
-              <select aria-label="الشهر الهجري" className={`${SELECT} min-w-0 flex-1`} value={draft.hijriMonth} onChange={(e) => set({ hijriMonth: e.target.value })}>
+              <select
+                aria-label="الشهر الهجري"
+                className={`${SELECT} min-w-0 flex-1`}
+                value={draft.hijriMonth}
+                onChange={(e) => {
+                  const nextMonth = e.target.value;
+                  const [y, m] = nextMonth.split('-').map(Number);
+                  const maxDays = hijriMonthLength(y, m) ?? 30;
+                  set({ hijriMonth: nextMonth, hijriDay: Math.min(draft.hijriDay, maxDays) });
+                }}
+              >
                 {HIJRI_MONTH_OPTIONS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
               </select>
             </div>
@@ -138,7 +153,7 @@ export default function DateForm({ initial, editing, focusName, onSave, onCancel
           />
         </div>
       </div>
-      {error && <p id={`${id}-error`} role="alert" className="text-sm font-medium text-destructive">{error.text}</p>}
+      <FieldError id={`${id}-error`} message={error?.text} />
       <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
         <input type="checkbox" checked={draft.repeats} onChange={(e) => set({ repeats: e.target.checked })} className="h-5 w-5 accent-primary" />
         يتكرر كل سنة

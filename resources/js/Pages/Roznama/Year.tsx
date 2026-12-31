@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Button } from '@/Components/ui/button';
+import { FilterChip } from '@/Components/ui/filter-chip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { todayKey } from '@/Domain/settings/prefs';
@@ -34,9 +35,24 @@ const openingDay = (view: ViewId, today: number) => {
   return inRange(today, range) ? today : range[0];
 };
 
+/** Milliseconds until the next midnight in Damascus time (+1s buffer). */
+const msUntilDamascusMidnight = () => {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Damascus',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).formatToParts(new Date()).map((p) => [p.type, Number(p.value)]),
+  );
+  const elapsedMs = ((parts.hour % 24) * 3600 + parts.minute * 60 + parts.second) * 1000;
+  return Math.max(1000, 86_400_000 - elapsedMs + 1000);
+};
+
 export default function RoznamaYear({ serverToday }: { serverToday: { iso: string } }) {
   const [today, setToday] = useState(() => dayOf(serverToday.iso));
-  const { state, isShared, update, keepShared, leaveShared } = useYearWheel();
+  const { state, isShared, update, updateOwn, keepShared, leaveShared } = useYearWheel();
   const [chosen, setChosen] = useState<number | null>(null);
   const [hidden, setHidden] = useState<ReadonlySet<CategoryId>>(new Set());
   const [tab, setTab] = useState<TabId>('all');
@@ -45,12 +61,24 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
     key: 0, draft: draftForDay(openingDay('y', dayOf(serverToday.iso)), 0), focus: false,
   }));
 
-  // The page may have been left open, or cached, since another day.
+  // Refresh today on mount, tab visibility change, and Damascus midnight rollover.
   useEffect(() => {
+    let timer: number | undefined;
     const refresh = () => setToday(dayOf(todayKey()));
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        refresh();
+        schedule();
+      }, msUntilDamascusMidnight());
+    };
     refresh();
+    schedule();
     document.addEventListener('visibilitychange', refresh);
-    return () => document.removeEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, []);
 
   const range = useMemo(() => viewRange(state.v), [state.v]);
@@ -99,10 +127,20 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
     openForm(draftForDay(selected, state.off), null);
   };
   const save = (date: PersonalDate) => {
-    if (editing === null && state.p.length >= MAX_PERSONAL_DATES) {
+    let overLimit = false;
+    updateOwn((current) => {
+      if (editing === null && current.p.length >= MAX_PERSONAL_DATES) {
+        overLimit = true;
+        return current;
+      }
+      const nextDates = editing === null
+        ? [...current.p, date]
+        : current.p.map((p, i) => (i === editing ? date : p));
+      return { ...current, p: nextDates };
+    });
+    if (overLimit) {
       return void notify.error(`تتسع الدائرة لـ${MAX_PERSONAL_DATES} موعداً. احذف موعداً لتضيف غيره.`);
     }
-    update({ p: editing === null ? [...state.p, date] : state.p.map((p, i) => (i === editing ? date : p)) });
     const shown = personalStarts(date, state.off).find((s) => s + date.l > from && s <= to);
     if (shown !== undefined) setChosen(Math.max(from, shown));
     openForm(draftForDay(shown ?? selected, state.off), null, false);
@@ -110,15 +148,39 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
     else notify.success(editing === null ? 'أضيف الموعد إلى الدائرة' : 'حُفظ التعديل');
   };
   const remove = (index: number) => {
-    const before = state.p;
-    update({ p: before.filter((_, i) => i !== index) });
+    let removed: PersonalDate | undefined;
+    updateOwn((current) => {
+      if (index < 0 || index >= current.p.length) return current;
+      removed = current.p[index];
+      return { ...current, p: current.p.filter((_, i) => i !== index) };
+    });
+    if (!removed) return;
+    const restoredDate = removed;
     openForm(draftForDay(selected, state.off), null, false);
-    notify.success('حُذف الموعد', { duration: 8000, action: { label: 'تراجع', onClick: () => undoRef.current(before[index], index) } });
+    notify.success('حُذف الموعد', {
+      duration: 8000,
+      action: { label: 'تراجع', onClick: () => undoRef.current(restoredDate, index) },
+    });
   };
-  // The toast outlives this render: undo must add to the dates as they are by then.
+  // The toast outlives this render: undo restores into the visitor's own wheel,
+  // enforces the capacity cap, and shifts any active edit index if needed.
   const undoRef = useRef<(date: PersonalDate, index: number) => void>(() => {});
   useEffect(() => {
-    undoRef.current = (date, index) => update({ p: [...state.p.slice(0, index), date, ...state.p.slice(index)] });
+    undoRef.current = (date, index) => {
+      let restoredAt: number | null = null;
+      updateOwn((current) => {
+        if (current.p.length >= MAX_PERSONAL_DATES) return current;
+        const insertAt = Math.min(index, current.p.length);
+        restoredAt = insertAt;
+        return { ...current, p: [...current.p.slice(0, insertAt), date, ...current.p.slice(insertAt)] };
+      });
+      if (restoredAt === null) {
+        notify.error(`تتسع الدائرة لـ${MAX_PERSONAL_DATES} موعداً. لم يُستعد الموعد.`);
+        return;
+      }
+      const insertedIndex = restoredAt;
+      setEditing((currentEdit) => (currentEdit !== null && insertedIndex <= currentEdit ? currentEdit + 1 : currentEdit));
+    };
   });
 
   return (
@@ -170,10 +232,14 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
                 {CATEGORY_IDS.map((id) => {
                   const on = !hidden.has(id);
                   return (
-                    <button
-                      key={id} type="button" aria-pressed={on} onClick={() => toggleCategory(id)}
+                    <FilterChip
+                      key={id}
+                      active={on}
+                      variant="outline"
+                      activeVariant="outline"
+                      onClick={() => toggleCategory(id)}
                       className={cn(
-                        'inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        'min-h-11 gap-2 rounded-full px-3.5 text-sm font-medium',
                         on ? 'border-foreground/40 bg-card text-foreground' : 'border-dashed border-input bg-card text-muted-foreground line-through',
                       )}
                     >
@@ -183,7 +249,7 @@ export default function RoznamaYear({ serverToday }: { serverToday: { iso: strin
                         style={{ background: `hsl(var(${CATEGORIES[id].fill}))` }}
                       />
                       {CATEGORIES[id].label}
-                    </button>
+                    </FilterChip>
                   );
                 })}
               </div>

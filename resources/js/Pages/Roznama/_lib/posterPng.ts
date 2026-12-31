@@ -43,7 +43,10 @@ function resolveTokens(markup: string, themeId: string): string {
   probe.hidden = true;
   document.body.append(probe);
   const style = getComputedStyle(probe);
-  const resolved = markup.replace(/var\((--[\w-]+)\)/g, (_, token: string) => style.getPropertyValue(token).trim());
+  // Replace CSS variables only inside SVG tags/attributes, never inside text nodes.
+  const resolved = markup.replace(/<[^>]+>/g, (tag) =>
+    tag.replace(/var\((--[\w-]+)\)/g, (_, token: string) => style.getPropertyValue(token).trim()),
+  );
   probe.remove();
   return resolved;
 }

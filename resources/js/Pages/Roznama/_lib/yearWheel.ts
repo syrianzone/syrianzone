@@ -167,8 +167,15 @@ export const HIJRI_STARTS = [
   '2027-10-01', '2027-10-31', '2027-11-29', '2027-12-29', '2028-01-28',
 ].map(dayOf);
 
+const UMALQURA_FORMAT = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+  timeZone: 'UTC',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+});
+
 export interface HijriDay {
-  /** Position in HIJRI_STARTS. */
+  /** Position in HIJRI_STARTS, or -1 when resolved via Intl fallback outside the table. */
   at: number;
   day: number;
   /** 0-based. */
@@ -176,11 +183,30 @@ export interface HijriDay {
   year: number;
 }
 
+/** Number of days in a Hijri month within HIJRI_STARTS (29 or 30), or null outside it. */
+export function hijriMonthLength(year: number, month: number): number | null {
+  const index = (year - FIRST_HIJRI_YEAR) * 12 + month - 1;
+  if (index < 0 || index + 1 >= HIJRI_STARTS.length) return null;
+  return HIJRI_STARTS[index + 1] - HIJRI_STARTS[index];
+}
+
 export function hijri(day: number, off: number): HijriDay {
   const moved = day - off;
-  let at = HIJRI_STARTS.length - 1;
-  while (at > 0 && HIJRI_STARTS[at] > moved) at--;
-  return { at, day: moved - HIJRI_STARTS[at] + 1, month: at % 12, year: FIRST_HIJRI_YEAR + Math.floor(at / 12) };
+  const first = HIJRI_STARTS[0];
+  const last = HIJRI_STARTS[HIJRI_STARTS.length - 1];
+  if (moved >= first && moved < last) {
+    let at = HIJRI_STARTS.length - 2;
+    while (at > 0 && HIJRI_STARTS[at] > moved) at--;
+    return { at, day: moved - HIJRI_STARTS[at] + 1, month: at % 12, year: FIRST_HIJRI_YEAR + Math.floor(at / 12) };
+  }
+  const parts = Object.fromEntries(UMALQURA_FORMAT.formatToParts(utc(moved)).map((p) => [p.type, p.value]));
+  const parsedDay = Number(parts.day);
+  const parsedMonth = Number(parts.month);
+  const parsedYear = Number(parts.year);
+  if (Number.isFinite(parsedDay) && parsedMonth >= 1 && parsedMonth <= 12 && Number.isFinite(parsedYear)) {
+    return { at: -1, day: parsedDay, month: parsedMonth - 1, year: parsedYear };
+  }
+  return { at: -1, day: 1, month: 0, year: FIRST_HIJRI_YEAR };
 }
 
 /** The Hijri months a personal date can be set in, as `1448-09`. */
@@ -190,8 +216,10 @@ export const HIJRI_MONTH_OPTIONS = HIJRI_STARTS.slice(0, 20).map((_, i) => {
 });
 
 function hijriToDay(year: number, month: number, date: number, off: number): number | null {
+  const length = hijriMonthLength(year, month);
+  if (length === null || date < 1 || date > length) return null;
   const start = HIJRI_STARTS[(year - FIRST_HIJRI_YEAR) * 12 + month - 1];
-  return start === undefined ? null : start + date - 1 + off;
+  return start + date - 1 + off;
 }
 
 export const gregorianText = (day: number): string => `${utc(day).getUTCDate()} ${SYRIAN_MONTHS_AR[utc(day).getUTCMonth()]}`;
@@ -287,18 +315,29 @@ export function eventsByMonth(events: WheelEvent[], from: number): Array<{ key: 
 export const STORAGE_KEY = 'sz-year-wheel';
 export const emptyState = (): WheelState => ({ v: 'y', off: 0, p: [] });
 
+/** Truncate by Unicode code points so surrogate pairs (e.g. emojis) are never split. */
+export function truncateChars(text: string, max: number, ellipsis = false): string {
+  const chars = [...text];
+  if (chars.length <= max) return text;
+  return ellipsis ? `${chars.slice(0, max - 1).join('')}…` : chars.slice(0, max).join('');
+}
+
 export function parsePersonalDate(raw: unknown): PersonalDate | null {
   if (!raw || typeof raw !== 'object') return null;
   const p = raw as Record<string, unknown>;
   if (typeof p.n !== 'string' || !p.n.trim() || typeof p.d !== 'string') return null;
   const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(p.d);
   if (!m) return null;
+  const year = Number(m[1]);
   const month = Number(m[2]);
   const day = Number(m[3]);
-  const lastDay = p.h ? 30 : new Date(Date.UTC(Number(m[1]), month, 0)).getUTCDate();
-  if (month < 1 || month > 12 || day < 1 || day > lastDay) return null;
+  if (month < 1 || month > 12) return null;
+  const lastDay = p.h
+    ? (hijriMonthLength(year, month) ?? 30)
+    : new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (day < 1 || day > lastDay) return null;
   return {
-    n: p.n.trim().slice(0, MAX_NAME_LENGTH),
+    n: truncateChars(p.n.trim(), MAX_NAME_LENGTH),
     d: p.d,
     h: p.h ? 1 : 0,
     l: Math.min(MAX_LENGTH_DAYS, Math.max(1, Math.trunc(Number(p.l)) || 1)),

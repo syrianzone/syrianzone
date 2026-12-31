@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '@/Lib/themeTokens.testing';
 import { variableHolidays } from './variableHolidays';
 import {
-  EVENTS, HIJRI_STARTS, MAX_PERSONAL_DATES, addMonths, dayOf, decodeState, emptyState, encodeState, hijri, hijriText,
-  isoOf, mergeStates, parsePersonalDate, parseState, personalStarts, relativeText, seasonOf, utc, viewRange, wheelEvents,
-  type PersonalDate,
+  EVENTS, HIJRI_STARTS, MAX_PERSONAL_DATES, addMonths, dayOf, decodeState, emptyState, encodeState, hijri,
+  hijriMonthLength, hijriText, isoOf, mergeStates, parsePersonalDate, parseState, personalStarts, relativeText,
+  seasonOf, truncateChars, utc, viewRange, wheelEvents, type PersonalDate,
 } from './yearWheel';
 import { dayAtPoint, posterMarkup, wheelMarkup, angleOf } from './yearWheelSvg';
 
@@ -76,6 +76,28 @@ describe('saved state and links', () => {
     expect(code).toMatch(/^[\w-]+$/);
     expect(decodeState(code)).toEqual(state);
     expect(() => decodeState('%%%')).toThrow();
+  });
+
+  it('rejects invalid Hijri day 30 in 29-day months and converts dates outside HIJRI_STARTS', () => {
+    // Ramadan 1448 has 29 days (2027-02-08 to 2027-03-08).
+    expect(hijriMonthLength(1448, 9)).toBe(29);
+    expect(parsePersonalDate({ ...wedding, h: 1, d: '1448-09-30' })).toBeNull();
+    expect(parsePersonalDate({ ...wedding, h: 1, d: '1448-09-29' })).not.toBeNull();
+    // Outside HIJRI_STARTS: must never extrapolate day > 30.
+    const far = hijri(dayOf('2028-02-29'), 0);
+    expect(far.day).toBeGreaterThanOrEqual(1);
+    expect(far.day).toBeLessThanOrEqual(30);
+    expect(far.year).toBe(1449);
+  });
+
+  it('truncates by Unicode code points without splitting surrogate pairs', () => {
+    const emojis = '🎉'.repeat(45);
+    const truncated = truncateChars(emojis, 40);
+    expect(truncated).toBe('🎉'.repeat(40));
+    expect(truncated.isWellFormed()).toBe(true);
+    const withEllipsis = truncateChars(emojis, 30, true);
+    expect(withEllipsis).toBe(`${'🎉'.repeat(29)}…`);
+    expect(withEllipsis.isWellFormed()).toBe(true);
   });
 
   it('drops what it cannot trust', () => {

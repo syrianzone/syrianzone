@@ -10,7 +10,7 @@
 import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
 import {
   CATEGORIES, CATEGORY_IDS, HIJRI_MONTHS, HIJRI_STARTS, SEASON_LABELS, VIEWS, eventTokens, gregorianText, hijri,
-  hijriText, isWeekend, seasonSpans, utc, viewRange, weekdayName, type WheelEvent, type WheelState,
+  hijriText, isWeekend, seasonSpans, truncateChars, utc, viewRange, weekdayName, type WheelEvent, type WheelState,
 } from './yearWheel';
 
 export const WHEEL_VIEW_BOX = '0 -50 1000 1050';
@@ -194,7 +194,7 @@ export function posterMarkup(state: WheelState, events: WheelEvent[], ramadan: b
     const x = 950 - Math.floor(i / rows) * columnWidth;
     const y = top + (i % rows) * rowHeight + 14 * z;
     const { fill, text: on } = eventTokens(e);
-    const name = e.name.length > 30 ? `${e.name.slice(0, 29)}…` : e.name;
+    const name = truncateChars(e.name, 30, true);
     const one = e.start === e.end;
     const textX = x - 30 * z;
     out += `<circle cx="${x - 11 * z}" cy="${y}" r="${11 * z}" fill="${color(fill)}"/>`

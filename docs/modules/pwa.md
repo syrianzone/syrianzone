@@ -174,6 +174,8 @@ look like an official app.
   recipe of the day) are used only on the day they were saved, in Syria. After
   that the page shows its own failure message instead of an earlier day.
 - **The weather is never saved.** An old reading looks like the current one.
+- The news headlines come from the network; the saved copy opens only without
+  internet, and each headline carries its date.
 - Every other public answer shows the saved copy first and refreshes it.
 
 `resources/js/Components/savedCopy.test.ts` checks these.

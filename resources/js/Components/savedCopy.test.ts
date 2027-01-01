@@ -116,6 +116,25 @@ describe('answers that belong to one day', () => {
     });
 });
 
+describe('the news headlines', () => {
+    const FEED = '/api/v1/feed?source=jard';
+
+    it('shows today\'s headlines, not the ones from the last visit', async () => {
+        const sw = worker(async () => at('2026-12-27T18:00:00Z', 'today'));
+        await sw.save('RUNTIME_CACHE', FEED, at('2026-12-18T18:00:00Z', 'nine days ago'));
+
+        expect(await (await sw.get(FEED)).text()).toBe('today');
+        expect(await (await sw.saved('RUNTIME_CACHE', FEED))!.text()).toBe('today');
+    });
+
+    it('shows the saved headlines without internet', async () => {
+        const sw = worker(async () => { throw new TypeError('offline'); });
+        await sw.save('RUNTIME_CACHE', FEED, at('2026-12-26T18:00:00Z', 'yesterday'));
+
+        expect(await (await sw.get(FEED)).text()).toBe('yesterday');
+    });
+});
+
 describe('a page on a connection that hangs', () => {
     const page = (iso: string, headers: Record<string, string> = GUEST_PAGE) => at(iso, `<!DOCTYPE html><html lang="ar"><body><script>{"props":{}}</script>${PAGE_DATA}saved</body></html>`, headers);
     const PAGE_DATA = '<script data-page="app" type="application/json">{"component":"Phonebook/Index","props":{"errors":{}}}</script>';

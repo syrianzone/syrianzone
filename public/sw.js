@@ -40,13 +40,16 @@ const IMMUTABLE_PATH_PREFIXES = [
 // Public GET API endpoints that should work offline with stale-while-revalidate
 // (weather is not here: an old reading would look like the current one)
 const OFFLINE_API_PATHS = [
-    '/api/v1/feed',
     '/api/v1/transit/cities',
     '/api/v1/search/global',
     '/api/v1/places',
     '/api/v1/places/map',
     '/api/v1/hotels/map',
 ];
+
+// Headlines: the saved copy opens only without internet, or the board would
+// greet a returning visitor with the news of the last visit.
+const NEWS_API_PATH = '/api/v1/feed';
 
 // Answers for one day in Syria. A saved copy is used only on the day it was
 // saved: an earlier day's prayer times carry nothing that tells them apart.
@@ -263,6 +266,11 @@ self.addEventListener('fetch', (event) => {
 
     if (TODAY_API_PATHS.includes(url.pathname)) {
         event.respondWith(runtimeStaleWhileRevalidate(event.request, savedToday));
+        return;
+    }
+
+    if (url.pathname === NEWS_API_PATH) {
+        event.respondWith(runtimeNetworkFirst(event.request));
         return;
     }
 

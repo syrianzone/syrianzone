@@ -27,6 +27,19 @@ export type StopProperties = {
 }
 
 /**
+ * Stops close enough to be one place to a rider, as the server grouped them
+ * (`StopPlaces`). `id` is one of `stopIds`; a place more than one line serves
+ * is where a transfer happens.
+ */
+export type StopPlace = {
+  id: string
+  nameAr: string
+  coordinates: [number, number]
+  stopIds: string[]
+  routeIds: string[]
+}
+
+/**
  * The GeoJSON payloads the transit API sends. The properties are aliases (not
  * interfaces) so the collections are assignable to the `geojson` package types
  * MapLibre's `setData` and the shared map helpers accept.

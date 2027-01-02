@@ -3,8 +3,8 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapContext } from './MapContext';
 import { createBaseMap, type ControlsCorner } from './createMap';
-import { resolveBasemapStyle } from './resolveStyle';
-import { useMapStyle } from './useMapStyle';
+import { BASEMAP_STYLES } from './resolveStyle';
+import { useColorScheme, type ColorScheme } from '@/Lib/theme';
 
 export interface MapCanvasProps {
   children: ReactNode;
@@ -19,6 +19,8 @@ export interface MapCanvasProps {
   controls?: ControlsCorner;
   /** Called once if MapLibre emits an error before the initial style loads. */
   onInitialLoadError?: () => void;
+  /** A feature's own basemap, one style per scheme. Defaults to the site's. */
+  styles?: Record<ColorScheme, string>;
   className?: string;
 }
 
@@ -32,6 +34,7 @@ export function MapCanvas({
   maxZoom,
   controls,
   onInitialLoadError,
+  styles = BASEMAP_STYLES,
   className,
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -39,9 +42,9 @@ export function MapCanvas({
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const [styleVersion, setStyleVersion] = useState(0);
   const styleRef = useRef('');
-  const { scheme, styleUrl } = useMapStyle();
-  const schemeRef = useRef(scheme);
-  schemeRef.current = scheme;
+  const scheme = useColorScheme();
+  const styleUrl = styles[scheme];
+  const initialStyleRef = useRef(styleUrl);
   const onInitialLoadErrorRef = useRef(onInitialLoadError);
   onInitialLoadErrorRef.current = onInitialLoadError;
 
@@ -60,7 +63,7 @@ export function MapCanvas({
 
     const mapInstance = createBaseMap({
       container: containerRef.current,
-      scheme: schemeRef.current,
+      style: initialStyleRef.current,
       center: initCenter,
       zoom: initZoom,
       bounds: initBounds,
@@ -71,7 +74,7 @@ export function MapCanvas({
       fadeDuration: 0,
       maxTileCacheSize: 50,
     });
-    styleRef.current = resolveBasemapStyle(schemeRef.current);
+    styleRef.current = initialStyleRef.current;
 
     let loaded = false;
     let initialErrorReported = false;
@@ -109,7 +112,7 @@ export function MapCanvas({
   // One style per scheme, applied to the existing instance: switching theme must
   // not throw away the map's camera, sources or selection.
   useEffect(() => {
-    if (!map || !styleUrl) return;
+    if (!map) return;
     if (styleRef.current === styleUrl) return;
     styleRef.current = styleUrl;
     map.setStyle(styleUrl);

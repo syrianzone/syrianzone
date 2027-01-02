@@ -7,7 +7,9 @@ export type ControlsCorner = 'bottom-left' | 'bottom-right';
 
 export interface BaseMapOptions {
   container: HTMLElement;
-  scheme: ColorScheme;
+  /** The basemap by scheme, or a feature's own style in its place. */
+  scheme?: ColorScheme;
+  style?: string;
   center?: [number, number];
   zoom?: number;
   bounds?: maplibregl.LngLatBoundsLike;
@@ -56,7 +58,7 @@ export function createBaseMap(options: BaseMapOptions): maplibregl.Map {
 
   const mapOptions: maplibregl.MapOptions = {
     container: options.container,
-    style: resolveBasemapStyle(options.scheme),
+    style: options.style ?? resolveBasemapStyle(options.scheme ?? 'light'),
     center: options.center ?? [38.0, 35.0],
     zoom: options.zoom ?? 6.2,
     attributionControl: false,

@@ -180,7 +180,14 @@ test('the map payload carries one colour key and no phantom stop fields', functi
             'id' => 'stop-homs-colour',
             'nameAr' => 'موقف اللون',
             'routeIds' => ['route-homs-colour'],
-        ]);
+        ])
+        ->and($map['places'])->toBe([[
+            'id' => 'stop-homs-colour',
+            'nameAr' => 'موقف اللون',
+            'coordinates' => [36.72, 34.73],
+            'stopIds' => ['stop-homs-colour'],
+            'routeIds' => ['route-homs-colour'],
+        ]]);
 });
 
 test('the landing page and the studio carry the city list from the table', function () {

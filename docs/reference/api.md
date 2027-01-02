@@ -380,7 +380,7 @@ Public, unauthenticated read API over published transit data (cities, routes, st
 
 - **Combined Damascus metro network**: `damascus` and `rif-dimashq` are served as one unified network because transit lines cross the boundary. Requesting either ID returns both.
 - **Unknown city ID**: Returns `404` `{ "message": "City not found." }` (never a cached empty `200`).
-- **Map Vector Tiles**: Every MapLibre map in the frontend resolves its basemap from `Components/map/resolveStyle.ts` to `/styles/styles/dark-matter-vector.json` (dark scheme) or `/styles/styles/light-vector.json` (light scheme), which load vector tiles from `https://tiles.basemaps.cartocdn.com/vector/carto.streets/v1/tiles.json` (`openmaptiles` schema).
+- **Map Vector Tiles**: The transit maps draw our own Protomaps archive once `basemap_archive` is set (see [the transit module](../modules/transit.md#the-basemap)). Every other MapLibre map, and transit until then, resolves its basemap from `Components/map/resolveStyle.ts` to `/styles/styles/dark-matter-vector.json` (dark scheme) or `/styles/styles/light-vector.json` (light scheme), which load vector tiles from `https://tiles.basemaps.cartocdn.com/vector/carto.streets/v1/tiles.json` (`openmaptiles` schema).
 
 ### Transit Endpoints Summary
 
@@ -388,7 +388,7 @@ Public, unauthenticated read API over published transit data (cities, routes, st
 |---|---|---|---|---|
 | `GET /api/v1/transit/cities` | `api.v1.transit.cities.index` | Public | `60/min` | All cities with published route counts, bounds, and SVG governorate icon |
 | `GET /api/v1/transit/cities/{id}/routes` | `api.v1.transit.cities.routes.index` | Public | `60/min` | Published routes for a city (`stopsCount` is always an integer) |
-| `GET /api/v1/transit/cities/{id}/map-data` | `api.v1.transit.cities.map-data` | Public | `60/min` | Full GeoJSON `FeatureCollection`s for `routes` (`LineString`) and `stops` (`Point`) |
+| `GET /api/v1/transit/cities/{id}/map-data` | `api.v1.transit.cities.map-data` | Public | `60/min` | Full GeoJSON `FeatureCollection`s for `routes` (`LineString`) and `stops` (`Point`), and `places`: stops that stand together, grouped under the name most of them carry |
 | `GET /api/v1/transit/stops/nearby` | `api.v1.transit.stops.nearby` | Public | `60/min` | Stops within `radius` (`1..5000`m, default `500`) of `lat` & `lng` |
 | `GET /api/v1/transit/search` | `api.v1.transit.search` | Public | `60/min` | Search routes and stops by `q` and optional `city_id` |
 | `GET /api/v1/transit/pois` | `api.v1.transit.pois.index` | Public | `60/min` | Nearby points of interest (Photon OSM + Google Places fallback, 24h cache) |

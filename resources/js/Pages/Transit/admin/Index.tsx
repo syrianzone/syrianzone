@@ -1,139 +1,27 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react'
-import { useIsMobile } from '@/Lib/useIsMobile'
-import type maplibregl from 'maplibre-gl'
-import 'maplibre-gl/dist/maplibre-gl.css'
-import type { FeatureCollection } from 'geojson'
-import { useAdminDrafts, useMapData } from '../_hooks/useMapData'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { router } from '@inertiajs/react';
-import { createBaseMap } from '@/Components/map/createMap'
-import { useMapStyle } from '@/Components/map/useMapStyle'
-import { resolveBasemapStyle } from '@/Components/map/resolveStyle'
-import { featureCollectionBounds, normalizeFeatureCollection } from '@/Components/map/geo'
-import { useMapColors } from '@/Components/map/mapColors'
-import { ROUTE_COLOR_COUNT, ROUTE_PALETTE, TRANSIT_MAP_COLORS, getRouteColor, buildColorMatch } from '../_lib/mapColors'
-import { transitCities } from '@/Domain/transit/api'
-import type { TransitCity } from '@/Domain/transit/types'
-import type { ActivityLog, Draft, PublishedRoute, RouteStop } from '../_types/admin'
-import '../transit.css'
+import { BottomSheet } from '@/Components/BottomSheet'
 import AdminLayout from '@/Components/admin/AdminLayout'
-import { useCan } from '@/Lib/useCan'
-import { Button } from '@/Components/ui/button'
-import { Badge } from '@/Components/ui/badge'
-import { Card, CardHeader, CardTitle, CardContent } from '@/Components/ui/card'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs'
-import { Input } from '@/Components/ui/input'
-import { Textarea } from '@/Components/ui/textarea'
-import { ScrollArea } from '@/Components/ui/scroll-area'
-import { FilterChip } from '@/Components/ui/filter-chip'
-import { notify } from '@/Lib/notify'
-import { apiErrorMessage } from '@/Lib/api'
-import { formatGregorianSyrianShort } from '@/Lib/syrian-date'
-import { transitApi } from '../_lib/api'
-import { transitAdminApi } from '@/Domain/transit/api'
-import { Separator } from '@/Components/ui/separator'
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
-} from '@/Components/ui/select'
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
-} from '@/Components/ui/dialog'
-import {
-  CheckCircle2, XCircle, EyeOff,
-  GitMerge, GitBranch, MoveRight, Map, Loader2,
-  Route, Users, History, Pencil, Upload, Trash2
-} from 'lucide-react'
-import ImportTab from './ImportTab'
+import { normalizeFeatureCollection } from '@/Components/map/geo'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs'
 import { useAuth } from '@/Contexts/AuthContext'
+import { notify } from '@/Lib/notify'
+import { useCan } from '@/Lib/useCan'
+import { useIsMobile } from '@/Lib/useIsMobile'
+import type { AdminShape } from '../_components/admin/AdminMap'
+import { DraftList, DraftView, nextPending, type DraftFilter } from '../_components/admin/Drafts'
+import { Logs } from '../_components/admin/Logs'
+import { RouteList, RouteView } from '../_components/admin/Routes'
+import { useAdminDrafts, useMapData } from '../_hooks/useMapData'
+import { useAdminActions, useAdminCities, useAdminLogs, useAdminRoutes, useRouteGeoJson } from '../_hooks/useTransitAdmin'
+import type { Draft } from '../_types/admin'
+import ImportTab from './ImportTab'
+import '../transit.css'
 
-const STATUS_LABELS: Record<Draft['status'], string> = {
-  pending: 'قيد الانتظار',
-  approved: 'مقبول',
-  rejected: 'مرفوض',
-}
+const loadMap = () => import('../_components/admin/AdminMap')
+const AdminMap = lazy(loadMap)
 
-function pickNextPendingDraft(drafts: Draft[], statusFilter: string, cityFilter: string, actedId: number): Draft | null {
-  const queue = drafts
-    .filter((d) => statusFilter === 'all' || d.status === statusFilter)
-    .filter((d) => cityFilter === 'all' || d.city_id === cityFilter)
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-  return (
-    queue.slice(queue.findIndex((d) => d.id === actedId) + 1).find((d) => d.status === 'pending') ??
-    queue.find((d) => d.status === 'pending' && d.id !== actedId) ??
-    null
-  )
-}
-
-const ROUTE_STATUS_LABELS: Record<PublishedRoute['status'], string> = {
-  published: 'منشور',
-  disapproved: 'معطل',
-  hidden: 'مخفي',
-}
-
-const LOG_ACTION_LABELS: Record<string, string> = {
-  approved: 'موافقة ونشر',
-  rejected: 'رفض مسودة',
-  disapproved: 'تعطيل خط',
-  restored: 'تفعيل خط',
-  hidden: 'إخفاء خط',
-  admin_updated: 'تعديل بيانات',
-  imported: 'استيراد خريطة',
-  combined: 'دمج خطين',
-  split: 'تقسيم خط',
-  moved: 'نقل لمدينة',
-  created: 'إنشاء',
-  updated: 'تحديث',
-  deleted: 'حذف خط',
-}
-
-function stopCount(draft: Draft): number {
-  return normalizeFeatureCollection(draft.geojson).features.filter((feature) => feature.geometry.type === 'Point').length
-}
-
-function LogIcon({ action }: { action: string }) {
-  switch (action) {
-    case 'approved': return <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
-    case 'rejected':
-    case 'disapproved':
-    case 'deleted': return <XCircle className="h-3.5 w-3.5 text-red-500" />
-    case 'restored': return <CheckCircle2 className="h-3.5 w-3.5 text-blue-500" />
-    case 'hidden': return <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />
-    case 'combined': return <GitMerge className="h-3.5 w-3.5 text-purple-500" />
-    case 'split': return <GitBranch className="h-3.5 w-3.5 text-pink-500" />
-    case 'moved': return <MoveRight className="h-3.5 w-3.5 text-teal-500" />
-    case 'imported': return <Upload className="h-3.5 w-3.5 text-amber-500" />
-    case 'admin_updated':
-    case 'updated': return <Pencil className="h-3.5 w-3.5 text-sky-500" />
-    default: return <History className="h-3.5 w-3.5 text-muted-foreground" />
-  }
-}
-
-function TransitAdminPageContent() {
-  const mapContainer = useRef<HTMLDivElement>(null)
-  const mapRef = useRef<maplibregl.Map | null>(null)
-  const [mapReady, setMapReady] = useState(false)
-  const [styleVersion, setStyleVersion] = useState(0)
-  const styleRef = useRef('')
-  const { scheme, styleUrl } = useMapStyle()
-  const schemeRef = useRef(scheme)
-  schemeRef.current = scheme
-  const mapColors = useMapColors(TRANSIT_MAP_COLORS)
-  const mapColorsRef = useRef(mapColors)
-  mapColorsRef.current = mapColors
-  const [selectedDraft, setSelectedDraft] = useState<Draft | null>(null)
-  const [statusFilter, setStatusFilter] = useState<string>('all')
-  const [cityFilter, setCityFilter] = useState('all')
-  const [rejectOpen, setRejectOpen] = useState(false)
-  const [rejectReason, setRejectReason] = useState('')
-  const [actionLoading, setActionLoading] = useState(false)
-  const [mobileView, setMobileView] = useState<'list' | 'map'>('list')
-  // Below lg the list view collapses the map to h-0/opacity-0 (it stays mounted
-  // so MapLibre keeps real dimensions); inert keeps its controls out of the tab
-  // order. Applied after mount so the server markup still hydrates.
-  const isBelowLg = useIsMobile('lg')
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
-  const mapHidden = mounted && isBelowLg && mobileView === 'list'
+function TransitAdmin() {
   const can = useCan()
   const { canInCity, allowedTransitCities } = useAuth()
   const canReviewDrafts = can('transit.review_drafts')
@@ -141,1151 +29,167 @@ function TransitAdminPageContent() {
   const canRejectDrafts = can('transit.reject')
   const canEditRoutes = can('transit.edit_routes')
   const canDeleteRoutes = can('transit.delete_routes')
-  const [adminTab, setAdminTab] = useState<string>(() => (canReviewDrafts ? 'drafts' : 'routes'))
 
-  const [publishedRoutes, setPublishedRoutes] = useState<PublishedRoute[]>([])
-  const [loadingRoutes, setLoadingRoutes] = useState(false)
-  const [selectedRoute, setSelectedRoute] = useState<PublishedRoute | null>(null)
-  const [selectedRouteGeoJson, setSelectedRouteGeoJson] = useState<FeatureCollection | null>(null)
-  const [routeSearchQuery, setRouteSearchQuery] = useState('')
-  const [routeCityFilter, setRouteCityFilter] = useState('all')
-  const [routeStatusFilter, setRouteStatusFilter] = useState<string>('all')
-  const [logs, setLogs] = useState<ActivityLog[]>([])
-  const [loadingLogs, setLoadingLogs] = useState(false)
-  const [cities, setCities] = useState<TransitCity[]>([])
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
-
-  const allowedCities = allowedTransitCities()
-  const scopeRestricted = allowedCities !== null
-  const visibleCities = scopeRestricted ? cities.filter(c => allowedCities!.includes(c.id)) : cities
-  const cityLabel = (id?: string | null) => cities.find(c => c.id === id)?.nameAr ?? id ?? ''
-  const cityInScope = (cityId?: string | null) => allowedCities === null || (!!cityId && allowedCities.includes(cityId))
-  // transit.edit_routes is the whole test; server side the same capability is
-  // checked by TransitStudioController::canEditDraft() plus the governorate scope.
-  const canStudioEdit = (cityId?: string | null) => cityInScope(cityId) && canInCity('transit.edit_routes', cityId)
-
-  const [isCombineModalOpen, setIsCombineModalOpen] = useState(false)
-  const [combineCityId, setCombineCityId] = useState('')
-  const [combineRouteAId, setCombineRouteAId] = useState('')
-  const [combineRouteBId, setCombineRouteBId] = useState('')
-  const [combineNameAr, setCombineNameAr] = useState('')
-  const [combineNameEn, setCombineNameEn] = useState('')
-  const [combinePrice, setCombinePrice] = useState('')
-
-  const [isSplitModalOpen, setIsSplitModalOpen] = useState(false)
-  const [splitAtStopId, setSplitAtStopId] = useState('')
-  const [splitNameAAr, setSplitNameAAr] = useState('')
-  const [splitNameAEn, setSplitNameAEn] = useState('')
-  const [splitNameBAr, setSplitNameBAr] = useState('')
-  const [splitNameBEn, setSplitNameBEn] = useState('')
-  const [routeStops, setRouteStops] = useState<RouteStop[]>([])
-
-  const [isMoveModalOpen, setIsMoveModalOpen] = useState(false)
-  const [targetCityId, setTargetCityId] = useState('')
-
-  const [isEditRouteModalOpen, setIsEditRouteModalOpen] = useState(false)
-  const [editRouteNameAr, setEditRouteNameAr] = useState('')
-  const [editRouteNameEn, setEditRouteNameEn] = useState('')
-  const [editRoutePrice, setEditRoutePrice] = useState('')
-  const [editRouteColorIndex, setEditRouteColorIndex] = useState<number>(0)
-  const [approveColorIndex, setApproveColorIndex] = useState<number>(0)
-
-  const [importPreviewGeoJson, setImportPreviewGeoJson] = useState<unknown>(null)
-  const [importColorIndex, setImportColorIndex] = useState<number>(0)
-  const [importCityId, setImportCityId] = useState<string | undefined>(undefined)
+  const [tab, setTab] = useState(canReviewDrafts ? 'drafts' : 'routes')
+  const [filter, setFilter] = useState<DraftFilter>({ status: 'all', city: 'all' })
+  const [draftId, setDraftId] = useState<number | null>(null)
+  const [color, setColor] = useState(0)
+  const [routeId, setRouteId] = useState<string | null>(null)
+  const [preview, setPreview] = useState<{ geojson: unknown; colorIndex: number; cityId?: string } | null>(null)
 
   const queryClient = useQueryClient()
-  // Drafts listing is tagged transit.review_drafts, so an operator without it
-  // must not fire the drafts fetch (which would 403 on arrival).
-  const { data: drafts = [], isLoading, error: draftsError } = useAdminDrafts(canReviewDrafts)
+  const actions = useAdminActions()
+  const drafts = useAdminDrafts(canReviewDrafts)
+  const routes = useAdminRoutes(tab === 'routes')
+  const logs = useAdminLogs(tab === 'logs')
+  const { data: allCities = [] } = useAdminCities()
 
-  const activeCityId = adminTab === 'drafts' ? selectedDraft?.city_id : adminTab === 'import' ? importCityId : selectedRoute?.city_id
-  const { data: refData } = useMapData(activeCityId)
+  const allowed = allowedTransitCities()
+  const cities = allowed === null ? allCities : allCities.filter((city) => allowed.includes(city.id))
+  const draft = tab === 'drafts' ? (drafts.data?.find((row) => row.id === draftId) ?? null) : null
+  const route = tab === 'routes' ? (routes.data?.find((row) => row.id === routeId) ?? null) : null
+  const { data: routeGeoJson } = useRouteGeoJson(route?.id ?? null)
+  const { data: network } = useMapData(draft?.city_id ?? route?.city_id ?? (tab === 'import' ? preview?.cityId : undefined))
 
-  const showToast = useCallback((msg: string, ok = true, href?: string, linkLabel?: string) => {
-    if (!ok) {
-      notify.error(msg)
-      return
-    }
-    if (href) {
-      notify.success(msg, {
-        duration: 8000,
-        action: { label: linkLabel ?? 'عرض', onClick: () => router.visit(href) },
-      })
-      return
-    }
-    notify.success(msg)
+  useEffect(() => {
+    // A failure here shows again when lazy() imports it for real.
+    loadMap().catch(() => {})
   }, [])
 
-  useEffect(() => {
-    transitCities()
-      .then(setCities)
-      .catch((e) => notify.error(apiErrorMessage(e)))
-  }, [])
-
-  const fetchRoutes = useCallback(async (): Promise<PublishedRoute[]> => {
-    setLoadingRoutes(true)
-    try {
-      const rows = await transitApi.adminRoutes()
-      setPublishedRoutes(rows)
-      return rows
-    } catch (e) {
-      notify.error(apiErrorMessage(e))
-      return []
-    } finally { setLoadingRoutes(false) }
-  }, [])
-
-  useEffect(() => {
-    if (!canReviewDrafts) {
-      void fetchRoutes()
+  const shape = useMemo<AdminShape | null>(() => {
+    if (draft) return { key: `draft:${draft.id}`, data: normalizeFeatureCollection(draft.geojson), colorIndex: color, replaces: draft.route_id }
+    if (route && routeGeoJson) return { key: `route:${route.id}`, data: normalizeFeatureCollection(routeGeoJson), colorIndex: route.color_index ?? 0, replaces: route.id }
+    if (tab === 'import' && preview?.geojson) {
+      const data = normalizeFeatureCollection(preview.geojson)
+      return { key: `import:${JSON.stringify(data.features[0]?.geometry).slice(0, 80)}`, data, colorIndex: preview.colorIndex, replaces: null }
     }
-  }, [canReviewDrafts, fetchRoutes])
+    return null
+  }, [draft, color, route, routeGeoJson, tab, preview])
 
-  const fetchLogs = useCallback(async () => {
-    setLoadingLogs(true)
-    try {
-      setLogs(await transitApi.adminRouteLogs())
-    } catch (e) {
-      notify.error(apiErrorMessage(e))
-    } finally { setLoadingLogs(false) }
-  }, [])
-
-  // The basemap's runtime sources and layers are re-added on every `style.load`:
-  // setStyle() (a theme switch) drops them, and re-creating the map instead would
-  // throw away the camera, the loaded data and the current selection.
-  const addMapLayers = useCallback((map: maplibregl.Map) => {
-    const empty: FeatureCollection = { type: 'FeatureCollection', features: [] }
-    const colors = mapColorsRef.current
-    if (!map.getSource('ref-routes')) {
-      map.addSource('ref-routes', { type: 'geojson', data: empty })
-      map.addLayer({ id: 'ref-layer-routes', type: 'line', source: 'ref-routes', paint: { 'line-color': buildColorMatch(), 'line-width': 3, 'line-opacity': 0.45 } })
-      map.addLayer({ id: 'ref-layer-routes-hit', type: 'line', source: 'ref-routes', paint: { 'line-width': 16, 'line-opacity': 0 } })
-    }
-    if (!map.getSource('ref-stops')) {
-      map.addSource('ref-stops', { type: 'geojson', data: empty })
-      map.addLayer({ id: 'ref-layer-stops', type: 'circle', source: 'ref-stops', paint: { 'circle-radius': 4, 'circle-color': colors.gold, 'circle-opacity': 0.35 } })
-    }
-    if (!map.getSource('draft-source')) {
-      map.addSource('draft-source', { type: 'geojson', data: empty })
-      map.addLayer({
-        id: 'draft-line', type: 'line', source: 'draft-source',
-        layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': colors.gold, 'line-width': 5, 'line-opacity': 0.9 },
-      })
-      map.addLayer({
-        id: 'draft-points', type: 'circle', source: 'draft-source',
-        paint: { 'circle-radius': 5, 'circle-color': colors.pomegranate, 'circle-stroke-width': 1.5, 'circle-stroke-color': colors.markerStroke },
-        filter: ['==', '$type', 'Point'],
-      })
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!mapContainer.current || mapRef.current) return
-
-    const map = createBaseMap({
-      container: mapContainer.current,
-      scheme: schemeRef.current,
-      center: [36.29, 33.51],
-      zoom: 7,
-      controls: 'bottom-right',
-    })
-    styleRef.current = resolveBasemapStyle(schemeRef.current)
-
-    map.on('style.load', () => {
-      addMapLayers(map)
-      setStyleVersion(v => v + 1)
-    })
-    map.on('load', () => {
-      mapRef.current = map
-      setMapReady(true)
-    })
-    return () => {
-      map.remove()
-      mapRef.current = null
-      setMapReady(false)
-    }
-  }, [addMapLayers])
-
-  useEffect(() => {
-    if (!mapReady || !mapRef.current) return
-    if (styleRef.current === styleUrl) return
-    styleRef.current = styleUrl
-    mapRef.current.setStyle(styleUrl)
-  }, [mapReady, styleUrl])
-
-  useEffect(() => {
-    if (!mapReady || !mapRef.current) return
-    const src = mapRef.current.getSource('draft-source') as maplibregl.GeoJSONSource | undefined
-    let geojsonData: FeatureCollection = { type: 'FeatureCollection', features: [] }
-    if (adminTab === 'drafts') {
-      geojsonData = normalizeFeatureCollection(selectedDraft?.geojson)
-    } else if (adminTab === 'routes') {
-      geojsonData = normalizeFeatureCollection(selectedRouteGeoJson)
-    } else if (adminTab === 'import') {
-      geojsonData = normalizeFeatureCollection(importPreviewGeoJson)
-    }
-    src?.setData(geojsonData)
-
-    const bounds = featureCollectionBounds(geojsonData)
-    if (bounds) {
-      mapRef.current.fitBounds(bounds, { padding: 80, maxZoom: 15, duration: 800 })
-    }
-  }, [mapReady, styleVersion, selectedDraft, selectedRouteGeoJson, importPreviewGeoJson, adminTab])
-
-  useEffect(() => {
-    if (!mapReady || !mapRef.current) return
-    const map = mapRef.current
-
-    let color = mapColors.gold
-    if (adminTab === 'drafts' && selectedDraft) {
-      color = getRouteColor(approveColorIndex)
-    } else if (adminTab === 'routes' && selectedRoute) {
-      color = getRouteColor(selectedRoute.color_index ?? 0)
-    } else if (adminTab === 'import' && importPreviewGeoJson) {
-      color = getRouteColor(importColorIndex)
-    }
-
-    if (map.getLayer('draft-line')) {
-      map.setPaintProperty('draft-line', 'line-color', color)
-      map.setPaintProperty('draft-line', 'line-width', 5)
-      map.setPaintProperty('draft-line', 'line-opacity', 0.9)
-    }
-    if (map.getLayer('draft-points')) {
-      map.setPaintProperty('draft-points', 'circle-color', color)
-    }
-
-    if (map.getLayer('ref-layer-routes')) {
-      const isSelected = (adminTab === 'drafts' && !!selectedDraft) || (adminTab === 'routes' && !!selectedRoute) || (adminTab === 'import' && !!importPreviewGeoJson)
-      map.setPaintProperty('ref-layer-routes', 'line-opacity', isSelected ? 0.15 : 0.45)
-      map.setPaintProperty('ref-layer-routes', 'line-width', 3)
-    }
-  }, [mapReady, styleVersion, adminTab, approveColorIndex, selectedRoute, selectedDraft, importPreviewGeoJson, importColorIndex, mapColors])
-
-  useEffect(() => {
-    if (!mapReady || !mapRef.current) return
-    const empty: FeatureCollection = { type: 'FeatureCollection', features: [] }
-    ;(mapRef.current.getSource('ref-routes') as maplibregl.GeoJSONSource | undefined)?.setData(refData?.routes ?? empty)
-    ;(mapRef.current.getSource('ref-stops') as maplibregl.GeoJSONSource | undefined)?.setData(refData?.stops ?? empty)
-  }, [mapReady, styleVersion, refData])
-
-  const handleApprove = useCallback(async (id: number, colorIndex?: number) => {
-    setActionLoading(true)
-    const selectedColor = colorIndex ?? approveColorIndex
-    try {
-      const data = await transitAdminApi.approveDraft(id, selectedColor)
-      const route = data?.route
-      showToast(
-        'تمت الموافقة على المسار ونشره',
-        true,
-        route?.id && route?.city_id ? `/transit/city/${route.city_id}?route=${route.id}` : undefined,
-        'عرض الخط',
-      )
-      setSelectedDraft(pickNextPendingDraft(drafts, statusFilter, cityFilter, id))
-      queryClient.invalidateQueries({ queryKey: ['admin-drafts'] })
-      queryClient.invalidateQueries({ queryKey: ['mapData'] })
-      queryClient.invalidateQueries({ queryKey: ['routes'] })
-    } catch (e) { showToast(apiErrorMessage(e), false) } finally { setActionLoading(false) }
-  }, [approveColorIndex, showToast, queryClient, drafts, statusFilter, cityFilter])
-
-  const handleRejectConfirm = useCallback(async () => {
-    if (!selectedDraft) return
-    setActionLoading(true)
-    try {
-      await transitAdminApi.rejectDraft(selectedDraft.id, rejectReason.trim() || null)
-      showToast('تم رفض المسار');
-      setSelectedDraft(pickNextPendingDraft(drafts, statusFilter, cityFilter, selectedDraft.id));
-      setRejectOpen(false);
-      setRejectReason('');
-      queryClient.invalidateQueries({ queryKey: ['admin-drafts'] });
-      queryClient.invalidateQueries({ queryKey: ['mapData'] });
-      queryClient.invalidateQueries({ queryKey: ['routes'] });
-    } catch (e) { showToast(apiErrorMessage(e), false) } finally { setActionLoading(false) }
-  }, [selectedDraft, rejectReason, showToast, queryClient, drafts, statusFilter, cityFilter])
-
-  // Picking routes in quick succession must not let an older route's full
-  // geometry arrive last and replace the newer selection on the map.
-  const routeRequestRef = useRef(0)
-  const handleSelectRoute = useCallback(async (route: PublishedRoute) => {
-    const requestId = ++routeRequestRef.current
-    setSelectedRoute(route)
-    setMobileView('map')
-
-    const featureFromRef = refData?.routes?.features?.find(f => String(f.properties?.id) === String(route.id))
-    if (featureFromRef) {
-      const geojson = normalizeFeatureCollection({ type: 'FeatureCollection', features: [featureFromRef] })
-      setSelectedRouteGeoJson(geojson)
-      if (mapRef.current) {
-        const bounds = featureCollectionBounds(geojson)
-        if (bounds) mapRef.current.fitBounds(bounds, { padding: 80, maxZoom: 15, duration: 800 })
-      }
-    }
-
-    try {
-      const full = await transitApi.routeGeoJson(route.id)
-      if (requestId !== routeRequestRef.current) return
-      const fullGeojson = normalizeFeatureCollection(full)
-      setSelectedRouteGeoJson(fullGeojson)
-      if (mapRef.current) {
-        const bounds = featureCollectionBounds(fullGeojson)
-        if (bounds) mapRef.current.fitBounds(bounds, { padding: 80, maxZoom: 15, duration: 800 })
-      }
-    } catch { /* the memory geometry above is already drawn */ }
-  }, [refData])
-
-  const handleUpdateStatus = useCallback(async (routeId: string, newStatus: string) => {
-    setActionLoading(true)
-    try {
-      await transitApi.updateRouteStatus(routeId, newStatus)
-      showToast('تم تحديث حالة الخط')
-      fetchRoutes()
-      if (selectedRoute?.id === routeId) setSelectedRoute(p => p ? { ...p, status: newStatus as PublishedRoute['status'] } : null)
-    } catch (e) { showToast(apiErrorMessage(e), false) } finally { setActionLoading(false) }
-  }, [fetchRoutes, selectedRoute, showToast])
-
-  const handleMoveRoute = useCallback(async () => {
-    if (!selectedRoute) return
-    setActionLoading(true)
-    try {
-      await transitApi.moveRoute(selectedRoute.id, targetCityId)
-      showToast('تم نقل الخط'); setIsMoveModalOpen(false); setSelectedRoute(null); setSelectedRouteGeoJson(null); fetchRoutes()
-    } catch (e) { showToast(apiErrorMessage(e), false) } finally { setActionLoading(false) }
-  }, [selectedRoute, targetCityId, fetchRoutes, showToast])
-
-  const handleCombineRoutes = useCallback(async () => {
-    setActionLoading(true)
-    try {
-      await transitApi.combineRoutes({
-        route_a_id: combineRouteAId,
-        route_b_id: combineRouteBId,
-        name_ar: combineNameAr.trim(),
-        name_en: combineNameEn.trim() || null,
-        price: combinePrice ? parseInt(combinePrice) : null,
-      })
-      showToast('تم دمج الخطين'); setIsCombineModalOpen(false); setCombineRouteAId(''); setCombineRouteBId(''); setCombineNameAr(''); setCombineNameEn(''); setCombinePrice(''); fetchRoutes()
-    } catch (e) { showToast(apiErrorMessage(e), false) } finally { setActionLoading(false) }
-  }, [combineRouteAId, combineRouteBId, combineNameAr, combineNameEn, combinePrice, fetchRoutes, showToast])
-
-  const handleSplitRoute = useCallback(async () => {
-    if (!selectedRoute) return
-    setActionLoading(true)
-    try {
-      await transitApi.splitRoute({
-        route_id: selectedRoute.id,
-        split_stop_id: splitAtStopId,
-        name_a_ar: splitNameAAr.trim(),
-        name_a_en: splitNameAEn.trim() || null,
-        name_b_ar: splitNameBAr.trim(),
-        name_b_en: splitNameBEn.trim() || null,
-      })
-      showToast('تم تقسيم الخط'); setIsSplitModalOpen(false); setSelectedRoute(null); setSelectedRouteGeoJson(null); fetchRoutes()
-    } catch (e) { showToast(apiErrorMessage(e), false) } finally { setActionLoading(false) }
-  }, [selectedRoute, splitAtStopId, splitNameAAr, splitNameAEn, splitNameBAr, splitNameBEn, fetchRoutes, showToast])
-
-  const handleUpdateRoute = useCallback(async () => {
-    if (!selectedRoute) return
-    setActionLoading(true)
-    let success = false
-    try {
-      await transitApi.updateRoute(selectedRoute.id, {
-        name_ar: editRouteNameAr.trim() || undefined,
-        name_en: editRouteNameEn.trim() || null,
-        color_index: editRouteColorIndex,
-        price_new: editRoutePrice ? parseInt(editRoutePrice) : null,
-      })
-      success = true
-    } catch (e) {
-      showToast(apiErrorMessage(e), false)
-    } finally {
-      setActionLoading(false)
-    }
-
-    if (success) {
-      showToast('تم تحديث الخط')
-      setIsEditRouteModalOpen(false)
-      const updatedRoute = {
-        ...selectedRoute,
-        name_ar: editRouteNameAr.trim() || selectedRoute.name_ar,
-        name_en: editRouteNameEn.trim() || null,
-        color_index: editRouteColorIndex,
-        price_new: editRoutePrice ? parseInt(editRoutePrice) : selectedRoute.price_new,
-      }
-      setSelectedRoute(updatedRoute)
-      setPublishedRoutes(prev => prev.map(r => r.id === selectedRoute.id ? { ...r, color_index: editRouteColorIndex, name_ar: editRouteNameAr.trim() || r.name_ar } : r))
-
-      try {
-        setSelectedRouteGeoJson(normalizeFeatureCollection(await transitApi.routeGeoJson(selectedRoute.id)))
-      } catch { /* the previously drawn geometry stays on the map */ }
-
-      queryClient.invalidateQueries({ queryKey: ['mapData'] })
-      queryClient.invalidateQueries({ queryKey: ['routes'] })
-      await fetchRoutes()
-    }
-  }, [selectedRoute, editRouteNameAr, editRouteNameEn, editRouteColorIndex, editRoutePrice, fetchRoutes, showToast, queryClient])
-
-  const handleQuickUpdateColor = useCallback(async (newColorIndex: number) => {
-    if (!selectedRoute) return
-    setActionLoading(true)
-    let success = false
-    try {
-      await transitApi.updateRoute(selectedRoute.id, { color_index: newColorIndex })
-      success = true
-    } catch (e) {
-      showToast(apiErrorMessage(e), false)
-    } finally {
-      setActionLoading(false)
-    }
-
-    if (success) {
-      showToast('تم تحديث لون الخط')
-      const updatedRoute = { ...selectedRoute, color_index: newColorIndex }
-      setSelectedRoute(updatedRoute)
-      setPublishedRoutes(prev => prev.map(r => r.id === selectedRoute.id ? { ...r, color_index: newColorIndex } : r))
-
-      setSelectedRouteGeoJson((prev) => {
-        if (!prev) return null
-        return {
-          ...prev,
-          features: prev.features.map((feature) => ({
-            ...feature,
-            properties: { ...feature.properties, colorIndex: newColorIndex }
-          }))
-        }
-      })
-
-      if (mapRef.current?.getLayer('draft-line')) {
-        mapRef.current.setPaintProperty('draft-line', 'line-color', getRouteColor(newColorIndex))
-      }
-      if (mapRef.current?.getLayer('draft-points')) {
-        mapRef.current.setPaintProperty('draft-points', 'circle-color', getRouteColor(newColorIndex))
-      }
-
-      queryClient.invalidateQueries({ queryKey: ['mapData'] })
-      queryClient.invalidateQueries({ queryKey: ['routes'] })
-      await fetchRoutes()
-    }
-  }, [selectedRoute, fetchRoutes, showToast, queryClient])
-
-  const handleDeleteRoute = useCallback(async () => {
-    if (!selectedRoute) return
-    setActionLoading(true)
-    try {
-      await transitApi.deleteRoute(selectedRoute.id)
-      showToast('تم حذف الخط')
-      setDeleteConfirmOpen(false)
-      setSelectedRoute(null)
-      setSelectedRouteGeoJson(null)
-      fetchRoutes()
-      queryClient.invalidateQueries({ queryKey: ['mapData'] })
-      queryClient.invalidateQueries({ queryKey: ['routes'] })
-    } catch (e) {
-      showToast(apiErrorMessage(e), false)
-    } finally {
-      setActionLoading(false)
-    }
-  }, [selectedRoute, fetchRoutes, showToast, queryClient])
-
-  const stats = {
-    pending: drafts.filter((d) => d.status === 'pending').length,
-    approved: drafts.filter((d) => d.status === 'approved').length,
-    rejected: drafts.filter((d) => d.status === 'rejected').length,
+  const openDraft = (next: Draft | null) => {
+    setDraftId(next?.id ?? null)
+    // The contributor's own colour, until the reviewer picks another.
+    setColor(next?.color_index ?? 0)
   }
-  const uniqueCities: string[] = [...new Set<string>(drafts.map((d) => d.city_id))]
-  const filteredDrafts = drafts
-    .filter((d) => statusFilter === 'all' || d.status === statusFilter)
-    .filter((d) => cityFilter === 'all' || d.city_id === cityFilter)
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-  const filteredRoutes = publishedRoutes
-    .filter(r => routeStatusFilter === 'all' || r.status === routeStatusFilter)
-    .filter(r => routeCityFilter === 'all' || r.city_id === routeCityFilter)
-    .filter(r => {
-      const q = routeSearchQuery.trim().toLowerCase()
-      if (!q) return true
-      return r.name_ar.toLowerCase().includes(q) || (r.name_en?.toLowerCase() || '').includes(q)
-    })
 
-  const canEditSelectedRoute = selectedRoute ? canEditRoutes && canInCity('transit.edit_routes', selectedRoute.city_id) : false
-  const canDeleteSelectedRoute = selectedRoute ? canDeleteRoutes && canInCity('transit.delete_routes', selectedRoute.city_id) : false
+  const narrow = useIsMobile('lg')
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
+  const panel = (
+    <Tabs value={tab} onValueChange={setTab}>
+      {allowed !== null && <p className="px-4 pt-3 text-xs text-muted-foreground">محافظاتك: {cities.map((city) => city.nameAr).join('، ')}</p>}
+      <div className="p-4 pb-0">
+        <TabsList dir="rtl" className="w-full">
+          {canReviewDrafts && (
+            <TabsTrigger value="drafts" className="flex-1">المسودات</TabsTrigger>
+          )}
+          <TabsTrigger value="routes" className="flex-1">الخطوط</TabsTrigger>
+          {canReviewDrafts && (
+            <TabsTrigger value="import" className="flex-1">استيراد</TabsTrigger>
+          )}
+          <TabsTrigger value="logs" className="flex-1">السجل</TabsTrigger>
+        </TabsList>
+      </div>
+
+      {canReviewDrafts && (
+        <TabsContent value="drafts" className="mt-0">
+          {draft ? (
+            <DraftView
+              key={draft.id}
+              draft={draft}
+              color={color}
+              onColor={setColor}
+              can={{
+                approve: canApproveDrafts && canInCity('transit.approve', draft.city_id),
+                reject: canRejectDrafts && canInCity('transit.reject', draft.city_id),
+                edit: canInCity('transit.edit_routes', draft.city_id),
+              }}
+              actions={actions}
+              onBack={() => openDraft(null)}
+              onDecided={(decided) => openDraft(nextPending(drafts.data ?? [], filter, decided.id))}
+            />
+          ) : (
+            <DraftList drafts={drafts.data ?? []} loading={drafts.isLoading} failed={drafts.isError} filter={filter} onFilter={setFilter} onOpen={openDraft} />
+          )}
+        </TabsContent>
+      )}
+
+      <TabsContent value="routes" className="mt-0">
+        {route && (
+          <RouteView
+            key={route.id}
+            route={route}
+            cities={cities}
+            canEdit={canEditRoutes && canInCity('transit.edit_routes', route.city_id)}
+            canDelete={canDeleteRoutes && canInCity('transit.delete_routes', route.city_id)}
+            actions={actions}
+            onBack={() => setRouteId(null)}
+          />
+        )}
+        {/* Kept while a line is open, so its filters are there on the way back. */}
+        <div hidden={route !== null}>
+          <RouteList routes={routes.data ?? []} cities={cities} loading={routes.isLoading} failed={routes.isError} canEdit={canEditRoutes} actions={actions} onOpen={(next) => setRouteId(next.id)} />
+        </div>
+      </TabsContent>
+
+      {canReviewDrafts && (
+        <TabsContent value="import" className="mt-0 pt-4">
+          <ImportTab
+            cities={cities}
+            canReview={canReviewDrafts}
+            canEdit={canEditRoutes}
+            canApprove={canApproveDrafts}
+            showToast={(message, ok = true) => (ok ? notify.success(message) : notify.error(message))}
+            onPreview={(geojson, colorIndex, cityId) => setPreview((last) => ({ geojson, colorIndex, cityId: cityId ?? last?.cityId }))}
+            onDraftCreated={() => {
+              void queryClient.invalidateQueries({ queryKey: ['admin-drafts'] })
+              setTab('drafts')
+            }}
+            onRoutePublished={(published) => {
+              for (const key of ['admin-routes', 'mapData', 'routes']) void queryClient.invalidateQueries({ queryKey: [key] })
+              setRouteId(published?.id ?? null)
+              setTab('routes')
+            }}
+          />
+        </TabsContent>
+      )}
+
+      <TabsContent value="logs" className="mt-0 pt-2">
+        <Logs logs={logs.data ?? []} loading={logs.isLoading} failed={logs.isError} />
+      </TabsContent>
+    </Tabs>
+  )
 
   return (
-    <>
-    <div className="transit-root h-full overflow-hidden flex flex-col lg:flex-row bg-background text-foreground" dir="rtl">
-      <div className="flex lg:hidden items-center justify-between gap-2 px-4 py-2 border-b border-border bg-card shrink-0">
-        <div className="flex items-center gap-1.5 flex-1">
-          <Button
-            type="button"
-            variant={mobileView === 'list' ? 'default' : 'outline'}
-            aria-pressed={mobileView === 'list'}
-            size="sm"
-            className="flex-1 h-8 text-xs gap-1.5"
-            onClick={() => setMobileView('list')}
-          >
-            <Route className="h-3.5 w-3.5" /> القائمة
-          </Button>
-          <Button
-            type="button"
-            variant={mobileView === 'map' ? 'default' : 'outline'}
-            aria-pressed={mobileView === 'map'}
-            size="sm"
-            className="flex-1 h-8 text-xs gap-1.5"
-            onClick={() => setMobileView('map')}
-          >
-            <Map className="h-3.5 w-3.5" /> الخريطة
-          </Button>
-        </div>
+    <div className="transit-root flex h-full overflow-hidden">
+      {mounted && narrow ? (
+        <BottomSheet hideBreakpoint="lg" initialHeight={420}>{panel}</BottomSheet>
+      ) : (
+        <aside aria-label="خطوط النقل ومسوداتها" className="hidden w-[26rem] shrink-0 overflow-y-auto border-e border-border bg-card [scrollbar-width:thin] lg:block">
+          {panel}
+        </aside>
+      )}
+      <div className="relative min-w-0 flex-1 overflow-hidden bg-muted">
+        <Suspense fallback={null}>
+          <AdminMap shape={shape} network={network} />
+        </Suspense>
       </div>
-
-      <aside aria-label="لوحة التحكم بالمسارات" className={`w-full lg:w-[400px] xl:w-[440px] flex-shrink-0 flex-col border-e border-border bg-card overflow-hidden max-h-full ${mobileView === 'list' ? 'flex flex-1 lg:flex-none' : 'hidden lg:flex'}`}>
-        {scopeRestricted && (
-          <div className="mx-4 mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
-            نطاقك محدد بالمحافظات: {allowedCities.map(cityLabel).join('، ')}
-          </div>
-        )}
-
-          <Tabs value={adminTab} onValueChange={(v) => {
-          setAdminTab(v)
-          if (v === 'drafts') { setSelectedRoute(null); setSelectedRouteGeoJson(null) }
-          if (v === 'routes') { setSelectedDraft(null); fetchRoutes() }
-          if (v === 'logs') { setSelectedDraft(null); setSelectedRoute(null); setSelectedRouteGeoJson(null); fetchLogs() }
-          if (v === 'import') { setSelectedDraft(null); setSelectedRoute(null); setSelectedRouteGeoJson(null) }
-        }} className="flex flex-col flex-1 overflow-hidden">
-          <TabsList className="mx-4 mt-3" dir="rtl">
-            {canReviewDrafts && (
-              <TabsTrigger value="drafts" className="flex-1 text-xs gap-1.5">
-                <Users className="h-3.5 w-3.5" /> المسودات
-              </TabsTrigger>
-            )}
-            <TabsTrigger value="routes" className="flex-1 text-xs gap-1.5">
-              <Route className="h-3.5 w-3.5" /> الخطوط
-            </TabsTrigger>
-            {canReviewDrafts && (
-              <TabsTrigger value="import" className="flex-1 text-xs gap-1.5">
-                <Upload className="h-3.5 w-3.5" /> استيراد
-              </TabsTrigger>
-            )}
-            <TabsTrigger value="logs" className="flex-1 text-xs gap-1.5">
-              <History className="h-3.5 w-3.5" /> السجل
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="drafts" className="flex-1 flex flex-col overflow-hidden mt-0">
-            <div className="grid grid-cols-3 gap-2 px-4 pt-3">
-              <Card className="py-2 text-center"><CardContent className="p-1"><span className="text-xl font-bold text-amber-500">{stats.pending}</span><p className="text-[10px] text-muted-foreground">بانتظار المراجعة</p></CardContent></Card>
-              <Card className="py-2 text-center"><CardContent className="p-1"><span className="text-xl font-bold text-green-500">{stats.approved}</span><p className="text-[10px] text-muted-foreground">مقبول</p></CardContent></Card>
-              <Card className="py-2 text-center"><CardContent className="p-1"><span className="text-xl font-bold text-red-500">{stats.rejected}</span><p className="text-[10px] text-muted-foreground">مرفوض</p></CardContent></Card>
-            </div>
-
-            <div className="px-4 pt-3 space-y-2">
-              <div className="flex gap-1.5">
-                {(['all', 'pending', 'approved', 'rejected'] as const).map(s => (
-                  <FilterChip key={s} active={statusFilter === s} className="text-[10px] px-2" onClick={() => setStatusFilter(s)}>
-                    {s === 'all' ? 'الكل' : STATUS_LABELS[s]}
-                  </FilterChip>
-                ))}
-              </div>
-              {uniqueCities.length > 1 && (
-                <Select value={cityFilter} onValueChange={setCityFilter}>
-                  <SelectTrigger className="h-8 text-xs" aria-label="جميع المدن"><SelectValue placeholder="جميع المدن" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">جميع المدن</SelectItem>
-                    {uniqueCities.map(id => <SelectItem key={id} value={id}>{cityLabel(id)}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-
-            <Separator className="my-2" />
-
-            <ScrollArea className="flex-1 px-4">
-              <div className="space-y-2 pb-4">
-                {isLoading ? (
-                  <div className="flex items-center justify-center py-8 text-muted-foreground text-sm"><Loader2 className="h-4 w-4 animate-spin me-2" /> جاري التحميل…</div>
-                ) : draftsError ? (
-                  <div className="text-center py-8 text-destructive text-sm">تعذّر تحميل البيانات</div>
-                ) : filteredDrafts.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground text-sm">لا توجد نتائج</div>
-                ) : filteredDrafts.map((draft) => (
-                  <div key={draft.id}
-                    className={`w-full text-start p-3 rounded-lg border transition-colors ${selectedDraft?.id === draft.id ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50'}`}>
-                    <div className="flex items-start justify-between gap-2">
-                      <button
-                        type="button"
-                        className="min-w-0 flex-1 text-start"
-                        onClick={() => { setSelectedDraft(draft); setMobileView('map') }}
-                      >
-                        <span className="text-sm font-semibold leading-tight">{draft.name_ar}</span>
-                        <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-muted-foreground flex-wrap">
-                          <span>{draft.city?.name_ar ?? draft.city_id}</span>
-                          <span>·</span>
-                          <span>{draft.user?.name ?? 'مجهول'}</span>
-                          <span>·</span>
-                          <span>{stopCount(draft)} محطة</span>
-                          <span>·</span>
-                          <span>{formatGregorianSyrianShort(draft.created_at)}</span>
-                        </div>
-                        {draft.status === 'rejected' && draft.rejection_reason && (
-                          <p className="text-[11px] text-destructive mt-1 italic">{draft.rejection_reason}</p>
-                        )}
-                      </button>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {draft.route_id && (
-                          <Badge variant="outline" className="text-[10px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-300">
-                            تعديل مقترح
-                          </Badge>
-                        )}
-                        <Badge variant={draft.status === 'pending' ? 'secondary' : draft.status === 'approved' ? 'default' : 'destructive'} className="text-[10px]">
-                          {STATUS_LABELS[draft.status]}
-                        </Badge>
-                        {canStudioEdit(draft.city_id) && (
-                          <button
-                            type="button"
-                            className="p-1 rounded-md hover:bg-muted transition-colors"
-                            title="تعديل في الاستوديو"
-                            aria-label={`تعديل ${draft.name_ar} في الاستوديو`}
-                            onClick={(e) => { e.stopPropagation(); router.get(`/transit/studio?edit=${draft.id}`) }}
-                          >
-                            <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
-          <TabsContent value="routes" className="flex-1 flex flex-col overflow-hidden mt-0">
-            {canEditRoutes && (
-              <div className="px-4 pt-3">
-                <Button variant="default" size="sm" className="w-full text-xs gap-1.5" onClick={() => { setCombineCityId(''); setCombineRouteAId(''); setCombineRouteBId(''); setCombineNameAr(''); setCombineNameEn(''); setCombinePrice(''); setIsCombineModalOpen(true) }}>
-                  <GitMerge className="h-3.5 w-3.5" /> دمج خطين
-                </Button>
-              </div>
-            )}
-
-            <div className="px-4 pt-3 space-y-2">
-              <Input aria-label="بحث باسم الخط" placeholder="بحث باسم الخط..." value={routeSearchQuery} onChange={e => setRouteSearchQuery(e.target.value)} className="h-8 text-xs" />
-              <div className="flex gap-1.5">
-                {(['all', 'published', 'disapproved', 'hidden'] as const).map(s => (
-                  <FilterChip key={s} active={routeStatusFilter === s} className="text-[10px] px-2" onClick={() => setRouteStatusFilter(s)}>
-                    {s === 'all' ? 'الكل' : ROUTE_STATUS_LABELS[s]}
-                  </FilterChip>
-                ))}
-              </div>
-              <Select value={routeCityFilter} onValueChange={setRouteCityFilter}>
-                <SelectTrigger className="h-8 text-xs" aria-label="جميع المدن"><SelectValue placeholder="جميع المدن" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">جميع المدن</SelectItem>
-                  {visibleCities.map(c => <SelectItem key={c.id} value={c.id}>{c.nameAr}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Separator className="my-2" />
-
-            <ScrollArea className="flex-1 px-4">
-              <div className="space-y-2 pb-4">
-                {loadingRoutes ? (
-                  <div className="flex items-center justify-center py-8 text-muted-foreground text-sm"><Loader2 className="h-4 w-4 animate-spin me-2" /> جاري التحميل…</div>
-                ) : filteredRoutes.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground text-sm">لا توجد خطوط مطابقة</div>
-                ) : filteredRoutes.map(route => (
-                  <div key={route.id} role="button" tabIndex={0}
-                    className={`w-full max-w-full box-border text-start p-3 rounded-lg border transition-colors cursor-pointer ${selectedRoute?.id === route.id ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50'}`}
-                    onClick={() => handleSelectRoute(route)}
-                    aria-pressed={selectedRoute?.id === route.id}
-                    // preventDefault: Space would otherwise also scroll the list
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelectRoute(route) } }}>
-                    <div className="flex items-start justify-between gap-2 min-w-0">
-                      <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <span className="w-3 h-3 rounded-full shrink-0 border border-black/10 shadow-xs" style={{ backgroundColor: getRouteColor(route.color_index ?? 0) }} title={`لون المسار ${((route.color_index ?? 0) % ROUTE_COLOR_COUNT) + 1}`} />
-                        <span className="text-sm font-semibold leading-tight truncate">{route.name_ar}</span>
-                      </div>
-                      <Badge variant={route.status === 'published' ? 'default' : route.status === 'disapproved' ? 'destructive' : 'secondary'} className="text-[10px] shrink-0">
-                        {ROUTE_STATUS_LABELS[route.status]}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-muted-foreground flex-wrap">
-                      <span>{route.city?.name_ar ?? route.city_id}</span>
-                      <span>·</span>
-                      <span>{route.stops_count} موقف</span>
-                      {route.price_new && <><span>·</span><span className="text-primary font-semibold">{route.price_new} ل.س</span></>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
-          <TabsContent value="import" className="flex-1 flex flex-col overflow-hidden mt-0 pt-3">
-            <ImportTab
-              cities={visibleCities}
-              canReview={canReviewDrafts}
-              canEdit={canEditRoutes}
-              canApprove={canApproveDrafts}
-              showToast={showToast}
-              onPreview={(geojson, colorIdx, city) => {
-                setImportPreviewGeoJson(geojson)
-                setImportColorIndex(colorIdx)
-                if (city !== undefined) setImportCityId(city)
-                if (geojson) setMobileView('map')
-              }}
-              onDraftCreated={() => {
-                queryClient.invalidateQueries({ queryKey: ['admin-drafts'] })
-                setAdminTab('drafts')
-              }}
-              onRoutePublished={async (route) => {
-                setSelectedDraft(null)
-                setAdminTab('routes')
-                const rows = await fetchRoutes()
-                const created = route && rows.find((r) => r.id === route.id)
-                if (created) handleSelectRoute(created)
-              }}
-            />
-          </TabsContent>
-
-          <TabsContent value="logs" className="flex-1 flex flex-col overflow-hidden mt-0">
-            <ScrollArea className="flex-1 px-4 pt-3">
-              <div className="space-y-2 pb-4">
-                {loadingLogs ? (
-                  <div className="flex items-center justify-center py-8 text-muted-foreground text-sm"><Loader2 className="h-4 w-4 animate-spin me-2" /> جاري التحميل…</div>
-                ) : logs.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground text-sm">لا يوجد سجل عمليات</div>
-                ) : logs.map(log => (
-                  <Card key={log.id} className="py-3">
-                    <CardContent className="p-0 px-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <LogIcon action={log.action} />
-                          <Badge variant="outline" className="text-[10px]">{LOG_ACTION_LABELS[log.action] ?? log.action}</Badge>
-                        </div>
-                        <span className="text-[10px] text-muted-foreground">{new Date(log.created_at).toLocaleString('ar-SY-u-nu-latn')}</span>
-                      </div>
-                      <p className="text-xs mt-1.5 leading-relaxed">{log.description}</p>
-                      <p className="text-[10px] text-muted-foreground mt-1">المسؤول: {log.user?.name ?? 'مجهول'}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </ScrollArea>
-          </TabsContent>
-        </Tabs>
-      </aside>
-
-      {/* Map panel — always rendered so MapLibre has real dimensions on init */}
-      <div inert={mapHidden} className={`relative overflow-hidden ${mobileView === 'map' ? 'flex-1' : 'h-0 opacity-0 pointer-events-none'} lg:h-auto lg:opacity-100 lg:pointer-events-auto lg:flex-1`}>
-        <div ref={mapContainer} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
-
-        {selectedDraft && adminTab === 'drafts' && (
-          <Card className="absolute bottom-4 end-4 z-10 w-[360px] max-w-[calc(100%-2rem)] max-h-[calc(100%-2rem)] overflow-y-auto shadow-2xl bg-card/95 backdrop-blur-sm" dir="rtl">
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <CardTitle className="text-base">{selectedDraft.name_ar}</CardTitle>
-                  {selectedDraft.name_en && <p className="text-xs text-muted-foreground mt-0.5" dir="ltr">{selectedDraft.name_en}</p>}
-                </div>
-                <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={() => setSelectedDraft(null)} aria-label="إغلاق"><span aria-hidden="true">✕</span></Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3 pt-0">
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div><span className="text-muted-foreground">المدينة</span><p className="font-medium">{selectedDraft.city?.name_ar ?? selectedDraft.city_id}</p></div>
-                <div><span className="text-muted-foreground">المساهم</span><p className="font-medium">{selectedDraft.user?.name ?? 'مجهول'}</p></div>
-                <div><span className="text-muted-foreground">التعرفة</span><p className="font-medium">{selectedDraft.price ? `${selectedDraft.price} ل.س` : 'غير محدد'}</p></div>
-                <div><span className="text-muted-foreground">المحطات</span><p className="font-medium">{stopCount(selectedDraft)} محطة</p></div>
-              </div>
-              {selectedDraft.route_id && (
-                <div className="bg-blue-500/10 border border-blue-300 rounded-lg px-3 py-2 text-xs">
-                  <span className="font-semibold text-blue-600 dark:text-blue-400">تعديل مقترح للخط:</span>{' '}
-                  <span className="font-medium">{selectedDraft.linked_route?.name_ar ?? selectedDraft.route_id}</span>
-                </div>
-              )}
-              {selectedDraft.notes && <p className="text-xs text-muted-foreground border-t border-border pt-2">{selectedDraft.notes}</p>}
-              <p className="text-[10px] text-muted-foreground text-center">الخطوط الباهتة = البيانات المنشورة. الخط اللامع = المسار المقترح.</p>
-
-              {selectedDraft.status === 'pending' && (
-                <div className="space-y-2 pt-1 border-t border-border/50">
-                  {canApproveDrafts && canInCity('transit.approve', selectedDraft.city_id) && (
-                    <div className="space-y-1">
-                      <span id="approve-color-label" className="text-[11px] font-semibold text-muted-foreground block">اختيار لون الخط على الخريطة:</span>
-                      <div role="group" aria-labelledby="approve-color-label" className="flex items-center gap-1.5 flex-wrap">
-                        {ROUTE_PALETTE.map((colorHex, idx) => (
-                          <button aria-label={`لون ${idx + 1}`}
-                            key={idx}
-                            type="button"
-                            onClick={() => setApproveColorIndex(idx)}
-                            aria-pressed={approveColorIndex === idx}
-                            className={`w-6 h-6 rounded-full border-2 transition-all ${approveColorIndex === idx ? 'scale-110 border-foreground shadow-md ring-2 ring-primary/40' : 'border-transparent opacity-75 hover:opacity-100'}`}
-                            style={{ backgroundColor: colorHex }}
-                            title={`لون ${idx + 1}`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {((canApproveDrafts && canInCity('transit.approve', selectedDraft.city_id)) || (canRejectDrafts && canInCity('transit.reject', selectedDraft.city_id))) ? (
-                    <div className="flex gap-2 pt-1">
-                      {canApproveDrafts && canInCity('transit.approve', selectedDraft.city_id) && (
-                        <Button className="flex-1" size="sm" disabled={actionLoading} onClick={() => handleApprove(selectedDraft.id, approveColorIndex)}>
-                          {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                          {selectedDraft.route_id ? 'تطبيق التعديلات' : 'موافقة ونشر'}
-                        </Button>
-                      )}
-                      {canRejectDrafts && canInCity('transit.reject', selectedDraft.city_id) && (
-                        <Button variant="destructive" size="sm" className="flex-1" disabled={actionLoading} onClick={() => { setRejectReason(''); setRejectOpen(true) }}>
-                          <XCircle className="h-4 w-4" /> رفض
-                        </Button>
-                      )}
-                    </div>
-                  ) : (
-                    <p className="text-[11px] text-muted-foreground text-center py-2">لا تملك صلاحية مراجعة مسودات هذه المحافظة.</p>
-                  )}
-                </div>
-              )}
-
-              {selectedDraft.status !== 'pending' && (
-                <>
-                  {canStudioEdit(selectedDraft.city_id) && (
-                    <div className="flex gap-2 pt-1">
-                      <Button variant="outline" size="sm" className="flex-1" onClick={() => router.get(`/transit/studio?edit=${selectedDraft.id}`)}>
-                        <Pencil className="h-3.5 w-3.5" /> تعديل في الاستوديو
-                      </Button>
-                    </div>
-                  )}
-                  <div className={`text-center py-2 rounded-lg text-xs font-semibold ${selectedDraft.status === 'approved' ? 'bg-green-500/10 text-green-600 dark:text-green-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'}`}>
-                    {selectedDraft.status === 'approved' ? '✓ تم نشر هذا المسار' : '✕ تم رفض هذا المسار'}
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        )}
-
-        {selectedRoute && adminTab === 'routes' && (
-          <Card className="absolute bottom-4 end-4 z-10 w-[360px] max-w-[calc(100%-2rem)] max-h-[calc(100%-2rem)] overflow-y-auto shadow-2xl bg-card/95 backdrop-blur-sm" dir="rtl">
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10 shadow-xs" style={{ backgroundColor: getRouteColor(selectedRoute.color_index ?? 0) }} />
-                    <CardTitle className="text-base">{selectedRoute.name_ar}</CardTitle>
-                  </div>
-                  {selectedRoute.name_en && <p className="text-xs text-muted-foreground mt-0.5" dir="ltr">{selectedRoute.name_en}</p>}
-                </div>
-                <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={() => { setSelectedRoute(null); setSelectedRouteGeoJson(null) }} aria-label="إغلاق"><span aria-hidden="true">✕</span></Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3 pt-0">
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div><span className="text-muted-foreground">المدينة</span><p className="font-medium">{selectedRoute.city?.name_ar ?? selectedRoute.city_id}</p></div>
-                <div><span className="text-muted-foreground">الحالة</span><p className="font-medium">{ROUTE_STATUS_LABELS[selectedRoute.status]}</p></div>
-                <div><span className="text-muted-foreground">التعرفة</span><p className="font-medium">{selectedRoute.price_new ? `${selectedRoute.price_new} ل.س` : 'غير محدد'}</p></div>
-                <div><span className="text-muted-foreground">المواقف</span><p className="font-medium">{selectedRoute.stops_count} موقف</p></div>
-              </div>
-              <p className="text-[10px] text-muted-foreground text-center">الخط اللامع = المسار المحدد. الخطوط الباهتة = باقي خطوط المدينة.</p>
-
-              {canEditSelectedRoute && (
-                <div className="space-y-1 pt-1 border-t border-border/50">
-                  <span id="quick-color-label" className="text-[11px] font-semibold text-muted-foreground block">تغيير لون المسار سريعاً:</span>
-                  <div role="group" aria-labelledby="quick-color-label" className="flex items-center gap-1.5 flex-wrap">
-                    {ROUTE_PALETTE.map((colorHex, idx) => (
-                      <button aria-label={`تغيير للون ${idx + 1}`}
-                        key={idx}
-                        type="button"
-                        disabled={actionLoading}
-                        onClick={() => handleQuickUpdateColor(idx)}
-                        aria-pressed={selectedRoute.color_index === idx}
-                        className={`w-6 h-6 rounded-full border-2 transition-all ${selectedRoute.color_index === idx ? 'scale-110 border-foreground shadow-md ring-2 ring-primary/40' : 'border-transparent opacity-75 hover:opacity-100'}`}
-                        style={{ backgroundColor: colorHex }}
-                        title={`تغيير للون ${idx + 1}`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-2">
-                {canEditSelectedRoute && (
-                  <Button variant="outline" size="sm" className="text-xs" onClick={() => { setEditRouteNameAr(selectedRoute.name_ar); setEditRouteNameEn(selectedRoute.name_en ?? ''); setEditRoutePrice(selectedRoute.price_new != null ? String(selectedRoute.price_new) : ''); setEditRouteColorIndex(selectedRoute.color_index ?? 0); setIsEditRouteModalOpen(true) }}>
-                    <Pencil className="h-3.5 w-3.5" /> تعديل الاسم واللون
-                  </Button>
-                )}
-                {canStudioEdit(selectedRoute.city_id) && (
-                  <Button variant="outline" size="sm" className="text-xs" onClick={() => router.get(`/transit/studio?edit=${selectedRoute.id}`)}>
-                    <Pencil className="h-3.5 w-3.5" /> تعديل في الاستوديو
-                  </Button>
-                )}
-                {canEditSelectedRoute && selectedRoute.status === 'published' ? (
-                  <Button variant="destructive" size="sm" className="text-xs" disabled={actionLoading} onClick={() => handleUpdateStatus(selectedRoute.id, 'disapproved')}>
-                    <XCircle className="h-3.5 w-3.5" /> تعطيل
-                  </Button>
-                ) : canEditSelectedRoute ? (
-                  <Button size="sm" className="text-xs" disabled={actionLoading} onClick={() => handleUpdateStatus(selectedRoute.id, 'published')}>
-                    <CheckCircle2 className="h-3.5 w-3.5" /> تفعيل
-                  </Button>
-                ) : null}
-                {canEditSelectedRoute && selectedRoute.status !== 'hidden' && (
-                  <Button variant="secondary" size="sm" className="text-xs" disabled={actionLoading} onClick={() => handleUpdateStatus(selectedRoute.id, 'hidden')}>
-                    <EyeOff className="h-3.5 w-3.5" /> إخفاء
-                  </Button>
-                )}
-                {canEditSelectedRoute && (
-                  <Button variant="outline" size="sm" className="text-xs" disabled={actionLoading} onClick={() => { setTargetCityId(selectedRoute.city_id); setIsMoveModalOpen(true) }}>
-                    <MoveRight className="h-3.5 w-3.5" /> نقل لمدينة
-                  </Button>
-                )}
-                {canEditSelectedRoute && (
-                  <Button variant="outline" size="sm" className="text-xs" disabled={actionLoading} onClick={async () => {
-                    setActionLoading(true)
-                    try {
-                      const sd = await transitApi.routeStops(selectedRoute.id); setRouteStops(sd)
-                      setSplitAtStopId(sd[1]?.id || '')
-                      setSplitNameAAr(`${selectedRoute.name_ar} (القسم الأول)`)
-                      setSplitNameBAr(`${selectedRoute.name_ar} (القسم الثاني)`)
-                      setSplitNameAEn(selectedRoute.name_en ? `${selectedRoute.name_en} (Part 1)` : '')
-                      setSplitNameBEn(selectedRoute.name_en ? `${selectedRoute.name_en} (Part 2)` : '')
-                      setIsSplitModalOpen(true)
-                    } catch (e) { showToast(apiErrorMessage(e), false) } finally { setActionLoading(false) }
-                  }}>
-                    <GitBranch className="h-3.5 w-3.5" /> تقسيم الخط
-                  </Button>
-                )}
-                {canDeleteSelectedRoute && (
-                  <Button variant="destructive" size="sm" className="text-xs" disabled={actionLoading} onClick={() => setDeleteConfirmOpen(true)}>
-                    <Trash2 className="h-3.5 w-3.5" /> حذف الخط
-                  </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {!selectedDraft && adminTab === 'drafts' && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="bg-card/80 backdrop-blur-sm border border-border rounded-xl px-5 py-3 text-sm text-muted-foreground">اختر مسودة لمعاينتها على الخريطة</div>
-          </div>
-        )}
-        {!selectedRoute && adminTab === 'routes' && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="bg-card/80 backdrop-blur-sm border border-border rounded-xl px-5 py-3 text-sm text-muted-foreground">اختر خطاً للمعاينة والتحكم</div>
-          </div>
-        )}
-        {adminTab === 'import' && !importPreviewGeoJson && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="bg-card/80 backdrop-blur-sm border border-border rounded-xl px-5 py-3 text-sm text-muted-foreground">الصق رابط My Maps ثم اجلب المعاينة لعرضها هنا</div>
-          </div>
-        )}
-        {adminTab === 'logs' && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="bg-card/80 backdrop-blur-sm border border-border rounded-xl px-5 py-3 text-sm text-muted-foreground">تصفح سجل العمليات في القائمة الجانبية</div>
-          </div>
-        )}
-      </div>
-
-      <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
-        <DialogContent dir="rtl" className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>رفض المسار</DialogTitle>
-            <DialogDescription>أضف سبب الرفض — سيظهر للمساهم.</DialogDescription>
-          </DialogHeader>
-          <Textarea aria-label="سبب الرفض (اختياري)…" value={rejectReason} onChange={e => setRejectReason(e.target.value)} placeholder="سبب الرفض (اختياري)…" rows={4} />
-          <DialogFooter className="flex-row-reverse gap-2">
-            <Button variant="outline" size="sm" onClick={() => setRejectOpen(false)}>إلغاء</Button>
-            <Button variant="destructive" size="sm" disabled={actionLoading} onClick={handleRejectConfirm}>
-              {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'تأكيد الرفض'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isCombineModalOpen} onOpenChange={setIsCombineModalOpen}>
-        <DialogContent dir="rtl" className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>دمج خطوط النقل</DialogTitle>
-            <DialogDescription>اختر خطين في نفس المدينة لدمجهما في خط جديد.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="combine-city" className="text-xs font-medium">المدينة</label>
-              <Select value={combineCityId} onValueChange={v => { setCombineCityId(v); setCombineRouteAId(''); setCombineRouteBId('') }}>
-                <SelectTrigger id="combine-city" className="h-9 text-xs"><SelectValue placeholder="اختر المدينة…" /></SelectTrigger>
-                <SelectContent>{visibleCities.map(c => <SelectItem key={c.id} value={c.id}>{c.nameAr}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="combine-route-a" className="text-xs font-medium">الخط الأول (البداية)</label>
-              <Select value={combineRouteAId} onValueChange={setCombineRouteAId} disabled={!combineCityId}>
-                <SelectTrigger id="combine-route-a" className="h-9 text-xs"><SelectValue placeholder="اختر الخط…" /></SelectTrigger>
-                <SelectContent>{publishedRoutes.filter(r => r.city_id === combineCityId && r.status === 'published').map(r => <SelectItem key={r.id} value={r.id}>{r.name_ar}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="combine-route-b" className="text-xs font-medium">الخط الثاني (الامتداد)</label>
-              <Select value={combineRouteBId} onValueChange={setCombineRouteBId} disabled={!combineCityId}>
-                <SelectTrigger id="combine-route-b" className="h-9 text-xs"><SelectValue placeholder="اختر الخط…" /></SelectTrigger>
-                <SelectContent>{publishedRoutes.filter(r => r.city_id === combineCityId && r.status === 'published' && r.id !== combineRouteAId).map(r => <SelectItem key={r.id} value={r.id}>{r.name_ar}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label htmlFor="combine-name-ar" className="text-xs font-medium">الاسم بالعربية</label>
-                <Input id="combine-name-ar" value={combineNameAr} onChange={e => setCombineNameAr(e.target.value)} placeholder="مثال: الدوار الجنوبي" className="h-9 text-xs" />
-              </div>
-              <div className="space-y-1.5">
-                <label htmlFor="combine-name-en" className="text-xs font-medium">الاسم بالإنجليزية</label>
-                <Input id="combine-name-en" value={combineNameEn} onChange={e => setCombineNameEn(e.target.value)} placeholder="e.g. Southern Ring" className="h-9 text-xs" dir="ltr" />
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="combine-price" className="text-xs font-medium">التعرفة الجديدة (ل.س)</label>
-              <Input id="combine-price" type="number" inputMode="numeric" value={combinePrice} onChange={e => setCombinePrice(e.target.value)} placeholder="اترك فارغاً للحفاظ على التعرفة الأصلية" className="h-9 text-xs" />
-            </div>
-          </div>
-          <DialogFooter className="flex-row-reverse gap-2">
-            <Button variant="outline" size="sm" onClick={() => setIsCombineModalOpen(false)}>إلغاء</Button>
-            <Button size="sm" disabled={actionLoading || !combineRouteAId || !combineRouteBId || !combineNameAr.trim()} onClick={handleCombineRoutes}>
-              {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitMerge className="h-4 w-4" />} تأكيد الدمج
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isSplitModalOpen} onOpenChange={setIsSplitModalOpen}>
-        <DialogContent dir="rtl" className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>تقسيم خط النقل</DialogTitle>
-            <DialogDescription>سيتم تقسيم <strong>{selectedRoute?.name_ar}</strong> إلى خطين عند المحطة المحددة.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="split-stop" className="text-xs font-medium">نقطة التقسيم</label>
-              <Select value={splitAtStopId} onValueChange={setSplitAtStopId}>
-                <SelectTrigger id="split-stop" className="h-9 text-xs"><SelectValue placeholder="اختر محطة…" /></SelectTrigger>
-                <SelectContent>
-                  {routeStops.map((stop, i) => {
-                    if (i === 0 || i === routeStops.length - 1) return null
-                    return <SelectItem key={stop.id} value={stop.id}>{i + 1}. {stop.name_ar}</SelectItem>
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5"><label htmlFor="split-a-ar" className="text-xs font-medium">اسم القسم الأول (عربي)</label><Input id="split-a-ar" value={splitNameAAr} onChange={e => setSplitNameAAr(e.target.value)} className="h-9 text-xs" /></div>
-              <div className="space-y-1.5"><label htmlFor="split-a-en" className="text-xs font-medium">اسم القسم الأول (إنجليزي)</label><Input id="split-a-en" value={splitNameAEn} onChange={e => setSplitNameAEn(e.target.value)} className="h-9 text-xs" dir="ltr" /></div>
-              <div className="space-y-1.5"><label htmlFor="split-b-ar" className="text-xs font-medium">اسم القسم الثاني (عربي)</label><Input id="split-b-ar" value={splitNameBAr} onChange={e => setSplitNameBAr(e.target.value)} className="h-9 text-xs" /></div>
-              <div className="space-y-1.5"><label htmlFor="split-b-en" className="text-xs font-medium">اسم القسم الثاني (إنجليزي)</label><Input id="split-b-en" value={splitNameBEn} onChange={e => setSplitNameBEn(e.target.value)} className="h-9 text-xs" dir="ltr" /></div>
-            </div>
-          </div>
-          <DialogFooter className="flex-row-reverse gap-2">
-            <Button variant="outline" size="sm" onClick={() => setIsSplitModalOpen(false)}>إلغاء</Button>
-            <Button size="sm" disabled={actionLoading || !splitAtStopId || !splitNameAAr.trim() || !splitNameBAr.trim()} onClick={handleSplitRoute} className="bg-purple-600 hover:bg-purple-700">
-              {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitBranch className="h-4 w-4" />} تأكيد التقسيم
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isMoveModalOpen} onOpenChange={setIsMoveModalOpen}>
-        <DialogContent dir="rtl" className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>نقل الخط لمدينة أخرى</DialogTitle>
-            <DialogDescription>نقل <strong>{selectedRoute?.name_ar}</strong> والمواقف غير المشتركة مع خطوط أخرى.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1.5">
-            <label htmlFor="move-city" className="text-xs font-medium">المدينة المستهدفة</label>
-            <Select value={targetCityId} onValueChange={setTargetCityId}>
-              <SelectTrigger id="move-city" className="h-9 text-xs"><SelectValue placeholder="اختر مدينة…" /></SelectTrigger>
-              <SelectContent>{visibleCities.map(c => <SelectItem key={c.id} value={c.id}>{c.nameAr}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <DialogFooter className="flex-row-reverse gap-2">
-            <Button variant="outline" size="sm" onClick={() => setIsMoveModalOpen(false)}>إلغاء</Button>
-            <Button size="sm" disabled={actionLoading || !targetCityId || targetCityId === selectedRoute?.city_id} onClick={handleMoveRoute} className="bg-blue-600 hover:bg-blue-700">
-              {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoveRight className="h-4 w-4" />} تأكيد النقل
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isEditRouteModalOpen} onOpenChange={setIsEditRouteModalOpen}>
-        <DialogContent dir="rtl" className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>تعديل الخط</DialogTitle>
-            <DialogDescription>تعديل اسم، لون، و/أو تعرفة <strong>{selectedRoute?.name_ar}</strong>.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="edit-route-name-ar" className="text-xs font-medium">الاسم بالعربية</label>
-              <Input id="edit-route-name-ar" value={editRouteNameAr} onChange={e => setEditRouteNameAr(e.target.value)} className="h-9 text-xs" />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="edit-route-name-en" className="text-xs font-medium">الاسم بالإنجليزية</label>
-              <Input id="edit-route-name-en" value={editRouteNameEn} onChange={e => setEditRouteNameEn(e.target.value)} className="h-9 text-xs" dir="ltr" />
-            </div>
-            <div className="space-y-1.5">
-              <span id="edit-route-color-label" className="text-xs font-medium block">لون المسار على الخريطة</span>
-              <div role="group" aria-labelledby="edit-route-color-label" className="flex items-center gap-2 flex-wrap">
-                {ROUTE_PALETTE.map((colorHex, idx) => (
-                  <button aria-label={`لون ${idx + 1}`}
-                    key={idx}
-                    type="button"
-                    onClick={() => setEditRouteColorIndex(idx)}
-                    aria-pressed={editRouteColorIndex === idx}
-                    className={`w-7 h-7 rounded-full border-2 transition-all ${editRouteColorIndex === idx ? 'scale-110 border-foreground shadow-md ring-2 ring-primary' : 'border-transparent opacity-75 hover:opacity-100'}`}
-                    style={{ backgroundColor: colorHex }}
-                    title={`لون ${idx + 1}`}
-                  />
-                ))}
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="edit-route-price" className="text-xs font-medium">التعرفة (ل.س)</label>
-              <Input id="edit-route-price" type="number" inputMode="numeric" value={editRoutePrice} onChange={e => setEditRoutePrice(e.target.value)} placeholder="اترك فارغاً للحفاظ على التعرفة الحالية" className="h-9 text-xs" />
-            </div>
-          </div>
-          <DialogFooter className="flex-row-reverse gap-2">
-            <Button variant="outline" size="sm" onClick={() => setIsEditRouteModalOpen(false)}>إلغاء</Button>
-            <Button size="sm" disabled={actionLoading || !editRouteNameAr.trim()} onClick={handleUpdateRoute}>
-              {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pencil className="h-4 w-4" />} حفظ التعديلات
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
-        <DialogContent dir="rtl" className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>حذف الخط</DialogTitle>
-            <DialogDescription>
-              سيتم حذف <strong>{selectedRoute?.name_ar}</strong> ومساره ومواقفه غير المشتركة نهائياً. لا يمكن التراجع عن هذا الإجراء.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="flex-row-reverse gap-2">
-            <Button variant="outline" size="sm" onClick={() => setDeleteConfirmOpen(false)}>إلغاء</Button>
-            <Button variant="destructive" size="sm" disabled={actionLoading} onClick={handleDeleteRoute}>
-              {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} تأكيد الحذف
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
     </div>
-    </>
   )
 }
 
 export default function TransitAdminPage() {
   return (
     <AdminLayout
-      title="لوحة إدارة النقل"
-      subtitle="إدارة ومراجعة خطوط النقل"
+      title="إدارة النقل"
+      subtitle="مراجعة خطوط النقل وإدارتها"
       activeSection="transit"
       publicHref="/transit"
-      publicLabel="عرض خريطة ترانزيت"
+      publicLabel="خريطة النقل"
       fullBleed
     >
-      <TransitAdminPageContent />
+      <TransitAdmin />
     </AdminLayout>
   )
 }

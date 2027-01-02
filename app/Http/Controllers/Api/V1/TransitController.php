@@ -46,7 +46,7 @@ class TransitController extends Controller
     {
         $data = $this->network->mapData($id, $this->cityIdsFor($id));
 
-        // Two GeoJSON FeatureCollections, routes and stops, as `data`.
+        // Two GeoJSON FeatureCollections, routes and stops, and the stop places, as `data`.
         return Envelope::make($data)->header('Cache-Control', 'public, max-age=600');
     }
 

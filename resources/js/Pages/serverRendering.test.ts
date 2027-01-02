@@ -845,7 +845,7 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanHtml).toContain('مواقيت الصلاة في دمشق');
     });
 
-    it('renders transit city H1, intro with route count/last update, and crawlable route links with fares', async () => {
+    it('renders transit city H1, route count and last update, and crawlable route links with fares', async () => {
         const city = {
             id: 'damascus',
             nameAr: 'دمشق',
@@ -880,9 +880,7 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanHtml.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(cleanHtml.match(/<main[\s>]/g)).toHaveLength(1);
         expect(cleanHtml).toContain('خطوط السرافيس في دمشق — خريطة ومسارات وأجرة');
-        expect(cleanHtml).toContain('2 خط سيرفيس');
-        expect(cleanHtml).toContain('آخر تحديث:');
-        expect(cleanHtml).toContain('اختر خطاً من القائمة أو ابحث في الخريطة');
+        expect(cleanHtml).toContain('خطان · آخر تحديث 24 تموز 2026');
         expect(cleanHtml).toContain('href="/transit/city/damascus?route=damascus-001"');
         expect(cleanHtml).toContain('href="/transit/city/damascus?route=rif-001"');
         expect(cleanHtml).toContain('برزة البلد - شارع الثورة');

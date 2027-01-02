@@ -6,6 +6,9 @@
 const CACHE_NAME = 'syrian-zone-cache-v6';
 // v9: evicts previously cached private /api/v1/quran-bookmarks responses.
 const RUNTIME_CACHE = 'syrian-zone-runtime-v9';
+// Cities the visitor chose to keep (Pages/Transit/_lib/savedCity.ts writes it).
+// It is theirs to delete: no release of this worker may drop it.
+const SAVED_CITIES_CACHE = 'syrian-zone-saved-cities';
 
 // Minimal shell precached on install; section pages are cached on demand when
 // visited so a first visit does not download ~1.9 MB of unused HTML.
@@ -36,6 +39,10 @@ const IMMUTABLE_PATH_PREFIXES = [
     '/flag-replacer/',
     '/data/',
 ];
+
+// Static files without a content hash in their name: the saved copy answers and
+// is refreshed behind it.
+const REVALIDATED_PATH_PREFIXES = ['/styles/'];
 
 // Public GET API endpoints that should work offline with stale-while-revalidate
 // (weather is not here: an old reading would look like the current one)
@@ -132,7 +139,7 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((keys) => {
             return Promise.all(
                 keys.map((key) => {
-                    if (key !== CACHE_NAME && key !== RUNTIME_CACHE) {
+                    if (key !== CACHE_NAME && key !== RUNTIME_CACHE && key !== SAVED_CITIES_CACHE) {
                         return caches.delete(key);
                     }
                     return removeCachedAlerts(key);
@@ -143,10 +150,17 @@ self.addEventListener('activate', (event) => {
     self.clients.claim();
 });
 
+// What a saved city keeps: its page, its lines, its code and its map's fonts and
+// styles. Matched by path, as Vary would refuse the copy the page asked for itself.
+async function savedCityFile(path) {
+    if (!(await caches.has(SAVED_CITIES_CACHE))) return undefined;
+    return (await caches.open(SAVED_CITIES_CACHE)).match(path, { ignoreVary: true });
+}
+
 async function runtimeCacheFirst(request) {
     const cache = await caches.open(RUNTIME_CACHE);
     if (request.cache !== 'reload') {
-        const hit = await cache.match(request);
+        const hit = (await cache.match(request)) || (await savedCityFile(request.url));
         if (hit) return hit;
     }
     const response = await fetch(request);
@@ -176,7 +190,13 @@ function runtimeStaleWhileRevalidate(request, isUsable = () => true) {
                     }
                     return response;
                 });
-            if (!hit) return network;
+            if (!hit) {
+                return network.catch(async (error) => {
+                    const kept = await savedCityFile(request.url);
+                    if (kept && isUsable(kept)) return kept;
+                    throw error;
+                });
+            }
             network.catch(() => undefined);
             return hit;
         }),
@@ -214,9 +234,27 @@ async function markSaved(response) {
     return new Response(body.slice(0, at) + mark + body.slice(at), { headers });
 }
 
+// The page of a city the visitor saved. It reads its line, stop or trip from the
+// query string in the browser, so one document answers for all of them. It goes
+// before a page kept by an ordinary visit, whose code may not have been kept.
+async function savedCityPage(pathname) {
+    if (!pathname.startsWith('/transit/city/')) return undefined;
+    const page = await savedCityFile(pathname);
+    return page && markSaved(page);
+}
+
+// A link to a saved city, followed inside the site. The site asked for the page's
+// data and only the document is kept, so it is told to load the address in full.
+async function savedCityVisit(url) {
+    if (!url.pathname.startsWith('/transit/city/') || !(await savedCityFile(url.pathname))) return Response.error();
+    return new Response(null, { status: 409, headers: { 'X-Inertia-Location': url.href } });
+}
+
 // The saved copy to open while the network still hangs. Only a page drawn for a
 // guest (PublicHtmlEdgeCache.php marks it): another account may have been signed in.
 async function savedGuestPage(request) {
+    const city = await savedCityPage(new URL(request.url).pathname);
+    if (city) return city;
     const hit = await (await caches.open(CACHE_NAME)).match(request);
     return hit?.headers.has('X-Guest-Page') && !hit.redirected ? markSaved(hit) : undefined;
 }
@@ -264,6 +302,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    if (REVALIDATED_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+        event.respondWith(runtimeStaleWhileRevalidate(event.request));
+        return;
+    }
+
     if (TODAY_API_PATHS.includes(url.pathname)) {
         event.respondWith(runtimeStaleWhileRevalidate(event.request, savedToday));
         return;
@@ -282,7 +325,7 @@ self.addEventListener('fetch', (event) => {
     if (event.request.headers.get('X-Inertia')) {
         const qiblaVisit = url.pathname === '/muslim/qibla' || event.request.headers.has('X-Qibla-Document');
         if (!qiblaVisit && !url.pathname.startsWith('/api/')) {
-            event.respondWith(runtimeNetworkFirst(event.request));
+            event.respondWith(runtimeNetworkFirst(event.request).then(async (page) => page || savedCityVisit(url)));
             // Also warm the HTML document (and its section shell) in the background
             // so reloading this visited route offline serves the section rather than `/`.
             const section = SECTION_SHELLS.find((entry) => url.pathname.startsWith(entry.prefix));
@@ -316,8 +359,17 @@ self.addEventListener('fetch', (event) => {
     event.waitUntil(network.then(() => saving).catch(() => undefined));
     event.respondWith(
         Promise.race([network, savedWhileWaiting]).catch(async () => {
+            const city = await savedCityPage(url.pathname);
+            if (city) return city;
+
             const exact = await caches.match(event.request);
             if (exact) return markSaved(exact);
+
+            // Not saved, but visited: the query string is still read in the browser.
+            if (url.pathname.startsWith('/transit/city/')) {
+                const visited = await caches.match(url.pathname);
+                if (visited) return markSaved(visited);
+            }
 
             const shell = SECTION_SHELLS.find(({ prefix }) => url.pathname.startsWith(prefix))?.shell;
             return markSaved((shell && (await caches.match(shell))) || (await caches.match('/')));

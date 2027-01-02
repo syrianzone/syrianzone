@@ -6,6 +6,7 @@ use App\Exceptions\ActionNotAllowed;
 use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Models\TransitRouteLog;
+use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -112,8 +113,8 @@ class TransitImports
                 $stopId = 'stop-'.Str::slug($cityName).'-'.Str::uuid();
 
                 DB::statement(
-                    'INSERT INTO stops (id, city_id, name_ar, geometry, created_at, updated_at) VALUES (?, ?, ?, ST_GeomFromGeoJSON(?), ?, ?)',
-                    [$stopId, $validated['city_id'], $nameAr, json_encode($stopPoint), now(), now()]
+                    'INSERT INTO stops (id, city_id, name_ar, name_ar_fold, geometry, created_at, updated_at) VALUES (?, ?, ?, ?, ST_GeomFromGeoJSON(?), ?, ?)',
+                    [$stopId, $validated['city_id'], $nameAr, ArabicSearch::fold($nameAr), json_encode($stopPoint), now(), now()]
                 );
 
                 DB::table('route_stop')->insert([

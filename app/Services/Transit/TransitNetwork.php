@@ -21,6 +21,7 @@ class TransitNetwork
     public function __construct(
         private readonly TransitCache $cache,
         private readonly TransitPresenter $presenter,
+        private readonly StopPlaces $places,
     ) {}
 
     /**
@@ -37,7 +38,8 @@ class TransitNetwork
 
     /**
      * The published routes and their stops in a city's network, as two GeoJSON
-     * FeatureCollections, cached for ten minutes.
+     * FeatureCollections, and the places those stops group into. Cached for ten
+     * minutes.
      *
      * @param  array<int, string>  $cityIds
      */
@@ -98,6 +100,7 @@ class TransitNetwork
                     'type' => 'FeatureCollection',
                     'features' => $stopFeatures,
                 ],
+                'places' => $this->places->group($stopFeatures),
             ];
         });
     }

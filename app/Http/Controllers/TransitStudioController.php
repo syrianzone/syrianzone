@@ -124,6 +124,8 @@ class TransitStudioController extends Controller
             'name_ar' => $route->name_ar,
             'name_en' => $route->name_en,
             'price' => $route->price_new,
+            // Without it the editor opens in colour 0 and an approved edit repaints the line.
+            'color_index' => $route->color_index === null ? null : (int) $route->color_index,
             'notes' => null,
             'geojson' => [
                 'type' => 'FeatureCollection',

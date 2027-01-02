@@ -52392,6 +52392,13 @@ export interface operations {
                                     };
                                 }[];
                             };
+                            places: {
+                                id: string;
+                                nameAr: string;
+                                coordinates: number[];
+                                stopIds: string[];
+                                routeIds: string[];
+                            }[];
                         };
                     };
                 };
@@ -53999,6 +54006,8 @@ export interface operations {
                             name_ar: string;
                             name_en: string | null;
                             price: number | null;
+                            /** @description Without it the editor opens in colour 0 and an approved edit repaints the line. */
+                            color_index: number | null;
                             notes: null;
                             geojson: {
                                 /** @constant */
@@ -54010,6 +54019,7 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "route" | "stop";
                                         nameAr?: string;
+                                        stopId?: string;
                                     };
                                     geometry: {
                                         type: string;

@@ -8,7 +8,7 @@ import { Textarea } from '@/Components/ui/textarea'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/Components/ui/select'
-import { ROUTE_PALETTE } from '../_lib/mapColors'
+import LineColorPicker from '../_components/LineColorPicker'
 import { transitApi, type ImportCandidate } from '../_lib/api'
 import { apiErrorMessage } from '@/Lib/api'
 import { useCan } from '@/Lib/useCan'
@@ -342,23 +342,8 @@ export default function ImportTab({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-1">
-                <span id="import-color-label" className="text-xs text-muted-foreground block">لون الخط</span>
-                <div role="group" aria-labelledby="import-color-label" className="flex items-center gap-1 flex-wrap h-8">
-                  {ROUTE_PALETTE.map((hex, idx) => (
-                    <button aria-label={`لون ${idx + 1}`}
-                      key={idx}
-                      type="button"
-                      onClick={() => setColorIndex(idx)}
-                      aria-pressed={colorIndex === idx}
-                      className={`w-6 h-6 rounded-full border-2 transition-all ${colorIndex === idx ? 'scale-110 border-foreground shadow-md ring-2 ring-primary/40' : 'border-transparent opacity-75 hover:opacity-100'}`}
-                      style={{ backgroundColor: hex }}
-                      title={`لون ${idx + 1}`}
-                    />
-                  ))}
-                </div>
-              </div>
             </div>
+            <LineColorPicker value={colorIndex} onChange={setColorIndex} />
             <div className="space-y-1">
               <label htmlFor="import-notes" className="text-xs text-muted-foreground">ملاحظات</label>
               <Textarea id="import-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="text-xs resize-none" />

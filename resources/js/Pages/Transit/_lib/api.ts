@@ -1,17 +1,8 @@
 import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api'
-import type { FeatureCollection, RouteProperties, StopProperties } from '../_types'
+import type { FeatureCollection, RouteProperties, StopPlace, StopProperties } from '../_types'
 import type { ActivityLog, Draft, PublishedRoute, RouteStop, StudioDraftPayload } from '../_types/admin'
 
 /** One search row: a route or a stop from our own tables. */
-export interface TransitSearchResult {
-  type: 'route' | 'stop'
-  id: string
-  nameAr: string
-  nameEn?: string
-  cityId: string
-  coordinates?: [number, number]
-}
-
 /** A geocoder POI, as the search box draws it. */
 export interface GeocoderPoi {
   name: string
@@ -23,17 +14,10 @@ export interface GeocoderPoi {
   lng: number
 }
 
-export interface NearbyStop {
-  id: string
-  nameAr: string
-  cityId: string
-  coordinates: [number, number]
-  routes: Array<{ id: string; name_ar: string }>
-}
-
 export interface MapDataResponse {
   routes: FeatureCollection<RouteProperties>
   stops: FeatureCollection<StopProperties>
+  places: StopPlace[]
 }
 
 export interface ImportCandidate {
@@ -74,22 +58,17 @@ export interface RouteUpdatePayload {
   price_new?: number | null
 }
 
+/** Where a city's map data is, for the copy a saved city keeps. */
+export const mapDataPath = (cityId: string) => `${API_V1}/transit/cities/${cityId}/map-data`
+
 /** One typed client for the transit resources the map, admin, studio and dashboard read. */
 export const transitApi = {
   async mapData(cityId: string, signal?: AbortSignal): Promise<MapDataResponse> {
-    return (await client.get<ApiEnvelope<MapDataResponse>>(`${API_V1}/transit/cities/${cityId}/map-data`, { signal })).data
+    return (await client.get<ApiEnvelope<MapDataResponse>>(mapDataPath(cityId), { signal })).data
   },
 
   async routes(cityId: string, signal?: AbortSignal): Promise<RouteProperties[]> {
     return (await client.get<ApiEnvelope<RouteProperties[]>>(`${API_V1}/transit/cities/${cityId}/routes`, { signal })).data
-  },
-
-  async nearbyStops(lat: number, lng: number, radius: number, signal?: AbortSignal): Promise<NearbyStop[]> {
-    return (await client.get<ApiEnvelope<NearbyStop[]>>(`${API_V1}/transit/stops/nearby`, { params: { lat, lng, radius }, signal })).data
-  },
-
-  async search(q: string, cityId: string, signal?: AbortSignal): Promise<{ routes: TransitSearchResult[]; stops: TransitSearchResult[] }> {
-    return (await client.get<ApiEnvelope<{ routes: TransitSearchResult[]; stops: TransitSearchResult[] }>>(`${API_V1}/transit/search`, { params: { q, city_id: cityId }, signal })).data
   },
 
   async geocoderPois(q: string, cityId: string, signal?: AbortSignal): Promise<{ places: GeocoderPoi[] }> {

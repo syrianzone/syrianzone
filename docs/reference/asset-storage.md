@@ -29,6 +29,7 @@ The Cloudflare R2 bucket follows a clean, organized directory layout:
 | `guesswho/characters/` | Guess Who character images (`GuessWhoCharacter::mediaDisk()` — `r2` or `public` `/storage/…`) | `guesswho/characters/abc.webp` |
 | `downloads/` | Large downloadable archives (BrandKit zip, master GeoJSON files) | `downloads/brandkit.zip` |
 | `uploads/` | General superadmin uploaded assets | `uploads/sample-asset.png` |
+| `maps/transit/{build}-{time}/` | Transit basemap archives from `php artisan transit:basemap`: `syria.pmtiles` and `cities/{map}.pmtiles`. Never changed after upload; `basemap_archive` in `resources/data/transit.json` names the folder in use (see [the runbook](../runbooks/cloudflare-and-r2.md#4-publishing-the-transit-basemap)) | `maps/transit/20261229-143005/syria.pmtiles` |
 | `static/{module}/` | Static editorial media that `media:upload-static` copies from `public/` (see section 8) | `static/ramadan/thumbs/aleppo.webp` |
 
 ---
